@@ -171,9 +171,7 @@ async function guardarRodada(r, { reter = true } = {}) {
   const i = S.rodadas.findIndex(x => x.id === r.id);
   if (i >= 0) S.rodadas[i] = r; else S.rodadas.push(r);
   const ok = await dbGravar(r);
-  // Só aceite e «desfazer aceite» sincronizam (levam junto decisões, observações e rodadas): sincronizar a cada decisão
-  // travava a tela por alguns instantes (pedido de 26/11/2026).
-  if ((r.aceite || (r.aceitesDesfeitos || []).length) && typeof agendarSincronizacao === 'function') agendarSincronizacao('conf');
+  // Conferências compartilhadas: só pelo botão «Sincronizar conferências» (pedido de 27/11/2026: automático ficou pesado).
   if (r.tipo === 'conferencia' && typeof registrarUsoDaRodada === 'function') registrarUsoDaRodada(r);   // SOL-F50, antes da retenção
   if (reter) await reterRodadas(new Set([grupoRodada(r)]));
   return ok;
@@ -264,7 +262,6 @@ function mudarCompetencia(chave) {
   if (!/^\d{4}-\d{2}$/.test(chave || '') || chave === S.comp) return;
   S.comp = chave; gravarLocal(CHAVES.comp, chave);
   agendarSincronizacao('nc');   // SOL-F18: NCs da competência nova vêm da pasta
-  agendarSincronizacao('conf');   // decisões, observações e rodadas da competência nova vêm da pasta
   // P1: as telas usam as rodadas da competência aberta e das vizinhas; recarrega e redesenha.
   if (typeof DB !== 'undefined' && DB.ok) dbRodadasJanela(chave).then(r => { if (S.comp !== chave) return; S.rodadas = r; irPara(paginaAtual, true); });
   if (typeof NCV !== 'undefined') { NCV.sel.clear(); NCV.revisar = null; NCV.selCand.clear(); }

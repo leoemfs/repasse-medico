@@ -27,6 +27,9 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Correção da v3.0.0-alpha.62 — sincronização das conferências só pelo botão (pedido de 27/11/2026)
+- Nada sincroniza sozinho (nem aceite, nem relógio de 30 s, nem troca de competência ou abertura da Conferência): só o botão «Sincronizar conferências» na barra da Conferência. Fluxo, equivalências, configuração e NCs continuam automáticos.
+
 ## ⚑ PRIORIDADE da próxima melhoria — sincronização das conferências mais leve (pedido de 26/11/2026)
 A v3.0.0-alpha.61 só sincroniza no aceite, mas quando roda ainda faz tudo na tela (lê rodadas, junta, monta e grava um JSON grande na rede). Plano, nesta ordem:
 1. **Medir antes** com dados reais (relatório do Dr. Marcelo M. Yoshida, Ultramed Apucarana, 11/2026): tamanho de `conferencias_compartilhadas.json` e tempo da junção.
