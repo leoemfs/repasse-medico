@@ -27,6 +27,13 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+
+## Nomes com grafia diferente (Y/I, letra dobrada) — **CORRIGIDO na v3.0.0-alpha.63** (caso real de 05/12/2026; teste: `test/nome_grafia.mjs`)
+O MV trazia «VINYCIUS BEZERRA FERREIRA» e o Apolo «VINICYUS BEZERRA FERREIRA CAVALCANTI MATTOSO» (RX de tórax, mesma data). Saíam duas linhas soltas, «Só no faturamento» e «Só no laudo», porque o primeiro nome ficava abaixo de 80% de semelhança (2 letras trocadas em 8).
+- Na comparação de nomes, grafias que não mudam a pessoa contam pela forma simplificada: **Y = I**, letra dobrada (NN, LL, SS, TT…), **W = V**, **PH = F**, **TH = T**.
+- O par se forma como **«Nome apenas semelhante»**, pendente para decisão. A ferramenta nunca confirma sozinha por semelhança de nome.
+- Nomes de fato diferentes (José × João, Maria × Marta) seguem como antes. A assinatura do teste de desempenho não mudou.
+
 ## Correção da v3.0.0-alpha.62 — sincronização das conferências só pelo botão (pedido de 27/11/2026)
 - Nada sincroniza sozinho (nem aceite, nem relógio de 30 s, nem troca de competência ou abertura da Conferência): só o botão «Sincronizar conferências» na barra da Conferência. Fluxo, equivalências, configuração e NCs continuam automáticos.
 

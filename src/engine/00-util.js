@@ -1,7 +1,7 @@
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.62';
+const MOTOR_VERSAO = '3.0.0-alpha.63';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -58,8 +58,13 @@ const simToken = (a, b) => {
   if (a === b) return 1;
   const k = a < b ? a + '|' + b : b + '|' + a; let v = _cacheSimToken.get(k); if (v !== undefined) return v;
   if (_cacheSimToken.size > 500000) _cacheSimToken.clear();
-  v = 1 - lev(a, b) / Math.max(a.length, b.length); _cacheSimToken.set(k, v); return v;
+  v = 1 - lev(a, b) / Math.max(a.length, b.length);
+  // 05/12/2026 (caso real «VINYCIUS» × «VINICYUS»): grafias que mudam o nome sem mudar a pessoa — Y = I, letra dobrada,
+  // W = V, PH = F, TH = T — contam pela forma simplificada. Só aproxima nomes («apenas semelhante»); nunca confirma sozinha.
+  if (v < 1) { const fa = grafiaSimples(a), fb = grafiaSimples(b); if (fa === fb) v = Math.max(v, 0.95); else v = Math.max(v, 1 - lev(fa, fb) / Math.max(fa.length, fb.length) - 0.05); }
+  _cacheSimToken.set(k, v); return v;
 };
+const grafiaSimples = t => String(t).replace(/PH/g, 'F').replace(/TH/g, 'T').replace(/Y/g, 'I').replace(/W/g, 'V').replace(/(.)\1+/g, '$1');
 
 // Semelhança aproximada (0..1). Serve só para mostrar evidência: nunca confirma sozinha.
 function nomeSemelhanca(a, b) {
@@ -118,7 +123,9 @@ function indiceNomes(itens, diaDe, pnDe) {
   }
   const compativeis = a => {
     let c = compat.get(a); if (c) return c; c = [];
-    for (const b of toks) { const mx = Math.max(a.length, b.length); if (Math.abs(a.length - b.length) * 5 > mx) continue; if (simToken(a, b) >= 0.8) c.push(b); }
+    // Descarte rápido por tamanho (sem chance de 0,8), olhando também a grafia simplificada (ANA × ANNA, 05/12/2026).
+    const longe = (x, y) => Math.abs(x.length - y.length) * 5 > Math.max(x.length, y.length), ga = grafiaSimples(a);
+    for (const b of toks) { if (longe(a, b) && longe(ga, grafiaSimples(b))) continue; if (simToken(a, b) >= 0.8) c.push(b); }
     compat.set(a, c); return c;
   };
   // Registros de [dia − tol, dia + tol] que podem ter nivelNome > 0 com pn, na ordem da varredura completa.
