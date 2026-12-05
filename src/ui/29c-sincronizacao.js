@@ -20,7 +20,7 @@ function agendarSincronizacao(tipo) {
   if (!podeSincronizar(tipo)) return;
   clearTimeout(AGENDA_SYNC[tipo]); AGENDA_SYNC[tipo] = setTimeout(() => SYNC_DE[tipo](), 800);
 }
-async function sincronizarTudo(opc = {}) { await sincronizarFluxo(opc); await sincronizarEq(opc); await sincronizarCfg(opc); await sincronizarNC(opc); await sincronizarConf(opc); }
+async function sincronizarTudo(opc = {}) { await sincronizarFluxo(opc); await sincronizarEq(opc); await sincronizarCfg(opc); await sincronizarNC(opc); }   // conferências: só pelo botão (29e-conf-sync.js)
 // Botões «Liberar acesso» (Início, Fluxo, Configurações): mesma ação nos três lugares.
 async function liberarPastaSync() {
   if (!(await temPermissaoPasta(true))) { avisar('O acesso à pasta não foi liberado.', 'warn'); return false; }
@@ -55,7 +55,7 @@ function iniciarTimerSync() {
   clearInterval(SY.timer); if (!SY.handle) return;
   SY.timer = setInterval(async () => {
     if (document.visibilityState !== 'visible' || SY.ocupado || SY.status === 'permissao') return atualizarBarraSync();
-    checarEqPasta(); checarCfgPasta(); checarNCPasta(); checarConfPasta();
+    checarEqPasta(); checarCfgPasta(); checarNCPasta();
     try { const f = await (await (await dirFluxo()).getFileHandle(arquivoSync(S.comp))).getFile(); if (f.lastModified !== SY.lm) return sincronizarFluxo(); }
     catch (e) { if (e.name === 'NotFoundError' && S.fluxo.competencias[S.comp]) return sincronizarFluxo(); }
     atualizarBarraSync();

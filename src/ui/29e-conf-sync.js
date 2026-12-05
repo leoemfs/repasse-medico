@@ -61,14 +61,11 @@ async function checarConfPasta() {
 function barraConf() {
   if (!SY.handle || SY.legado) return `<div class="sy-barra off" id="confSync"><span class="sy-dot"></span><b>Conferências só neste navegador.</b><span class="muted">Conecte a pasta raiz do aplicativo para dividir decisões, observações, rodadas e aceites com a outra pessoa.</span></div>`;
   const cls = SYD.status === 'ok' ? 'ok' : 'warn';
-  const txt = SYD.ocupado ? 'Sincronizando…' : { ok: 'Conferências sincronizadas no aceite', permissao: 'Acesso à pasta precisa ser liberado', erro: `Sem acesso à pasta — guardado neste navegador (${esc(SYD.erro)})`, off: 'Conectando…' }[SYD.status] || SYD.status;
+  const txt = SYD.ocupado ? 'Sincronizando…' : { ok: 'Conferências sincronizadas', permissao: 'Acesso à pasta precisa ser liberado', erro: `Sem acesso à pasta — guardado neste navegador (${esc(SYD.erro)})`, off: 'Ainda não sincronizado nesta sessão' }[SYD.status] || SYD.status;
   const quem = SYD.autores.filter(a => a.quem !== '—' || a.decisoes || a.rodadas).map(a => `<b>${esc(a.quem)}</b>: ${[a.decisoes && `${a.decisoes} decisão(ões)`, a.observacoes && `${a.observacoes} obs.`, a.rodadas && `${a.rodadas} rodada(s)`, a.aceites && `${a.aceites} aceite(s)`].filter(Boolean).join(', ')}`).join(' · ');
-  return `<div class="sy-barra ${cls}" id="confSync"><span class="sy-dot"></span><b>${txt}</b> <code>${esc(SY.handle.name)}\\${esc(SYD.local || nomePastaMes(S.comp))}\\${ARQ_CONF_SYNC}</code><span class="muted">${quem ? ` · ${quem}` : ''} · decisões e observações vão para a pasta no aceite do relatório (ou em «Atualizar agora»)</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-syd="agora">${SYD.status === 'permissao' ? 'Liberar acesso' : 'Atualizar agora'}</button></div>`;
+  return `<div class="sy-barra ${cls}" id="confSync"><span class="sy-dot"></span><b>${txt}</b> <code>${esc(SY.handle.name)}\\${esc(SYD.local || nomePastaMes(S.comp))}\\${ARQ_CONF_SYNC}</code><span class="muted">${quem ? ` · ${quem}` : ''} · só sincroniza quando você clicar em «Sincronizar conferências»</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-syd="agora">${SYD.status === 'permissao' ? 'Liberar acesso' : 'Sincronizar conferências'}</button></div>`;
 }
 function atualizarBarraConf() { const b = $('confSync'); if (!b) return; b.outerHTML = barraConf(); ligarBarraConf(); }
 function ligarBarraConf() { document.querySelectorAll('#confSync [data-syd]').forEach(b => b.onclick = () => sincronizarConf({ interativo: true })); }
-// Ao abrir a Conferência, sincroniza só se a competência ainda não foi sincronizada nesta sessão (o relógio de 30 s traz o
-// que a outra pessoa gravar).
-window.addEventListener('hashchange', () => { if (location.hash === '#conferencia' && SY.handle && !SY.legado && SYD.status !== 'permissao' && SYD.comp !== S.comp) sincronizarConf(); });
 // Barra no topo da Conferência (como a das NCs).
 { const desenhar = RENDER.conferencia; RENDER.conferencia = (...a) => { desenhar(...a); const p = $('pag-conferencia'); if (p && !$('confSync')) { p.insertAdjacentHTML('afterbegin', barraConf()); ligarBarraConf(); } }; }
