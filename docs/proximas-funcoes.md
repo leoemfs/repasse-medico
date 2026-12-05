@@ -28,11 +28,22 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
-## Nomes com grafia diferente (Y/I, letra dobrada) — **CORRIGIDO na v3.0.0-alpha.62** (caso real de 05/12/2026; teste: `test/nome_grafia.mjs`)
+## Nomes com grafia diferente (Y/I, letra dobrada) — **CORRIGIDO na v3.0.0-alpha.63** (caso real de 05/12/2026; teste: `test/nome_grafia.mjs`)
 O MV trazia «VINYCIUS BEZERRA FERREIRA» e o Apolo «VINICYUS BEZERRA FERREIRA CAVALCANTI MATTOSO» (RX de tórax, mesma data). Saíam duas linhas soltas, «Só no faturamento» e «Só no laudo», porque o primeiro nome ficava abaixo de 80% de semelhança (2 letras trocadas em 8).
 - Na comparação de nomes, grafias que não mudam a pessoa contam pela forma simplificada: **Y = I**, letra dobrada (NN, LL, SS, TT…), **W = V**, **PH = F**, **TH = T**.
 - O par se forma como **«Nome apenas semelhante»**, pendente para decisão. A ferramenta nunca confirma sozinha por semelhança de nome.
 - Nomes de fato diferentes (José × João, Maria × Marta) seguem como antes. A assinatura do teste de desempenho não mudou.
+
+## Correção da v3.0.0-alpha.62 — sincronização das conferências só pelo botão (pedido de 27/11/2026)
+- Nada sincroniza sozinho (nem aceite, nem relógio de 30 s, nem troca de competência ou abertura da Conferência): só o botão «Sincronizar conferências» na barra da Conferência. Fluxo, equivalências, configuração e NCs continuam automáticos.
+
+## ⚑ PRIORIDADE da próxima melhoria — sincronização das conferências mais leve (pedido de 26/11/2026)
+A v3.0.0-alpha.61 só sincroniza no aceite, mas quando roda ainda faz tudo na tela (lê rodadas, junta, monta e grava um JSON grande na rede). Plano, nesta ordem:
+1. **Medir antes** com dados reais (relatório do Dr. Marcelo M. Yoshida, Ultramed Apucarana, 11/2026): tamanho de `conferencias_compartilhadas.json` e tempo da junção.
+2. **Web Worker**: junção, JSON.parse/stringify fora da tela; só a barra mostra «Sincronizando…». (maior ganho na sensação de travar)
+3. **Mandar menos rodadas**: só a última de cada relatório × unidade e as com aceite (o que o Fechamento e o histórico usam).
+4. Se ainda pesar: **um arquivo por pessoa** (`conferencias_<operador>.json`, cada um grava só o seu e lê o do outro) e **gzip** (CompressionStream).
+Código atual: `src/engine/87c-conf-sync.js` (mescla) e `src/ui/29e-conf-sync.js` (pasta, barra, gatilhos); teste `test/conf_sync.mjs`.
 
 ## Correção da v3.0.0-alpha.61 — sincronização das conferências só no aceite (pedido de 26/11/2026; teste: `test/conf_sync.mjs`)
 - Cada decisão disparava a sincronização completa e a tela travava por alguns instantes. Agora decisões e observações ficam no navegador e vão para a pasta no **aceite** (ou «desfazer aceite») do relatório, junto com as rodadas, ou em «Atualizar agora». O relógio de 30 s continua trazendo o que a outra pessoa gravou (e, nessa hora, leva junto o que estiver pendente).
