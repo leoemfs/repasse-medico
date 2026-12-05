@@ -26,6 +26,7 @@ L.push(`Total do Grupo de Procedimento: ${tg},00 ${tg * 2},00`, `Total Geral do 
 
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), p = await ctx.newPage();
 p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
+await p.clock.install({ time: new Date('2026-11-24T10:00:00') });   // competência 11/2026 (produção 10/2026, a dos dados fictícios)
 await p.addInitScript(() => localStorage.setItem('rm2.operador', JSON.stringify('Teste Ordem')));
 await p.goto(html + '#inicio'); await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 await p.setInputFiles('#inMV', [out + 'mv_70_img_unidade_4.pdf']); await p.waitForFunction(() => window.__RM.S.relatorios.length === 1, null, { timeout: 30000 });
