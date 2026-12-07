@@ -44,6 +44,10 @@ Antes de construir, diga em uma linha o tamanho e o que ele vai custar.
   - o assunto muda de área (ex.: da Conferência para o Fechamento, ou para outro projeto);
   - vem um item **G**.
 - **Ao terminar uma tarefa com PR mesclado**, dizer no fim da resposta se **«esta sessão já pode ser excluída»** (critérios do `/encerrar-sessao`).
+- **Lembrar dos comandos** (o Leonardo esquece; pedido de 07/12/2026), numa linha curta no fim da resposta, na hora em que servem:
+  - tarefa terminada com PR mesclado → «Dica: digite **/encerrar-sessao** para conferir se esta sessão pode ser excluída.»
+  - conversa longa, assunto novo ou item G → «Dica: digite **/nova-sessao** + o assunto para eu montar a mensagem da próxima sessão.»
+  - não repetir a dica na mesma resposta nem em respostas seguidas sobre o mesmo ponto.
 - Comandos deste repositório: **`/nova-sessao`** (mensagem pronta para abrir a próxima sessão) e **`/encerrar-sessao`** (confere se a sessão pode ser excluída).
 
 ## Regras do projeto

@@ -40,6 +40,8 @@ Prévia visual navegável, **sem código do app**, como **artefato do claude.ai*
 - **Propor sessão nova** (mensagem pronta do `/nova-sessao`) quando a conversa passou de ~5 tarefas ou 2 dias, quando o assunto muda de área ou quando vem um item G.
 - Ao terminar com PR mesclado, dizer no fim se **«esta sessão já pode ser excluída»** (critérios do `/encerrar-sessao`).
 
+- **Lembrar dos comandos** numa linha no fim da resposta, quando servem: tarefa terminada com PR mesclado → «Dica: **/encerrar-sessao**»; conversa longa, assunto novo ou item G → «Dica: **/nova-sessao** + assunto».
+
 ### Git
 PR para `main`. Antes de abrir: `git fetch origin main` e `git merge origin/main`. PR só de documentação o Claude mescla sozinho; com código, quando o Leonardo pedir.
 ```
