@@ -29,6 +29,10 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+
+## Ideia: skill «método do Leonardo» no claude.ai (registrada em 07/12/2026; tamanho M; deixada para depois)
+- Transformar o método (P/M/G, prévia, economia, recomendar sem pedido, /nova-sessao com o mesmo nome na continuação, /encerrar-sessao) numa skill pessoal do claude.ai, a partir de `docs/metodo-padrao.md` e do CLAUDE.md, para valer em qualquer projeto sem conectar este repositório.
+- Cada projeto mantém um CLAUDE.md curto com as regras dele + «siga o método do Leonardo». Repositório universal (plugin com os comandos) fica para depois, se precisar.
 ## Pendência: teste `quadro_fechamento` falha só no GitHub (registrado em 07/12/2026; tamanho P)
 - Desde a `main` em d6463ff (antes da v3.0.0-alpha.64), o teste para na 12ª verificação com «page.waitForSelector: Timeout 30000ms exceeded» (34 s no GitHub). Localmente passa (19 de 19, 7 s). Investigar numa sessão curta: provável dependência de data/fuso ou tempo de espera. Enquanto ficar vermelho, uma falha nova pode passar despercebida.
 ## Aguardando aprovação — aba «Excluir do MV» e cadastro de procedimentos que não são pagos (pedido de 26/11/2026; prévia: https://claude.ai/artifact/C2uBAC2VrZc7iwskbSdffU)
