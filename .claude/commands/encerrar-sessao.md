@@ -11,6 +11,6 @@ Verifique, sem rodar testes:
 5. Nada combinado nesta conversa ficou sem registro: pendências e decisões em aberto estão em `docs/proximas-funcoes.md` (se não estiverem, registre num PR só de documentação e mescle antes de responder).
 
 Responda:
-- **«Pode excluir esta sessão.»** + uma linha do que ficou entregue (versão e PR); ou
+- **«Excluir sessão atual «<nome da sessão>»: sem PR aberto, merges concluídos, nada pendente.»** + uma linha do que ficou entregue (versão e PR); ou
 - **«Ainda não:»** + o que falta, e a ação para resolver (ex.: «mesclar o PR …», «enviar 1 commit»).
 Lembre que os arquivos anexados (PDFs, planilhas) somem com a sessão: numa sessão nova, anexar de novo.
