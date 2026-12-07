@@ -58,6 +58,28 @@ const MARCADORES = {
 const AF_MIN = 0.4, AF_MARGEM = 0.25;
 const pct = v => `${Math.round(v * 100)}%`;
 
+/* Descrição do estudo do Apolo (STUDY_DESCRIPTION) como segunda evidência do código (v3.0.0-alpha.64, decisão de
+ * 07/12/2026: só DESEMPATA). Vale apenas quando o título não decide sozinho: título validado para este código e também
+ * para outro («um ou outro», conflito), equivalência pendente, ou título sem relação validada com nenhum código. Título validado só para outro código
+ * continua «Procedimento diverge». Ex.: «Mamografia Digital» validada para 40808033 e 40808041; estudo «MAMOGRAFIA
+ * CONVENCIONAL BILATERAL»; o MV cobrou 40808033 → confirmado pela descrição.
+ * Evidência: (a) a descrição está validada na base para este código, e só para ele; ou (b), no conflito, a descrição é o
+ * próprio nome do procedimento cobrado no MV (as mesmas palavras, nos dois sentidos). */
+function desempatePelaDescricao(idx, r, l, proc, unidadeCod) {
+  const naoDecide = ['conflito', 'pendente', 'sem-cadastro'].includes(proc?.estado)
+    || (proc?.estado === 'divergente' && !(proc.outrosCodigos || []).length); // título sem relação com nenhum código
+  if (!proc || proc.composta || !naoDecide) return proc;
+  const desc = String(l.descricao || '').trim();
+  if (!desc || chaveTitulo(desc) === chaveTitulo(l.titulo)) return proc;
+  const a = avaliarProcedimento(idx, r.codigo, desc, { unidade: unidadeCod, modalidade: l.modalidade, convenio: r.convenio });
+  const pelaBase = a.estado === 'validada' && !a.composta;
+  const cabeca = String(r.procDesc || '').split('(')[0];
+  const peloNome = proc.estado === 'conflito' && !!cabeca.trim() && afinidadeTitulo(r.procDesc, desc) === 1 && afinidadeTitulo(desc, cabeca) === 1;
+  if (!pelaBase && !peloNome) return proc;
+  return { estado: 'validada', relacao: proc.relacao || a.relacao, viaDescricao: true, tituloDecidia: proc.estado,
+    motivo: `Confirmado pela descrição do estudo «${desc}» (o título «${l.titulo}» sozinho não decide: ${proc.motivo.charAt(0).toLowerCase() + proc.motivo.slice(1)})` };
+}
+
 // Período de produção coberto pelo relatório: do 1º dia do mês da menor data ao último dia do mês da maior.
 function periodoDoRelatorio(regs) {
   const dias = regs.map(r => r.data).filter(Boolean).map(d => d.getTime());
@@ -131,7 +153,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       let nm = nivelNome(b.pn, l.pn, minTrunc), ponte = false;
       if (at && at.pn && at.dia === b.dia && l.dia === b.dia) { const np = nivelNomePonte(at.pn, l.pn, minTrunc); if (np > nm) { nm = np; ponte = true; } }
       if (!nm) continue;
-      const proc = avaliarProcedimento(idx, b.r.codigo, l.titulo, { unidade: opc.unidadeCod, modalidade: l.modalidade, convenio: b.r.convenio });
+      const proc = desempatePelaDescricao(idx, b.r, l, avaliarProcedimento(idx, b.r.codigo, l.titulo, { unidade: opc.unidadeCod, modalidade: l.modalidade, convenio: b.r.convenio }), opc.unidadeCod);
       const dd = Math.abs(b.dia - l.dia);
       // Título validado para OUTRO código é evidência contra o par: fica atrás dos pares sem cadastro na mesma faixa.
       const contra = proc.estado === 'divergente' && !proc.composta && (proc.outrosCodigos || []).length > 0;
@@ -280,6 +302,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       if (p.soma) { marc.add('soma'); motivos.push(`${p.soma.laudos.length} laudos fecham o código pela regra «${nomeSoma(p.soma.regra)}»: ${p.soma.laudos.map(l => `«${l.titulo}»`).join(' + ')} (${p.l.medico || 'sem médico'}).`); }
       if (b.somaFalta && !p.soma) { marc.add('soma-falta'); motivos.push(`Soma incompleta pela regra «${nomeSoma(b.somaFalta.soma)}»: falta ${b.somaFalta.falta.join(', ')} no mesmo dia.`); }
       if (p.nm === 1) { marc.add('nome-semelhante'); motivos.push(`Nome apenas semelhante: MV «${r.paciente}» × laudo «${p.l.paciente}»`); }
+      if (p.proc.viaDescricao) motivos.push(p.proc.motivo);
       if (p.proc.estado === 'pendente') { marc.add('eq-pendente'); motivos.push(`${p.proc.motivo}: ${r.codigo} × «${p.l.titulo}»`); }
       if (p.proc.estado === 'conflito') { marc.add('eq-conflito'); motivos.push(p.proc.motivo); }
       if (p.proc.estado === 'divergente') { marc.add('eq-divergente'); motivos.push(`Procedimento diverge: MV «${r.codigo} - ${r.procDesc}» × laudo «${p.l.titulo}». ${p.proc.motivo}`); }
