@@ -28,6 +28,10 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Aguardando aprovação — aba «Excluir do MV» e cadastro de procedimentos que não são pagos (pedido de 26/11/2026; prévia: https://claude.ai/artifact/C2uBAC2VrZc7iwskbSdffU)
+- Aba própria na Conferência, só quando há HM ou itens não procedimentais, com número vermelho de pendentes; situação «a pedir → pedida (aguardando PDF) → confirmada»; marcar exclusão pedida em lote; «Copiar lista para pedir no MV»; «Reler o PDF e confirmar». Esses itens saem de «só o que falta decidir».
+- Bases e regras → «Procedimentos que não são pagos»: cadastro por código TUSS (com motivo); o código cadastrado vai para a aba com o tipo «Cadastrado como não pago». Atalho «Não pagar este código» na aba e na linha aberta.
+
 ## Nomes com grafia diferente (Y/I, letra dobrada) — **CORRIGIDO na v3.0.0-alpha.63** (caso real de 05/12/2026; teste: `test/nome_grafia.mjs`)
 O MV trazia «VINYCIUS BEZERRA FERREIRA» e o Apolo «VINICYUS BEZERRA FERREIRA CAVALCANTI MATTOSO» (RX de tórax, mesma data). Saíam duas linhas soltas, «Só no faturamento» e «Só no laudo», porque o primeiro nome ficava abaixo de 80% de semelhança (2 letras trocadas em 8).
 - Na comparação de nomes, grafias que não mudam a pessoa contam pela forma simplificada: **Y = I**, letra dobrada (NN, LL, SS, TT…), **W = V**, **PH = F**, **TH = T**.
