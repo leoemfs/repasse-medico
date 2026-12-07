@@ -1,11 +1,47 @@
 # Regras de trabalho deste repositório
 
-- **Sempre prévia primeiro.** Antes de implementar qualquer mudança de tela ou de fluxo, mostrar uma prévia visual navegável, **sem código do app**, com **fidelidade visual ao aplicativo** (o `src/styles.css` real, o menu e os ícones de `src/index.html`) e dados fictícios. Só implementar depois que o usuário aprovar a prévia.
-  - **A prévia é um artefato do claude.ai** (ferramenta Artifact), não um arquivo no repositório. Decisão do usuário de 23/11/2026, para gastar menos.
-  - **Base reaproveitável:** um artefato com o CSS, o menu e os ícones do app, publicado como arquivos (`files`). Cada prévia nova traz só o conteúdo da tela e referencia esses arquivos. Republicar a base só quando `src/styles.css` ou o menu mudar.
-    - Base atual: https://claude.ai/artifact/1C13Rg6D9EMoN3JJYe4TEP (arquivos `app.css` e `app-menu.js`). Na prévia: `files: {"app.css": {artifact: <base>, path: "app.css"}, "app-menu.js": {artifact: <base>, path: "app-menu.js"}}`, `<link rel="stylesheet" href="app.css">`, `<div class="shell" data-pag="…"><main class="main">…</main></div>` e `<script src="app-menu.js"></script>`.
-    - **No celular, a prévia abre em modo computador** (pedido de 24/11/2026): o `app-menu.js` da base monta a página na largura de 1280 px e reduz para caber na tela. Não fazer layout de celular nas prévias.
-  - **Sem ciclos de captura de tela:** conferir só que a página abre sem erro de script; quem avalia o visual é o usuário, no link.
-  - **Nada de commit ou PR por prévia.** Só a versão **aprovada** vai para `docs/prototipos/`, no mesmo commit da implementação. A solicitação é registrada em `docs/proximas-funcoes.md` com o link do artefato.
+O dono, Leonardo, **não é desenvolvedor**: usa, testa e pede melhorias. Responda em **português simples e curto**, com uma recomendação clara.
+
+## Método de trabalho (padrão dos projetos do Leonardo — modelo em `docs/metodo-padrao.md`)
+
+### 1. Tamanho do pedido: P, M ou G
+Antes de construir, diga em uma linha o tamanho e o que ele vai custar.
+
+| Tamanho | Exemplos | Prévia | Testes locais | Sessão |
+|---|---|---|---|---|
+| **P** | cor, texto, um ajuste num arquivo, conferência pontual | não | só o teste do que mudou | pode continuar na atual |
+| **M** | regra do motor, tela pequena, 2 a 5 arquivos | **sim**, se mexe na tela | os testes do que mudou + 1 que cubra o caso | atual, se o contexto for o mesmo |
+| **G** | tela ou módulo novo, mudança de regra com efeito amplo, investigação com arquivos reais | **sempre** | os do que mudou; a suíte completa fica com o GitHub | **sessão nova, só para ele**; dividir em partes se der |
+
+- Para **G** (e para M grande), **avise antes** que vai consumir muito e proponha dividir.
+- Ideia nova no meio de outra tarefa: registrar em `docs/proximas-funcoes.md`, sem construir.
+
+### 2. Prévia antes de construir (M e G que mexem na tela)
+- Prévia visual navegável, **sem código do app**, com **fidelidade visual** (o `src/styles.css` real, o menu e os ícones de `src/index.html`) e dados fictícios. Só implementar depois de aprovada.
+- **É um artefato do claude.ai** (ferramenta Artifact), não um arquivo no repositório (decisão de 23/11/2026, para gastar menos).
+- **Base reaproveitável:** um artefato com o CSS, o menu e os ícones do app, publicado como arquivos (`files`). Cada prévia traz só o conteúdo da tela e referencia esses arquivos. Republicar a base só quando `src/styles.css` ou o menu mudar.
+  - Base atual: https://claude.ai/artifact/1C13Rg6D9EMoN3JJYe4TEP (arquivos `app.css` e `app-menu.js`). Na prévia: `files: {"app.css": {artifact: <base>, path: "app.css"}, "app-menu.js": {artifact: <base>, path: "app-menu.js"}}`, `<link rel="stylesheet" href="app.css">`, `<div class="shell" data-pag="…"><main class="main">…</main></div>` e `<script src="app-menu.js"></script>`.
+  - **No celular, a prévia abre em modo computador** (24/11/2026): o `app-menu.js` monta a página em 1280 px e reduz para caber. Não fazer layout de celular nas prévias.
+- **Sem ciclos de captura de tela:** conferir só que a página abre sem erro de script; quem avalia o visual é o usuário, no link.
+- **Nada de commit ou PR por prévia.** Só a versão **aprovada** vai para `docs/prototipos/`, no mesmo commit da implementação; a solicitação é registrada em `docs/proximas-funcoes.md` com o link do artefato.
+
+### 3. Economia
+- **Não reler o projeto todo:** procurar com `grep` o trecho exato; abrir só os arquivos do item.
+- **Testes:** localmente, só os do que mudou (`node tools/testes.mjs <nome> …`). A suíte completa roda sozinha no GitHub a cada envio (`.github/workflows/testes.yml`); rodar a completa localmente só em **G** ou antes de publicar várias mudanças juntas. **Não** repetir a suíte só porque juntou a `main`: basta o teste do que mudou.
+- **Testes que dependem da data** usam `clock.install` (a competência aberta muda com o mês).
+- **Uma sessão por vez mexendo no repositório.** Sessões em paralelo colidem no número da versão e obrigam a juntar, renumerar e testar de novo.
+- **Publicar junto:** várias mudanças P/M na mesma versão, em vez de uma versão para cada ajuste.
+
+### 4. Sessões
+- **Propor sessão nova** (com a mensagem pronta do `/nova-sessao`) quando:
+  - a conversa já passou de umas 5 tarefas ou de 2 dias;
+  - o assunto muda de área (ex.: da Conferência para o Fechamento, ou para outro projeto);
+  - vem um item **G**.
+- **Ao terminar uma tarefa com PR mesclado**, dizer no fim da resposta se **«esta sessão já pode ser excluída»** (critérios do `/encerrar-sessao`).
+- Comandos deste repositório: **`/nova-sessao`** (mensagem pronta para abrir a próxima sessão) e **`/encerrar-sessao`** (confere se a sessão pode ser excluída).
+
+## Regras do projeto
 - Pedidos de «só registre / documente» não mexem no código: vão para `docs/proximas-funcoes.md`.
 - Regras de negócio só em `src/engine/`; testes e publicação conforme o README.
+- Git: PR para `main`. PR **só de documentação** (`docs/`, `README.md`, `CLAUDE.md`, `.claude/`) pode ser mesclado pelo Claude depois de juntar a `main`. PR com código: o Claude mescla e publica quando o Leonardo pedir («pode publicar», «junte tudo»).
+- Antes de abrir o PR: `git fetch origin main` e `git merge origin/main`; se outra sessão publicou a mesma versão, renumerar para a próxima.
