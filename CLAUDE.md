@@ -17,6 +17,7 @@ Antes de construir, diga em uma linha o tamanho e o que ele vai custar.
 - Ideia nova no meio de outra tarefa: registrar em `docs/proximas-funcoes.md`, sem construir.
 
 ### 2. Prévia antes de construir (M e G que mexem na tela)
+- **Perguntar antes que tipo de prévia** (decisão de 07/12/2026), em uma linha: **navegável** (artefato clicável, mais caro) ou **simples** (imagem estática ou descrição curta com o rascunho da tela, bem mais barata). Prévia navegável só quando o Leonardo escolher.
 - Prévia visual navegável, **sem código do app**, com **fidelidade visual** (o `src/styles.css` real, o menu e os ícones de `src/index.html`) e dados fictícios. Só implementar depois de aprovada.
 - **É um artefato do claude.ai** (ferramenta Artifact), não um arquivo no repositório (decisão de 23/11/2026, para gastar menos).
 - **Base reaproveitável:** um artefato com o CSS, o menu e os ícones do app, publicado como arquivos (`files`). Cada prévia traz só o conteúdo da tela e referencia esses arquivos. Republicar a base só quando `src/styles.css` ou o menu mudar.
@@ -32,7 +33,12 @@ Antes de construir, diga em uma linha o tamanho e o que ele vai custar.
 - **Uma sessão por vez mexendo no repositório.** Sessões em paralelo colidem no número da versão e obrigam a juntar, renumerar e testar de novo.
 - **Publicar junto:** várias mudanças P/M na mesma versão, em vez de uma versão para cada ajuste.
 
-### 4. Sessões
+### 4. Recomendar sem esperar pedido (07/12/2026)
+- Ao ver **chance de economia**, ou um jeito **mais prático e direto** de chegar no resultado, dizer em uma linha no fim da resposta.
+- Quando uma **ferramenta, skill ou plugin conhecido** (catálogo de plugins do Claude, repositórios populares no GitHub) resolveria melhor o que está sendo feito (design de telas, testes, revisão de código), recomendar com o nome e o porquê, para o Leonardo instalar. Ser honesto sobre limites: em design visual, preferir uma skill especializada a improvisar.
+- Já recomendados em 07/12/2026: **frontend-design** (Anthropic), **UI Design Review** (comunidade, revisão de tela como designer sênior), **code-review** (Anthropic) e o plugin **Design** (já ativo: crítica de design, acessibilidade, textos da tela).
+
+### 5. Sessões
 - **Propor sessão nova** (com a mensagem pronta do `/nova-sessao`) quando:
   - a conversa já passou de umas 5 tarefas ou de 2 dias;
   - o assunto muda de área (ex.: da Conferência para o Fechamento, ou para outro projeto);

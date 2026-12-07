@@ -22,6 +22,7 @@ Antes de construir, diga em uma linha o tamanho e o que vai custar.
 Ideia nova no meio de outra tarefa: anotar em <arquivo de pendências, ex.: docs/proximas-funcoes.md>, sem construir.
 
 ### Prévia antes de construir (M e G com tela)
+Antes, perguntar em uma linha: prévia **navegável** (artefato clicável, mais cara) ou **simples** (imagem ou rascunho, mais barata).
 Prévia visual navegável, **sem código do app**, como **artefato do claude.ai**, com o visual real do app (<arquivo de estilos>, menu, ícones) e dados fictícios. Só implementar depois de aprovada. Sem ciclos de captura de tela (quem avalia é o Leonardo, no link). Nada de commit por prévia: só a aprovada vai para <docs/prototipos/>, junto com a implementação.
 
 ### Economia
@@ -30,6 +31,10 @@ Prévia visual navegável, **sem código do app**, como **artefato do claude.ai*
 - Uma sessão por vez mexendo no repositório (sessões em paralelo colidem e obrigam a refazer).
 - Publicar várias mudanças P/M juntas.
 - Opcional: orçamento por dia (ex.: até 10% do limite semanal); antes de construir, perguntar «quantos % já usamos hoje?».
+
+### Recomendar sem esperar pedido
+- Ao ver chance de economia, ou um jeito mais prático e direto, dizer em uma linha.
+- Quando uma ferramenta, skill ou plugin conhecido resolveria melhor (design, testes, revisão de código), recomendar com nome e motivo para instalar. Em design visual, preferir skill especializada a improvisar.
 
 ### Sessões
 - **Propor sessão nova** (mensagem pronta do `/nova-sessao`) quando a conversa passou de ~5 tarefas ou 2 dias, quando o assunto muda de área ou quando vem um item G.
