@@ -1816,3 +1816,5 @@ O usuário mandou o e-mail de 10/2026 do Dr. Ian, a regra dele e uma nova extra�
 ### A confirmar com o usuário
 - O «Honorario Medico PF» pedido como «nunca pago» é o 78 PF dos relatórios? Nele está o HM de USG Unimed. Por isso a ferramenta paga só o de USG Unimed dele e exclui o resto. Se existir outro grupo «77 … PF», basta acrescentá-lo em «Modalidades e HM V3».
 - Se o exame base do HM pode estar em outro relatório (de outro médico). Hoje é procurado só no mesmo relatório; sem ele, o HM fica pendente para decisão.
+- **HM na regra percentual (Dr. Ian):** a regra «HM de USG Unimed vale o mesmo que o exame base» (23/11/2026) vale só para quem recebe por valor fixo. No Ian, o HM entra no faturamento pelo valor do MV, como no e-mail de 10/2026. Aplicar também ao Ian? Muda a NF dele; aguardando resposta.
+- **Conferência manual dos outros médicos V3:** só o Ian foi comparado com a conta manual. Em 24/11/2026, 1.674 exames e NF R$ 81.959,50: **bateu**, depois de tirar o CURSO CETRUS. As regras do Gilson, Alexandre, Elen e Matheus foram tiradas dos próprios relatórios do MV e ainda não foram conferidas com o manual. Pedir os números deles no fechamento do mês.
