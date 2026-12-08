@@ -31,7 +31,8 @@ function desenharBases() {
   ${cardFaixasUSG()}${cardParametrosFechamento()}
 
   <div class="card" data-sub="prestadores"><h2>Prestadores</h2><p class="lead">O par código ↔ nome vem do cabeçalho de cada relatório do MV carregado. O médico do Apolo só é ligado a um código por nome idêntico (após normalizar caixa e acentos) ou por <strong>alias validado</strong> com responsável (RN-208).</p>
-    <div class="tw"><table><thead><tr><th>Código</th><th>Nome no MV</th><th>Aliases do Apolo</th><th>Regras de repasse</th><th>Não realiza repasse</th><th>Origem</th><th></th></tr></thead><tbody>${S.cfg.prestadores.length ? S.cfg.prestadores.map((p, i) => [p, i]).filter(([p]) => !soV3(p)).map(([p, i]) => `<tr>
+    <div class="acoes"><input type="search" id="prBusca" aria-label="Buscar prestador" placeholder="Buscar por código, nome ou alias…" value="${esc(BS.prBusca || '')}" style="min-width:320px"><span id="prBuscaInfo" class="small muted"></span></div>
+    <div class="tw"><table id="prTab"><thead><tr><th>Código</th><th>Nome no MV</th><th>Aliases do Apolo</th><th>Regras de repasse</th><th>Não realiza repasse</th><th>Origem</th><th></th></tr></thead><tbody>${S.cfg.prestadores.length ? S.cfg.prestadores.map((p, i) => [p, i]).filter(([p]) => !soV3(p)).map(([p, i]) => `<tr data-busca="${esc(norm([p.cod, p.nomeMV, ...(p.aliases || []).map(a => a.nome)].join(' ')))}">
       <td>${esc(p.cod)}</td><td>${esc(p.nomeMV)}</td><td>${(p.aliases || []).map((a, j) => `<span class="badge ${a.status === 'validado' ? 'ok' : 'warn'}" title="${esc(a.responsavel || '')}">${esc(a.nome)} <a href="#" data-arm="${i}:${j}" title="remover">✕</a></span>`).join(' ') || '<span class="muted small">—</span>'}</td>
       <td class="small">${resumoRegras(p)}</td><td><input type="checkbox" data-nr="${i}"${p.naoRealizaRepasse ? ' checked' : ''}></td><td class="small muted">${esc(p.origem || '')}</td><td style="white-space:nowrap"><button class="sec mini" data-regras="${i}">Regras…</button> <button class="sec mini" data-alias="${i}">+ Alias</button></td></tr>`).join('') : '<tr><td colspan="7" class="muted">Carregue um relatório do MV para registrar o prestador do cabeçalho, ou adicione manualmente.</td></tr>'}</tbody></table></div>
     ${S.cfg.prestadores.some(soV3) ? `<p class="small muted">${S.cfg.prestadores.filter(soV3).length} médico(s) só da V3 ficam em «Médicos V3 (Curitiba)», mais abaixo. Quem atua também nas outras unidades continua nesta lista.</p>` : ''}
@@ -82,6 +83,11 @@ ${cardModalidadesHM()}
   pg.querySelectorAll('[data-arm]').forEach(a => a.onclick = async ev => { ev.preventDefault(); const [i, j] = a.dataset.arm.split(':').map(Number); const p = S.cfg.prestadores[i];
     if (await confirmar('Remover alias?', `«${esc(p.aliases[j].nome)}» deixará de identificar o prestador ${esc(p.cod)}.`, 'Remover')) { p.aliases.splice(j, 1); salvarCfg('Alias removido.'); RENDER.bases(); } });
   pg.querySelectorAll('[data-alias]').forEach(b => b.onclick = () => adicionarAlias(+b.dataset.alias, medApolo));
+  // Busca de prestador por código, nome ou alias (pedido de 08/12/2026): só esconde linhas, sem redesenhar.
+  const filtrarPrest = () => { const q = norm(BS.prBusca || '').trim(), ls = [...pg.querySelectorAll('#prTab tbody tr[data-busca]')];
+    let n = 0; ls.forEach(tr => { const v = !q || tr.dataset.busca.includes(q); tr.hidden = !v; if (v) n++; });
+    $('prBuscaInfo').textContent = q ? `${n} de ${ls.length} prestador(es)` : ''; };
+  if ($('prBusca')) { $('prBusca').oninput = e => { BS.prBusca = e.target.value; filtrarPrest(); }; filtrarPrest(); }
   if ($('semVinc')) $('semVinc').ontoggle = e => { BS.semVincAberto = e.target.open; };
   pg.querySelectorAll('[data-cadapolo]').forEach(b => b.onclick = () => cadastrarMedicoApolo(b.dataset.cadapolo, +b.dataset.n));
   $('prAdd').onclick = async () => {
