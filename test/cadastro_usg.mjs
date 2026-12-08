@@ -59,5 +59,13 @@ ok(r['902'] === 'mais2|medico|800|46/51/42/42/46/44', `acréscimo de 2%: 46% · 
 ok(r['903'] === 'residente|residente|0|35/35/35/35/35/35', `residentes: 35% em todas as unidades (${r['903']})`);
 ok(r['905'] === 'p42|medico|0|42/42/42/42/42/42', `«Repasse 42%» independente da unidade (${r['905']})`);
 ok(r['906'] === 'p70|medico|0|70/70/70/70/70/70', `«Repasse 70%» com observação no título continua lido como 70% (${r['906']})`);
+// Busca na lista de prestadores (08/12/2026): por código e por nome (sem acento nem caixa); continua ao voltar à aba.
+const visiveis = () => p.$$eval('#prTab tbody tr[data-busca]', ls => ls.filter(tr => !tr.hidden).map(tr => tr.cells[0].textContent));
+await p.fill('#prBusca', '905'); let vs = await visiveis();
+ok(vs.length === 1 && vs[0] === '905' && /1 de \d+ prestador/.test(await p.textContent('#prBuscaInfo')), `busca de prestador pelo código (${vs.join(', ')})`);
+await p.fill('#prBusca', 'médico mais'); vs = await visiveis(); ok(vs.length === 1 && vs[0] === '902', `busca de prestador pelo nome, sem acento (${vs.join(', ')})`);
+await p.evaluate(() => window.__RM.irPara('inicio')); await p.evaluate(() => window.__RM.irPara('bases')); await p.click('[data-bsub="prestadores"]');
+vs = await visiveis(); ok(vs.length === 1 && vs[0] === '902', 'a busca continua ao voltar à tela');
+await p.fill('#prBusca', ''); ok((await visiveis()).length >= 6, 'busca vazia mostra todos');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();
