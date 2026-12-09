@@ -54,7 +54,7 @@ function seletoresAnalise(prefixo, tolPadrao) {
 }
 // Decisões da competência do topo: NCs registradas (pelas chaves da linha) e linhas consideradas no repasse.
 const indiceDecisoesComp = (chave = S.comp) => indiceDecisoes(S.nc.itens.filter(x => x.competencia === chave), estadoCompetencia(S.compReg, chave).decisoes);
-const chipDecisao = d => d ? ` <span class="st dec-${d.tipo}" title="${esc(d.tipo === 'nc' || d.tipo === 'ncreg' ? `NC ${SITUACAO_NC[d.situacao] || ''}` : d.justificativa)}">${esc(TIPOS_DECISAO[d.tipo])}</span>` : '';
+const chipDecisao = d => d ? ` <span class="st dec-${d.tipo}" title="${esc(d.tipo === 'nc' || d.tipo === 'ncreg' || d.tipo === 'ressalva' ? `NC ${SITUACAO_NC[d.situacao] || ''}` : d.justificativa)}">${esc(TIPOS_DECISAO[d.tipo])}</span>` : '';
 function relSelecionado(prefixo) { return S.relatorios.find(r => r.id === $(prefixo + 'Rel').value); }
 
 /* ---------- Competência: produção dos arquivos e resultado de outra competência ---------- */
@@ -631,6 +631,7 @@ function resumoComparacao({ ant, grupos }) {
 function botoesDecisao(x, i) {
   const k = classeDaLinhaConf(x);
   if (x.decisao?.tipo === 'nc') return `<span class="small">NC registrada (${esc(SITUACAO_NC[x.decisao.situacao] || '')}) — fora do fechamento. <a href="#nc">Ver na aba Não conformidades</a>; «Não procede» devolve a linha ao cálculo.</span>`;
+  if (x.decisao?.tipo === 'ressalva') return `<span class="small">Duplicidade em ressalva: ainda não é NC e fica fora do pagamento até você decidir. <a href="#nc">Na aba Não conformidades</a>, «Confirmar como NC» ou «Não procede» (a linha volta ao cálculo).</span>`;
   if (x.decisao?.tipo === 'ncreg') return `<span class="small">NC «Prestador incorreto» (${esc(SITUACAO_NC[x.decisao.situacao] || '')}): o prestador foi corrigido no MV e a conferência validou a linha — entra no fechamento; a NC fica como histórico. <a href="#nc">Ver na aba Não conformidades</a>.</span>`;
   if (x.decisao?.tipo === 'resolvido') return `<span class="small">Resolvido no MV por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}» — pendente até a reconferência confirmar.</span> <button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (x.decisao?.tipo === 'considerar' || x.decisao?.tipo === 'dispensado') return `<span class="small">${x.decisao.tipo === 'dispensado' ? 'Laudo dispensado' : 'Aceito para pagamento'} por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}»</span> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;

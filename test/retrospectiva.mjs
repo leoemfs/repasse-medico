@@ -38,6 +38,7 @@ await p.evaluate(async () => {
     R('o1', '15', 'DR X', '2026-10-08T13:00:00.000Z', '2026-10'), R('o2', '15', 'DR X', '2026-10-09T13:00:00.000Z', '2026-10'), R('o3', '15', 'DR X', '2026-10-13T13:00:00.000Z', '2026-10', '2026-10-13T14:00:00.000Z')]) await t.dbGravar(r);
   const nc = (competencia, natureza, responsavel) => ({ competencia, categoria: 'convenio', natureza, responsavel, unidade: 'X', paciente: 'P ' + Math.random(), data: '2026-10-01', valor: 50 });
   t.registrarNCs(S.nc, [nc('2026-11', 'nao-lancado', 'FAT A'), nc('2026-11', 'nao-lancado', 'FAT A'), nc('2026-11', 'duplicidade', 'FAT B'), nc('2026-10', 'nao-lancado', 'FAT A')], 'T');
+  for (const n of S.nc.itens) if (n.situacao === 'ressalva') t.mudarSituacaoNC(n, 'aberta', 'T');   // duplicidade confirmada como NC
   S.rodadas = await t.dbRodadasJanela('2026-11');
 });
 const ret = await p.evaluate(() => { const r = window.__RM.t.retrospectivaDe('2026-11'); return { prest: r.prestadores.map(x => ({ cod: x.cod, et: x.etapas, ate: x.rodadasAteAceite })), rod: r.rodadas, ter: r.terceiros, nc: r.nc, ant: r.antecedencia, resumo: r.resumo }; });

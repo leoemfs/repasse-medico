@@ -29,6 +29,8 @@ const REGRA_VALOR_F43 = 'f43';
 function classeDaLinha(tipo, estado, decisao) {
   if (TIPOS_NUNCA_REPASSE.has(tipo)) return 'excluido';
   if (decisao === 'nc') return 'nc';
+  // 09/12/2026: duplicidade «Em ressalva» ainda não é NC: espera a revisão, fora do pagamento.
+  if (decisao === 'ressalva') return 'pend';
   // V3: convênio que não compõe o repasse (CURSO CETRUS) — excluir do MV, sem decisão.
   if (estado === 'convenio-excluir') return 'excluido';
   if (tipo === 'hm') {
@@ -112,7 +114,7 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
   // Só as NCs deste relatório (prestador × unidade da rodada em que nasceram); sem rodada, só se a linha está aqui.
   const desteRelatorio = nc => { const r = rodadas.find(y => y.id === nc.origem?.rodadaId); return r ? String(r.prestadorCod) === String(ctx.relatorio.cab.prestadorCod) && String(r.unidadeCod) === String(ctx.unidadeCod) : null; };
   for (const nc of ncs || []) {
-    if (nc.situacao === 'nao-procede') continue;
+    if (nc.situacao === 'nao-procede' || nc.situacao === 'ressalva') continue;
     const a = avaliar(nc.origem?.chavesLinha, hashDaRodada(nc.origem?.rodadaId), nc.origem?.tipoCandidato === 'duplicidade'); if (!a) continue;
     const deste = desteRelatorio(nc);
     if (deste === true || (deste === null && a.linha)) out.ncs.push({ nc, ...a });

@@ -11,7 +11,7 @@
 // exame, laudo refeito, exame sem cobrança). Não entra no repasse e deixa de contar como pendência; justificativa obrigatória.
 // SOL-F43: «Considerado no repasse» passa a se chamar «Aceito para pagamento» (mesma decisão, mesmos dados).
 // «Resolvido no MV»: a linha foi corrigida no MV; fica pendente até a reconferência confirmar ou o aceite manual.
-const TIPOS_DECISAO = { nc: 'Tratado: NC', considerar: 'Aceito para pagamento', dispensado: 'Laudo dispensado', resolvido: 'Resolvido no MV (aguarda reconferência)', ncreg: 'NC regularizada: prestador corrigido no MV' };
+const TIPOS_DECISAO = { nc: 'Tratado: NC', considerar: 'Aceito para pagamento', dispensado: 'Laudo dispensado', resolvido: 'Resolvido no MV (aguarda reconferência)', ncreg: 'NC regularizada: prestador corrigido no MV', ressalva: 'Duplicidade em ressalva' };
 /* Pedido de 09/12/2026 — NC «Prestador incorreto» x correção de prestador. Ao transferir a linha para o médico certo no MV,
  * conta + atendimento + código + data continuam iguais: a chave da NC passava junto e a linha, já no relatório do prestador
  * correto, ficava fora do fechamento. Agora, se a conferência valida a linha («Conferido»: o laudo é do próprio prestador do
@@ -44,7 +44,7 @@ function indiceDecisoes(ncs, considerar) {
   for (const nc of ncs || []) {
     if (nc.situacao === 'nao-procede') continue;
     const ch = nc.origem?.chavesLinha || [];
-    for (const k of ch) m.set(k, { tipo: 'nc', ncId: nc.id, natureza: nc.natureza, situacao: nc.situacao, por: nc.criadaPor, em: nc.criadaEm, kls: laudos(ch), dup: nc.origem?.tipoCandidato === 'duplicidade' });
+    for (const k of ch) m.set(k, { tipo: nc.situacao === 'ressalva' ? 'ressalva' : 'nc', ncId: nc.id, natureza: nc.natureza, situacao: nc.situacao, por: nc.criadaPor, em: nc.criadaEm, kls: laudos(ch), dup: nc.origem?.tipoCandidato === 'duplicidade' });
   }
   return m;
 }
@@ -62,7 +62,7 @@ function decisaoPorChaveMV(idx, kd, kl) {
 }
 const decisaoDaLinha = (idx, r, l) => r ? decisaoPorChaveMV(idx, chaveMVDecisao(r), chaveLaudoDecisao(l)) : (l && idx.get(chaveLaudoDecisao(l))) || null;
 function aplicarDecisoes(res, idx) {
-  const n = { nc: 0, considerar: 0, dispensado: 0, resolvido: 0, ncreg: 0 };
+  const n = { nc: 0, considerar: 0, dispensado: 0, resolvido: 0, ncreg: 0, ressalva: 0 };
   for (const x of res.linhas) { x.decisao = decisaoEfetiva(decisaoDaLinha(idx, x.r, x.l), x.status); if (x.decisao) n[x.decisao.tipo]++; }
   res.porDecisao = n;
   return res;

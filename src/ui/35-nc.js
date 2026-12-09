@@ -3,7 +3,7 @@
  * importação da planilha manual e exportação para o Qualiex
  * ============================================================ */
 const NCV = { chave: null, aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
-const CLS_SIT = { aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
+const CLS_SIT = { ressalva: 's-res', aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
 const chipSit = k => `<span class="nc-sit ${CLS_SIT[k]}">${esc(SITUACAO_NC[k])}</span>`;
 const ROTULO_ORIGEM = { conferencia: 'conferência', correcao: 'correção', manual: 'manual', importada: 'importada' };
 const MODALIDADES_NC = [['', '—'], ['US', 'US'], ['CT', 'CT'], ['MR', 'MR'], ['CR', 'CR'], ['DX', 'DX'], ['MG', 'MG'], ['OT', 'OT']];
@@ -15,6 +15,8 @@ function carregarNC() {
   const n = aplicarRetencaoNC(S.nc, retencaoNC());
   S.nc.candidatos = S.nc.candidatos || []; S.ncCand = S.nc.candidatos;
   S.ncDispensados = new Set((S.nc.dispensados || []).map(d => d.chave));
+  const nr = migrarDuplicidadesParaRessalva(S.nc, S.operador || '');
+  if (nr) { salvarNC(); setTimeout(() => avisar(`${nr} NC(s) de duplicidade passaram para «Em ressalva»: confirme ou marque «Não procede».`, 'info'), 600); }
   if (n) { salvarNC(); setTimeout(() => avisar(`${n} não conformidade(s) passaram de ${retencaoNC()} dias: nome e ID do paciente foram apagados (retenção).`, 'info'), 400); }
   // SOL-F41: observações das linhas seguem a mesma retenção (texto livre pode ter dado de paciente).
   if (S.compReg && aplicarRetencaoObservacoes(S.compReg, retencaoNC())) salvarCompReg();
@@ -118,7 +120,7 @@ function desenharNC() {
     <div class="card"><div class="nc-abas" role="tablist">${[['todas', 'Todas', ind.total], ...Object.entries(CATEGORIA_NC).map(([k, n]) => [k, n, ind.porCategoria[k]])].map(([k, n, q]) => `<button role="tab" class="${NCV.aba === k ? 'on' : ''}" aria-selected="${NCV.aba === k}" data-aba="${k}">${esc(n)}<em>${q}</em></button>`).join('')}</div>
       <div class="nc-filtros" id="ncFiltros"></div><div id="ncTab"></div>
       <div class="acoes nc-lote"><span class="small muted" id="ncSelInfo"></span><button class="sec mini" data-lote="tudo">Selecionar as filtradas</button><button class="sec mini" data-lote="limpar">Limpar seleção</button>
-        ${fechada ? '' : '<button class="mini" data-lote="enviada">Marcar como enviadas ao Qualiex</button><button class="mini" data-lote="responsavel">Definir responsável</button><button class="mini" data-lote="situacao">Mudar situação</button>'}<button class="mini" data-lote="seguinte">Levar para a competência seguinte</button>${fechada ? '' : '<button class="perigo mini" data-lote="excluir">Excluir</button>'}</div></div>
+        ${fechada || NCV.f.situacao !== 'ressalva' ? '' : '<button class="mini" data-lote="confirmar">Confirmar como NC</button>'}${fechada ? '' : '<button class="mini" data-lote="enviada">Marcar como enviadas ao Qualiex</button><button class="mini" data-lote="responsavel">Definir responsável</button><button class="mini" data-lote="situacao">Mudar situação</button>'}<button class="mini" data-lote="seguinte">Levar para a competência seguinte</button>${fechada ? '' : '<button class="perigo mini" data-lote="excluir">Excluir</button>'}</div></div>
     <details class="nc-dobra barras"><summary>Indicadores da competência</summary><div class="nc-ind"><div><h3>Por natureza (padronizada)</h3>${barras(nat, maxBar)}</div><div><h3>Por responsável pelo fechamento da conta</h3>${barras(resp, maxBar)}</div></div></details>
     <details class="nc-dobra legenda"><summary>Como funciona</summary><ul>
       <li><b>Três categorias</b>, iguais às abas da planilha manual. A exportação sai nas mesmas abas e colunas, com situação, observações e uma aba de indicadores; ela pode ser importada de volta.</li>
@@ -325,7 +327,8 @@ async function acaoLoteNC(acao) {
   if (acao === 'seguinte' ? !exigirAberta(competenciaVizinha(NCV.chave, 1), 'receber NCs') : !exigirAberta(NCV.chave, 'alterar NCs')) return;
   const op = await exigirOperador(); if (!op) return;
   let msg = '';
-  if (acao === 'enviada') { const n = sel.filter(x => mudarSituacaoNC(x, 'enviada', op)).length; msg = `${n} NC(s) marcadas como enviadas ao Qualiex.`; }
+  if (acao === 'confirmar') { const n = sel.filter(x => x.situacao === 'ressalva' && mudarSituacaoNC(x, 'aberta', op)).length; msg = `${n} duplicidade(s) confirmada(s) como NC (Aberta).`; }
+  else if (acao === 'enviada') { const n = sel.filter(x => x.situacao !== 'ressalva' && mudarSituacaoNC(x, 'enviada', op)).length; msg = `${n} NC(s) marcadas como enviadas ao Qualiex.`; }
   else if (acao === 'responsavel') {
     const r = await dialogo(`Responsável de ${sel.length} NC(s)`, `${campoBusca({ nome: 'resp', rotulo: 'Responsável pelo fechamento da conta', fonte: 'faturista' })}`, [['', 'Cancelar', 'sec'], ['ok', 'Aplicar']]);
     if (r.botao !== 'ok') return;
@@ -369,7 +372,9 @@ async function importarPlanilhaNC(f) {
   salvarNC(`${novas.length} NC(s) importada(s) em ${rotuloCompetencia(comp)}${repetidas.length ? ` · ${repetidas.length} já existiam` : ''}.`);
   if (comp !== S.comp) mudarCompetencia(comp); else RENDER.nc();
 }
-async function exportarNC(itens, pr) {
+async function exportarNC(todas, pr) {
+  // Duplicidade «Em ressalva» ainda não é NC: não vai para o Qualiex.
+  const itens = todas.filter(x => x.situacao !== 'ressalva');
   if (!itens.length) return avisar('Nenhuma NC nesta competência para exportar.', 'warn');
   const prazos = Object.fromEntries(Object.entries(pr.grupos).map(([k, g]) => [k, g.data]));
   await entregarArquivo(xlsxNC(itens, NCV.chave, { operador: S.operador, prazos }), `NAO_CONFORMIDADES_${NCV.chave.slice(5)}-${NCV.chave.slice(0, 4)}_${carimbo()}.xlsx`, 'nc', NCV.chave);
