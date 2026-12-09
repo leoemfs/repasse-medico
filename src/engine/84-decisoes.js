@@ -11,7 +11,13 @@
 // exame, laudo refeito, exame sem cobrança). Não entra no repasse e deixa de contar como pendência; justificativa obrigatória.
 // SOL-F43: «Considerado no repasse» passa a se chamar «Aceito para pagamento» (mesma decisão, mesmos dados).
 // «Resolvido no MV»: a linha foi corrigida no MV; fica pendente até a reconferência confirmar ou o aceite manual.
-const TIPOS_DECISAO = { nc: 'Tratado: NC', considerar: 'Aceito para pagamento', dispensado: 'Laudo dispensado', resolvido: 'Resolvido no MV (aguarda reconferência)' };
+const TIPOS_DECISAO = { nc: 'Tratado: NC', considerar: 'Aceito para pagamento', dispensado: 'Laudo dispensado', resolvido: 'Resolvido no MV (aguarda reconferência)', ncreg: 'NC regularizada: prestador corrigido no MV' };
+/* Pedido de 09/12/2026 — NC «Prestador incorreto» x correção de prestador. Ao transferir a linha para o médico certo no MV,
+ * conta + atendimento + código + data continuam iguais: a chave da NC passava junto e a linha, já no relatório do prestador
+ * correto, ficava fora do fechamento. Agora, se a conferência valida a linha («Conferido»: o laudo é do próprio prestador do
+ * relatório — laudo de outro médico nunca é conferido), a NC vale só como anotação («ncreg») e a linha segue a própria
+ * classe (Devido). A NC continua registrada e é marcada «Regularizada» (regularizarNCsPrestadorCorrigido, em 87-nc.js). */
+const decisaoEfetiva = (d, estado) => d && d.tipo === 'nc' && d.natureza === 'prestador-incorreto' && estado === 'conferido' ? { ...d, tipo: 'ncreg' } : d;
 /* v3.0.0-alpha.9 (P0 da auditoria de 16/11/2026):
  * 1. Linhas do MV que dividem conta + atendimento + código + data (cobrança repetida, mesmo código no mesmo dia) ganham a
  *    ordem na chave («…|2»). Antes, «Esta é a repetida → NC» levava as duas linhas para NC. Linhas únicas mantêm a chave
@@ -56,8 +62,8 @@ function decisaoPorChaveMV(idx, kd, kl) {
 }
 const decisaoDaLinha = (idx, r, l) => r ? decisaoPorChaveMV(idx, chaveMVDecisao(r), chaveLaudoDecisao(l)) : (l && idx.get(chaveLaudoDecisao(l))) || null;
 function aplicarDecisoes(res, idx) {
-  const n = { nc: 0, considerar: 0, dispensado: 0, resolvido: 0 };
-  for (const x of res.linhas) { x.decisao = decisaoDaLinha(idx, x.r, x.l); if (x.decisao) n[x.decisao.tipo]++; }
+  const n = { nc: 0, considerar: 0, dispensado: 0, resolvido: 0, ncreg: 0 };
+  for (const x of res.linhas) { x.decisao = decisaoEfetiva(decisaoDaLinha(idx, x.r, x.l), x.status); if (x.decisao) n[x.decisao.tipo]++; }
   res.porDecisao = n;
   return res;
 }

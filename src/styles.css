@@ -182,9 +182,9 @@ button.mini{padding:4px 10px;font-size:12px}
 @media (max-width:760px){.topo-dir{width:100%}.comp-global{flex:1 1 100%;justify-content:space-between}.comp-rot{min-width:0}.comp-rot small{white-space:normal}}
 .comp-global[hidden]{display:none}
 .conflitos li{margin:4px 0}.opcao-conf{display:block;margin:6px 0;font-size:13px}
-.st.dec-nc,.marc.dec-nc{background:var(--okbg);color:var(--ok)}.st.dec-considerar,.marc.dec-considerar{background:#efe7fa;color:#6b3fa0}
+.st.dec-nc,.marc.dec-nc,.st.dec-ncreg,.marc.dec-ncreg{background:var(--okbg);color:var(--ok)}.st.dec-considerar,.marc.dec-considerar{background:#efe7fa;color:#6b3fa0}
 .st.dec-dispensado,.marc.dec-dispensado{background:var(--line);color:var(--muted)}
-td .st.dec-nc,td .st.dec-considerar,td .st.dec-dispensado{margin-left:4px}
+td .st.dec-nc,td .st.dec-ncreg,td .st.dec-considerar,td .st.dec-dispensado{margin-left:4px}
 .card[hidden]{display:none}
 /* ---------- Fechamento ---------- */
 .fs{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
