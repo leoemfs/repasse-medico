@@ -41,7 +41,7 @@ const LARG_HM_EXCLUIR = [12, 11, 10, 32, 11, 14, 44, 30, 24, 12, 12, 70];
 /* Excel da conferência cruzada (SOL-F23). Aba principal com o MV lado a lado com o Apolo e a
  * decisão da competência; o técnico (faixa, equivalência, chaves, candidatos) fica em abas à parte.
  * As decisões (NC, aceitar para pagamento) são tomadas na ferramenta; aqui só aparecem. */
-const COR_DECISAO = { nc: 'C6EFCE', considerar: 'E4DFEC', dispensado: 'EDEDED' };
+const COR_DECISAO = { nc: 'C6EFCE', considerar: 'E4DFEC', dispensado: 'EDEDED', ncreg: 'C6EFCE' };
 function xlsxConferencia(res, ctx) {
   const st = s => ({ fill: STATUS_CONF[s].cor });
   const SIT = { ...CAB, fill: '404040' }, AP = { ...CAB, fill: '2E7D32' }, OBS = { ...CAB, fill: '7F7F7F' };
@@ -51,7 +51,7 @@ function xlsxConferencia(res, ctx) {
   // tem exatamente as colunas e a ordem de antes; os outros só escolhem e ordenam colunas do catálogo.
   const cols = colunasDoModelo(ctx.colunasExportacao), GRUPO = { sit: SIT, ap: AP, obs: OBS };
   const cabPrincipal = cols.map(c => ({ v: c.rotulo, st: GRUPO[c.grupo] || CAB }));
-  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${d.tipo === 'nc' && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
+  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${(d.tipo === 'nc' || d.tipo === 'ncreg') && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
   const linhaPrincipal = (x, n) => {
     const dec = x.decisao, i = res.linhas[n] === x ? n : res.linhas.indexOf(x);
     const aux = { f: st(x.status), dec, textoDecisao, falta: dec || x.status === 'conferido' || x.status === 'nao-procedimental' ? '' : (CZ.porLinha.get(i) || x.motivos[0] || '') };
@@ -133,7 +133,7 @@ function xlsxConferencia(res, ctx) {
  * Mesmas regras da conferência de cada prestador: nada é recalculado aqui além da soma por classe (Devido + Aceito). */
 function xlsxConferenciaUnidade(itens, controle, meta) {
   const SIT = { ...CAB, fill: '404040' }, AP = { ...CAB, fill: '2E7D32' }, OBS = { ...CAB, fill: '7F7F7F' }, PR = { ...CAB, fill: '1F4E78' };
-  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${d.tipo === 'nc' && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
+  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${(d.tipo === 'nc' || d.tipo === 'ncreg') && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
   const cols = colunasDoModelo(meta.colunasExportacao), GRUPO = { sit: SIT, ap: AP, obs: OBS };
   const rotGrupo = { usg: 'USG', img: 'IMG', curitiba: 'Curitiba (V3)' }[meta.grupo] || String(meta.grupo || '').toUpperCase();
   const comConf = itens.filter(x => x.res).sort((a, b) => String(a.ctx.relatorio.cab.prestadorNome).localeCompare(String(b.ctx.relatorio.cab.prestadorNome)) || String(a.ctx.relatorio.cab.prestadorCod).localeCompare(String(b.ctx.relatorio.cab.prestadorCod)));

@@ -4,7 +4,8 @@
  *   Devido      → «Conferido» (par único, nome seguro, mesma data, equivalência validada / regra composta / exame).
  *                 HM só na V3 (HM de USG/Doppler Unimed → conferido). Fora da V3 nenhum HM é pago (SOL-F48).
  *   Aceito      → decisão «Aceito para pagamento» (antes «Considerado no repasse»), com justificativa, quem e quando.
- *   NC          → NC registrada (menos «não procede»). Fora do fechamento.
+ *   NC          → NC registrada (menos «não procede»). Fora do fechamento. Exceção (09/12/2026): NC «Prestador incorreto»
+ *                 em linha «Conferido» (prestador já corrigido no MV) é só anotação; a linha segue a própria classe.
  *   Excluído    → taxa, material e medicamento (nunca compõem repasse), HM sem regra do prestador (excluir do MV) e,
  *                 na V3, o exame base Bradesco a 100% substituído pelo pacote de ressonância/mamografia.
  *   Pendente    → todo o resto: ressalva sem aceite, ambíguo, só no faturamento, equivalência não validada,
@@ -46,7 +47,7 @@ function classeDaLinha(tipo, estado, decisao) {
 const classeDaLinhaConf = x => x.r ? classeDaLinha(x.tipo, x.status, x.decisao?.tipo || '') : null;
 // Linha guardada numa rodada, com as decisões atuais da competência.
 // Linhas da rodada são todas do MV: a decisão vem da chave do MV (a do laudo só desempata a linha repetida). v3.0.0-alpha.9.
-const decisaoDaLinhaRodada = (idx, l) => decisaoPorChaveMV(idx, l.kd, l.kl || '');
+const decisaoDaLinhaRodada = (idx, l) => decisaoEfetiva(decisaoPorChaveMV(idx, l.kd, l.kl || ''), l.estado);
 const classeDaLinhaRodada = (l, idx) => classeDaLinha(l.tipoItem || 'procedimento', l.estado, idx ? (decisaoDaLinhaRodada(idx, l)?.tipo || '') : (l.decisao || ''));
 
 function totaisPorClasse(linhas, classeDe, campo = 'vlRepasse') {

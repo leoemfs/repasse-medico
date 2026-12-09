@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.67</title>
+<title>Repasse Médico v3.0.0-alpha.68</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -190,9 +190,9 @@ button.mini{padding:4px 10px;font-size:12px}
 @media (max-width:760px){.topo-dir{width:100%}.comp-global{flex:1 1 100%;justify-content:space-between}.comp-rot{min-width:0}.comp-rot small{white-space:normal}}
 .comp-global[hidden]{display:none}
 .conflitos li{margin:4px 0}.opcao-conf{display:block;margin:6px 0;font-size:13px}
-.st.dec-nc,.marc.dec-nc{background:var(--okbg);color:var(--ok)}.st.dec-considerar,.marc.dec-considerar{background:#efe7fa;color:#6b3fa0}
+.st.dec-nc,.marc.dec-nc,.st.dec-ncreg,.marc.dec-ncreg{background:var(--okbg);color:var(--ok)}.st.dec-considerar,.marc.dec-considerar{background:#efe7fa;color:#6b3fa0}
 .st.dec-dispensado,.marc.dec-dispensado{background:var(--line);color:var(--muted)}
-td .st.dec-nc,td .st.dec-considerar,td .st.dec-dispensado{margin-left:4px}
+td .st.dec-nc,td .st.dec-ncreg,td .st.dec-considerar,td .st.dec-dispensado{margin-left:4px}
 .card[hidden]{display:none}
 /* ---------- Fechamento ---------- */
 .fs{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
@@ -654,7 +654,7 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.67 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.68 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -699,7 +699,7 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.67';
+const MOTOR_VERSAO = '3.0.0-alpha.68';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -3914,7 +3914,8 @@ function causasDaConferencia(res, compostas = []) {
  *   Devido      → «Conferido» (par único, nome seguro, mesma data, equivalência validada / regra composta / exame).
  *                 HM só na V3 (HM de USG/Doppler Unimed → conferido). Fora da V3 nenhum HM é pago (SOL-F48).
  *   Aceito      → decisão «Aceito para pagamento» (antes «Considerado no repasse»), com justificativa, quem e quando.
- *   NC          → NC registrada (menos «não procede»). Fora do fechamento.
+ *   NC          → NC registrada (menos «não procede»). Fora do fechamento. Exceção (09/12/2026): NC «Prestador incorreto»
+ *                 em linha «Conferido» (prestador já corrigido no MV) é só anotação; a linha segue a própria classe.
  *   Excluído    → taxa, material e medicamento (nunca compõem repasse), HM sem regra do prestador (excluir do MV) e,
  *                 na V3, o exame base Bradesco a 100% substituído pelo pacote de ressonância/mamografia.
  *   Pendente    → todo o resto: ressalva sem aceite, ambíguo, só no faturamento, equivalência não validada,
@@ -3956,7 +3957,7 @@ function classeDaLinha(tipo, estado, decisao) {
 const classeDaLinhaConf = x => x.r ? classeDaLinha(x.tipo, x.status, x.decisao?.tipo || '') : null;
 // Linha guardada numa rodada, com as decisões atuais da competência.
 // Linhas da rodada são todas do MV: a decisão vem da chave do MV (a do laudo só desempata a linha repetida). v3.0.0-alpha.9.
-const decisaoDaLinhaRodada = (idx, l) => decisaoPorChaveMV(idx, l.kd, l.kl || '');
+const decisaoDaLinhaRodada = (idx, l) => decisaoEfetiva(decisaoPorChaveMV(idx, l.kd, l.kl || ''), l.estado);
 const classeDaLinhaRodada = (l, idx) => classeDaLinha(l.tipoItem || 'procedimento', l.estado, idx ? (decisaoDaLinhaRodada(idx, l)?.tipo || '') : (l.decisao || ''));
 
 function totaisPorClasse(linhas, classeDe, campo = 'vlRepasse') {
@@ -4438,7 +4439,13 @@ const competenciaDaRodada = r => r.chaveCompetencia || (r.em ? r.em.slice(0, 7) 
 // exame, laudo refeito, exame sem cobrança). Não entra no repasse e deixa de contar como pendência; justificativa obrigatória.
 // SOL-F43: «Considerado no repasse» passa a se chamar «Aceito para pagamento» (mesma decisão, mesmos dados).
 // «Resolvido no MV»: a linha foi corrigida no MV; fica pendente até a reconferência confirmar ou o aceite manual.
-const TIPOS_DECISAO = { nc: 'Tratado: NC', considerar: 'Aceito para pagamento', dispensado: 'Laudo dispensado', resolvido: 'Resolvido no MV (aguarda reconferência)' };
+const TIPOS_DECISAO = { nc: 'Tratado: NC', considerar: 'Aceito para pagamento', dispensado: 'Laudo dispensado', resolvido: 'Resolvido no MV (aguarda reconferência)', ncreg: 'NC regularizada: prestador corrigido no MV' };
+/* Pedido de 09/12/2026 — NC «Prestador incorreto» x correção de prestador. Ao transferir a linha para o médico certo no MV,
+ * conta + atendimento + código + data continuam iguais: a chave da NC passava junto e a linha, já no relatório do prestador
+ * correto, ficava fora do fechamento. Agora, se a conferência valida a linha («Conferido»: o laudo é do próprio prestador do
+ * relatório — laudo de outro médico nunca é conferido), a NC vale só como anotação («ncreg») e a linha segue a própria
+ * classe (Devido). A NC continua registrada e é marcada «Regularizada» (regularizarNCsPrestadorCorrigido, em 87-nc.js). */
+const decisaoEfetiva = (d, estado) => d && d.tipo === 'nc' && d.natureza === 'prestador-incorreto' && estado === 'conferido' ? { ...d, tipo: 'ncreg' } : d;
 /* v3.0.0-alpha.9 (P0 da auditoria de 16/11/2026):
  * 1. Linhas do MV que dividem conta + atendimento + código + data (cobrança repetida, mesmo código no mesmo dia) ganham a
  *    ordem na chave («…|2»). Antes, «Esta é a repetida → NC» levava as duas linhas para NC. Linhas únicas mantêm a chave
@@ -4483,8 +4490,8 @@ function decisaoPorChaveMV(idx, kd, kl) {
 }
 const decisaoDaLinha = (idx, r, l) => r ? decisaoPorChaveMV(idx, chaveMVDecisao(r), chaveLaudoDecisao(l)) : (l && idx.get(chaveLaudoDecisao(l))) || null;
 function aplicarDecisoes(res, idx) {
-  const n = { nc: 0, considerar: 0, dispensado: 0, resolvido: 0 };
-  for (const x of res.linhas) { x.decisao = decisaoDaLinha(idx, x.r, x.l); if (x.decisao) n[x.decisao.tipo]++; }
+  const n = { nc: 0, considerar: 0, dispensado: 0, resolvido: 0, ncreg: 0 };
+  for (const x of res.linhas) { x.decisao = decisaoEfetiva(decisaoDaLinha(idx, x.r, x.l), x.status); if (x.decisao) n[x.decisao.tipo]++; }
   res.porDecisao = n;
   return res;
 }
@@ -5210,6 +5217,22 @@ function mudarSituacaoNC(nc, nova, operador = '', data = '') {
   nc.regularizadaEm = nova === 'regularizada' ? hoje : '';
   nc.situacao = nova;
   return true;
+}
+/* Pedido de 09/12/2026: NC «Prestador incorreto» corrigida no MV e validada pela conferência passa a «Regularizada» e fica
+ * como histórico. Validada = a linha da NC está «Conferido» no relatório conferido agora (decisão «ncreg»), ou o laudo da NC
+ * «Só no laudo» agora tem par conferido aqui ou foi lançado em outro prestador (situacaoCorrecoesMV). Devolve as NCs mudadas. */
+function regularizarNCsPrestadorCorrigido(res, corr, ncs, operador = '') {
+  const alvo = new Map(), porId = new Map((ncs || []).map(n => [n.id, n]));
+  for (const x of res?.linhas || []) if (x.decisao?.tipo === 'ncreg' && porId.has(x.decisao.ncId)) alvo.set(x.decisao.ncId, porId.get(x.decisao.ncId));
+  for (const c of corr?.ncs || []) if (c.nc?.natureza === 'prestador-incorreto' && (c.situacao === 'lancada-outro' || (c.situacao === 'lancada' && c.linha?.status === 'conferido'))) alvo.set(c.nc.id, c.nc);
+  const feitas = [];
+  for (const nc of alvo.values()) {
+    if (['regularizada', 'nao-procede'].includes(nc.situacao)) continue;
+    mudarSituacaoNC(nc, 'regularizada', operador);
+    nc.historico.push({ em: agoraISO(), por: operador, acao: 'regularizada pela conferência: prestador corrigido no MV' });
+    nc.atualizadaEm = agoraISO(); feitas.push(nc);
+  }
+  return feitas;
 }
 // Pendência não resolvida segue para a competência seguinte como cópia ligada à original.
 function levarParaSeguinte(base, nc, operador = '') {
@@ -6269,7 +6292,7 @@ const LARG_HM_EXCLUIR = [12, 11, 10, 32, 11, 14, 44, 30, 24, 12, 12, 70];
 /* Excel da conferência cruzada (SOL-F23). Aba principal com o MV lado a lado com o Apolo e a
  * decisão da competência; o técnico (faixa, equivalência, chaves, candidatos) fica em abas à parte.
  * As decisões (NC, aceitar para pagamento) são tomadas na ferramenta; aqui só aparecem. */
-const COR_DECISAO = { nc: 'C6EFCE', considerar: 'E4DFEC', dispensado: 'EDEDED' };
+const COR_DECISAO = { nc: 'C6EFCE', considerar: 'E4DFEC', dispensado: 'EDEDED', ncreg: 'C6EFCE' };
 function xlsxConferencia(res, ctx) {
   const st = s => ({ fill: STATUS_CONF[s].cor });
   const SIT = { ...CAB, fill: '404040' }, AP = { ...CAB, fill: '2E7D32' }, OBS = { ...CAB, fill: '7F7F7F' };
@@ -6279,7 +6302,7 @@ function xlsxConferencia(res, ctx) {
   // tem exatamente as colunas e a ordem de antes; os outros só escolhem e ordenam colunas do catálogo.
   const cols = colunasDoModelo(ctx.colunasExportacao), GRUPO = { sit: SIT, ap: AP, obs: OBS };
   const cabPrincipal = cols.map(c => ({ v: c.rotulo, st: GRUPO[c.grupo] || CAB }));
-  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${d.tipo === 'nc' && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
+  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${(d.tipo === 'nc' || d.tipo === 'ncreg') && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
   const linhaPrincipal = (x, n) => {
     const dec = x.decisao, i = res.linhas[n] === x ? n : res.linhas.indexOf(x);
     const aux = { f: st(x.status), dec, textoDecisao, falta: dec || x.status === 'conferido' || x.status === 'nao-procedimental' ? '' : (CZ.porLinha.get(i) || x.motivos[0] || '') };
@@ -6361,7 +6384,7 @@ function xlsxConferencia(res, ctx) {
  * Mesmas regras da conferência de cada prestador: nada é recalculado aqui além da soma por classe (Devido + Aceito). */
 function xlsxConferenciaUnidade(itens, controle, meta) {
   const SIT = { ...CAB, fill: '404040' }, AP = { ...CAB, fill: '2E7D32' }, OBS = { ...CAB, fill: '7F7F7F' }, PR = { ...CAB, fill: '1F4E78' };
-  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${d.tipo === 'nc' && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
+  const textoDecisao = d => d ? `${TIPOS_DECISAO[d.tipo]}${d.justificativa ? ': ' + d.justificativa : ''}${(d.tipo === 'nc' || d.tipo === 'ncreg') && d.situacao ? ` (${SITUACAO_NC[d.situacao] || d.situacao})` : ''}` : '';
   const cols = colunasDoModelo(meta.colunasExportacao), GRUPO = { sit: SIT, ap: AP, obs: OBS };
   const rotGrupo = { usg: 'USG', img: 'IMG', curitiba: 'Curitiba (V3)' }[meta.grupo] || String(meta.grupo || '').toUpperCase();
   const comConf = itens.filter(x => x.res).sort((a, b) => String(a.ctx.relatorio.cab.prestadorNome).localeCompare(String(b.ctx.relatorio.cab.prestadorNome)) || String(a.ctx.relatorio.cab.prestadorCod).localeCompare(String(b.ctx.relatorio.cab.prestadorCod)));
@@ -7971,7 +7994,7 @@ function seletoresAnalise(prefixo, tolPadrao) {
 }
 // Decisões da competência do topo: NCs registradas (pelas chaves da linha) e linhas consideradas no repasse.
 const indiceDecisoesComp = (chave = S.comp) => indiceDecisoes(S.nc.itens.filter(x => x.competencia === chave), estadoCompetencia(S.compReg, chave).decisoes);
-const chipDecisao = d => d ? ` <span class="st dec-${d.tipo}" title="${esc(d.tipo === 'nc' ? `NC ${SITUACAO_NC[d.situacao] || ''}` : d.justificativa)}">${esc(TIPOS_DECISAO[d.tipo])}</span>` : '';
+const chipDecisao = d => d ? ` <span class="st dec-${d.tipo}" title="${esc(d.tipo === 'nc' || d.tipo === 'ncreg' ? `NC ${SITUACAO_NC[d.situacao] || ''}` : d.justificativa)}">${esc(TIPOS_DECISAO[d.tipo])}</span>` : '';
 function relSelecionado(prefixo) { return S.relatorios.find(r => r.id === $(prefixo + 'Rel').value); }
 
 /* ---------- Competência: produção dos arquivos e resultado de outra competência ---------- */
@@ -8083,6 +8106,10 @@ async function rodarConferencia(x, un, tol, medSel) {
   // P1: com todos os médicos no escopo, os candidatos «Só no laudo» ficam só os do prestador (quando há cadastro dele na unidade).
   let fora = 0;
   if (!medicos) { const ligados = medicosDoPrestador(S.cfg, x.rel.cab.prestadorCod); if (ligados.length && laudosDaUnidade(S.apolo, S.cfg, un).some(l => ligados.includes(l.mn))) { const e = escopoCandidatosNC(cands, ligados); cands = e.dentro; fora = e.fora.length; } }
+  // Pedido de 09/12/2026: NC «Prestador incorreto» corrigida no MV e validada aqui → «Regularizada» (fica como histórico).
+  const ncsComp = S.nc.itens.filter(n => n.competencia === S.comp);
+  const regs = regularizarNCsPrestadorCorrigido(res, situacaoCorrecoesMV(res, ctx, ncsComp, estadoCompetencia(S.compReg, S.comp).decisoes, S.rodadas), ncsComp, S.operador || '');
+  if (regs.length) { salvarNC(`${regs.length} NC(s) «Prestador incorreto» regularizada(s): prestador corrigido no MV.`); aplicarDecisoes(res, indiceDecisoesComp()); }
   guardarCandidatosNC(ctx.fonteNC, `Conferência ${x.rel.cab.prestadorCod} - ${x.rel.cab.prestadorNome} · ${unidade}`, `Conf. ${x.rel.cab.prestadorCod} · un. ${un}`, cands, fora);
   return { res, ctx, rodada };
 }
@@ -8544,6 +8571,7 @@ function resumoComparacao({ ant, grupos }) {
 function botoesDecisao(x, i) {
   const k = classeDaLinhaConf(x);
   if (x.decisao?.tipo === 'nc') return `<span class="small">NC registrada (${esc(SITUACAO_NC[x.decisao.situacao] || '')}) — fora do fechamento. <a href="#nc">Ver na aba Não conformidades</a>; «Não procede» devolve a linha ao cálculo.</span>`;
+  if (x.decisao?.tipo === 'ncreg') return `<span class="small">NC «Prestador incorreto» (${esc(SITUACAO_NC[x.decisao.situacao] || '')}): o prestador foi corrigido no MV e a conferência validou a linha — entra no fechamento; a NC fica como histórico. <a href="#nc">Ver na aba Não conformidades</a>.</span>`;
   if (x.decisao?.tipo === 'resolvido') return `<span class="small">Resolvido no MV por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}» — pendente até a reconferência confirmar.</span> <button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (x.decisao?.tipo === 'considerar' || x.decisao?.tipo === 'dispensado') return `<span class="small">${x.decisao.tipo === 'dispensado' ? 'Laudo dispensado' : 'Aceito para pagamento'} por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}»</span> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (k === 'excluido') return `<span class="small muted">${x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago).' : 'Não compõe repasse: nenhuma decisão necessária.'}</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
@@ -13931,7 +13959,7 @@ function iniciarVerificacaoAtualizacao() {
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
   window.__RM = { S, irPara, t: { confirmar, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
-    sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
+    sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, aplicarDecisoes, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 
 </script>

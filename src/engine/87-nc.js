@@ -144,6 +144,22 @@ function mudarSituacaoNC(nc, nova, operador = '', data = '') {
   nc.situacao = nova;
   return true;
 }
+/* Pedido de 09/12/2026: NC «Prestador incorreto» corrigida no MV e validada pela conferência passa a «Regularizada» e fica
+ * como histórico. Validada = a linha da NC está «Conferido» no relatório conferido agora (decisão «ncreg»), ou o laudo da NC
+ * «Só no laudo» agora tem par conferido aqui ou foi lançado em outro prestador (situacaoCorrecoesMV). Devolve as NCs mudadas. */
+function regularizarNCsPrestadorCorrigido(res, corr, ncs, operador = '') {
+  const alvo = new Map(), porId = new Map((ncs || []).map(n => [n.id, n]));
+  for (const x of res?.linhas || []) if (x.decisao?.tipo === 'ncreg' && porId.has(x.decisao.ncId)) alvo.set(x.decisao.ncId, porId.get(x.decisao.ncId));
+  for (const c of corr?.ncs || []) if (c.nc?.natureza === 'prestador-incorreto' && (c.situacao === 'lancada-outro' || (c.situacao === 'lancada' && c.linha?.status === 'conferido'))) alvo.set(c.nc.id, c.nc);
+  const feitas = [];
+  for (const nc of alvo.values()) {
+    if (['regularizada', 'nao-procede'].includes(nc.situacao)) continue;
+    mudarSituacaoNC(nc, 'regularizada', operador);
+    nc.historico.push({ em: agoraISO(), por: operador, acao: 'regularizada pela conferência: prestador corrigido no MV' });
+    nc.atualizadaEm = agoraISO(); feitas.push(nc);
+  }
+  return feitas;
+}
 // Pendência não resolvida segue para a competência seguinte como cópia ligada à original.
 function levarParaSeguinte(base, nc, operador = '') {
   if (nc.levadaPara || ['regularizada', 'nao-procede'].includes(nc.situacao)) return null;

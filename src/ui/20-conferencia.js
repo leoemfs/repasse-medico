@@ -54,7 +54,7 @@ function seletoresAnalise(prefixo, tolPadrao) {
 }
 // Decisões da competência do topo: NCs registradas (pelas chaves da linha) e linhas consideradas no repasse.
 const indiceDecisoesComp = (chave = S.comp) => indiceDecisoes(S.nc.itens.filter(x => x.competencia === chave), estadoCompetencia(S.compReg, chave).decisoes);
-const chipDecisao = d => d ? ` <span class="st dec-${d.tipo}" title="${esc(d.tipo === 'nc' ? `NC ${SITUACAO_NC[d.situacao] || ''}` : d.justificativa)}">${esc(TIPOS_DECISAO[d.tipo])}</span>` : '';
+const chipDecisao = d => d ? ` <span class="st dec-${d.tipo}" title="${esc(d.tipo === 'nc' || d.tipo === 'ncreg' ? `NC ${SITUACAO_NC[d.situacao] || ''}` : d.justificativa)}">${esc(TIPOS_DECISAO[d.tipo])}</span>` : '';
 function relSelecionado(prefixo) { return S.relatorios.find(r => r.id === $(prefixo + 'Rel').value); }
 
 /* ---------- Competência: produção dos arquivos e resultado de outra competência ---------- */
@@ -166,6 +166,10 @@ async function rodarConferencia(x, un, tol, medSel) {
   // P1: com todos os médicos no escopo, os candidatos «Só no laudo» ficam só os do prestador (quando há cadastro dele na unidade).
   let fora = 0;
   if (!medicos) { const ligados = medicosDoPrestador(S.cfg, x.rel.cab.prestadorCod); if (ligados.length && laudosDaUnidade(S.apolo, S.cfg, un).some(l => ligados.includes(l.mn))) { const e = escopoCandidatosNC(cands, ligados); cands = e.dentro; fora = e.fora.length; } }
+  // Pedido de 09/12/2026: NC «Prestador incorreto» corrigida no MV e validada aqui → «Regularizada» (fica como histórico).
+  const ncsComp = S.nc.itens.filter(n => n.competencia === S.comp);
+  const regs = regularizarNCsPrestadorCorrigido(res, situacaoCorrecoesMV(res, ctx, ncsComp, estadoCompetencia(S.compReg, S.comp).decisoes, S.rodadas), ncsComp, S.operador || '');
+  if (regs.length) { salvarNC(`${regs.length} NC(s) «Prestador incorreto» regularizada(s): prestador corrigido no MV.`); aplicarDecisoes(res, indiceDecisoesComp()); }
   guardarCandidatosNC(ctx.fonteNC, `Conferência ${x.rel.cab.prestadorCod} - ${x.rel.cab.prestadorNome} · ${unidade}`, `Conf. ${x.rel.cab.prestadorCod} · un. ${un}`, cands, fora);
   return { res, ctx, rodada };
 }
@@ -627,6 +631,7 @@ function resumoComparacao({ ant, grupos }) {
 function botoesDecisao(x, i) {
   const k = classeDaLinhaConf(x);
   if (x.decisao?.tipo === 'nc') return `<span class="small">NC registrada (${esc(SITUACAO_NC[x.decisao.situacao] || '')}) — fora do fechamento. <a href="#nc">Ver na aba Não conformidades</a>; «Não procede» devolve a linha ao cálculo.</span>`;
+  if (x.decisao?.tipo === 'ncreg') return `<span class="small">NC «Prestador incorreto» (${esc(SITUACAO_NC[x.decisao.situacao] || '')}): o prestador foi corrigido no MV e a conferência validou a linha — entra no fechamento; a NC fica como histórico. <a href="#nc">Ver na aba Não conformidades</a>.</span>`;
   if (x.decisao?.tipo === 'resolvido') return `<span class="small">Resolvido no MV por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}» — pendente até a reconferência confirmar.</span> <button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (x.decisao?.tipo === 'considerar' || x.decisao?.tipo === 'dispensado') return `<span class="small">${x.decisao.tipo === 'dispensado' ? 'Laudo dispensado' : 'Aceito para pagamento'} por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}»</span> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (k === 'excluido') return `<span class="small muted">${x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago).' : 'Não compõe repasse: nenhuma decisão necessária.'}</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
