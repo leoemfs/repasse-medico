@@ -75,6 +75,21 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
     const idx = new Map([[kd, { kls: (chaves || []).filter(k => String(k).startsWith('L|')), dup }]]);
     return doMV.find(x => decisaoPorChaveMV(idx, chaveMVDecisao(x.r), chaveLaudoDecisao(x.l))) || null;
   };
+  // Última conferência (com linhas) de cada outro relatório da mesma competência.
+  let ultOutros = null;
+  const lancadoEmOutro = kl => {
+    if (!ultOutros) {
+      const m = new Map(), esteRel = `${ctx.relatorio.cab.prestadorCod}|${ctx.unidadeCod}`;
+      for (const r of rodadas || []) {
+        if (r.tipo !== 'conferencia' || !r.linhas?.length || (ctx.chaveCompetencia && r.chaveCompetencia && r.chaveCompetencia !== ctx.chaveCompetencia)) continue;
+        const k = `${r.prestadorCod}|${r.unidadeCod}`; if (k === esteRel) continue;
+        if (!m.has(k) || String(m.get(k).em) < String(r.em)) m.set(k, r);
+      }
+      ultOutros = [...m.values()];
+    }
+    for (const r of ultOutros) if (r.linhas.some(l => l.kl === kl && l.kd)) return { prestadorCod: r.prestadorCod, prestadorNome: r.prestadorNome || '', unidadeCod: r.unidadeCod };
+    return null;
+  };
   const avaliar = (chaves, hashOrigem, dup = false) => {
     const kd = (chaves || []).find(doRelatorio);
     if (!kd) {
@@ -82,7 +97,11 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
       // a NC está corrigida e a linha segue a própria classe (a NC não passa para ela).
       const kl = (chaves || []).find(k => String(k).startsWith('L|')), x = kl && porLaudo.get(kl);
       if (!x) return null;
-      return x.r ? { situacao: 'lancada', linha: x } : { situacao: 'aguardando', linha: null };
+      if (x.r) return { situacao: 'lancada', linha: x };
+      // Pedido de 09/12/2026: «Prestador incorreto» corrigido no MV passando a linha para outro prestador. O laudo continua
+      // sem par aqui, mas tem par na conferência mais recente de outro relatório da competência: a NC está corrigida.
+      const outro = lancadoEmOutro(kl);
+      return outro ? { situacao: 'lancada-outro', linha: null, outro } : { situacao: 'aguardando', linha: null };
     }
     const x = linhaDaChave(kd, chaves, dup);
     if (!x) return { situacao: 'corrigida', linha: null };
