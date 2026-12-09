@@ -156,10 +156,9 @@ async function editarRegrasPrestador(p) {
     <label class="campo">Tipo<select name="tipo">${opcoes([['medico', 'Médico'], ['residente', 'Residente']], r.tipo)}</select></label>
     <label class="campo">Faixa de repasse de USG<select name="faixaUSG"><option value="">— não faz USG —</option>${opcoes(S.cfg.faixasUSG.map(f => [f.id, f.nome]), r.faixaUSG)}</select></label>
     <label class="campo">BOARD fixo mensal (R$)<input type="number" step="0.01" name="board" value="${r.board || ''}"></label>
-    <label class="campo">Classe do IMG<select name="classeFixa">${opcoes([['', 'Calculada pela produção de USG'], ['A', 'Fixa A'], ['B', 'Fixa B'], ['C', 'Fixa C'], ['D', 'Fixa D']], r.classeFixa)}</select></label>
+    <label class="campo">Repasse de IMG<select name="classeFixa">${opcoes([['nao', 'Não recebe repasse de IMG'], ['', 'Recebe · classe pela produção de USG'], ['A', 'Recebe · classe fixa A'], ['B', 'Recebe · classe fixa B'], ['C', 'Recebe · classe fixa C'], ['D', 'Recebe · classe fixa D']], r.participaIMG ? (r.classeFixa || '') : 'nao')}</select></label>
     <label class="campo">Tabela de valores do IMG<select name="tabelaIMG">${opcoes([['padrao', 'Padrão (pela classe)'], ['residente', 'Residente']], r.tabelaIMG)}</select></label>
     <div class="opcoes-check" role="group" aria-label="Repasses de que o prestador participa">
-      <label><input type="checkbox" name="participaIMG"${r.participaIMG ? ' checked' : ''}><span><b>Recebe repasse de IMG</b><small>Laudos de imagem pagos pela classe A/B/C/D, no último dia útil.</small></span></label>
       <label><input type="checkbox" name="v3"${r.v3 ? ' checked' : ''}><span><b>Médico V3 (Curitiba)</b><small>Entra no Repasse Curitiba, com a regra própria cadastrada em «Médicos V3».</small></span></label></div></div>
     <h4 style="margin:8px 0 4px">% de USG diferenciado por unidade <span class="muted small">(vazio = regra da faixa)</span></h4>
     <div class="grid4">${unUSG.map(u => `<label class="campo">${esc(u.cod)} - ${esc(u.nome)}<input type="number" step="0.01" name="pct_${esc(u.cod)}" value="${r.pctUSGUnidade?.[u.cod] !== undefined && r.pctUSGUnidade[u.cod] !== '' ? r2(r.pctUSGUnidade[u.cod] * 100) : ''}" placeholder="${(() => { const v = pctUSGEsperado(S.cfg, { regras: { ...r, pctUSGUnidade: {} } }, u.cod); return v === null ? '—' : r2(v * 100); })()}"></label>`).join('')}</div>
@@ -173,7 +172,7 @@ async function editarRegrasPrestador(p) {
   }
   if (erros.length) return avisar(`Exceção não entendida: ${erros.join('; ')}. Use EXAME=valor, ex.: MAMO=18.`, 'err');
   const pct = {}; for (const u of unUSG) { const v = c['pct_' + u.cod]; if (v !== '' && v !== undefined) pct[u.cod] = +v / 100; }
-  p.regras = { ...r, tipo: c.tipo, faixaUSG: c.faixaUSG, board: +c.board || 0, classeFixa: c.classeFixa, tabelaIMG: c.tabelaIMG, participaIMG: !!c.participaIMG, v3: !!c.v3, pctUSGUnidade: pct, excecoesIMG: exc, obs: c.obs.trim(), alteradoPor: op, alteradoEm: agoraISO() };
+  p.regras = { ...r, tipo: c.tipo, faixaUSG: c.faixaUSG, board: +c.board || 0, classeFixa: c.classeFixa === 'nao' ? '' : c.classeFixa, tabelaIMG: c.tabelaIMG, participaIMG: c.classeFixa !== 'nao', v3: !!c.v3, pctUSGUnidade: pct, excecoesIMG: exc, obs: c.obs.trim(), alteradoPor: op, alteradoEm: agoraISO() };
   salvarCfg(`Regras de repasse de ${p.cod} - ${p.nomeMV} atualizadas.`, 'prestadores'); RENDER.bases();
 }
 

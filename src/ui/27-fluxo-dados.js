@@ -41,7 +41,7 @@ function blocoClassificacao(comp, g) {
       <td>${esc(l.cod)} · ${esc(l.nome)}</td><td class="n">${l.fixa ? '<span class="small">classe fixa</span>' : fmtBR(l.producao)}</td><td><b>${esc(l.classeCalc)}</b>${l.fixa ? ' <span class="small muted">(fixa)</span>' : ''}</td>
       <td><select data-clman aria-label="Ajuste manual">${opcoes([['', '— usa a calculada —'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], l.manual)}</select>${l.manual && l.manual !== l.classeCalc ? `<small class="txt-warn" style="display:block">difere do calculado (${esc(l.classeCalc)}): ${esc(l.just || 'sem justificativa')}</small>` : ''}</td>
       <td>${l.conferido ? `${stTarefa('ok')} <small class="muted">${esc(l.e.conferidoPor || '')} · ${new Date(l.e.conferidoEm).toLocaleDateString('pt-BR')}</small> <button class="sec mini" data-cldes>desfazer</button>` : `${l.mudou ? '<small class="txt-warn">valor mudou depois da conferência</small> ' : ''}<button class="sec mini" data-clconf="${esc(l.cod)}">Conferir</button>`}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="muted">Nenhum prestador de IMG em Bases. Marque «Recebe repasse de IMG» nas regras do prestador.</td></tr>'}</tbody></table></div>`;
+      : '<tr><td colspan="5" class="muted">Nenhum prestador de IMG em Bases. Escolha «Recebe» no campo «Repasse de IMG» nas regras do prestador.</td></tr>'}</tbody></table></div>`;
 }
 function ligarClassificacao(comp, sec) {
   const eg = comp.grupos.classif; if (!eg) return;

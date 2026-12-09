@@ -65,9 +65,12 @@ await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await sub
 await sub('classes'); await p.screenshot({ path: out + 'regras_classes.png', fullPage: true });
 // 7) Atalho «+ Cadastrar» nos médicos do Apolo sem vínculo; caixas de IMG/V3 nas regras.
 await sub('prestadores'); await p.click('[data-regras]'); await p.waitForSelector('#dlg[open]');
-ok((await p.$$('#dlgCorpo .opcoes-check label')).length === 2 && /Laudos de imagem pagos pela classe/.test(await p.textContent('#dlgCorpo .opcoes-check')), 'regras: «Recebe repasse de IMG» e «Médico V3» em cartões com explicação');
+ok((await p.$$('#dlgCorpo .opcoes-check label')).length === 1 && /Médico V3/.test(await p.textContent('#dlgCorpo .opcoes-check')), 'regras: «Médico V3» em cartão com explicação');
+ok(/Não recebe repasse de IMG/.test(await p.textContent('#dlgCorpo [name="classeFixa"]')), 'regras: campo «Repasse de IMG» tem a opção «Não recebe»');
 await p.screenshot({ path: out + 'regras_dialogo.png' });
-await p.click('#dlgBotoes button[value=""]'); await p.waitForFunction(() => !document.getElementById('dlg').open);
+const codNao = ((await p.textContent('#dlgTitulo')).match(/—\s*(\d+)/) || [])[1];
+await p.selectOption('#dlgCorpo [name="classeFixa"]', 'nao'); await p.click('#dlgBotoes button[value="ok"]'); await p.waitForFunction(() => !document.getElementById('dlg').open);
+ok(await p.evaluate(c => { const r = window.__RM.S.cfg.prestadores.find(x => x.cod === c)?.regras || {}; return r.participaIMG === false && r.classeFixa === ''; }, codNao), `regras: «Não recebe» grava que o prestador ${codNao} não recebe IMG`);
 await p.goto(html + '#inicio'); await p.setInputFiles('#inApolo', d('apolo_09-2026.xlsx')); await p.waitForFunction(() => !!window.__RM.S.apolo, null, { timeout: 60000 });
 await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await sub('prestadores');
 await p.click('#semVinc summary');
