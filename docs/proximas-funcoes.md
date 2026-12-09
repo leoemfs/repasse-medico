@@ -30,6 +30,9 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Melhoria futura: Divisão do trabalho — meus cartões na cor de destaque (pedido de 09/12/2026; tamanho P; deixada para depois)
+- Na Divisão do trabalho, os cartões do usuário ficam marcados com a cor de destaque escolhida em Configurações (borda de 2 px, faixa de 6 px à esquerda, fundo `color-mix(in srgb,var(--accent) 12%,var(--card))` e «Você» na cor). Os do outro usuário ficam neutros (fundo do cartão, borda `--line`, nome em `--muted`), sem o lilás atual.
+- Já foi feito e desfeito (commit df18a83): basta reaplicar em `src/styles.css` (`git cherry-pick df18a83`; regras `.dv-cel.eu`, `.dv-cel.outro`, `.dv-quem` e o tema escuro do `.dv-cel.outro`). Teste: `test/fluxo_sync.mjs`.
 ## Ideia: skill «método do Leonardo» no claude.ai (registrada em 07/12/2026; tamanho M; deixada para depois)
 - Transformar o método (P/M/G, prévia, economia, recomendar sem pedido, /nova-sessao com o mesmo nome na continuação, /encerrar-sessao) numa skill pessoal do claude.ai, a partir de `docs/metodo-padrao.md` e do CLAUDE.md, para valer em qualquer projeto sem conectar este repositório.
 - Cada projeto mantém um CLAUDE.md curto com as regras dele + «siga o método do Leonardo». Repositório universal (plugin com os comandos) fica para depois, se precisar.
