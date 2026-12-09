@@ -30,6 +30,9 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Melhoria futura: Divisão do trabalho — meus cartões na cor de destaque (pedido de 09/12/2026; tamanho P; deixada para depois)
+- Na Divisão do trabalho, os cartões do usuário ficam marcados com a cor de destaque escolhida em Configurações (borda de 2 px, faixa de 6 px à esquerda, fundo `color-mix(in srgb,var(--accent) 12%,var(--card))` e «Você» na cor). Os do outro usuário ficam neutros (fundo do cartão, borda `--line`, nome em `--muted`), sem o lilás atual.
+- Já foi feito e desfeito (commit df18a83): basta reaplicar em `src/styles.css` (`git cherry-pick df18a83`; regras `.dv-cel.eu`, `.dv-cel.outro`, `.dv-quem` e o tema escuro do `.dv-cel.outro`). Teste: `test/fluxo_sync.mjs`.
 ## Ideia: indicadores de conferência por usuário (registrada em 09/12/2026; tamanho M grande, quase G; deixada para depois)
 - Objetivo: ver a produção de cada pessoa na Conferência, ou seja, quem conferiu mais e quanto cada um fez.
 - **A sincronização já existe** (v3.0.0-alpha.60): decisões, observações, rodadas e aceites vão para `conferencias_compartilhadas.json` com quem fez (`por` / `operador`), e qualquer lado sincroniza. Hoje só aparece um resumo na barra da Conferência (`resumoAutoresConf` em `src/engine/87c-conf-sync.js`). Não precisa de sincronização nova, só dos indicadores.
