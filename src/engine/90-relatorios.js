@@ -41,7 +41,7 @@ const LARG_HM_EXCLUIR = [12, 11, 10, 32, 11, 14, 44, 30, 24, 12, 12, 70];
 /* Excel da conferência cruzada (SOL-F23). Aba principal com o MV lado a lado com o Apolo e a
  * decisão da competência; o técnico (faixa, equivalência, chaves, candidatos) fica em abas à parte.
  * As decisões (NC, aceitar para pagamento) são tomadas na ferramenta; aqui só aparecem. */
-const COR_DECISAO = { nc: 'C6EFCE', considerar: 'E4DFEC', dispensado: 'EDEDED', ncreg: 'C6EFCE' };
+const COR_DECISAO = { nc: 'C6EFCE', considerar: 'E4DFEC', dispensado: 'EDEDED', ncreg: 'C6EFCE', ressalva: 'FFEB9C' };
 function xlsxConferencia(res, ctx) {
   const st = s => ({ fill: STATUS_CONF[s].cor });
   const SIT = { ...CAB, fill: '404040' }, AP = { ...CAB, fill: '2E7D32' }, OBS = { ...CAB, fill: '7F7F7F' };
@@ -273,7 +273,7 @@ const COLUNAS_NC_EXPORT = {
 };
 const ABAS_NC = { particular: 'PARTICULAR', convenio: 'CONVENIOS (FAT)', prestador: 'Correção de prestadores' };
 const COLUNAS_NC_EXTRA = ['SITUAÇÃO', 'IMPACTA PAGAMENTO', 'OBSERVAÇÕES', 'ENVIADA AO QUALIEX EM'];
-const COR_SITUACAO_NC = { aberta: 'FFC7CE', enviada: 'DDEBF7', tratativa: 'E4DFEC', regularizada: 'C6EFCE', 'nao-procede': 'EDEDED' };
+const COR_SITUACAO_NC = { ressalva: 'FFEB9C', aberta: 'FFC7CE', enviada: 'DDEBF7', tratativa: 'E4DFEC', regularizada: 'C6EFCE', 'nao-procede': 'EDEDED' };
 function xlsxNC(itens, chave, meta = {}) {
   const pac = nc => nc.anonimizada ? '(apagado pela retenção)' : nc.paciente;
   const dt = s => s ? paraData(s) : '';

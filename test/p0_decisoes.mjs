@@ -80,6 +80,9 @@ const rep = await p.evaluate(() => window.__RM.S.conf.res.linhas.filter(x => x.r
 ok(rep.length === 2 && rep[0].endsWith('|1') && rep[1].endsWith('|2'), `as duas linhas repetidas têm chaves de decisão diferentes (${rep.join(' · ')})`);
 const ncDup = await ncDaLinha(`x.r?.seq === 2`, 'duplicidade');
 ok(ncDup.tipo === 'duplicidade', `«Esta é a repetida → NC» registra a NC de duplicidade na 2ª linha (${ncDup.chaves.join(', ')})`);
+// 09/12/2026: a duplicidade nasce «Em ressalva»; aqui o usuário confirma como NC.
+ok(await p.evaluate(() => window.__RM.S.nc.itens.filter(n => n.situacao === 'ressalva').length) === 1, 'a NC de duplicidade nasce «Em ressalva»');
+await p.evaluate(() => { for (const n of window.__RM.S.nc.itens) if (n.situacao === 'ressalva') window.__RM.t.mudarSituacaoNC(n, 'aberta', 'Teste'); });
 await reabrir(); await rodar();
 const c4 = await classes();
 ok(c4.startsWith('1:devido 2:nc'), `só a duplicata vira NC; a cobrança legítima continua Devido (${c4})`);

@@ -99,7 +99,7 @@ function esperaTerceiros({ fluxoComp, fech, hoje, opcoesCal }) {
 
 /* ---------- NCs: natureza, faturista e reincidência ---------- */
 // NCs «da competência»: registradas nela (as trazidas de outra competência não contam de novo) e que procedem.
-const ncsDaRetro = (todas, chave) => todas.filter(n => n.competencia === chave && !n.deCompetencia && n.situacao !== 'nao-procede');
+const ncsDaRetro = (todas, chave) => todas.filter(n => n.competencia === chave && !n.deCompetencia && n.situacao !== 'nao-procede' && n.situacao !== 'ressalva');
 function ncsRetrospectiva(todas, chave, meses = 3) {
   const atuais = ncsDaRetro(todas, chave), janela = Array.from({ length: meses }, (_, i) => competenciaVizinha(chave, -i));
   const porMes = new Map(janela.map(c => [c, ncsDaRetro(todas, c)]));

@@ -19,7 +19,7 @@ await p.evaluate(() => { const { S, t } = window.__RM;
   window.__RM.irPara('nc'); });
 await p.waitForSelector('.nc-esteira'); await p.waitForTimeout(200);
 const est = await p.$$eval('.nc-esteira button', bs => bs.map(b => b.textContent.replace(/\s+/g, ' ').trim()));
-ok(est.length === 5 && /^2\s*Aberta/.test(est[0]) && /^1\s*Regularizada/.test(est[3]), `esteira com as 5 situações e as contagens (${est.join(' | ')})`);
+ok(est.length === 6 && /^0\s*Em ressalva/.test(est[0]) && /^2\s*Aberta/.test(est[1]) && /^1\s*Regularizada/.test(est[4]), `esteira com as 6 situações e as contagens (${est.join(' | ')})`);
 ok(await p.locator('.nc-chamadas .nc-cham').count() === 3 && await p.locator('#ncApagar').count() === 1, 'três chamadas: candidatos, prazos e retenção (com «Apagar agora»)');
 ok(await p.locator('details.nc-dobra').count() === 2, 'indicadores e «Como funciona» recolhidos');
 await p.click('.nc-esteira [data-est="aberta"]'); await p.waitForTimeout(200);

@@ -8,7 +8,10 @@
  *   (padrão 60 dias a partir do registro); o restante da NC fica para os indicadores.
  * ============================================================ */
 const SCHEMA_NC = 'repasse-medico/nao-conformidades';
-const SITUACAO_NC = { aberta: 'Aberta', enviada: 'Enviada ao Qualiex', tratativa: 'Em tratativa', regularizada: 'Regularizada', 'nao-procede': 'Não procede' };
+/* Pedido de 09/12/2026: «Em ressalva» — NC de Duplicidade nasce aqui e espera a revisão do usuário antes de virar NC
+ * (confirmar → Aberta; descartar → Não procede). Enquanto em ressalva não conta como NC (indicadores, Qualiex, competência
+ * seguinte) e a linha fica Pendente no fechamento. */
+const SITUACAO_NC = { ressalva: 'Em ressalva', aberta: 'Aberta', enviada: 'Enviada ao Qualiex', tratativa: 'Em tratativa', regularizada: 'Regularizada', 'nao-procede': 'Não procede' };
 const CATEGORIA_NC = { particular: 'Particular', convenio: 'Convênios (faturamento)', prestador: 'Correção de prestadores' };
 // Ordem de exibição. «impacta» é só o valor inicial de «Impacta pagamento»; o usuário decide.
 const NATUREZAS_NC = [
@@ -96,7 +99,8 @@ function novaNC(dados, operador = '') {
   if (!CATEGORIA_NC[d.categoria]) throw new Error('categoria não informada');
   if (!NATUREZA_NC[d.natureza]) throw new Error('natureza não informada');
   if (!/^\d{4}-\d{2}$/.test(d.competencia || '')) throw new Error('competência inválida');
-  const nc = { id: novoId('nc'), competencia: d.competencia, categoria: d.categoria, natureza: d.natureza, situacao: SITUACAO_NC[d.situacao] ? d.situacao : 'aberta' };
+  const sit = SITUACAO_NC[d.situacao] ? d.situacao : 'aberta';
+  const nc = { id: novoId('nc'), competencia: d.competencia, categoria: d.categoria, natureza: d.natureza, situacao: d.natureza === 'duplicidade' && sit === 'aberta' ? 'ressalva' : sit };
   for (const k of CAMPOS_NC) nc[k] = String(d[k] ?? '').trim();
   nc.modalidade = nc.modalidade.toUpperCase();
   nc.impactaPagamento = d.impactaPagamento ?? NATUREZA_NC[d.natureza].impacta;
@@ -160,9 +164,22 @@ function regularizarNCsPrestadorCorrigido(res, corr, ncs, operador = '') {
   }
   return feitas;
 }
+// Duplicidades «Aberta» de antes da situação «Em ressalva» passam para ela, uma vez: a que já saiu da ressalva (histórico)
+// não volta. Devolve quantas mudaram.
+function migrarDuplicidadesParaRessalva(base, operador = '') {
+  let n = 0;
+  for (const nc of base?.itens || []) {
+    if (nc.natureza !== 'duplicidade' || nc.situacao !== 'aberta' || (nc.historico || []).some(h => /Em ressalva/.test(h.acao || ''))) continue;
+    nc.historico = nc.historico || [];
+    mudarSituacaoNC(nc, 'ressalva', operador || 'sistema');
+    nc.historico.push({ em: agoraISO(), por: operador || 'sistema', acao: 'duplicidade passa por ressalva antes de virar NC' });
+    n++;
+  }
+  return n;
+}
 // Pendência não resolvida segue para a competência seguinte como cópia ligada à original.
 function levarParaSeguinte(base, nc, operador = '') {
-  if (nc.levadaPara || ['regularizada', 'nao-procede'].includes(nc.situacao)) return null;
+  if (nc.levadaPara || ['regularizada', 'nao-procede', 'ressalva'].includes(nc.situacao)) return null;
   const destino = competenciaVizinha(nc.competencia, 1);
   const copia = { ...clone(nc), id: novoId('nc'), competencia: destino, deCompetencia: nc.competencia, levadaPara: '', criadaEm: nc.criadaEm,
     historico: [...clone(nc.historico), { em: agoraISO(), por: operador, acao: `trazida de ${rotuloCompetencia(nc.competencia)}` }] };
@@ -221,7 +238,8 @@ function montarCandidato(tipo, campos, ctx, motivo, extra = {}) {
 }
 function tipoCandidatoConferencia(x) {
   if (x.status === 'so-laudo') return 'so-laudo';
-  if (x.r?.repeticao && x.r.repeticao.i > 1) return 'duplicidade';
+  // 09/12/2026: a repetida com o próprio laudo conferido (ex.: lado direito e esquerdo) não é sugerida como duplicidade.
+  if (x.r?.repeticao && x.r.repeticao.i > 1 && x.status !== 'conferido') return 'duplicidade';
   if (x.status === 'so-faturamento') return x.marcadores.has('possivel-bilateral') ? 'duplicidade' : 'so-faturamento';
   if (x.marcadores.has('eq-divergente')) return 'eq-divergente';
   if (x.marcadores.has('outro-medico')) return 'outro-medico';
@@ -364,11 +382,12 @@ function indicadoresNC(itens) {
   for (const k of Object.keys(CATEGORIA_NC)) r.porCategoria[k] = 0;
   for (const nc of itens) {
     r.porSituacao[nc.situacao]++; r.porCategoria[nc.categoria]++;
+    if (nc.situacao === 'ressalva') continue;   // ainda não é NC: fica fora dos indicadores
     if (nc.impactaPagamento) { r.impactam++; r.valorImpacto = r2(r.valorImpacto + (+nc.valor || 0)); }
     const g = r.porPrazo[grupoPrazoNC(nc)]; g.total++; if (nc.situacao === 'aberta') g.abertas++;
     if (nc.anonimizada) r.anonimizadas++; if (nc.deCompetencia) r.trazidas++;
   }
-  const ranking = f => [...contar(itens, f)].filter(([k]) => k).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  const ranking = f => [...contar(itens.filter(nc => nc.situacao !== 'ressalva'), f)].filter(([k]) => k).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
   r.porNatureza = ranking(nc => nc.natureza).map(([k, n]) => [NATUREZA_NC[k].nome, n, k]);
   r.porResponsavel = ranking(nc => nc.categoria === 'prestador' ? '' : (nc.responsavel || '(sem responsável)'));
   r.porUnidade = ranking(nc => nc.unidade || '(sem unidade)');

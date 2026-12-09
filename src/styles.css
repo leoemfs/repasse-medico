@@ -157,7 +157,7 @@ button.mini{padding:4px 10px;font-size:12px}
 .nc-abas em{font-style:normal;background:var(--infobg);color:var(--info);border-radius:999px;font-size:11px;padding:1px 7px;margin-left:5px}
 .nc-filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.nc-filtros select,.nc-filtros input{width:auto;min-width:0;max-width:100%;font-size:12.5px}.nc-filtros input{flex:1 1 220px}
 .nc-sit{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.s-ab{background:var(--errbg);color:var(--err)}.s-env{background:var(--infobg);color:var(--info)}.s-tra{background:#efe7fa;color:#6b3fa0}.s-reg{background:var(--okbg);color:var(--ok)}.s-np{background:#eceff3;color:#55606e}
+.s-ab{background:var(--errbg);color:var(--err)}.s-res{background:var(--warnbg);color:var(--warn)}.s-env{background:var(--infobg);color:var(--info)}.s-tra{background:#efe7fa;color:#6b3fa0}.s-reg{background:var(--okbg);color:var(--ok)}.s-np{background:#eceff3;color:#55606e}
 .nc-nat{display:block;font-weight:600}.nc-det{display:block;color:var(--muted);font-size:12px}
 .nc-orig{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--infobg);color:var(--muted);white-space:nowrap}
 .nc-lote{margin-top:10px}.legenda{border-style:dashed}.legenda ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted)}.legenda li{margin:3px 0}
@@ -377,7 +377,7 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .v3-avisos .v3-exc{color:var(--err)}
 .obs-i{color:var(--accent);font-weight:700}
 .cf-obs{width:100%;min-height:52px}
-.st.dec-resolvido,.marc.dec-resolvido{background:var(--warnbg);color:var(--warn)}
+.st.dec-resolvido,.marc.dec-resolvido,.st.dec-ressalva,.marc.dec-ressalva{background:var(--warnbg);color:var(--warn)}
 .fh-classes{margin-bottom:2px;white-space:normal}
 @media (max-width:1100px){.totais-cl{grid-template-columns:repeat(3,minmax(0,1fr))}.tot-cl.pagar{grid-column:1/-1}}
 @media (max-width:760px){.totais-cl{grid-template-columns:1fr 1fr}}
@@ -613,12 +613,12 @@ tr.fora-corr>td:first-child{box-shadow:inset 4px 0 0 var(--err)}
 .nc-esteira button small{font-size:12px;color:var(--muted)}
 .nc-esteira button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}
 .nc-esteira button:hover{background:var(--bg)}.nc-esteira button.on{background:var(--infobg)}.nc-esteira button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.e-aberta{--c:var(--err)}.e-enviada{--c:var(--accent)}.e-tratativa{--c:var(--warn)}.e-regularizada{--c:var(--ok)}.e-nao-procede{--c:var(--muted)}
+.e-ressalva{--c:var(--warn)}.e-aberta{--c:var(--err)}.e-enviada{--c:var(--accent)}.e-tratativa{--c:var(--warn)}.e-regularizada{--c:var(--ok)}.e-nao-procede{--c:var(--muted)}
 .nc-chamadas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .nc-cham{border:1px solid var(--card-borda);border-radius:12px;background:var(--card);box-shadow:var(--sombra-card);padding:12px 14px;font-size:13px}
 .nc-cham h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .nc-filtros{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr)) minmax(220px,2fr)}.nc-filtros select,.nc-filtros input{width:100%}
-tr.nc-sit-aberta>td:first-child{box-shadow:inset 4px 0 0 var(--err)}tr.nc-sit-enviada>td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+tr.nc-sit-ressalva>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-sit-aberta>td:first-child{box-shadow:inset 4px 0 0 var(--err)}tr.nc-sit-enviada>td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-sit-regularizada>td:first-child{box-shadow:inset 4px 0 0 var(--ok)}tr.nc-sit-nao-procede>td:first-child{box-shadow:inset 4px 0 0 var(--muted)}
 .nc-dobra{border:1px solid var(--card-borda);border-radius:12px;padding:10px 14px;background:var(--card);box-shadow:var(--sombra-card);margin-top:12px}
 .nc-dobra summary{cursor:pointer;font-weight:700;font-size:13px}.nc-dobra[open] summary{margin-bottom:8px}
