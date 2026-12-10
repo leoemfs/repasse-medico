@@ -30,7 +30,7 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
-## Validação do % de repasse de USG — **IMPLEMENTADA (aguardando publicação)** (pedido de 10/12/2026; tamanho M; teste: `test/pct_usg.mjs`)
+## Validação do % de repasse de USG — **IMPLEMENTADA na v3.0.0-alpha.70** (pedido de 10/12/2026; tamanho M; teste: `test/pct_usg.mjs`)
 - O cadastro já existia: Bases → Prestadores e regras, «Faixa de repasse de USG» + «% diferenciado por unidade»; a faixa geral usa o % da unidade.
 - Motor (`validarPctUSG`, `src/engine/45-regras.js`): cada linha de USG cai numa situação, da mais grave para a mais leve: 100% · acima de 75% · abaixo de 35% · diferente do contrato (tolerância do Fechamento, 0,5 p.p.). Sem % no cadastro também avisa.
 - Só USG (procedimentos; HM fora), só nas unidades 1, 2, 4, 7, 10 e 17, nunca para os médicos da V3 (Curitiba). Os avisos saem no Fechamento, por prestador e unidade.
