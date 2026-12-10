@@ -131,7 +131,7 @@ ok(!(await p.textContent('#fhCorpo')).includes(nomeV3), 'médico V3 não aparece
 
 // 4) Exportação: aba REPASSE CURITIBA com o cálculo e a memória.
 await p.click('[data-fsub="curitiba"]'); await p.waitForTimeout(200);
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp')]);
+const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#menuSit [data-parte=""]'))]);
 const arq = out + 'v3_fechamento.xlsx'; await dl.saveAs(arq);
 const py = `import openpyxl,sys,json
 wb=openpyxl.load_workbook(sys.argv[1])

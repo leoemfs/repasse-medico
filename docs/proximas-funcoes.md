@@ -30,6 +30,10 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Fechamento: planilha de controle completa, só USG ou só IMG — **IMPLEMENTADA na v3.0.0-alpha.73** (pedido de 10/12/2026; tamanho M; prévia simples aprovada no chat; testes: `test/quadro_fechamento.mjs` e `test/fechamento.mjs`)
+- O botão «Planilha de controle ▾» abre um menu: **Completa da competência** (USG, IMG, Curitiba e produção, como antes), **Só USG** (só a aba de USG) e **Só IMG** (aba de IMG e a de produção/classe).
+- Arquivos `REPASSE_MM-AAAA_CONTROLE[_USG|_IMG][_PREVIA]_….xlsx`. A evidência no Fluxo mensal vai só para a etapa de envio do grupo exportado.
+
 ## Quadro do Fechamento: divisória visível na coluna fixa do prestador — **IMPLEMENTADA na v3.0.0-alpha.72** (pedido de 10/12/2026; tamanho P)
 - Linha mais escura (`--card-borda`) e sombra leve à direita da coluna fixa, em todas as linhas e no cabeçalho (USG, IMG e V3).
 

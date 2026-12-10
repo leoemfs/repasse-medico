@@ -86,7 +86,7 @@ await novo({ busca: 'marcelo miyazaki', motivo: 'Adiantamento', valor: 4000, par
 await abrir('usg');
 ok(/maior que o repasse do mês/.test(await p.textContent('.desc-cartao')) && /maior que o repasse/.test(await p.locator('#fhCorpo tr.fh-det[data-det="usg|15"]').textContent()), 'alerta de desconto maior que o repasse (5.700 > 5.000)');
 // Exportação: observação do desconto na planilha.
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp')]);
+const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#menuSit [data-parte=""]'))]);
 const arq = out + 'descontos_fechamento.xlsx'; await dl.saveAs(arq);
 const py = `import openpyxl,sys,json
 wb=openpyxl.load_workbook(sys.argv[1]); ws=wb.worksheets[0]

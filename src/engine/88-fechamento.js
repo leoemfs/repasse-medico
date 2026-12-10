@@ -454,12 +454,14 @@ function xlsxFechamento(f, cfg, meta = {}) {
     P.push([{ v: x.classe, st: E.centroB }, { v: +x.cod || x.cod, st: E.centro }, { v: x.nome, st: E.texto }, ...unProd.map(u => ({ v: prod[u.cod] ?? '', st: E.num })),
       { v: x.producaoUSG, f: `SUM(D${n}:${col(cTot - 1)}${n})`, st: E.numB }, { v: x.classeFixa ? `FIXO CLASSE ${x.classe}` : !x.producaoUSG ? 'SEM PROD. USG/CLASSE D' : '', st: E.centroB }]);
   }
-  return criarXlsx([
+  // meta.parte: 'usg' só a aba de USG; 'img' a de IMG e a de produção/classe; sem parte, a planilha completa (SOL desta versão).
+  const abas = [
     { nome: `REPASSE USG ${dt(meta.pagUSG)}`.trim(), larguras: [6, 50.3, ...unUSG.map(() => 18.1), 18.6, 18.1, 16.4, 16.4, 18.1], linhas: U, mesclar: MU, alturas: AU, zoom: 85, filtro: false, congelar: false },
     { nome: `REPASSE IMG ${dt(meta.pagIMG)}`.trim(), larguras: [18, 8.4, 10, 48.3, ...Array(tI.ultima - 6).fill(21.3), 15, 12, 16], linhas: I, mesclar: MI, alturas: AI, zoom: 85, filtro: false, congelar: false },
     { nome: `REPASSE CURITIBA ${dt(meta.pagCuritiba)}`.trim(), larguras: [8, 42, 13, 16, 16, 16, 18, 11, ...unV3.map(() => 21.3), 15, 16, 14, 18], linhas: C, mesclar: MC, alturas: AC, zoom: 85, filtro: false, congelar: false },
     { nome: `PRODUÇÃO USG CLASSE ${f.chave.slice(5)}-${f.chave.slice(0, 4)}`, larguras: [8.4, 10, 49.6, ...unProd.map(() => 14), 15, 26], linhas: P, mesclar: MP, alturas: AP, zoom: 85, filtro: false, congelar: false }
-  ]);
+  ];
+  return criarXlsx(meta.parte === 'usg' ? [abas[0]] : meta.parte === 'img' ? [abas[1], abas[3]] : abas);
 }
 function xlsxIndicadoresFechamento(f, ind, meta = {}) {
   const bloco = (titulo, pares, fmt = 'money') => [[{ v: titulo, st: { b: true, fill: 'D9E1F2' } }, { v: '', st: { fill: 'D9E1F2' } }], ...pares.map(([k, v]) => [k, { v, st: { fmt } }]), []];

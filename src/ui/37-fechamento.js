@@ -35,14 +35,14 @@ RENDER.fechamento = async () => {
   const cont = k => lista.filter(x => x.situacao === k).length;
   const passaSit = k => !FH.fSit || FH.fSit === k;
   $('pag-fechamento').innerHTML = `<div class="fx-topo"><h2 class="fx-titulo">Fechamento da competência ${rotuloCompetencia(S.comp)}</h2>
-    <div class="acoes fh-exp" style="margin:0"><span class="small muted">Exportar:</span><button class="sec mini" id="fhExp" title="Planilha de controle do repasse">Planilha de controle</button><button class="sec mini" id="fhInd">Indicadores</button><button class="sec mini" id="fhPasta" title="Pasta Comp_MM-AAAA (.zip) com correção de prestador, NCs, planilhas usadas, relatórios, conferências e esta planilha">Pasta da competência</button></div></div>
+    <div class="acoes fh-exp" style="margin:0"><span class="small muted">Exportar:</span><button class="sec mini" id="fhExp" title="Planilha de controle do repasse: completa, só USG ou só IMG" aria-haspopup="menu">Planilha de controle ▾</button><button class="sec mini" id="fhInd">Indicadores</button><button class="sec mini" id="fhPasta" title="Pasta Comp_MM-AAAA (.zip) com correção de prestador, NCs, planilhas usadas, relatórios, conferências e esta planilha">Pasta da competência</button></div></div>
     ${f.previa ? `<div class="aviso-fixo warn"><b>PRÉVIA</b> — ${f.semAceite ? `${f.semAceite} prestador(es) com rodada sem aceite` : 'nenhuma rodada de conferência nesta competência'}. A planilha sai marcada como prévia até todos terem aceite.</div>` : '<div class="aviso-fixo ok">Todos os prestadores com valores têm aceite: a exportação sai como versão final.</div>'}
     ${['usg', 'img', 'curitiba'].includes(FH.sub) ? `<div class="nc-kpis fh-sits">${Object.keys(SITUACAO_FECH).map(k => `<button type="button" class="nc-kpi${FH.fSit === k ? ' sel' : ''}" data-fsit="${k}" title="Mostrar só «${esc(SITUACAO_FECH[k].nome)}»"><b>${cont(k)}</b><small>${chipSitFech(k)}</small></button>`).join('')}<button type="button" class="sec mini fh-quadro" data-fsub="quadro" title="As mesmas situações em colunas, como quadro">Ver como quadro</button></div>` : ''}
     <div id="fhCorpo"></div>
     ${avisosFechamentoControle()}`;
   $('pag-fechamento').querySelectorAll('[data-fsub]').forEach(b => b.onclick = () => { FH.sub = b.dataset.fsub; FH.fSit = null; RENDER.fechamento(); desenharSubnav('fechamento'); });
   $('pag-fechamento').querySelectorAll('[data-fsit]').forEach(b => b.onclick = () => { FH.fSit = FH.fSit === b.dataset.fsit ? null : b.dataset.fsit; RENDER.fechamento(); });
-  $('fhExp').onclick = () => exportarFechamento(f, mk);
+  $('fhExp').onclick = e => { e.stopPropagation(); abrirMenuExportar(e.currentTarget, f, mk); };
   $('fhPasta').onclick = async () => { await exportarPastaCompetencia(S.comp); registrarEvidenciaEnvio(f, false); };
   $('fhInd').onclick = () => baixarZip(xlsxIndicadoresFechamento(f, { ...indicadoresFechamento(f, S.cfg, S.nc.itens.filter(x => x.competencia === S.comp)), cobertura: coberturaCompetencia(S.rodadas, S.comp), controleUnidade: S.apolo ? avisosControleUnidade(controleAtual()).filter(a => a.tipo !== 'sem-cadastro') : [] }, { operador: S.operador }), `Indicadores_fechamento_${S.comp.slice(5)}-${S.comp.slice(0, 4)}_${carimbo()}.xlsx`);
   const corpo = $('fhCorpo');
@@ -272,19 +272,33 @@ async function copiarTexto(texto, titulo) {
   try { await navigator.clipboard.writeText(texto); avisar(`${titulo} copiada: cole no e-mail.`, 'ok'); }
   catch (e) { await dialogo(titulo, `<p class="small muted">Copie o texto abaixo (Ctrl+C) e cole no e-mail.</p><textarea rows="12" style="width:100%" readonly onfocus="this.select()">${esc(texto)}</textarea>`, [['ok', 'Fechar']]); }
 }
-async function exportarFechamento(f, mk) {
-  const mmaaaa = `${S.comp.slice(5)}-${S.comp.slice(0, 4)}`;
-  await baixarZip(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba }), `REPASSE_${mmaaaa}_CONTROLE${f.previa ? '_PREVIA' : ''}_${carimbo()}.xlsx`);
-  registrarEvidenciaEnvio(f);
+// Planilha de controle: completa da competência, só USG ou só IMG (IMG leva junto a aba de produção/classe).
+function abrirMenuExportar(btn, f, mk) {
+  fecharMenuSituacao();
+  const m = document.createElement('div'); m.id = 'menuSit'; m.className = 'menu-sit'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<div class="cab">Planilha de controle</div>
+    <button type="button" data-parte="">Completa da competência <small>USG, IMG, Curitiba e produção</small></button>
+    <button type="button" data-parte="usg">Só USG</button>
+    <button type="button" data-parte="img">Só IMG <small>com a aba de produção</small></button>`;
+  document.body.appendChild(m); menuSitEm = Date.now();
+  const r = btn.getBoundingClientRect(), w = 320;
+  m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+  m.style.top = (r.bottom + 4 + m.offsetHeight > window.innerHeight ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + 'px';
+  m.querySelectorAll('[data-parte]').forEach(b => b.onclick = async e => { e.stopPropagation(); fecharMenuSituacao(); await exportarFechamento(f, mk, b.dataset.parte); });
 }
-function registrarEvidenciaEnvio(f, aviso = true) {
+async function exportarFechamento(f, mk, parte = '') {
+  const mmaaaa = `${S.comp.slice(5)}-${S.comp.slice(0, 4)}`;
+  await baixarZip(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), `REPASSE_${mmaaaa}_CONTROLE${parte ? '_' + parte.toUpperCase() : ''}${f.previa ? '_PREVIA' : ''}_${carimbo()}.xlsx`);
+  registrarEvidenciaEnvio(f, true, parte ? [parte] : ['usg', 'img']);
+}
+function registrarEvidenciaEnvio(f, aviso = true, grupos = ['usg', 'img']) {
   // Evidência nas etapas de envio do Fluxo mensal (não conclui nada sozinha).
   const comp = S.fluxo.competencias[S.comp];
   if (comp && !compFechada()) {
-    for (const g of ['usg', 'img']) { const t = comp.grupos[g]?.tarefas?.envio; if (t) (t.evidencias = t.evidencias || []).push({ em: agoraISO(), por: S.operador, desc: `planilha de fechamento ${f.previa ? '(prévia) ' : ''}gerada` }); }
+    for (const g of grupos) { const t = comp.grupos[g]?.tarefas?.envio; if (t) (t.evidencias = t.evidencias || []).push({ em: agoraISO(), por: S.operador, desc: `planilha de fechamento ${f.previa ? '(prévia) ' : ''}gerada` }); }
     salvarFluxo();
   }
-  if (aviso) avisar(`Planilha ${f.previa ? 'PRÉVIA ' : ''}da competência ${rotuloCompetencia(S.comp)} gerada${comp ? '; registrada como evidência no Fluxo mensal (etapas de envio)' : ''}.`, 'ok');
+  if (aviso) avisar(`Planilha ${f.previa ? 'PRÉVIA ' : ''}${grupos.length === 1 ? `só ${grupos[0].toUpperCase()} ` : ''}da competência ${rotuloCompetencia(S.comp)} gerada${comp ? '; registrada como evidência no Fluxo mensal (etapas de envio)' : ''}.`, 'ok');
 }
 
 /* ---------- Situação do prestador: menu de ações (SOL-F32) ----------

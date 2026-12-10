@@ -164,7 +164,7 @@ ok(R.ncs.candidatos > 0, 'candidatos a NC gerados e guardados na competência');
 
 // 8) Exportações.
 await p.goto(html + '#fechamento'); await p.waitForSelector('#fhExp');
-const [dlF] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp')]); await dlF.saveAs(out + 'comp10_fechamento.xlsx');
+const [dlF] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#menuSit [data-parte=""]'))]); await dlF.saveAs(out + 'comp10_fechamento.xlsx');
 ok(fs.statSync(out + 'comp10_fechamento.xlsx').size > 5000, `planilha da competência exportada (${dlF.suggestedFilename()})`);
 // Pasta da competência (.zip) no padrão de rede.
 const [dlP] = await Promise.all([p.waitForEvent('download', { timeout: 600000 }), p.click('#fhPasta')]); await dlP.saveAs(out + 'comp10_pasta.zip');
