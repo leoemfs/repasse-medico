@@ -142,7 +142,7 @@ await p.goto(html + '#fechamento'); await p.waitForSelector('#fhCorpo', { timeou
 const f = await p.evaluate(() => { const x = window.__RM.t.fechamentoAtual().prestadores.find(y => y.cod === '15'); return { v: x?.unidades?.['17'], cl: x?.classes }; });
 ok(f.v === 60 && f.cl?.pend === 50 && f.cl?.nc === 40, `Fechamento do DR X na unidade 17: R$ ${f.v} (pendente R$ ${f.cl?.pend} e NC R$ ${f.cl?.nc} fora)`);
 ok(/60,00/.test(await p.textContent('#fhCorpo')), 'a tela do Fechamento mostra o valor para pagamento');
-const fhX = await baixar('#fhExp', 'fechamento.xlsx').catch(() => '');
+const fhX = await p.click('#fhExp').then(() => baixar('#menuSit [data-parte=""]', 'fechamento.xlsx')).catch(() => '');
 ok(fhX && Object.keys(abas(fhX)).length > 0, 'planilha de controle do fechamento exportada e reaberta');
 // v3.0.0-alpha.20: Etapas do mês dentro do Fechamento e envio; envio marcado na linha do prestador.
 await p.goto(html + '#fluxo'); await p.waitForSelector('#fxCriar'); await p.click('#fxCriar'); await p.waitForSelector('.marco');
