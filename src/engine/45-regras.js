@@ -96,6 +96,43 @@ function pctUSGEsperado(cfg, p, unidadeCod) {
   return f.base === 'residente' ? +u.pctUSG.residente : r2((+u.pctUSG.medico + (+f.acrescimo || 0)) * 10000) / 10000;
 }
 
+/* Validação do % de repasse de USG (pedido de 10/12/2026): acha erro de parametrização no MV.
+ * Só exames de USG, só nas unidades abaixo, e nunca para os médicos da V3 (Curitiba).
+ * Cada linha cai numa única situação, da mais grave para a mais leve:
+ *   100% (nenhum prestador recebe 100%) · acima de 75% (não há contrato assim) · abaixo de 35% · diferente do cadastro.
+ * Sem percentual no cadastro (faixa de USG ou % da unidade) também avisa. */
+const UNIDADES_VALIDACAO_USG = ['1', '2', '4', '7', '10', '17'];
+const LIMITES_PCT_USG = { max: 0.75, min: 0.35 };
+const SITUACOES_PCT_USG = {
+  'pct-100': 'com 100% de repasse (nenhum prestador recebe 100%)',
+  'pct-acima': 'acima de 75% (não há contrato com esse percentual)',
+  'pct-abaixo': 'abaixo de 35%',
+  'pct-divergente': 'com percentual diferente do contrato'
+};
+function validacaoPctUSGAplica(p, unidadeCod) {
+  return UNIDADES_VALIDACAO_USG.includes(String(unidadeCod)) && !p?.regras?.v3;
+}
+// linhas: do MV ou da rodada (vlRepasse, vlTotal e, se houver, tipoItem). tolPP: tolerância em pontos percentuais.
+function validarPctUSG(cfg, p, unidadeCod, linhas, tolPP = 0.5) {
+  if (!validacaoPctUSGAplica(p, unidadeCod)) return { aplica: false, esperado: null, semCadastro: false, grupos: [], avisos: [] };
+  const esperado = pctUSGEsperado(cfg, p, unidadeCod), tol = (+tolPP || 0) / 100, grupos = new Map();
+  for (const l of linhas || []) {
+    if (l.tipoItem && l.tipoItem !== 'procedimento') continue;   // HM, materiais etc. têm regra própria
+    if (!(+l.vlTotal > 0)) continue;
+    const pc = (+l.vlRepasse || 0) / +l.vlTotal;
+    const k = pc >= 1 - 0.005 ? 'pct-100' : pc > LIMITES_PCT_USG.max + 1e-9 ? 'pct-acima' : pc < LIMITES_PCT_USG.min - 1e-9 ? 'pct-abaixo'
+      : esperado !== null && Math.abs(pc - esperado) > tol + 1e-9 ? 'pct-divergente' : '';
+    if (!k) continue;
+    const g = grupos.get(k) || { k, n: 0, pcts: new Set() };
+    g.n++; g.pcts.add(r2(pc * 100)); grupos.set(k, g);
+  }
+  const lista = Object.keys(SITUACOES_PCT_USG).filter(k => grupos.has(k)).map(k => ({ ...grupos.get(k), pcts: [...grupos.get(k).pcts].sort((a, b) => a - b) }));
+  const fmt = v => String(v).replace('.', ',') + '%';
+  const avisos = lista.map(g => `unidade ${unidadeCod}: ${g.n} linha(s) de USG ${SITUACOES_PCT_USG[g.k]}: ${g.pcts.slice(0, 5).map(fmt).join(', ')}${g.pcts.length > 5 ? '…' : ''}${esperado !== null ? ` (contrato: ${fmt(r2(esperado * 100))})` : ''}`);
+  if (esperado === null) avisos.push(`unidade ${unidadeCod}: sem percentual de USG no cadastro (Bases → Prestadores e regras)`);
+  return { aplica: true, esperado, semCadastro: esperado === null, grupos: lista, avisos };
+}
+
 /* ---------- Classe por produção ---------- */
 function classePorProducao(classes, producao) {
   for (const c of classes.cortes) if (producao > c.acima) return c.classe;

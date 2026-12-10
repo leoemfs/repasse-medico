@@ -30,6 +30,12 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Validação do % de repasse de USG — **IMPLEMENTADA na v3.0.0-alpha.70** (pedido de 10/12/2026; tamanho M; teste: `test/pct_usg.mjs`)
+- O cadastro já existia: Bases → Prestadores e regras, «Faixa de repasse de USG» + «% diferenciado por unidade»; a faixa geral usa o % da unidade.
+- Motor (`validarPctUSG`, `src/engine/45-regras.js`): cada linha de USG cai numa situação, da mais grave para a mais leve: 100% · acima de 75% · abaixo de 35% · diferente do contrato (tolerância do Fechamento, 0,5 p.p.). Sem % no cadastro também avisa.
+- Só USG (procedimentos; HM fora), só nas unidades 1, 2, 4, 7, 10 e 17, nunca para os médicos da V3 (Curitiba). Os avisos saem no Fechamento, por prestador e unidade.
+- Em aberto: mostrar os mesmos avisos num cartão na tela da Conferência (como o cartão da V3) — precisa de prévia.
+
 ## Melhoria futura: Divisão do trabalho — meus cartões na cor de destaque (pedido de 09/12/2026; tamanho P; deixada para depois)
 - Na Divisão do trabalho, os cartões do usuário ficam marcados com a cor de destaque escolhida em Configurações (borda de 2 px, faixa de 6 px à esquerda, fundo `color-mix(in srgb,var(--accent) 12%,var(--card))` e «Você» na cor). Os do outro usuário ficam neutros (fundo do cartão, borda `--line`, nome em `--muted`), sem o lilás atual.
 - Já foi feito e desfeito (commit df18a83): basta reaplicar em `src/styles.css` (`git cherry-pick df18a83`; regras `.dv-cel.eu`, `.dv-cel.outro`, `.dv-quem` e o tema escuro do `.dv-cel.outro`). Teste: `test/fluxo_sync.mjs`.
