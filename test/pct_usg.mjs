@@ -60,5 +60,11 @@ const fe = await p.evaluate(() => {
 });
 ok(fe.av.some(a => /unidade 1: 1 linha\(s\) de USG com 100% de repasse/.test(a)) && !fe.av.some(a => /divergente|diferente do contrato/.test(a)), `Fechamento avisa a linha a 100% na unidade 1 (${fe.av.filter(a => /USG/.test(a)).join(' | ')})`);
 ok(fe.tipoV3 === 'curitiba' && !fe.avV3.some(a => /linha\(s\) de USG/.test(a)), 'médico da V3 no Fechamento: sem aviso de % de USG');
+// Quadro de USG (correção de 10/12/2026): ao rolar para o lado, a coluna fixa do nome cobre a mesma coluna em todas as
+// linhas (cabeçalho, CNPJ, faixa, prestadores e total). Antes, CNPJ e faixa não tinham a célula fixa e pareciam desalinhados.
+await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click('[data-fsub="usg"]'); await p.waitForTimeout(300);
+const fixa = await p.evaluate(() => [...document.querySelectorAll('#fhCorpo .fh-tab table')[0].rows].filter(tr => !tr.classList.contains('fh-det')).map(tr => {
+  let col = 0; for (const c of tr.cells) { if (c.classList.contains('fh-nome')) return col; col += c.colSpan; } return -1; }));
+ok(fixa.length > 2 && fixa.every(c => c === 1), `todas as linhas do quadro de USG têm a coluna fixa do nome na 2ª coluna (${[...new Set(fixa)].join(',')})`);
 ok(!erros.length, `sem erro de script${erros.length ? ': ' + erros.join(' | ') : ''}`);
 await b.close();
