@@ -200,7 +200,7 @@ small.evid{display:block;color:var(--info)}
 .subabas{overflow-x:auto;overflow-y:hidden;border-bottom:0;box-shadow:inset 0 -2px 0 var(--line)}.subabas button{white-space:nowrap;margin-bottom:0}   /* sem rolagem vertical (25/11/2026) */
 .nc-kpi .fs{white-space:normal}
 .fh-tab th.fh-un{white-space:normal;min-width:84px;max-width:120px;line-height:1.2}.fh-tab th.fh-un small{display:block;font-weight:400;font-size:10px;opacity:.85}
-.fh-tab .fh-nome{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.fh-tab .fh-nome{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:inset -2px 0 0 var(--card-borda),6px 0 8px -5px rgba(0,0,0,.28)}
 .fh-tab th.fh-nome{background:var(--accent)}
 .fh-tab .fh-faixa td.fh-nome{background:var(--infobg)}
 /* Cabeçalho acima das linhas ao rolar para baixo; o título da coluna do prestador acima de tudo (fixo nos dois sentidos). */
