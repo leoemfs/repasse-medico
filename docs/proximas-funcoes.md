@@ -30,8 +30,8 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
-## Aguardando publicação — quadro do Fechamento: coluna fixa do nome em todas as linhas (pedido de 10/12/2026; tamanho P; commit 1d6b6ca, cópia em `correcoes/quadro-fechamento-coluna-fixa/` nos arquivos do projeto; teste: `test/pct_usg.mjs`)
-- Ao rolar o quadro de USG para o lado, as linhas de CNPJ, faixa e total pareciam desalinhadas do cabeçalho (não tinham a célula fixa do nome). Corrigido também no IMG e na V3. Vem da alpha.32. O Leonardo pediu para publicar junto com a próxima mudança.
+## Quadro do Fechamento: coluna fixa do nome em todas as linhas — **CORRIGIDO na v3.0.0-alpha.71** (pedido de 10/12/2026; tamanho P; teste: `test/pct_usg.mjs`)
+- Ao rolar o quadro de USG para o lado, as linhas de CNPJ, faixa e total pareciam desalinhadas do cabeçalho (não tinham a célula fixa do nome). Corrigido também no IMG e na V3. Vem da alpha.32.
 
 ## Validação do % de repasse de USG — **IMPLEMENTADA na v3.0.0-alpha.70** (pedido de 10/12/2026; tamanho M; teste: `test/pct_usg.mjs`)
 - O cadastro já existia: Bases → Prestadores e regras, «Faixa de repasse de USG» + «% diferenciado por unidade»; a faixa geral usa o % da unidade.
