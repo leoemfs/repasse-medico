@@ -66,7 +66,7 @@ await p.goto(html + '#rodadas'); await p.waitForSelector('[data-ac]'); await p.c
 await p.fill('#dlgCorpo input[name=obs]', 'pendências por equivalência ainda não validada'); await okDlg();
 await abrirFech();
 ok(/Conferido/.test(await linhaPrest('15').textContent()) && await p.isVisible('text=versão final'), 'com aceite: «Conferido · a enviar» e exportação final');
-ok(!/linha\(s\) fora de/.test(await comAvisos('15')), 'percentual de USG do relatório bate com a faixa geral (44% na unidade 1)');
+ok(!/linha\(s\) de USG/.test(await comAvisos('15')), 'percentual de USG do relatório bate com a faixa geral (44% na unidade 1)');
 
 // 4) Ajustes do mês: plantão e desconto com observação.
 await linhaPrest('15').locator('[data-aj$="|plantao"]').fill('725'); await linhaPrest('15').locator('[data-aj$="|plantao"]').dispatchEvent('change'); await p.waitForTimeout(250);

@@ -216,10 +216,14 @@ function montarFechamento({ rodadas, cfg, chave, decisoes, fluxoComp, fech, ante
     // Conferências de regra
     for (const { r, unidade } of x.tipo === 'curitiba' ? [] : x._rodadas || []) {
       if (x.tipo === 'usg') {
-        const esp = pctUSGEsperado(cfg, x.p, unidade);
-        if (esp === null) { if (!x.avisos.some(a => a.startsWith('sem faixa'))) x.avisos.push('sem faixa de USG no cadastro'); continue; }
-        const fora = r.linhas.filter(l => +l.vlTotal > 0 && Math.abs(l.vlRepasse / l.vlTotal - esp) * 100 > tol.toleranciaPct);
-        if (fora.length) x.avisos.push(`unidade ${unidade}: ${fora.length} linha(s) fora de ${r2(esp * 100)}%`);
+        // Validação do % de USG (10/12/2026): só nas unidades 1, 2, 4, 7, 10 e 17; a V3 já ficou fora («curitiba»).
+        const v = validarPctUSG(cfg, x.p, unidade, r.linhas, tol.toleranciaPct);
+        if (!v.aplica) continue;
+        // Sem faixa nenhuma: um aviso só para o prestador (não um por unidade); 100%, >75% e <35% avisam do mesmo jeito.
+        const semFaixa = v.semCadastro && !x.p?.regras?.faixaUSG;
+        if (semFaixa && !x.avisos.some(a => a.startsWith('sem faixa'))) x.avisos.push('sem faixa de USG no cadastro');
+        x.avisos.push(...(semFaixa ? v.avisos.filter(a => !/sem percentual de USG/.test(a)) : v.avisos));
+        if (v.grupos.length) x.pctUSG = [...(x.pctUSG || []), { unidade, esperado: v.esperado, grupos: v.grupos }];
       } else {
         let div = 0, semRegra = new Map();
         for (const l of r.linhas) {
