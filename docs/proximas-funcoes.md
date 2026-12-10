@@ -30,6 +30,9 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Quadro do Fechamento: divisória visível na coluna fixa do prestador — **IMPLEMENTADA na v3.0.0-alpha.72** (pedido de 10/12/2026; tamanho P)
+- Linha mais escura (`--card-borda`) e sombra leve à direita da coluna fixa, em todas as linhas e no cabeçalho (USG, IMG e V3).
+
 ## Quadro do Fechamento: coluna fixa do nome em todas as linhas — **CORRIGIDO na v3.0.0-alpha.71** (pedido de 10/12/2026; tamanho P; teste: `test/pct_usg.mjs`)
 - Ao rolar o quadro de USG para o lado, as linhas de CNPJ, faixa e total pareciam desalinhadas do cabeçalho (não tinham a célula fixa do nome). Corrigido também no IMG e na V3. Vem da alpha.32.
 
