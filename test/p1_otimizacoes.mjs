@@ -143,11 +143,12 @@ const h1 = ret.lista[0].split(':')[3], doPdf1 = ret.lista.filter(x => x.endsWith
 ok(doPdf1.length === 1, `do PDF anterior, só a mais recente fica inteira (a reconferência compara com ela): ${doPdf1.join(' · ')}`);
 ok(ret.f === 60, `Fechamento usa a rodada com aceite: R$ ${ret.f}`);
 // Rodadas: uma linha por relatório; as anteriores guardadas abrem pelo botão.
-await p.evaluate(() => window.__RM.irPara('rodadas')); await p.waitForTimeout(400);
+await p.evaluate(() => window.__RM.irPara('rodadas'));
+await p.waitForSelector('#rdTab [data-rdant]', { timeout: 15000 }).catch(() => {});   // a tela lê o banco antes de desenhar (lento no GitHub)
 const nLin = async () => p.$$eval('#rdTab tbody tr', l => l.filter(x => /^rod/.test(x.querySelector('code')?.textContent || '')).length);
 const antes1 = await nLin();
 ok(await p.isVisible('#rdTab [data-rdant]'), 'tela Rodadas mostra o botão «anteriores» na linha do relatório');
-await p.click('#rdTab [data-rdant]'); await p.waitForTimeout(300);
+await p.click('#rdTab [data-rdant]'); await p.waitForSelector('#rdTab tr.rd-ant', { timeout: 15000 }).catch(() => {});
 ok(await nLin() > antes1 && await p.$('#rdTab tr.rd-ant'), `«anteriores» abre as rodadas guardadas abaixo (${antes1} → ${await nLin()} linhas)`);
 
 // ---------- 4c. Backup só da competência e troca de competência relê a janela ----------
