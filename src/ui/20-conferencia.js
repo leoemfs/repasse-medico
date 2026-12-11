@@ -249,6 +249,29 @@ const colunaConvConf = () => ({ t: 'Convênio', html: x => { const nome = conven
   return k === 'sem' ? '<span class="muted">—</span>' : `<span class="small">${esc(nome)}</span>${k === 'particular' ? ' <span class="badge warn">Particular</span>' : k === 'sus' ? ' <span class="badge">SUS</span>' : ''}`; } });
 const comColConv = cols => colConvConf() ? [...cols.slice(0, -2), colunaConvConf(), ...cols.slice(-2)] : cols;
 
+/* Power BI em cartão alternante (pedido de 11/12/2026): no espaço de hoje, mostra uma informação por vez (o arquivo,
+ * depois cada situação dos laudos «Só no laudo»), troca sozinho a cada 4 s (para com o mouse em cima) e tem ‹ › para
+ * passar à mão. Todo o texto fica no cartão (e na dica), só um item aparece por vez. */
+let PBI_ALT = { i: 0, timer: null };
+const CURTO_PBI = { 'sem-lancamento': 'Sem lançamento', 'outro-prestador': 'Outro prestador', 'outro-relatorio': 'No relatório do médico do laudo', 'conta-aberta': 'Conta aberta' };
+function cartaoPbiAlternante(ctx) {
+  const sit = Object.entries(ctx.pbiResumo).filter(([, n]) => n);
+  const itens = [`<b>Power BI</b> <span class="small muted">${esc(ctx.pbiNome || '')}</span>`,
+    ...(sit.length ? sit.map(([k, n]) => `<span class="muted">Só no laudo:</span> <span class="marc">${esc(CURTO_PBI[k] || SITUACAO_PBI[k].nome)} · ${n}</span>`) : ['<span class="muted">Só no laudo:</span> nenhum no Power BI'])];
+  const dica = `Power BI (${ctx.pbiNome || ''}) — laudos «Só no laudo»: ${sit.map(([k, n]) => `${SITUACAO_PBI[k].nome} · ${n}`).join('; ') || 'nenhum'}`;
+  if (PBI_ALT.i >= itens.length) PBI_ALT.i = 0;
+  return `<div class="pbi-resumo pbi-linha pbi-alt" id="cfPBI" title="${esc(dica)}"><button type="button" class="pbi-nav" data-pbinav="-1" aria-label="Anterior">‹</button>
+    <span class="pbi-itens" aria-live="polite">${itens.map((h, i) => `<span class="pbi-item"${i === PBI_ALT.i ? '' : ' hidden'}>${h}</span>`).join('')}</span>
+    <button type="button" class="pbi-nav" data-pbinav="1" aria-label="Próximo">›</button><span class="pbi-pos small muted">${PBI_ALT.i + 1}/${itens.length}</span>
+    <details class="pbi-det"><summary>detalhes</summary><p class="small">${esc(dica)}.</p><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>`;
+}
+function ligarPbiAlternante() {
+  clearInterval(PBI_ALT.timer); const c = $('cfPBI'); if (!c) return;
+  const itens = [...c.querySelectorAll('.pbi-item')], ir = d => { PBI_ALT.i = (PBI_ALT.i + d + itens.length) % itens.length; itens.forEach((e, i) => e.hidden = i !== PBI_ALT.i); c.querySelector('.pbi-pos').textContent = `${PBI_ALT.i + 1}/${itens.length}`; };
+  c.querySelectorAll('[data-pbinav]').forEach(b => b.onclick = () => ir(+b.dataset.pbinav));
+  if (itens.length < 2) { c.querySelectorAll('.pbi-nav,.pbi-pos').forEach(e => e.hidden = true); return; }
+  PBI_ALT.timer = setInterval(() => { if (!document.body.contains(c)) return clearInterval(PBI_ALT.timer); if (!c.matches(':hover') && !c.querySelector('details[open]')) ir(1); }, 4000);
+}
 function desenharConferencia() {
   const { res, ctx, comparacao } = S.conf, c = $('cfRes'); if (!c) return;
   aplicarDecisoes(res, indiceDecisoesComp(ctx.chaveCompetencia));
@@ -282,7 +305,7 @@ function desenharConferencia() {
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
-      ${ctx.pbiResumo ? `<div class="pbi-resumo pbi-linha" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<details class="pbi-det"><summary>detalhes</summary><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>` : ''}</div></div>
+      ${ctx.pbiResumo ? cartaoPbiAlternante(ctx) : ''}</div></div>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
       <div class="cf-rapido"><input type="search" id="cfBusca" aria-label="Buscar" placeholder="Buscar paciente, código, título ou médico…" value="${esc(S.conf.busca)}">
         <label class="small cf-sofalta"><input type="checkbox" id="cfSoFalta"${S.conf.soFalta !== false ? ' checked' : ''}> só o que falta decidir</label>
@@ -314,6 +337,7 @@ function desenharConferencia() {
       ${comparacao ? resumoComparacao(comparacao) : ''}</div>
       <div class="card"><h2>Equivalências desta rodada</h2><div id="cfEq"></div></div>`)}`;
   ligarCartaoCandidatosNC(c);
+  ligarPbiAlternante();
   c.querySelectorAll('[data-cfaba]').forEach(b => b.onclick = () => irAbaConf(b.dataset.cfaba));
   c.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { S.conf.filtroClasse = S.conf.filtroClasse === b.dataset.cl ? null : b.dataset.cl; if (S.conf.filtroClasse) S.conf.soFalta = false; desenharConferencia(); });
   c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const s = S.conf.filtroStatus; s.has(b.dataset.st) ? s.delete(b.dataset.st) : s.add(b.dataset.st); desenharConferencia(); });

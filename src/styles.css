@@ -674,3 +674,9 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 .oc-linha .campo>span.small.muted{display:none}
 .oc-linha select,.oc-linha input{height:34px;width:100%}
 .acoes.oc-pe{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+/* Power BI em cartão alternante (11/12/2026): um item por vez, no mesmo espaço; ‹ › e troca a cada 4 s. */
+.cf-abas-linha .pbi-resumo.pbi-linha.pbi-alt{overflow:hidden;text-overflow:clip;display:flex;align-items:center;gap:4px;flex:0 1 340px;min-width:200px;max-width:340px;white-space:nowrap}
+.pbi-alt .pbi-itens{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.pbi-alt .pbi-item{display:inline}.pbi-alt .pbi-item[hidden]{display:none}
+.pbi-alt .pbi-item .marc{cursor:default}
+.pbi-alt .pbi-nav{background:none;border:0;color:var(--accent);padding:0 4px;font-size:15px;line-height:1;flex:none;min-width:0}.pbi-alt .pbi-nav[hidden],.pbi-alt .pbi-pos[hidden]{display:none}
+.pbi-alt .pbi-pos{flex:none}.pbi-alt .pbi-det{flex:none}
