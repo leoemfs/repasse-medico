@@ -6,7 +6,8 @@
  *   02 - Não conformidades/nc_comp_MM-AAAA.xlsx
  *   04 - Planilhas de conferência/   (Power BI e laudos do Apolo, como carregados)
  *   05 - Relatórios de repasse MV/USG | IMG/<unidade>/  (PDFs do MV e o Excel da conferência de cada um); Curitiba/
- *   Controle da ferramenta/          (planilha de controle do Fechamento, fluxo, rodadas e resumo)
+ *   REPASSE_TODOS_MM-AAAA.xlsx       (planilha de controle do Fechamento, na raiz da competência)
+ *   Controle da ferramenta/          (fluxo, rodadas e resumo)
  *   LEIA-ME.txt                                          (o que entrou e o que faltou)
  *
  * Arquivos originais (PDFs, Apolo, Power BI) só existem na memória da sessão: precisam estar
@@ -32,7 +33,7 @@ async function exportarPastaCompetencia(ch = S.comp) {
   // Fechamento
   try {
     const f = fechamentoAtual(), mk = marcosFech(ch);
-    add(`Controle da ferramenta/REPASSE_${mm}_CONTROLE${f.previa ? '_PREVIA' : ''}.xlsx`, await bin(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba })));
+    add(nomePlanilhaControle('', ch), await bin(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba })));
     leia.push(`Planilha de controle do repasse${f.previa ? ' (PRÉVIA: há prestadores sem aceite)' : ''}.`);
   } catch (e) { leia.push(`Planilha de controle: não gerada (${e.message}).`); }
 

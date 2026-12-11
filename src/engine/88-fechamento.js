@@ -308,31 +308,43 @@ function textoPreviaPrestador(x, cfg, chave, dataPagamento, nfs = []) {
   return L.join('\n');
 }
 
-/* ---------- Exportação no layout da planilha de controle (modelo enviado em 03/11/2026) ----------
+/* ---------- Exportação no layout da planilha de controle (modelo enviado em 03/11/2026; cores e fonte do modelo de 11/12/2026) ----------
  * Abas: REPASSE USG (blocos por faixa) · REPASSE IMG · REPASSE CURITIBA · PRODUÇÃO USG CLASSE.
- * Arial 10, bordas finas, cabeçalho azul 1F4E78, CNPJ em azul-claro, percentuais em azul médio,
- * valores em formato contábil R$, totais com fórmula, zoom 85%. */
+ * Aptos Display 10, bordas finas, cabeçalho verde B2ECB5 (DESCONTOS em rosa F16579, TOTAL GERAL BRUTO em amarelo FFFF99),
+ * CNPJ em verde-claro BEE8C9, percentuais em B2ECB5, médico em amarelo (ou na cor da situação), valores lançados em
+ * verde D9F2D0, títulos dos blocos em negrito itálico, valores em formato contábil R$, totais com fórmula. */
+const COR_FECH = { cab: 'B2ECB5', cnpj: 'BEE8C9', desc: 'F16579', geral: 'FFFF99', nome: 'FFFF99', valor: 'D9F2D0' };
+const FONTE_FECH = 'Aptos Display';
 const EST_FECH = {
-  cab: { b: true, fc: 'FFFFFF', fill: '1F4E78', al: 'center', va: 'center', wrap: true, bd: 'tudo' },
-  titulo: { fc: '1F4E78', al: 'center', va: 'center', wrap: true, bd: 'tudo' },
-  cnpjRot: { b: true, fill: 'DCEAF7', al: 'center', va: 'center', wrap: true, bd: 'tudo' },
-  cnpj: { fill: 'DCEAF7', al: 'center', va: 'center', wrap: true, bd: 'tudo' },
-  pct: { fill: 'A6CAEC', al: 'center', va: 'center', fmt: 'pct2', bd: 'tudo' },
+  cab: { b: true, fc: '000000', fill: COR_FECH.cab, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  cabDesc: { b: true, fc: '000000', fill: COR_FECH.desc, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  cabGeral: { b: true, fc: '000000', fill: COR_FECH.geral, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  titulo: { b: true, i: true, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  cnpjRot: { b: true, fill: COR_FECH.cnpj, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  cnpj: { fill: COR_FECH.cnpj, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  pctRot: { b: true, fill: COR_FECH.cab, al: 'center', va: 'center', wrap: true, bd: 'tudo' },
+  pct: { fill: COR_FECH.cab, al: 'center', va: 'center', fmt: 'pct2', bd: 'tudo' },
   centro: { al: 'center', va: 'center', bd: 'tudo' },
   centroB: { b: true, al: 'center', va: 'center', bd: 'tudo' },
   texto: { al: 'left', va: 'center', bd: 'tudo' },
   valor: { fmt: 'acct', va: 'center', bd: 'tudo' },
   valorB: { b: true, fmt: 'acct', al: 'center', va: 'center', bd: 'tudo' },
+  total: { fmt: 'acct', va: 'center', bd: 'tudo', fill: COR_FECH.cab },
+  desc: { fmt: 'acct', va: 'center', bd: 'tudo', fill: COR_FECH.desc },
+  geral: { b: true, fmt: 'acct', va: 'center', bd: 'tudo', fill: COR_FECH.geral },
   num: { fmt: 'num2', al: 'center', va: 'center', bd: 'tudo' },
   numB: { b: true, fmt: 'num2', al: 'center', va: 'center', bd: 'tudo' },
   aviso: { b: true, fc: 'C00000', al: 'left', va: 'center', wrap: true },
   rotulo: { b: true, al: 'center', va: 'center', wrap: true, bd: 'tudo' }
 };
+// Valor lançado (diferente de zero) fica em verde; célula vazia fica sem cor.
+const valorFech = (v, st = EST_FECH.valor) => ({ v, st: v !== '' && v !== null && v !== undefined && +v !== 0 && !st.fill ? { ...st, fill: COR_FECH.valor } : st });
 function xlsxFechamento(f, cfg, meta = {}) {
   const E = EST_FECH, col = colLetra, dt = d => d ? fmtData(d).replace(/\//g, '-') : '';
-  const sit = (x, base) => { const s = SITUACAO_FECH[x.situacao]; return x.situacao === 'sem' && !meta.corSemValores ? { ...base, fc: '000000' } : { ...base, fill: s.cor, fc: s.fc }; };
+  const sit = (x, base) => { const s = SITUACAO_FECH[x.situacao]; return !s || (x.situacao === 'sem' && !meta.corSemValores) ? { ...base, b: true, fill: COR_FECH.nome, fc: '000000' } : { ...base, b: true, fill: s.cor, fc: s.fc }; };
   const unNome = u => `${u.cod}- ${u.nome}`;
-  const topo = (titulo, ultima, M) => { M.push(`A1:${col(ultima)}1`); return [[{ v: f.previa ? `PRÉVIA — ${f.semAceite} prestador(es) sem aceite. Valores sujeitos a alteração.` : titulo, st: f.previa ? E.aviso : { ...E.aviso, fc: '1F4E78' } }], []]; };
+  // Linha 1: vazia, como no modelo de 11/12/2026; na prévia, o aviso de valores sujeitos a alteração.
+  const topo = (titulo, ultima, M) => { if (!f.previa) return [[]]; M.push(`A1:${col(ultima)}1`); return [[{ v: `PRÉVIA — ${f.semAceite} prestador(es) sem aceite. Valores sujeitos a alteração.`, st: E.aviso }]]; };
   // NF complementar: um bloco por categoria (e por unidade/CNPJ de emissão). Com quantidade, mostra
   // QUANTIDADE × VALOR UNITÁRIO; o total de cada médico é o valor da NF daquela categoria.
   const blocosNF = (L, M, A, lista, c0) => {
@@ -344,7 +356,7 @@ function xlsxFechamento(f, cfg, meta = {}) {
       L.push([]); let r = L.length + 1;
       L.push([...pad, { v: `NF COMPLEMENTAR — ${String(cat).toUpperCase()} — ${u ? `${u.cod}- ${u.nome} ${u.cnpj || ''}` : ''}`.trim(), st: E.titulo }, ...Array(ult - c0).fill({ v: '', st: E.titulo })]); M.push(`${col(c0)}${r}:${col(ult)}${r}`);
       r = L.length + 1;
-      L.push([...pad, { v: 'MÉDICOS', st: E.cab }, { v: '', st: E.cab }, ...(comQtd ? [{ v: 'QUANTIDADE', st: E.cab }, { v: 'VALOR UNITÁRIO', st: E.cab }] : []), { v: `TOTAL PARA EMISSÃO DE NF — ${String(cat).toUpperCase()}`, st: E.cab }]);
+      L.push([...pad, { v: 'MÉDICOS', st: E.cab }, { v: '', st: E.cab }, ...(comQtd ? [{ v: 'QUANTIDADE', st: E.cab }, { v: 'VALOR UNITÁRIO', st: E.cab }] : []), { v: `TOTAL PARA EMISSÃO DE NF — ${String(cat).toUpperCase()}`, st: E.cabGeral }]);
       M.push(`${col(c0)}${r}:${col(c0 + 1)}${r}`); A[r] = 30;
       // Um médico por linha (lançamentos do mesmo médico na mesma categoria somam).
       const porPrest = new Map();
@@ -353,14 +365,14 @@ function xlsxFechamento(f, cfg, meta = {}) {
       for (const e of porPrest.values()) {
         const n = L.length + 1, formula = comQtd && e.qtd > 0 && !e.misto;
         L.push([...pad, { v: +e.cod || e.cod, st: E.centro }, { v: e.nome, st: E.texto },
-          ...(comQtd ? [{ v: e.qtd || '', st: E.centro }, { v: e.qtd && !e.misto ? e.vu : '', st: E.valor }] : []),
-          { v: e.v, ...(formula ? { f: `${col(c0 + 2)}${n}*${col(c0 + 3)}${n}` } : {}), st: E.valorB }]);
+          ...(comQtd ? [{ v: e.qtd || '', st: E.centro }, valorFech(e.qtd && !e.misto ? e.vu : '')] : []),
+          { v: e.v, ...(formula ? { f: `${col(c0 + 2)}${n}*${col(c0 + 3)}${n}` } : {}), st: E.geral }]);
       }
-      if (porPrest.size > 1) { const n = L.length + 1; L.push([...pad, { v: '', st: E.centroB }, { v: 'TOTAL', st: { ...E.texto, b: true } }, ...(comQtd ? [{ v: '', st: E.centro }, { v: '', st: E.centro }] : []), { v: r2(nfs.reduce((s2, x) => s2 + valorNF(x), 0)), f: `SUM(${col(ult)}${ini}:${col(ult)}${n - 1})`, st: E.valorB }]); }
+      if (porPrest.size > 1) { const n = L.length + 1; L.push([...pad, { v: '', st: E.centroB }, { v: 'TOTAL', st: { ...E.texto, b: true } }, ...(comQtd ? [{ v: '', st: E.centro }, { v: '', st: E.centro }] : []), { v: r2(nfs.reduce((s2, x) => s2 + valorNF(x), 0)), f: `SUM(${col(ult)}${ini}:${col(ult)}${n - 1})`, st: E.geral }]); }
     }
   };
   const legenda = (L, c) => { L.push([], []); const pad = Array(c).fill(''); L.push([...pad, { v: 'LEGENDA', st: E.rotulo }]); for (const s of Object.values(SITUACAO_FECH)) L.push([...pad, { v: s.nome, st: { ...E.rotulo, fill: s.cor, fc: s.fc } }]); };
-  const observacoes = (L, c, linhas) => { if (!linhas.length) return; const pad = Array(c).fill(''); L.push([], [...pad, { v: 'OBSERVAÇÕES:', st: { b: true } }], ...linhas.map(t => [...pad, t])); };
+  const observacoes = (L, c, linhas) => { if (!linhas.length) return; const pad = Array(c).fill(''); L.push([], [...pad, { v: 'OBSERVAÇÕES:', st: { b: true, i: true } }], ...linhas.map(t => [...pad, t])); };
 
   /* ---- REPASSE USG: um bloco por faixa ---- */
   const unUSG = cfg.unidades.filter(u => u.pctUSG && (u.cnpj || f.usg.some(x => x.unidades[u.cod] !== undefined)));
@@ -371,19 +383,19 @@ function xlsxFechamento(f, cfg, meta = {}) {
     const faixa = cfg.faixasUSG.find(y => y.id === fx), lista = f.usg.filter(x => (x.p?.regras?.faixaUSG || '') === fx);
     const r = U.length + 1;
     U.push([{ v: (faixa?.nome || 'Sem faixa cadastrada').toUpperCase(), st: E.titulo }, ...Array(cG).fill({ v: '', st: E.titulo })]); MU.push(`A${r}:${col(cG)}${r}`);
-    U.push([{ v: 'EMPRESAS', st: E.cab }, { v: '', st: E.cab }, ...unUSG.map(u => ({ v: unNome(u), st: E.cab })), ...['BOARD', 'PLANTÃO', 'TOTAL', 'DESCONTOS', 'TOTAL GERAL BRUTO'].map(v => ({ v, st: E.cab }))]);
+    U.push([{ v: 'EMPRESAS', st: E.cab }, { v: '', st: E.cab }, ...unUSG.map(u => ({ v: unNome(u), st: E.cab })), ...['BOARD', 'PLANTÃO', 'TOTAL'].map(v => ({ v, st: E.cab })), { v: 'DESCONTOS', st: E.cabDesc }, { v: 'TOTAL GERAL BRUTO', st: E.cabGeral }]);
     AU[r + 1] = 38.25;
     MU.push(`A${r + 1}:B${r + 1}`, ...[cT, cD, cG].map(c => `${col(c)}${r + 1}:${col(c)}${r + 3}`));
-    U.push([{ v: 'CNPJ PARA EMISSÃO DA NOTA FISCAL', st: E.cnpjRot }, { v: '', st: E.cnpjRot }, ...unUSG.map(u => ({ v: u.cnpj || '', st: E.cnpj })), { v: cfg.fechamento.cnpjBoard, st: E.cnpj }, { v: cfg.fechamento.cnpjPlantao, st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cab }, { v: '', st: E.cab }]);
+    U.push([{ v: 'CNPJ PARA EMISSÃO DA NOTA FISCAL', st: E.cnpjRot }, { v: '', st: E.cnpjRot }, ...unUSG.map(u => ({ v: u.cnpj || '', st: E.cnpj })), { v: cfg.fechamento.cnpjBoard, st: E.cnpj }, { v: cfg.fechamento.cnpjPlantao, st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cabDesc }, { v: '', st: E.cabGeral }]);
     MU.push(`A${r + 2}:B${r + 2}`, `${col(cB)}${r + 2}:${col(cB)}${r + 3}`, `${col(cP)}${r + 2}:${col(cP)}${r + 3}`);
     const pctDe = u => pctUSGEsperado(cfg, { regras: { faixaUSG: fx, pctUSGUnidade: {} } }, u.cod);
-    U.push([{ v: 'PORCENTAGEM', st: E.cnpjRot }, { v: '', st: E.cnpjRot }, ...unUSG.map(u => { const p = faixa ? pctDe(u) : null; return { v: p === null ? '' : p, st: E.pct }; }), { v: '', st: E.cnpj }, { v: '', st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cab }, { v: '', st: E.cab }]);
+    U.push([{ v: 'PORCENTAGEM', st: E.pctRot }, { v: '', st: E.pctRot }, ...unUSG.map(u => { const p = faixa ? pctDe(u) : null; return { v: p === null ? '' : p, st: E.pct }; }), { v: '', st: E.cnpj }, { v: '', st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cabDesc }, { v: '', st: E.cabGeral }]);
     MU.push(`A${r + 3}:B${r + 3}`);
     for (const x of lista) {
       const n = U.length + 1;
-      U.push([{ v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) }, ...unUSG.map(u => ({ v: x.unidades[u.cod] ?? '', st: E.valor })),
-        { v: x.board || '', st: E.valor }, { v: x.plantao || '', st: E.valor }, { v: x.total, f: `SUM(${col(2)}${n}:${col(cP)}${n})`, st: E.valor },
-        { v: x.descontos, st: E.valor }, { v: x.totalGeral, f: `${col(cT)}${n}-${col(cD)}${n}`, st: E.valor }]);
+      U.push([{ v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) }, ...unUSG.map(u => valorFech(x.unidades[u.cod] ?? '')),
+        valorFech(x.board || ''), valorFech(x.plantao || ''), { v: x.total, f: `SUM(${col(2)}${n}:${col(cP)}${n})`, st: E.total },
+        { v: x.descontos, st: E.desc }, { v: x.totalGeral, f: `${col(cT)}${n}-${col(cD)}${n}`, st: E.geral }]);
     }
     U.push([]);
   }
@@ -392,28 +404,28 @@ function xlsxFechamento(f, cfg, meta = {}) {
   legenda(U, 1);
 
   /* ---- REPASSE IMG (sem os médicos da V3, que vão para a aba de Curitiba) ---- */
-  const tabelaIMG = (lista, unidades, MI, AI) => {
+  const tabelaIMG = (lista, unidades, MI, AI, r0) => {
     const nI = unidades.length, cPl = 4 + nI, cTo = cPl + 1, cDe = cPl + 2, cGe = cPl + 3, L = [];
-    const r = 3;
-    L.push([{ v: 'VALOR PRODUÇÃO DE USG', st: E.cab }, { v: 'CLASSE', st: E.cab }, { v: 'EMPRESAS', st: E.cab }, { v: '', st: E.cab }, ...unidades.map(u => ({ v: unNome(u), st: E.cab })), ...['PLANTÃO', 'TOTAL PRODUZIDO', 'DESCONTOS', 'TOTAL GERAL BRUTO'].map(v => ({ v, st: E.cab }))]);
+    const r = r0;
+    L.push([{ v: 'VALOR PRODUÇÃO DE USG', st: E.cab }, { v: 'CLASSE', st: E.cab }, { v: 'EMPRESAS', st: E.cab }, { v: '', st: E.cab }, ...unidades.map(u => ({ v: unNome(u), st: E.cab })), ...['PLANTÃO', 'TOTAL PRODUZIDO'].map(v => ({ v, st: E.cab })), { v: 'DESCONTOS', st: E.cabDesc }, { v: 'TOTAL GERAL BRUTO', st: E.cabGeral }]);
     AI[r] = 38.25;
     MI.push(`A${r}:A${r + 2}`, `B${r}:B${r + 2}`, `C${r}:D${r}`, ...[cTo, cDe, cGe].map(c => `${col(c)}${r}:${col(c)}${r + 2}`));
-    L.push([{ v: '', st: E.cab }, { v: '', st: E.cab }, { v: 'CNPJ PARA EMISSÃO DA NOTA FISCAL', st: E.cnpjRot }, { v: '', st: E.cnpjRot }, ...unidades.map(u => ({ v: u.cnpj || '', st: E.cnpj })), { v: cfg.fechamento.cnpjPlantao, st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cab }, { v: '', st: E.cab }]);
+    L.push([{ v: '', st: E.cab }, { v: '', st: E.cab }, { v: 'CNPJ PARA EMISSÃO DA NOTA FISCAL', st: E.cnpjRot }, { v: '', st: E.cnpjRot }, ...unidades.map(u => ({ v: u.cnpj || '', st: E.cnpj })), { v: cfg.fechamento.cnpjPlantao, st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cabDesc }, { v: '', st: E.cabGeral }]);
     MI.push(`C${r + 1}:D${r + 1}`, ...[...unidades.map((u, k) => 4 + k), cPl].map(c => `${col(c)}${r + 1}:${col(c)}${r + 2}`));
-    L.push([{ v: '', st: E.cab }, { v: '', st: E.cab }, { v: 'MÉDICOS', st: E.cab }, { v: '', st: E.cab }, ...unidades.map(() => ({ v: '', st: E.cnpj })), { v: '', st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cab }, { v: '', st: E.cab }]);
+    L.push([{ v: '', st: E.cab }, { v: '', st: E.cab }, { v: 'MÉDICOS', st: E.cab }, { v: '', st: E.cab }, ...unidades.map(() => ({ v: '', st: E.cnpj })), { v: '', st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cabDesc }, { v: '', st: E.cabGeral }]);
     MI.push(`C${r + 2}:D${r + 2}`);
     for (const x of lista) {
       const n = r + L.length;
       const a = x.classeFixa ? { v: 'FIXO CLASSE', st: E.centroB } : x.producaoUSG ? { v: x.producaoUSG, st: E.valorB } : { v: 'SEM PROD. USG', st: E.centroB };
-      L.push([a, { v: x.classe, st: E.centroB }, { v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) }, ...unidades.map(u => ({ v: x.unidades[u.cod] ?? '', st: E.valor })),
-        { v: x.plantao || '', st: E.valor }, { v: x.total, f: `SUM(${col(4)}${n}:${col(cPl)}${n})`, st: E.valorB }, { v: x.descontos, st: E.valorB }, { v: x.totalGeral, f: `${col(cTo)}${n}-${col(cDe)}${n}`, st: E.valorB }]);
+      L.push([a, { v: x.classe, st: E.centroB }, { v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) }, ...unidades.map(u => valorFech(x.unidades[u.cod] ?? '')),
+        valorFech(x.plantao || ''), { v: x.total, f: `SUM(${col(4)}${n}:${col(cPl)}${n})`, st: E.total }, { v: x.descontos, st: E.desc }, { v: x.totalGeral, f: `${col(cTo)}${n}-${col(cDe)}${n}`, st: E.geral }]);
     }
     return { L, ultima: cGe };
   };
   const imgPrincipal = f.img.filter(x => !x.p?.regras?.v3);
   const unIMG = cfg.unidades.filter(u => u.cnpj && (u.pctUSG || u.cod === '5' || imgPrincipal.some(x => x.unidades[u.cod] !== undefined))).sort((a, b) => +a.cod - +b.cod);
-  const MI = [], AI = {}, tI = tabelaIMG(imgPrincipal, unIMG, MI, AI);
-  const I = [...topo(`REPASSE IMG — COMPETÊNCIA ${rotuloCompetencia(f.chave)} · PAGAMENTO ${meta.pagIMG ? fmtData(meta.pagIMG) : ''}`, tI.ultima, MI), ...tI.L];
+  const MI = [], AI = {}, topoI = topo('', 4 + unIMG.length + 3, MI), tI = tabelaIMG(imgPrincipal, unIMG, MI, AI, topoI.length + 1);
+  const I = [...topoI, ...tI.L];
   blocosNF(I, MI, AI, f.nfs.filter(n => n.tipo === 'img'), 2);
   observacoes(I, 3, [...imgPrincipal.filter(x => x.descontos && x.obs).map(x => `DESCONTO ${x.nome.toUpperCase()} R$ ${fmtBR(x.descontos)} ${x.obs.toUpperCase()}`), ...(f.fech.obs.img ? [f.fech.obs.img] : [])]);
   legenda(I, 3);
@@ -422,17 +434,17 @@ function xlsxFechamento(f, cfg, meta = {}) {
   const v3 = f.curitiba || [];
   const unV3 = cfg.unidades.filter(u => u.cnpj && (ehUnidadeV3(cfg, u.cod) || v3.some(x => x.unidades[u.cod] !== undefined))).sort((a, b) => (ehUnidadeV3(cfg, b.cod) - ehUnidadeV3(cfg, a.cod)) || +a.cod - +b.cod);
   const c0 = 8, cPlC = c0 + unV3.length, cToC = cPlC + 1, cDeC = cPlC + 2, cGeC = cPlC + 3, MC = [], AC = {};
-  const C = [...topo(`REPASSE CURITIBA (V3) — COMPETÊNCIA ${rotuloCompetencia(f.chave)} · PAGAMENTO ${meta.pagCuritiba ? fmtData(meta.pagCuritiba) : ''}`, cGeC, MC)];
-  C.push([...['CÓD.', 'MÉDICO V3', 'EXAMES USG (COM DOPPLER)', 'USG BRUTO', 'HM USG UNIMED', 'OUTROS EXAMES (V3)', 'LÍQUIDO (− IMPOSTOS)', '% REPASSE'].map(v => ({ v, st: E.cab })), ...unV3.map(u => ({ v: unNome(u), st: E.cab })), ...['PLANTÃO', 'TOTAL', 'DESCONTOS', 'TOTAL GERAL BRUTO'].map(v => ({ v, st: E.cab }))]);
-  AC[3] = 38.25; MC.push(...[0, 1, 2, 3, 4, 5, 6, 7, cToC, cDeC, cGeC].map(c => `${col(c)}3:${col(c)}4`));
-  C.push([...Array(c0).fill({ v: '', st: E.cab }), ...unV3.map(u => ({ v: u.cnpj || '', st: E.cnpj })), { v: cfg.fechamento.cnpjPlantao, st: E.cnpj }, ...Array(3).fill({ v: '', st: E.cab })]);
+  const C = [...topo('', cGeC, MC)], rC = C.length + 1;
+  C.push([...['CÓD.', 'MÉDICO V3', 'EXAMES USG (COM DOPPLER)', 'USG BRUTO', 'HM USG UNIMED', 'OUTROS EXAMES (V3)', 'LÍQUIDO (− IMPOSTOS)', '% REPASSE'].map(v => ({ v, st: E.cab })), ...unV3.map(u => ({ v: unNome(u), st: E.cab })), ...['PLANTÃO', 'TOTAL'].map(v => ({ v, st: E.cab })), { v: 'DESCONTOS', st: E.cabDesc }, { v: 'TOTAL GERAL BRUTO', st: E.cabGeral }]);
+  AC[rC] = 38.25; MC.push(...[0, 1, 2, 3, 4, 5, 6, 7, cToC, cDeC, cGeC].map(c => `${col(c)}${rC}:${col(c)}${rC + 1}`));
+  C.push([...Array(c0).fill({ v: '', st: E.cab }), ...unV3.map(u => ({ v: u.cnpj || '', st: E.cnpj })), { v: cfg.fechamento.cnpjPlantao, st: E.cnpj }, { v: '', st: E.cab }, { v: '', st: E.cabDesc }, { v: '', st: E.cabGeral }]);
   for (const x of v3) {
     const n = C.length + 1, c = x.v3;
     C.push([{ v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) },
-      { v: c ? c.exames : '', st: E.centro }, { v: c ? c.brutoUSG : '', st: E.valor }, { v: c ? c.hm.valor : '', st: E.valor }, { v: c ? (c.modo === 'fixo' ? c.outrosValor : r2(c.outros.reduce((s2, o) => s2 + o.valor, 0))) : '', st: E.valor },
-      { v: c && c.modo !== 'fixo' && c.forma !== 'por-laudo' ? c.liquido : '', st: E.valor }, { v: c && c.pct ? c.pct / 100 : '', st: { ...E.pct, fill: undefined } },
-      ...unV3.map(u => ({ v: x.unidades[u.cod] ?? '', st: E.valor })), { v: x.plantao || '', st: E.valor },
-      { v: x.total, f: `SUM(${col(c0)}${n}:${col(cPlC)}${n})`, st: E.valorB }, { v: x.descontos, st: E.valorB }, { v: x.totalGeral, f: `${col(cToC)}${n}-${col(cDeC)}${n}`, st: E.valorB }]);
+      { v: c ? c.exames : '', st: E.centro }, valorFech(c ? c.brutoUSG : ''), valorFech(c ? c.hm.valor : ''), valorFech(c ? (c.modo === 'fixo' ? c.outrosValor : r2(c.outros.reduce((s2, o) => s2 + o.valor, 0))) : ''),
+      valorFech(c && c.modo !== 'fixo' && c.forma !== 'por-laudo' ? c.liquido : ''), { v: c && c.pct ? c.pct / 100 : '', st: c && c.pct ? E.pct : { ...E.pct, fill: undefined } },
+      ...unV3.map(u => valorFech(x.unidades[u.cod] ?? '')), valorFech(x.plantao || ''),
+      { v: x.total, f: `SUM(${col(c0)}${n}:${col(cPlC)}${n})`, st: E.total }, { v: x.descontos, st: E.desc }, { v: x.totalGeral, f: `${col(cToC)}${n}-${col(cDeC)}${n}`, st: E.geral }]);
   }
   if (!v3.length) C.push([], [{ v: 'Nenhum médico da V3 cadastrado (Bases → Prestadores → Médicos V3).', st: { va: 'center' } }]);
   blocosNF(C, MC, AC, f.nfs.filter(n => n.tipo === 'curitiba'), 0);
@@ -440,7 +452,7 @@ function xlsxFechamento(f, cfg, meta = {}) {
     ...v3.filter(x => !x.v3).map(x => `${x.nome.toUpperCase()}: SEM REGRA DA V3 CADASTRADA — VALORES DO RELATÓRIO DO MV`)]);
   // Memória de cálculo de cada médico: o mesmo texto do e-mail.
   for (const x of v3.filter(y => y.v3)) {
-    C.push([], [{ v: '' }, { v: `MEMÓRIA DE CÁLCULO — ${x.cod} - ${x.nome}`.toUpperCase(), st: { b: true, fc: '1F4E78' } }]);
+    C.push([], [{ v: '' }, { v: `MEMÓRIA DE CÁLCULO — ${x.cod} - ${x.nome}`.toUpperCase(), st: { b: true, i: true } }]);
     for (const t of textoEmailV3(x.v3).split('\n')) C.push([{ v: '' }, t]);
     for (const a of avisosV3(x.v3)) C.push([{ v: '' }, { v: `Aviso: ${a}`, st: { fc: 'C00000' } }]);
   }
@@ -449,24 +461,24 @@ function xlsxFechamento(f, cfg, meta = {}) {
   /* ---- PRODUÇÃO USG CLASSE ---- */
   const unProd = cfg.unidades.filter(u => u.pctUSG);
   const cTot = 3 + unProd.length, cObs = cTot + 1, MP = [], AP = {};
-  const P = [...topo(`PRODUÇÃO USG CLASSE — COMPETÊNCIA ${rotuloCompetencia(f.chave)}`, cObs, MP)];
-  P.push([{ v: `Competência ${rotuloCompetencia(f.chave)} · produção ${rotuloMes(producaoEsperada(f.chave))}`, st: { al: 'center', va: 'center' } }]); MP.push(`A3:${col(cObs)}3`);
-  P.push([{ v: 'CLASSE', st: E.cab }, { v: 'MÉDICOS', st: E.cab }, { v: '', st: E.cab }, ...unProd.map(u => ({ v: `UNIDADE ${u.cod}`, st: E.cab })), { v: 'TOTAL', st: E.cab }, { v: 'Observação', st: E.cab }]);
-  P.push([{ v: '', st: E.cab }, { v: '', st: E.cab }, { v: '', st: E.cab }, ...unProd.map(u => ({ v: u.pctUSG.medico, st: E.pct })), { v: '', st: E.cab }, { v: '', st: E.cab }]);
-  MP.push('A4:A5', 'B4:C5', `${col(cTot)}4:${col(cTot)}5`, `${col(cObs)}4:${col(cObs)}5`);
+  const P = [...topo('', cObs, MP)], rP = P.length + 1;
+  P.push([{ v: `PRODUÇÃO USG CLASSE — COMPETÊNCIA ${rotuloCompetencia(f.chave)} · PRODUÇÃO ${rotuloMes(producaoEsperada(f.chave))}`.toUpperCase(), st: E.titulo }, ...Array(cObs).fill({ v: '', st: E.titulo })]); MP.push(`A${rP}:${col(cObs)}${rP}`);
+  P.push([{ v: 'CLASSE', st: E.cab }, { v: 'MÉDICOS', st: E.cab }, { v: '', st: E.cab }, ...unProd.map(u => ({ v: `UNIDADE ${u.cod}`, st: E.cab })), { v: 'TOTAL', st: E.cabGeral }, { v: 'Observação', st: E.cab }]);
+  P.push([{ v: '', st: E.cab }, { v: '', st: E.cab }, { v: '', st: E.cab }, ...unProd.map(u => ({ v: u.pctUSG.medico, st: E.pct })), { v: '', st: E.cabGeral }, { v: '', st: E.cab }]);
+  MP.push(`A${rP + 1}:A${rP + 2}`, `B${rP + 1}:C${rP + 2}`, `${col(cTot)}${rP + 1}:${col(cTot)}${rP + 2}`, `${col(cObs)}${rP + 1}:${col(cObs)}${rP + 2}`);
   for (const x of imgPrincipal) {
     const n = P.length + 1, prod = f.usg.find(y => y.cod === x.cod)?.producao || {};
-    P.push([{ v: x.classe, st: E.centroB }, { v: +x.cod || x.cod, st: E.centro }, { v: x.nome, st: E.texto }, ...unProd.map(u => ({ v: prod[u.cod] ?? '', st: E.num })),
-      { v: x.producaoUSG, f: `SUM(D${n}:${col(cTot - 1)}${n})`, st: E.numB }, { v: x.classeFixa ? `FIXO CLASSE ${x.classe}` : !x.producaoUSG ? 'SEM PROD. USG/CLASSE D' : '', st: E.centroB }]);
+    P.push([{ v: x.classe, st: E.centroB }, { v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) }, ...unProd.map(u => valorFech(prod[u.cod] ?? '', E.num)),
+      { v: x.producaoUSG, f: `SUM(D${n}:${col(cTot - 1)}${n})`, st: { ...E.numB, fill: COR_FECH.geral } }, { v: x.classeFixa ? `FIXO CLASSE ${x.classe}` : !x.producaoUSG ? 'SEM PROD. USG/CLASSE D' : '', st: E.centroB }]);
   }
   // meta.parte: 'usg' só a aba de USG; 'img' a de IMG e a de produção/classe; sem parte, a planilha completa (SOL desta versão).
   const abas = [
-    { nome: `REPASSE USG ${dt(meta.pagUSG)}`.trim(), larguras: [6, 50.3, ...unUSG.map(() => 18.1), 18.6, 18.1, 16.4, 16.4, 18.1], linhas: U, mesclar: MU, alturas: AU, zoom: 85, filtro: false, congelar: false },
-    { nome: `REPASSE IMG ${dt(meta.pagIMG)}`.trim(), larguras: [18, 8.4, 10, 48.3, ...Array(tI.ultima - 6).fill(21.3), 15, 12, 16], linhas: I, mesclar: MI, alturas: AI, zoom: 85, filtro: false, congelar: false },
-    { nome: `REPASSE CURITIBA ${dt(meta.pagCuritiba)}`.trim(), larguras: [8, 42, 13, 16, 16, 16, 18, 11, ...unV3.map(() => 21.3), 15, 16, 14, 18], linhas: C, mesclar: MC, alturas: AC, zoom: 85, filtro: false, congelar: false },
-    { nome: `PRODUÇÃO USG CLASSE ${f.chave.slice(5)}-${f.chave.slice(0, 4)}`, larguras: [8.4, 10, 49.6, ...unProd.map(() => 14), 15, 26], linhas: P, mesclar: MP, alturas: AP, zoom: 85, filtro: false, congelar: false }
-  ];
-  return criarXlsx(meta.parte === 'usg' ? [abas[0]] : meta.parte === 'img' ? [abas[1], abas[3]] : abas);
+    { nome: `REPASSE USG ${dt(meta.pagUSG)}`.trim(), larguras: [6, 49.57, ...unUSG.map(() => 17.57), 18.57, 18.14, 16.43, 16.43, 18.14], linhas: U, mesclar: MU, alturas: AU, filtro: false, congelar: false, alturaPadrao: 13.5 },
+    { nome: `REPASSE IMG ${dt(meta.pagIMG)}`.trim(), larguras: [18, 8.4, 10, 48.3, ...Array(tI.ultima - 6).fill(21.3), 15, 12, 16], linhas: I, mesclar: MI, alturas: AI, filtro: false, congelar: false },
+    { nome: `REPASSE CURITIBA ${dt(meta.pagCuritiba)}`.trim(), larguras: [8, 42, 13, 16, 16, 16, 18, 11, ...unV3.map(() => 21.3), 15, 16, 14, 18], linhas: C, mesclar: MC, alturas: AC, filtro: false, congelar: false },
+    { nome: `PRODUÇÃO USG CLASSE ${f.chave.slice(5)}-${f.chave.slice(0, 4)}`, larguras: [8.4, 10, 49.6, ...unProd.map(() => 14), 15, 26], linhas: P, mesclar: MP, alturas: AP, filtro: false, congelar: false }
+  ].map(a => ({ alturaPadrao: 13.5, ...a }));
+  return criarXlsx(meta.parte === 'usg' ? [abas[0]] : meta.parte === 'img' ? [abas[1], abas[3]] : abas, { fonte: FONTE_FECH });
 }
 function xlsxIndicadoresFechamento(f, ind, meta = {}) {
   const bloco = (titulo, pares, fmt = 'money') => [[{ v: titulo, st: { b: true, fill: 'D9E1F2' } }, { v: '', st: { fill: 'D9E1F2' } }], ...pares.map(([k, v]) => [k, { v, st: { fmt } }]), []];
