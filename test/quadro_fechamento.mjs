@@ -58,7 +58,9 @@ await menu('nfFinanceiro'); ok((await coluna()).endsWith(':concluido') && await 
 const doc = await p.evaluate(t => window.__RM.S.fluxo.competencias['2026-11'].grupos[t].documental['15'], tipo);
 ok(doc?.relatorio && doc?.nfRecebida && doc?.nfFinanceiro, 'as marcas ficam no controle documental do Fluxo (dono do dado)');
 // Arrastar e soltar (v3.0.0-alpha.48): voltar desfaz as marcas da direita; pular etapas registra as do meio; Desfazer.
-const arrastar = async destino => { await p.locator('.qd-card[data-sit$="|15"]').dragTo(p.locator(`.qd-col[data-col="${destino}"]`)); await p.waitForTimeout(300); };
+// A coluna de destino fica inteira na tela antes de arrastar: no GitHub (outra fonte, cartões mais altos) o fim do quadro
+// passava da tela, o Playwright rolava a página no meio do arraste e o arraste não começava.
+const arrastar = async destino => { await p.locator(`.qd-col[data-col="${destino}"]`).scrollIntoViewIfNeeded(); await p.locator('.qd-card[data-sit$="|15"]').dragTo(p.locator(`.qd-col[data-col="${destino}"]`)); await p.waitForTimeout(300); };
 const confirmaDlg = async () => { await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value="ok"]'); await p.waitForTimeout(300); };
 await arrastar('aceite'); await confirmaDlg();
 ok((await coluna()).endsWith(':aceite') && await naColuna('aceite'), 'arrastar de «Concluído» para «Com aceite» (confirmando) desfaz e-mail e NFs');
