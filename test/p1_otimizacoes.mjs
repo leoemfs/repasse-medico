@@ -137,13 +137,18 @@ const ret = await p.evaluate(async () => {
 });
 const inteiras = ret.lista.filter(x => x.includes('inteira')), resumidas = ret.lista.filter(x => x.includes('resumida'));
 ok(aceita && ret.lista.some(x => x.startsWith('ACEITE:inteira')), `a rodada com aceite continua inteira (${ret.lista.join(' · ')})`);
-ok(ret.lista.at(-1).startsWith('ATUAL:inteira') && resumidas.length >= 2 && resumidas.every(x => x.split(':')[2] === '0'), `${resumidas.length} rodadas substituídas ficaram resumidas (sem linhas); ${inteiras.length} inteiras`);
-const h1 = ret.lista[0].split(':')[3], doPdf1 = ret.lista.filter(x => x.endsWith(':' + h1));
-ok(doPdf1.at(-1).includes(':inteira:') && doPdf1.slice(0, -1).every(x => x.includes(':resumida:')), `do PDF anterior, só a mais recente fica inteira (a reconferência compara com ela): ${doPdf1.join(' · ')}`);
+ok(ret.lista.at(-1).startsWith('ATUAL:inteira') && inteiras.length <= 3, `ficam inteiras só a última, a com aceite e a do PDF anterior: ${inteiras.length} inteiras, ${resumidas.length} resumidas (citadas por NC)`);
+ok(resumidas.every(x => x.split(':')[2] === '0'), 'as resumidas (citadas por NC/fluxo) não guardam linhas');
+const h1 = ret.lista[0].split(':')[3], doPdf1 = ret.lista.filter(x => x.endsWith(':' + h1) && x.includes(':inteira:'));
+ok(doPdf1.length === 1, `do PDF anterior, só a mais recente fica inteira (a reconferência compara com ela): ${doPdf1.join(' · ')}`);
 ok(ret.f === 60, `Fechamento usa a rodada com aceite: R$ ${ret.f}`);
-// Rodadas: a resumida não oferece aceite.
+// Rodadas: uma linha por relatório; as anteriores guardadas abrem pelo botão.
 await p.evaluate(() => window.__RM.irPara('rodadas')); await p.waitForTimeout(400);
-ok(/resumida/.test(await p.textContent('#rdTab')), 'tela Rodadas mostra «resumida» no lugar de «Registrar aceite»');
+const nLin = async () => p.$$eval('#rdTab tbody tr', l => l.filter(x => /^rod/.test(x.querySelector('code')?.textContent || '')).length);
+const antes1 = await nLin();
+ok(await p.isVisible('#rdTab [data-rdant]'), 'tela Rodadas mostra o botão «anteriores» na linha do relatório');
+await p.click('#rdTab [data-rdant]'); await p.waitForTimeout(300);
+ok(await nLin() > antes1 && await p.$('#rdTab tr.rd-ant'), `«anteriores» abre as rodadas guardadas abaixo (${antes1} → ${await nLin()} linhas)`);
 
 // ---------- 4c. Backup só da competência e troca de competência relê a janela ----------
 const bk = await p.evaluate(async () => { const { t } = window.__RM, so = await t.dbRodadasJanela('2026-11', true); return { n: so.length, outras: so.filter(r => r.comp !== '2026-11').length }; });

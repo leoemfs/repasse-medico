@@ -6,8 +6,9 @@
  *   - decisão e observação: mudou só de um lado → vale a mudança; removida de um lado e intacta do outro → sai
  *     («Remover decisão» vale para os dois); o que só um tem entra. As decisões ficam em ordem de data: na mesma linha,
  *     a mais recente vale (o índice usa a última) e as duas aparecem com quem decidiu e quando;
- *   - rodada: nunca é apagada pela pasta (a retenção e «Limpar histórico» são de cada navegador); versões diferentes da
- *     mesma rodada → fica a de aceite mais recente (aceite e desfazer aceite viajam), juntando o histórico do aceite.
+ *   - rodada: a mescla não apaga («Limpar histórico» é de cada navegador); versões diferentes da mesma rodada → fica a
+ *     de aceite mais recente (aceite e desfazer aceite viajam), juntando o histórico do aceite. Depois da mescla, a tela
+ *     aplica a retenção (reterListaRodadas, 80-rodadas.js): as repetidas saem da pasta e não voltam para o navegador.
  * Cada registro guarda quem fez (por / operador), para cada pessoa saber o que foi feito por ela e pela outra.
  * ============================================================ */
 const SCHEMA_CONF_SYNC = 'repasse-medico/conferencias-sync';
