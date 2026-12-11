@@ -30,6 +30,12 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Filtro «Convênio ou particular» nas NCs e na Conferência — **IMPLEMENTADA, aguardando publicação** (pedido de 11/12/2026; tamanho M; prévia simples aprovada no chat; testes: `test/nc_tipo_convenio.mjs` e `test/conf_convenio.mjs`)
+- **Por quê:** as abas das NCs separam o tipo do problema (a «Correção de prestadores» não tem convênio nem particular) e a aba «Particular» só recebia NC com «PARTICULAR» no nome do convênio. O Leonardo precisa saber se encaminha para o faturamento (convênio) ou para a gestão da unidade (particular).
+- **NCs:** filtro «Convênio e particular» (Convênio, Particular, SUS, Sem convênio informado), válido em todas as abas, e coluna «Conv.» com etiqueta Particular/SUS.
+- **Conferência:** na gaveta «Filtros», «Convênio ou particular» com contagens; o filtro «Convênio» passa a valer também para o «Só no laudo» (convênio do Apolo); coluna «Convênio» ocultável em «Colunas ▾», lembrada no navegador.
+- **Regra** (`tipoConvenioDoNome`, `src/engine/87-nc.js`): tipo de Bases → Convênios; sem tipo, nome com «PARTICULAR» é particular e o resto é convênio.
+
 ## Conferência mais compacta e coluna «% USG · Vl Total» — **IMPLEMENTADA na v3.0.0-alpha.75** (pedido de 11/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/conferencia-compacta.png`; testes: `test/pct_usg.mjs` e os da Conferência)
 - **Roteiro em uma linha:** as 6 etapas viram etiquetas; o detalhe aparece no passo atual (nos outros, ao passar o mouse). O passo atual continua numa faixa com o botão.
 - **Resumo do relatório:** o total para pagamento fica na linha do título, e as classes (Devido, Aceito, Pendente, NC, Excluído) viram cartões pequenos numa linha só, ainda clicáveis para filtrar.
