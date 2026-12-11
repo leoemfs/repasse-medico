@@ -352,8 +352,18 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .cl-devido{background:var(--cl-devido)}.cl-aceito{background:var(--cl-aceito)}.cl-pend{background:var(--cl-pend)}.cl-nc{background:var(--cl-nc)}.cl-excluido{background:var(--cl-excluido)}
 .st.cl-devido,.st.cl-aceito,.st.cl-pend,.st.cl-nc,.st.cl-excluido{color:var(--s-t)}
 .cf-barra-cl{display:flex}.cf-barra-cl span{display:block;height:100%}
-.cf-abas{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;box-shadow:inset 0 -2px 0 var(--line);margin:4px 0 12px;padding-top:4px}
-.cf-abas button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;padding:8px 12px;white-space:nowrap;font-weight:600}
+/* Proposta do Leonardo (11/12/2026): abas, «Reler o PDF», «Mais ações» e Power BI na mesma linha. */
+.cf-abas-linha{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;box-shadow:inset 0 -2px 0 var(--line);margin:4px 0 12px;padding:4px 0 6px}
+.cf-abas{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;align-self:stretch;flex:none;max-width:100%}
+.cf-abas-linha .cf-acoes{margin:0;flex:1 1 420px;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.cf-abas-linha .cf-acoes>button,.cf-abas-linha .cf-menu>summary.sec{padding:6px 12px;font-size:13px;white-space:nowrap;flex:none}
+.cf-abas-linha .cf-menu{flex:none}.cf-abas-linha .cf-menu-itens{left:auto;right:0}
+.cf-abas-linha .pbi-resumo.pbi-linha{margin:0;flex:0 1 auto;min-width:120px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cf-abas-linha .pbi-resumo.pbi-linha:has(details[open]){white-space:normal;overflow:visible;position:absolute;right:0;top:100%;max-width:640px;z-index:5;box-shadow:var(--sombra-card)}
+.cf-abas-linha .pbi-det,.cf-abas-linha .pbi-det>summary{display:inline}
+/* A faixa «Conferências sincronizadas» fica ao lado de «Conferência cruzada · Correção · Histórico». */
+@media (min-width:1100px){#pag-conferencia>#confSync{float:right;width:min(58%,1000px);margin:-50px 0 8px 16px}#pag-conferencia>#confSync~*:not(.subabas){clear:both}}
+.cf-abas button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;padding:8px 10px;white-space:nowrap;font-weight:600}
 .cf-abas button:hover{color:var(--text);background:transparent}
 .cf-abas button.on{color:var(--accent);border-bottom-color:var(--accent)}
 .cf-abas .n{display:inline-block;vertical-align:1px;line-height:16px;margin-left:6px;border-radius:999px;padding:0 7px;font-size:11px;background:var(--line);color:var(--text)}
