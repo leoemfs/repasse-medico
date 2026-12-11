@@ -89,6 +89,9 @@ function cartaoOQueConferir({ todos, F, rels, uns, grs, ultimo, tolPadrao }) {
 }
 // Etiquetas com o valor dos filtros que estão na gaveta fechada; clicar abre a gaveta no filtro.
 function resumoOQueConferir() {
+  // Na linha de cima o texto de ajuda fica escondido: vira dica ao passar o mouse.
+  if ($('cfUn') && $('cfUnDica')) $('cfUn').title = $('cfUnDica').textContent;
+  const medDica = $('cfExtra')?.querySelector('.campo>span.small.muted'); if ($('cfMed') && medDica) $('cfMed').title = medDica.textContent;
   const alvo = $('cfOcResumo'); if (!alvo) return;
   const fixos = ocFixos(), txt = id => { const e = $(id); return !e ? '' : e.tagName === 'SELECT' ? (e.selectedOptions[0]?.textContent || '').trim() : e.value; };
   const semMed = $('cfMed') && $('cfMed').value !== '@prest' && $('cfMed').querySelector('option[value="@prest"]')?.disabled;
