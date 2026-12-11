@@ -21,7 +21,7 @@ const CAUSAS = {
   repetida: { acao: 'Decidir qual lançamento vale; o outro vira NC (ou as duas estão certas)', titulo: () => 'Linha repetida no MV' },
   'nome-semelhante': { acao: 'Confirmar se é o mesmo paciente', titulo: () => 'Nome apenas semelhante' },
   ambiguo: { acao: 'Escolher o laudo certo (ou aceitar para pagamento)', titulo: () => 'Mais de um laudo plausível' },
-  'outro-medico': { acao: 'Confirmar o médico (correção de prestador ou NC)', titulo: () => 'Laudo assinado por outro médico' },
+  'outro-medico': { acao: 'Confirmar a NC de prestador incorreto (ou corrigir o prestador no MV)', titulo: () => 'Laudo assinado por outro médico' },
   'so-faturamento': { acao: 'Registrar NC ou aceitar para pagamento', titulo: () => 'Só no faturamento: linha sem laudo' },
   outro: { acao: 'Revisar a linha', titulo: () => 'Revisar' }
 };

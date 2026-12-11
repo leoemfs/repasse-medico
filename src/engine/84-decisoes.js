@@ -84,7 +84,7 @@ function removerConsiderar(reg, chave, id) {
 const linhaResolvida = l => ['conferido', 'identificado'].includes(l.estado);
 // SOL-F43: na conferência, pendência = classe «Pendente» (taxa/material/medicamento e HM sem regra são «Excluído», não pendência;
 // «Resolvido no MV» continua pendente até a reconferência). Correção de prestador segue a regra anterior.
-const pendenciasDaRodada = (rodada, idx) => rodada.tipo === 'conferencia' ? rodada.linhas.filter(l => classeDaLinhaRodada(l, idx) === 'pend')
+const pendenciasDaRodada = (rodada, idx) => rodada.tipo === 'conferencia' ? rodada.linhas.filter(l => classeDaLinhaRodada(l, idx) === 'pend' || aguardaConfirmacaoNC(l.estado, idx ? decisaoDaLinhaRodada(idx, l)?.tipo : l.decisao))
   : rodada.linhas.filter(l => !linhaResolvida(l) && !decisaoDaLinhaRodada(idx, l));
 /* SOL-F43 — Observação por linha: anotação livre na competência, pela mesma chave da linha (sem nome de paciente).
  * Não muda a classe nem a situação; vale para toda nova rodada; editar acrescenta (o texto anterior fica no histórico). */

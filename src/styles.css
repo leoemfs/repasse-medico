@@ -65,7 +65,7 @@ textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tile{display:block;border-radius:10px;padding:10px 12px;cursor:pointer;border:2px solid transparent;color:var(--s-t);text-align:left;background:var(--s-cls);font:inherit}
 .tile b{display:block;font-size:22px}.tile small{font-size:12px;font-weight:600}
 .tile.sel{border-color:var(--text)}.tile.vazio{opacity:.45}
-.st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}
+.st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}.st-prestador-incorreto{background:var(--s-fat);color:var(--err);font-weight:600}
 .st-so-faturamento,.st-nao-identificado{background:var(--s-fat)}.st-so-laudo{background:var(--s-laudo)}.st-hm-pendente{background:var(--s-hm)}
 .st-nao-procedimental{background:var(--s-np)}.st-classificacao-pendente,.st-insuficiente{background:var(--s-cls)}
 .marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
@@ -641,3 +641,6 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 .cm-dl dt{color:var(--muted);font-size:11.5px}.cm-dl dd{margin:0 0 4px;font-weight:600}
 .cm-acoes{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:900px){.cm-dl{grid-template-columns:minmax(0,1fr)}}
+/* 11/12/2026: laudo de outro médico (NC de prestador incorreto a confirmar) em destaque na tabela da Conferência. */
+.tw tr.cf-nc-prest td{background:var(--errbg)}.tw tr.cf-nc-prest td:first-child{box-shadow:inset 4px 0 0 var(--err)}
+.cf-nc-bloco{border-left:3px solid var(--err);padding:6px 10px;border-radius:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.cf-nc-bloco b{color:var(--err)}.cf-nc-bloco small{color:var(--muted)}

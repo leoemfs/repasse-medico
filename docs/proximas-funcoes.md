@@ -30,6 +30,11 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Conferência: laudo de outro médico vira «NC: prestador incorreto» — **IMPLEMENTADA na v3.0.0-alpha.74** (pedido de 10/12/2026; tamanho M; prévia simples aprovada no chat em 11/12/2026; teste: `test/ponte.mjs`)
+- Paciente, data, procedimento e convênio iguais, laudo único, só o médico diferente: a linha sai de «Pendente / ambíguo» e vira **«NC: prestador incorreto»** (vermelho), com o aviso «Corrigir o prestador no MV».
+- No fechamento conta como **NC** (fora do pagamento). A NC só é registrada com a **confirmação** do usuário (botão «Confirmar NC de prestador incorreto…»); até lá a linha continua em «O que falta decidir». Aceitar para pagamento e «Resolvido no MV» continuam disponíveis.
+- Com qualquer outra diferença além do médico (data, equivalência não validada, nome semelhante, convênio, mais de um laudo), a linha continua Pendente.
+
 ## Fechamento: planilha de controle completa, só USG ou só IMG — **IMPLEMENTADA na v3.0.0-alpha.73** (pedido de 10/12/2026; tamanho M; prévia simples aprovada no chat; testes: `test/quadro_fechamento.mjs` e `test/fechamento.mjs`)
 - O botão «Planilha de controle ▾» abre um menu: **Completa da competência** (USG, IMG, Curitiba e produção, como antes), **Só USG** (só a aba de USG) e **Só IMG** (aba de IMG e a de produção/classe).
 - Arquivos `REPASSE_MM-AAAA_CONTROLE[_USG|_IMG][_PREVIA]_….xlsx`. A evidência no Fluxo mensal vai só para a etapa de envio do grupo exportado.

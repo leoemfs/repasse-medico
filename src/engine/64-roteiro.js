@@ -34,7 +34,7 @@ function roteiroDoRelatorio({ pdf = null, rodadas = [], idx = null, enviado = ''
     const d = idx ? decisaoDaLinhaRodada(idx, l)?.tipo || '' : (l.decisao || '');
     if (d === 'resolvido') out.resolvidos++;
     else if (d === 'nc') out.ncs++;
-    else if (classeDaLinhaRodada(l, idx) === 'pend') out.pendentes++;
+    else if (classeDaLinhaRodada(l, idx) === 'pend' || aguardaConfirmacaoNC(l.estado, d)) out.pendentes++;
   }
   out.pdfNovo = !!(pdf && pdf.hash && hashMVDaRodada(ult) && pdf.hash !== hashMVDaRodada(ult));
   if (out.pdfNovo) {
