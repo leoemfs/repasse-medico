@@ -298,7 +298,8 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       // SOL-F48 (23/11/2026): fora da V3 nenhum HM é pago, de nenhum grupo (raio-X, mamografia, ressonância, PF, USG…).
       // Não compõe o repasse (classe Excluído) e é notificado para exclusão do MV; não é NC por si só.
       if (b.tipo === 'hm') marc.add('hm-excluir');
-      motivos.push(b.tipo === 'hm' ? `HM a excluir do MV: fora da V3 nenhum HM é pago (grupo «${r.grupoNome || '—'}», convênio «${r.convenio || '—'}»). Não compõe o repasse; não é NC por si só.`
+      if (b.tipo === 'excluir') marc.add('item-excluir');
+      motivos.push(b.tipo === 'excluir' ? `Não compõe o repasse: excluir do MV («${r.procDesc || r.codigo}» não é pago).` : b.tipo === 'hm' ? `HM a excluir do MV: fora da V3 nenhum HM é pago (grupo «${r.grupoNome || '—'}», convênio «${r.convenio || '—'}»). Não compõe o repasse; não é NC por si só.`
         : b.tipo === 'desconhecido' ? 'Tipo de item não reconhecido pelas regras de classificação: revisar e cadastrar regra.'
           : `${TIPOS_ITEM[b.tipo]}: sem correspondência esperada na planilha de laudos (RN-202).`);
       linhas.push(out); continue;

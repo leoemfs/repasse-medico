@@ -15,6 +15,7 @@ const TIPOS_ITEM = {
   material: 'Material / insumo',
   pacote: 'Pacote / agrupador',
   outro: 'Serviço administrativo / outro',
+  excluir: 'Não compõe o repasse — excluir do MV',
   desconhecido: 'Desconhecido — pendente de classificação'
 };
 
@@ -23,6 +24,8 @@ const HM_DESCRICAO_PADRAO = '^HM |(^| )HM$', HM_GRUPO_PADRAO = 'HONORARIO|HONOR 
 const CLASSIFICACAO_PADRAO = [
   // SOL-F48: o padrão é testado na descrição NORMALIZADA (sem hífen nem acento): «US TIREOIDE - HM» vira «US TIREOIDE HM».
   // O padrão antigo exigia o hífen e nunca casava — o HM lançado num grupo de exame era tratado como exame.
+  // Pedido de 11/12/2026: ato de coleta (ex.: 40601099 ATO DE COLETA DE PAAF…) não é pago: notificado para exclusão do MV.
+  { id: 'ato-coleta', campo: 'descricao', padrao: '^ATO DE COLETA', tipo: 'excluir', nota: 'Ato de coleta (ex.: PAAF, 40601099): não é pago; excluir do MV' },
   { id: 'hm-sufixo', campo: 'descricao', padrao: HM_DESCRICAO_PADRAO, tipo: 'hm', nota: 'Descrição começa com «HM» ou termina em «- HM»' },
   { id: 'hm-grupo', campo: 'grupo', padrao: HM_GRUPO_PADRAO, tipo: 'hm', nota: 'Grupo de honorários médicos (77 Raio X, 78 PF, 80 Ressonância, 81 Mamografia, 83 Densitometria…)' },
   { id: 'medicamento', campo: 'grupo', padrao: 'MEDICAMENTO', tipo: 'medicamento', nota: '' },
@@ -104,6 +107,8 @@ function migrarConfig(c) {
     if (r.id === 'hm-sufixo' && r.padrao === '(^|\\s)-\\s*HM\\s*$') { r.padrao = HM_DESCRICAO_PADRAO; r.nota = 'Descrição começa com «HM» ou termina em «- HM»'; mudou = true; }
     if (r.id === 'hm-grupo' && r.padrao === 'HONORARIO') { r.padrao = HM_GRUPO_PADRAO; mudou = true; }
   }
+  // 11/12/2026: regra do ato de coleta (excluir do MV) entra no começo das regras de quem já tinha a configuração.
+  if (Array.isArray(c.classificacao) && !c.classificacao.some(r => r.id === 'ato-coleta')) { c.classificacao.unshift({ ...CLASSIFICACAO_PADRAO.find(r => r.id === 'ato-coleta') }); mudou = true; }
   if (!Array.isArray(c.descontos)) { c.descontos = []; mudou = true; }   // descontos parcelados (SOL-F31)
   if (!c.reajusteAnual) { c.reajusteAnual = reajustePadrao(); mudou = true; }   // SOL-F49: lembrete do reajuste anual (janeiro, a partir do ano seguinte)
   // v3.0: nomes das pastas e modelos de exportação da equipe (vão com a configuração compartilhada).
