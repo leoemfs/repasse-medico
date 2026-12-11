@@ -16,6 +16,8 @@ const STATUS_CONF = {
   'so-laudo': { nome: 'Só no laudo', cor: 'F8CBAD', ordem: 5 },
   'hm-pendente': { nome: 'HM — regra pendente', cor: 'D9E1F2', ordem: 6 },
   'hm-sem-base': { nome: 'HM sem exame base', cor: 'FFEB9C', ordem: 6 },
+  // 11/12/2026: lançamento manual do MV («REPASSE 25%»): entra no valor a pagar, sem laudo e sem NC.
+  'repasse-manual': { nome: 'Repasse manual', cor: 'DDEBF7', ordem: 6 },
   'convenio-excluir': { nome: 'Convênio fora do repasse', cor: 'E4E4E4', ordem: 7 },
   'substituido-pacote': { nome: 'Substituído pelo pacote', cor: 'E4E4E4', ordem: 7 },
   'nao-procedimental': { nome: 'Item não procedimental', cor: 'E2EFDA', ordem: 7 },
@@ -120,7 +122,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   });
   // V3: linha de convênio que não compõe o repasse (CURSO CETRUS) não disputa laudo (24/11/2026).
   const foraV3 = b => unidadeV3 && convenioForaV3(b.r.convenio);
-  const procs = B.filter(b => b.tipo === 'procedimento' && !foraV3(b));
+  const procs = B.filter(b => b.tipo === 'procedimento' && !foraV3(b) && !b.r.repasseManual);
   const modsRelatorio = new Set(procs.flatMap(b => b.mods || []));
   const modsDesconhecidas = procs.some(b => !b.mods);
   const periodo = periodoDoRelatorio(procs.map(b => b.r));
@@ -256,6 +258,11 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     if (b.ponte) Object.defineProperty(out, 'ponte', { value: b.ponte, enumerable: false });
     // V3 (Curitiba): HM de USG/Doppler Unimed é devido sem laudo próprio, desde que o exame base esteja no relatório.
     // HM de raio-X e mamografia (e qualquer outro que não seja USG Unimed) não é pago a ninguém: «HM a excluir do MV» (SOL-F30, regras de 23/11/2026).
+    if (r.repasseManual) {
+      const m = r.repasseManual; out.status = 'repasse-manual';
+      motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»). Entra no valor a pagar; não precisa de laudo e não vira NC.`);
+      linhas.push(out); continue;
+    }
     if (foraV3(b)) {
       marc.add('conv-excluir-v3'); out.status = 'convenio-excluir';
       motivos.push(`Convênio «${r.convenio}» não compõe o repasse da V3: excluir do MV (fora da contagem de exames e do cálculo).`);

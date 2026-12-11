@@ -27,6 +27,8 @@ const REGRA_VALOR_F43 = 'f43';
 /* Classe de uma linha do MV. tipo = tipo do item (procedimento, hm, taxa…); estado = situação da conferência;
  * decisao = tipo da decisão da competência (nc, considerar, resolvido…) ou ''. */
 function classeDaLinha(tipo, estado, decisao) {
+  // 11/12/2026: repasse manual do MV («REPASSE 25%») é pagamento decidido pelo usuário: Devido (só uma NC registrada tira).
+  if (estado === 'repasse-manual') return decisao === 'nc' ? 'nc' : 'devido';
   if (TIPOS_NUNCA_REPASSE.has(tipo)) return 'excluido';
   if (decisao === 'nc') return 'nc';
   // 09/12/2026: duplicidade «Em ressalva» ainda não é NC: espera a revisão, fora do pagamento.

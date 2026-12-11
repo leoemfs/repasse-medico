@@ -30,6 +30,11 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Repasse manual do MV («REPASSE 25%») entra no valor — **IMPLEMENTADA (entra na próxima versão publicada)** (pedido de 11/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/repasse-manual/previa-v1.png`; teste: `test/repasse_manual.mjs`)
+- Lançamento manual feito no MV para alguns prestadores (ex.: Dra. Mariana recebe 25%): vem num repasse próprio do relatório de produção. Diferente da NF complementar, que fica fora do relatório.
+- Reconhecido pelo «%» na descrição do repasse. A linha fica **«Repasse manual»**: não procura laudo, não vira NC e entra no pagamento como Devido (só uma NC registrada tira).
+- Fechamento: aviso «inclui repasse manual R$ …» no prestador.
+
 ## NC de exame não lançado ou incorreto: faturamento retroativo e releitura final antes do aceite — **IMPLEMENTADA (entra na próxima versão publicada)** (pedido de 11/12/2026; tamanho M, em duas partes; prévias simples aprovadas no chat em 11/12/2026: `docs/prototipos/nc-retroativa-releitura/`; teste: `test/nc_retroativa.mjs`)
 - **NC «Procedimento não lançado na conta» e «Procedimento lançado incorretamente na conta»:** a linha errada continua fora do valor do fechamento, e a NC não espera reimportação do PDF. Em «Correções no MV» ela aparece como **«Próxima competência (faturamento retroativo)»**: o faturamento lança o atendimento retroativo e ele é repassado no mês seguinte. Conta aberta, sem remessa e as demais naturezas continuam esperando a correção no MV (`NATUREZAS_RETROATIVAS`, `63-classes.js`).
 - **Releitura final no aceite:** a aba «Aceite do relatório» lista as transferências (NC de prestador), as exclusões (demais NCs), os «Resolvidos no MV» e os HM a excluir, cada um com a situação no relatório atual. Item que continua no MV gera o aviso vermelho e torna a observação obrigatória. Com itens na lista, o aceite só é registrado depois de marcar «Reli o relatório do MV…». As NCs retroativas aparecem à parte e não travam o aceite (`releituraFinal`).

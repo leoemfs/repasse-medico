@@ -67,6 +67,7 @@ textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tile.sel{border-color:var(--text)}.tile.vazio{opacity:.45}
 .st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}.st-prestador-incorreto{background:var(--s-fat);color:var(--err);font-weight:600}
 .st-so-faturamento,.st-nao-identificado{background:var(--s-fat)}.st-so-laudo{background:var(--s-laudo)}.st-hm-pendente{background:var(--s-hm)}
+.st-repasse-manual{background:#DDEBF7;color:#1f4e79;font-weight:600}
 .st-nao-procedimental{background:var(--s-np)}.st-classificacao-pendente,.st-insuficiente{background:var(--s-cls)}
 .marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .marc{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--card);cursor:pointer;color:var(--text)}

@@ -141,6 +141,11 @@ function montarFechamento({ rodadas, cfg, chave, decisoes, fluxoComp, fech, ante
         const hm = r.linhas.filter(l => l.tipoItem === 'hm' && classeDaLinhaRodada(l, decisoes) === 'excluido'), vl = r2(hm.reduce((s2, l) => s2 + (+l.vlRepasse || 0), 0));
         if (hm.length) { x.hmExcluir = { qtd: (x.hmExcluir?.qtd || 0) + hm.length, valor: r2((x.hmExcluir?.valor || 0) + vl) }; x.avisos.push(`unidade ${g.unidadeCod}: ${hm.length} HM a excluir do MV (R$ ${fmtBR(vl)}), fora do valor: ${ehUnidadeV3(cfg, g.unidadeCod) ? 'na V3 só o HM de USG Unimed é pago' : 'fora da V3 nenhum HM é pago'}`); }
       }
+      // 11/12/2026: repasse manual do MV («REPASSE 25%») entra no valor; o aviso mostra quanto dele veio.
+      {
+        const rm = base.linhas.filter(l => l.estado === 'repasse-manual'), vl = r2(rm.reduce((s2, l) => s2 + (+l.vlRepasse || 0), 0));
+        if (rm.length) { x.repasseManual = { qtd: (x.repasseManual?.qtd || 0) + rm.length, valor: r2((x.repasseManual?.valor || 0) + vl) }; x.avisos.push(`inclui repasse manual R$ ${fmtBR(vl)} (unidade ${g.unidadeCod}, ${rm.length} lançamento(s))`); }
+      }
     } else x.regraAntiga = true;
     // Na V3 o relatório de USG e o de IMG da mesma unidade somam.
     x.unidades[g.unidadeCod] = r2((x.tipo === 'curitiba' ? (x.unidades[g.unidadeCod] || 0) : 0) + somaLinhas(base, 'vlRepasse'));
