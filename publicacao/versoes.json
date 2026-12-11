@@ -2,6 +2,11 @@
   "_leia": "Versões lançadas publicadas no GitHub Pages (a primeira é a atual). Lançar = acrescentar a nova versão no topo e enviar à main; o workflow «Publicar versão no GitHub Pages» publica.",
   "versoes": [
     {
+      "versao": "3.0.0-alpha.74",
+      "commit": "7397f51fee5cbfb6917771bc6f14b83a149e6b60",
+      "data": "2026-12-11"
+    },
+    {
       "versao": "3.0.0-alpha.73",
       "commit": "260a4e0d01227d2f9deac674e9d9a3006510eedc",
       "data": "2026-12-10"

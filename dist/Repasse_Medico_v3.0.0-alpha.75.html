@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.74</title>
+<title>Repasse Médico v3.0.0-alpha.75</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -73,7 +73,7 @@ textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tile{display:block;border-radius:10px;padding:10px 12px;cursor:pointer;border:2px solid transparent;color:var(--s-t);text-align:left;background:var(--s-cls);font:inherit}
 .tile b{display:block;font-size:22px}.tile small{font-size:12px;font-weight:600}
 .tile.sel{border-color:var(--text)}.tile.vazio{opacity:.45}
-.st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}
+.st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}.st-prestador-incorreto{background:var(--s-fat);color:var(--err);font-weight:600}
 .st-so-faturamento,.st-nao-identificado{background:var(--s-fat)}.st-so-laudo{background:var(--s-laudo)}.st-hm-pendente{background:var(--s-hm)}
 .st-nao-procedimental{background:var(--s-np)}.st-classificacao-pendente,.st-insuficiente{background:var(--s-cls)}
 .marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
@@ -659,13 +659,16 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 .cm-dl dt{color:var(--muted);font-size:11.5px}.cm-dl dd{margin:0 0 4px;font-weight:600}
 .cm-acoes{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:900px){.cm-dl{grid-template-columns:minmax(0,1fr)}}
+/* 11/12/2026: laudo de outro médico (NC de prestador incorreto a confirmar) em destaque na tabela da Conferência. */
+.tw tr.cf-nc-prest td{background:var(--errbg)}.tw tr.cf-nc-prest td:first-child{box-shadow:inset 4px 0 0 var(--err)}
+.cf-nc-bloco{border-left:3px solid var(--err);padding:6px 10px;border-radius:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.cf-nc-bloco b{color:var(--err)}.cf-nc-bloco small{color:var(--muted)}
 
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.74 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.75 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -710,7 +713,7 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.74';
+const MOTOR_VERSAO = '3.0.0-alpha.75';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -3444,6 +3447,9 @@ const STATUS_CONF = {
   conferido: { nome: 'Conferido', cor: 'C6EFCE', ordem: 1 },
   ressalva: { nome: 'Conferido com ressalva', cor: 'FFEB9C', ordem: 2 },
   pendente: { nome: 'Pendente / ambíguo', cor: 'FCE4D6', ordem: 3 },
+  // 11/12/2026: paciente, data, procedimento e convênio batem com um laudo único, mas o laudo é de outro médico: não é
+  // ambíguo, é NC de prestador incorreto (corrigir no MV). A NC só é registrada com a confirmação do usuário.
+  'prestador-incorreto': { nome: 'NC: prestador incorreto', cor: 'FFC7CE', ordem: 3 },
   'so-faturamento': { nome: 'Só no faturamento', cor: 'FFC7CE', ordem: 4 },
   'so-laudo': { nome: 'Só no laudo', cor: 'F8CBAD', ordem: 5 },
   'hm-pendente': { nome: 'HM — regra pendente', cor: 'D9E1F2', ordem: 6 },
@@ -3767,8 +3773,11 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
         motivos.push(`${p.proc.motivo}.${falta.length ? '' : ' Composição completa no MV.'}`);
         if (falta.length) { marc.add('composta-falta'); out.compostaFalta = true; motivos.push(`Composição incompleta: o laudo «${p.l.titulo}» espera ${textoEsperados(u.esperados)}; falta ${falta.map(e => `${e.rotulo} (esperado ×${e.qtd}, lançado ×${u.usos[e.i] || 0})`).join(', ')} no MV.`); }
       }
-      const bloqueio = p.tier >= 3 || marc.has('ambiguo') || marc.has('outro-medico');
-      out.status = bloqueio ? 'pendente' : (p.tier === 2 || marc.has('convenio-divergente') || marc.has('id-duplo') || marc.has('composta-falta')) ? 'ressalva' : 'conferido';
+      const bloqueio = p.tier >= 3 || marc.has('ambiguo');
+      const comRessalva = p.tier === 2 || marc.has('convenio-divergente') || marc.has('id-duplo') || marc.has('composta-falta');
+      // Laudo de outro médico: só a diferença de médico (par que seria «Conferido») → NC de prestador incorreto;
+      // com qualquer outra diferença, continua Pendente para a pessoa avaliar.
+      out.status = bloqueio ? 'pendente' : marc.has('outro-medico') ? (comRessalva ? 'pendente' : 'prestador-incorreto') : comRessalva ? 'ressalva' : 'conferido';
       if (out.status === 'conferido') motivos.unshift(`Par único: ${p.nm === 3 ? 'nome idêntico' : 'nome truncado compatível'}, mesma data, ${p.proc.motivo.toLowerCase()}`);
     } else {
       out.status = 'so-faturamento';
@@ -3878,7 +3887,7 @@ function diagnosticoLinha(x) {
   if (x.status === 'so-laudo' && x.pbi?.situacao === 'outro-prestador') return { nivel: 'err', titulo: `Atendimento ${x.pbi.atendimento || ''} faturado, mas fora do repasse deste prestador`.replace('  ', ' '), texto: `No Power BI está faturado para o prestador ${x.pbi.prestador || '—'}. Provável lançamento para outro prestador; confira a conta ${x.pbi.conta || '—'} no MV.` };
   if (x.status === 'so-laudo') return { nivel: 'err', titulo: 'Laudo sem lançamento neste relatório do MV', texto: 'Em geral o exame está lançado para outro prestador. Também pode ser conta aberta, fora de remessa ou código TUSS errado na conta.' };
   if (x.status === 'so-faturamento') return { nivel: 'err', titulo: 'Lançado no MV sem laudo correspondente', texto: mot };
-  if (m.has('outro-medico')) return { nivel: 'err', titulo: 'Laudo assinado por outro médico', texto: `O laudo é de ${l?.medico || '(sem médico)'}, não do prestador deste relatório.` };
+  if (m.has('outro-medico')) return { nivel: 'err', titulo: 'Laudo assinado por outro médico', texto: `O laudo é de ${l?.medico || '(sem médico)'}, não do prestador deste relatório.${x.status === 'prestador-incorreto' ? ' Corrigir o prestador no MV.' : ''}` };
   if (m.has('ambiguo')) return { nivel: 'warn', titulo: 'Mais de um laudo plausível', texto: 'Escolha o laudo certo entre os candidatos.' };
   if (m.has('eq-divergente')) return { nivel: 'err', titulo: 'Procedimento do MV diferente do laudo', texto: `O MV lançou ${mv}; o laudo é «${l?.titulo || ''}».` };
   if (m.has('eq-pendente') || m.has('eq-sem-cadastro') || m.has('eq-conflito')) return { nivel: 'warn', titulo: 'Equivalência código × título ainda não decidida', texto: mot };
@@ -3914,7 +3923,7 @@ const CAUSAS = {
   repetida: { acao: 'Decidir qual lançamento vale; o outro vira NC (ou as duas estão certas)', titulo: () => 'Linha repetida no MV' },
   'nome-semelhante': { acao: 'Confirmar se é o mesmo paciente', titulo: () => 'Nome apenas semelhante' },
   ambiguo: { acao: 'Escolher o laudo certo (ou aceitar para pagamento)', titulo: () => 'Mais de um laudo plausível' },
-  'outro-medico': { acao: 'Confirmar o médico (correção de prestador ou NC)', titulo: () => 'Laudo assinado por outro médico' },
+  'outro-medico': { acao: 'Confirmar a NC de prestador incorreto (ou corrigir o prestador no MV)', titulo: () => 'Laudo assinado por outro médico' },
   'so-faturamento': { acao: 'Registrar NC ou aceitar para pagamento', titulo: () => 'Só no faturamento: linha sem laudo' },
   outro: { acao: 'Revisar a linha', titulo: () => 'Revisar' }
 };
@@ -4013,8 +4022,13 @@ function classeDaLinha(tipo, estado, decisao) {
   // V3: exame base Bradesco a 100% substituído pelo pacote de ressonância/mamografia não compõe repasse.
   if (estado === 'substituido-pacote') return 'excluido';
   if (decisao === 'resolvido') return 'pend';
+  // 11/12/2026: laudo de outro médico com todo o resto igual já conta como NC (fora do pagamento), mesmo antes de a NC
+  // ser registrada; o registro continua pedindo a confirmação do usuário (aguardaConfirmacaoNC).
+  if (estado === 'prestador-incorreto') return 'nc';
   return estado === 'conferido' ? 'devido' : 'pend';
 }
+// NC de prestador incorreto apontada pela conferência e ainda não confirmada: continua na lista do que falta decidir.
+const aguardaConfirmacaoNC = (estado, decisao) => estado === 'prestador-incorreto' && !decisao;
 // Linha do resultado da conferência (só as que vêm do MV têm classe; laudos «Só no laudo» não têm valor).
 const classeDaLinhaConf = x => x.r ? classeDaLinha(x.tipo, x.status, x.decisao?.tipo || '') : null;
 // Linha guardada numa rodada, com as decisões atuais da competência.
@@ -4161,7 +4175,7 @@ function roteiroDoRelatorio({ pdf = null, rodadas = [], idx = null, enviado = ''
     const d = idx ? decisaoDaLinhaRodada(idx, l)?.tipo || '' : (l.decisao || '');
     if (d === 'resolvido') out.resolvidos++;
     else if (d === 'nc') out.ncs++;
-    else if (classeDaLinhaRodada(l, idx) === 'pend') out.pendentes++;
+    else if (classeDaLinhaRodada(l, idx) === 'pend' || aguardaConfirmacaoNC(l.estado, d)) out.pendentes++;
   }
   out.pdfNovo = !!(pdf && pdf.hash && hashMVDaRodada(ult) && pdf.hash !== hashMVDaRodada(ult));
   if (out.pdfNovo) {
@@ -4574,7 +4588,7 @@ function removerConsiderar(reg, chave, id) {
 const linhaResolvida = l => ['conferido', 'identificado'].includes(l.estado);
 // SOL-F43: na conferência, pendência = classe «Pendente» (taxa/material/medicamento e HM sem regra são «Excluído», não pendência;
 // «Resolvido no MV» continua pendente até a reconferência). Correção de prestador segue a regra anterior.
-const pendenciasDaRodada = (rodada, idx) => rodada.tipo === 'conferencia' ? rodada.linhas.filter(l => classeDaLinhaRodada(l, idx) === 'pend')
+const pendenciasDaRodada = (rodada, idx) => rodada.tipo === 'conferencia' ? rodada.linhas.filter(l => classeDaLinhaRodada(l, idx) === 'pend' || aguardaConfirmacaoNC(l.estado, idx ? decisaoDaLinhaRodada(idx, l)?.tipo : l.decisao))
   : rodada.linhas.filter(l => !linhaResolvida(l) && !decisaoDaLinhaRodada(idx, l));
 /* SOL-F43 — Observação por linha: anotação livre na competência, pela mesma chave da linha (sem nome de paciente).
  * Não muda a classe nem a situação; vale para toda nova rodada; editar acrescenta (o texto anterior fica no histórico). */
@@ -8348,7 +8362,7 @@ function desenharConferencia() {
     const visSet = new Set(vis.map(x => res.linhas.indexOf(x)));
     for (const i of [...S.conf.sel]) if (!visSet.has(i)) S.conf.sel.delete(i);
     const marcadas = S.conf.sel.size ? vis.filter(x => S.conf.sel.has(res.linhas.indexOf(x))) : null, alvo = marcadas || vis;
-    const pend = alvo.filter(x => x.r && classeDaLinhaConf(x) === 'pend' && !x.decisao);
+    const pend = alvo.filter(x => x.r && (classeDaLinhaConf(x) === 'pend' || aguardaConfirmacaoNC(x.status, x.decisao?.tipo)) && !x.decisao);
     const slVis = alvo.filter(x => x.l && !x.r && x.status === 'so-laudo' && !x.decisao);   // SOL-F41: dispensar em lote
     const lote = !!marcadas || filtroAtivo();
     el.classList.toggle('cf-selbar', !!marcadas);
@@ -8365,6 +8379,7 @@ function desenharConferencia() {
     if ($('cfLoteDisp')) $('cfLoteDisp').onclick = async () => { if (await dispensarLaudos(res, slVis.map(x => res.linhas.indexOf(x)))) fim(); };
     $('cfLoteObs').onclick = async () => { if (await observacaoEmLote(alvo)) { S.conf.sel.clear(); desenharConferencia(); } };
   };
+  const textoFalta = x => x.decisao ? `${TIPOS_DECISAO[x.decisao.tipo] || ''}${x.decisao.justificativa ? ': ' + x.decisao.justificativa : ''}` : classeDaLinhaConf(x) === 'excluido' ? (x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago)' : `${TIPOS_ITEM[x.tipo] || x.tipo}: não compõe repasse`) : x.status === 'conferido' || x.status === 'nao-procedimental' ? '' : (CZ.porLinha.get(res.linhas.indexOf(x)) || x.motivos[0] || '');
   const t = tabela($('cfTab'), { ordenar: false,   // a Conferência tem a ordenação dela (seletor e títulos)
     linhas: comGrupos(filtrar()), colunas: comColPct([
       { t: '', th: ls => { const n = ls.filter(x => S.conf.sel.has(res.linhas.indexOf(x))).length;
@@ -8373,10 +8388,11 @@ function desenharConferencia() {
       { t: 'Classe · situação', html: x => `${pillClasse(classeDaLinhaConf(x))}<div class="cf-sit">${chipStatus(x.status, STATUS_CONF[x.status].nome)}${chipDecisao(x.decisao)}${observacoesDaLinha(idxObs, x.r, x.l).length ? ' <span class="obs-i" title="tem observação">✎</span>' : ''}</div>` },
       { t: 'Paciente', th: () => thOrdem('pac', 'Paciente'), html: x => { const nome = x.r?.paciente || x.l?.paciente || '', g = grupos.get(x); return `<span class="pac">${esc(nome)}${nome ? `<button type="button" class="cp-nome" data-copiar="${esc(nome)}" title="Copiar o nome" aria-label="Copiar o nome">${ICONE_COPIAR}</button>` : ''}</span>${g?.inicio && g.n > 1 ? `<span class="grp-tag">${g.n} linhas</span>` : ''}`; } }, { t: 'Data', th: () => thOrdem('data', 'Data'), html: x => comCopia(fmtData(x.r?.data || x.l?.data), 'a data') },
       { t: 'Procedimento no MV', th: () => thOrdem('proc', 'Procedimento no MV'), html: x => x.r ? `${comCopia(x.r.codigo, 'o código')} · ${x.r.procDesc ? comCopia(x.r.procDesc, 'o procedimento') : ''}` : '—' }, { t: 'Laudo (Apolo)', th: () => thOrdem('laudo', 'Laudo (Apolo)'), html: x => comCopia(x.l?.titulo, 'o laudo') },
-      { t: 'O que falta / por quê', v: x => x.decisao ? `${TIPOS_DECISAO[x.decisao.tipo] || ''}${x.decisao.justificativa ? ': ' + x.decisao.justificativa : ''}` : classeDaLinhaConf(x) === 'excluido' ? (x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago)' : `${TIPOS_ITEM[x.tipo] || x.tipo}: não compõe repasse`) : x.status === 'conferido' || x.status === 'nao-procedimental' ? '' : (CZ.porLinha.get(res.linhas.indexOf(x)) || x.motivos[0] || '') },
+      // 11/12/2026: laudo de outro médico com todo o resto igual ganha destaque e o botão «Confirmar NC» na própria linha.
+      { t: 'O que falta / por quê', v: textoFalta, html: x => aguardaConfirmacaoNC(x.status, x.decisao?.tipo) ? `<div class="cf-nc-bloco"><b>⚠ Laudo assinado por outro médico</b><small>Assinado por: ${esc(x.l?.medico || '(sem médico)')}${CZ.porLinha.get(res.linhas.indexOf(x))?.match(/\(decisão \d+\)/) ? ' ' + esc(CZ.porLinha.get(res.linhas.indexOf(x)).match(/\(decisão \d+\)/)[0]) : ''}</small><button type="button" class="mini perigo" data-nc-linha="${res.linhas.indexOf(x)}">Confirmar NC</button></div>` : esc(textoFalta(x)) },
       { t: 'Vl Repasse', n: true, th: () => thOrdem('vl', 'Vl Repasse'), v: x => x.r ? fmtBR(x.r.vlRepasse) : '' }
     ], ctx),
-    classeLinha: x => { const g = grupos.get(x); return g ? `${g.banda ? 'grp-b' : ''}${g.inicio ? ' grp-ini' : ''}` : ''; },
+    classeLinha: x => { const g = grupos.get(x), nc = aguardaConfirmacaoNC(x.status, x.decisao?.tipo) ? ' cf-nc-prest' : ''; return (g ? `${g.banda ? 'grp-b' : ''}${g.inicio ? ' grp-ini' : ''}` : '') + nc; },
     detalhe: x => detalheLinhaConf(x, res.linhas.indexOf(x), classeDaLinhaConf(x), observacoesDaLinha(idxObs, x.r, x.l), ctx)
   });
   // Caixa do cabeçalho (pedido de 24/11/2026): marca ou desmarca todas as linhas do filtro.
@@ -8683,6 +8699,7 @@ function botoesDecisao(x, i) {
   if (x.decisao?.tipo === 'resolvido') return `<span class="small">Resolvido no MV por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}» — pendente até a reconferência confirmar.</span> <button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (x.decisao?.tipo === 'considerar' || x.decisao?.tipo === 'dispensado') return `<span class="small">${x.decisao.tipo === 'dispensado' ? 'Laudo dispensado' : 'Aceito para pagamento'} por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}»</span> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (k === 'excluido') return `<span class="small muted">${x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago).' : 'Não compõe repasse: nenhuma decisão necessária.'}</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
+  if (aguardaConfirmacaoNC(x.status, x.decisao?.tipo)) return `<span class="small">Laudo de outro médico com todo o resto igual: NC de prestador incorreto, fora do fechamento. Corrija o prestador no MV.</span> <button class="mini" data-nc-linha="${i}">Confirmar NC de prestador incorreto…</button> <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button> <button class="sec mini" data-considerar="${i}">Aceitar para pagamento…</button>`;
   if (k === 'devido') return `<span class="small muted">Conferido: entra no fechamento sem decisão.</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
   return `${x.r ? `<button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> ` : ''}<button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>${x.r ? ` <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button>` : ''}${!x.r && x.l ? ` <button class="sec mini" data-dispensar="${i}">Dispensar laudo…</button>` : ''}`;
 }

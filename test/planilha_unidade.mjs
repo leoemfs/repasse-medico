@@ -86,7 +86,9 @@ ok(rods.join(' ') === '21:17 22:17', `lote: uma rodada por relatório (${rods.jo
 // Aceite do relatório do DR A (pela tela da conferência dele).
 await p.evaluate(() => { const { S } = window.__RM; S.cfProximo = { relId: S.relatorios.find(x => x.rel.cab.prestadorCod === '21').id, unidadeCod: '17' }; });
 await p.goto(html + '#inicio'); await p.goto(html + '#conferencia'); await p.waitForSelector('#cfRodar');
-await p.click('#cfRodar'); await p.waitForSelector('#cfAbas', { timeout: 15000 });
+// A tela ainda mostra a última conferência do lote (DR B) até a nova terminar: esperar a do DR A antes de trocar de aba,
+// senão o clique em «Aceite» cai na tela antiga e a nova volta para a Prévia (falha intermitente no GitHub).
+await p.click('#cfRodar'); await p.waitForFunction(() => window.__RM.S.conf?.ctx?.relatorio?.cab?.prestadorCod === '21' && !document.querySelector('#cfRodar[data-rodando]'), null, { timeout: 15000 }); await p.waitForSelector('#cfAbas');
 await p.click('#cfAba-aceite'); await p.waitForTimeout(100); await p.click('#cfAceitar'); await p.waitForTimeout(300); if (await p.isVisible('#dlg[open]')) await okDlg();
 
 // ---------- 2. Excel único: baixado e gravado em 09 › IMG › unidade ----------
