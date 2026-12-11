@@ -92,10 +92,10 @@ await p.click('#cfAba-previa');
 
 // ---------- 2. Excel: «Processando…» e só o filtrado ----------
 await p.evaluate(() => { window.__lerBotao = []; const mo = new MutationObserver(() => { const bt = document.getElementById('cfExcel'); if (bt) window.__lerBotao.push(bt.textContent); }); mo.observe(document.body, { subtree: true, childList: true, characterData: true }); });
-let [dl] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcel')]);
+let [dl] = await Promise.all([p.waitForEvent('download'), p.$eval('#cfExcel', b => b.click())]);
 ok(await p.evaluate(() => window.__lerBotao.includes('Processando…')), 'Exportar Excel mostra «Processando…» enquanto monta e gera o arquivo');
 await dl.saveAs(out + 'tudo.xlsx');
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; window.__RM.S.conf.busca = 'BRUNA'; }); await p.click('#cfVerTodas'); await p.fill('#cfBusca', 'BRUNA'); await p.waitForTimeout(300);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; window.__RM.S.conf.busca = 'BRUNA'; }); await p.$eval('#cfVerTodas', b => b.click()); await p.fill('#cfBusca', 'BRUNA'); await p.waitForTimeout(300);
 ok(await p.isVisible('#cfExcelFiltro'), `com filtro, aparece «${(await p.textContent('#cfExcelFiltro').catch(() => '')).trim()}»`);
 [dl] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcelFiltro')]);
 ok(/_filtrado\.xlsx$/.test(dl.suggestedFilename()), `arquivo do filtrado: ${dl.suggestedFilename()}`);

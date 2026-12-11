@@ -78,7 +78,7 @@ if (await btAc.count()) {
   ok(d1 - d0 === nAc, `aceitar em lote registra a decisão nas ${nAc} linha(s)`);
 }
 // Excel: 1ª aba «O que falta decidir».
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcel')]); const xl = out + 'conferencia_causas.xlsx'; await dl.saveAs(xl);
+const [dl] = await Promise.all([p.waitForEvent('download'), p.$eval('#cfExcel', b => b.click())]); const xl = out + 'conferencia_causas.xlsx'; await dl.saveAs(xl);
 const xs = JSON.parse(execFileSync('python3', ['-I', '-c', `import openpyxl,json,sys
 wb=openpyxl.load_workbook(sys.argv[1]); f=wb['O que falta decidir']
 print(json.dumps({'abas':wb.sheetnames[:2],'cab':[c.value for c in f[1]][:4],'n':sum(1 for r in f.iter_rows(min_row=2,values_only=True) if isinstance(r[0],int))}))`, xl]).toString());

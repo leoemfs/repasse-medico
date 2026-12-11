@@ -112,6 +112,20 @@ const SITUACOES_PCT_USG = {
 function validacaoPctUSGAplica(p, unidadeCod) {
   return UNIDADES_VALIDACAO_USG.includes(String(unidadeCod)) && !p?.regras?.v3;
 }
+// Situação de um percentual (fração) de USG: '' quando está dentro do esperado. tol: fração (0,005 = 0,5 p.p.).
+function situacaoPctUSG(pc, esperado, tol) {
+  return pc >= 1 - 0.005 ? 'pct-100' : pc > LIMITES_PCT_USG.max + 1e-9 ? 'pct-acima' : pc < LIMITES_PCT_USG.min - 1e-9 ? 'pct-abaixo'
+    : esperado !== null && Math.abs(pc - esperado) > tol + 1e-9 ? 'pct-divergente' : '';
+}
+/* Coluna «% USG · Vl Total» da Conferência (pedido de 11/12/2026): % aplicado na linha, só em procedimento de USG/Doppler.
+ * A situação (fora do contrato ou dos limites) só é avaliada onde a validação do % de USG vale (unidades e fora da V3).
+ * Devolve null quando a linha não tem % de USG a mostrar. */
+function pctUSGDaLinha(cfg, p, unidadeCod, r, tipoItem, tolPP = 0.5) {
+  if (!r || (tipoItem && tipoItem !== 'procedimento') || !(+r.vlTotal > 0) || !ehUSGouDoppler(r.grupoNome, r.procDesc)) return null;
+  const pct = (+r.vlRepasse || 0) / +r.vlTotal, aplica = validacaoPctUSGAplica(p, unidadeCod);
+  const esperado = aplica ? pctUSGEsperado(cfg, p, unidadeCod) : null;
+  return { pct, esperado, situacao: aplica ? situacaoPctUSG(pct, esperado, (+tolPP || 0) / 100) : '' };
+}
 // linhas: do MV ou da rodada (vlRepasse, vlTotal e, se houver, tipoItem). tolPP: tolerância em pontos percentuais.
 function validarPctUSG(cfg, p, unidadeCod, linhas, tolPP = 0.5) {
   if (!validacaoPctUSGAplica(p, unidadeCod)) return { aplica: false, esperado: null, semCadastro: false, grupos: [], avisos: [] };
@@ -119,9 +133,7 @@ function validarPctUSG(cfg, p, unidadeCod, linhas, tolPP = 0.5) {
   for (const l of linhas || []) {
     if (l.tipoItem && l.tipoItem !== 'procedimento') continue;   // HM, materiais etc. têm regra própria
     if (!(+l.vlTotal > 0)) continue;
-    const pc = (+l.vlRepasse || 0) / +l.vlTotal;
-    const k = pc >= 1 - 0.005 ? 'pct-100' : pc > LIMITES_PCT_USG.max + 1e-9 ? 'pct-acima' : pc < LIMITES_PCT_USG.min - 1e-9 ? 'pct-abaixo'
-      : esperado !== null && Math.abs(pc - esperado) > tol + 1e-9 ? 'pct-divergente' : '';
+    const pc = (+l.vlRepasse || 0) / +l.vlTotal, k = situacaoPctUSG(pc, esperado, tol);
     if (!k) continue;
     const g = grupos.get(k) || { k, n: 0, pcts: new Set() };
     g.n++; g.pcts.add(r2(pc * 100)); grupos.set(k, g);
