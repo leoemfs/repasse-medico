@@ -53,59 +53,33 @@ function seletoresAnalise(prefixo, tolPadrao) {
     <label class="campo">Tolerância de data (dias)<input id="${prefixo}Tol" type="number" min="0" max="60" value="${ultimo?.parametros?.tol ?? tolPadrao}"></label>
     <div id="${prefixo}Extra"></div></div>${prefixo === 'cf' ? '<div class="rot-rel" id="cfRotRels"></div>' : ''}`;
 }
-/* Cartão «O que conferir» compacto (proposta do Leonardo, 11/12/2026; prévia https://claude.ai/artifact/TezH2DD7TDZehmKtbJ45Sf):
- * Grupo, Relatórios da unidade e Relatório MV numa linha; unidade dos laudos, médico do laudo e tolerância na gaveta
- * «Filtros», resumidos em etiquetas. «Mostrar na linha de cima» sobe um filtro da gaveta (lembrado neste navegador),
- * e a gaveta aberta ou fechada também fica lembrada (começa aberta). */
-const OC_CAMPOS = [['un', 'Unidade dos laudos'], ['med', 'Médico do laudo'], ['tol', 'Tolerância']];
-const ocLer = (k, padrao) => { try { const v = localStorage.getItem('rm2.conf.' + k); return v === null ? padrao : JSON.parse(v); } catch (_) { return padrao; } };
-const ocGravar = (k, v) => { try { localStorage.setItem('rm2.conf.' + k, JSON.stringify(v)); } catch (_) { /* sem armazenamento: só nesta tela */ } };
-const ocFixos = () => new Set(ocLer('fixos', []));
+/* Cartão «O que conferir» compacto (proposta do Leonardo, 11/12/2026): os seis filtros numa linha só, alinhados
+ * (Grupo, Relatórios da unidade, Relatório MV, Unidade dos laudos, Médico do laudo e Tolerância). Os textos de ajuda
+ * não ficam embaixo dos campos (quebravam a linha): viram dica ao passar o mouse. Sem gaveta (escolha do Leonardo). */
 function cartaoOQueConferir({ todos, F, rels, uns, grs, ultimo, tolPadrao }) {
-  const fixos = ocFixos(), gav = ocLer('gaveta', true);
   const lote = `${rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(PASTA_PLAN_CONF.nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}`;
-  const filtrosRel = todos.length > 1 ? `<label class="campo">Grupo<select id="cfFGr">${opcoes([['*', 'Todos'], ...grs.map(g => [g, rotGr(g)])], F.gr)}</select></label>
-    <label class="campo">Relatórios da unidade<select id="cfFUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`])], F.un)}</select></label>` : '';
+  const filtrosRel = todos.length > 1 ? `<label class="campo oc-gr">Grupo<select id="cfFGr">${opcoes([['*', 'Todos'], ...grs.map(g => [g, rotGr(g)])], F.gr)}</select></label>
+    <label class="campo oc-fun">Relatórios da unidade<select id="cfFUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`])], F.un)}</select></label>` : '';
   const cab = `<div class="oc-cab"><h2>O que conferir</h2><span class="small muted">${rels.length} de ${todos.length} relatório(s)</span></div>`;
   if (!rels.length) return { topo: `${cab}<div class="oc-linha">${filtrosRel}</div><p class="muted">Nenhum relatório com esse filtro.</p>`, lote: '' };
   const relSel = ultimo?.relId && rels.some(r => r.id === ultimo.relId) ? ultimo.relId : rels[0]?.id;
   const rel = rels.find(r => r.id === relSel);
   const sugerida = rel ? (rel.unidadePasta || unidadeSugeridaPeloArquivo(rel.nome)) : '';
   const unSel = ultimo?.relId === relSel ? ultimo.unidadeCod : (sugerida && unidadePorCod(S.cfg, sugerida) ? sugerida : '');
-  const campo = {
-    un: `<label class="campo">Unidade dos laudos<select id="cfUn"><option value="">— escolher —</option>${opcoes(S.cfg.unidades.map(u => [u.cod, `${u.cod} - ${u.nome}`]), unSel)}<option value="*"${unSel === '*' ? ' selected' : ''}>Todas as unidades (não recomendado)</option></select>
-      <span class="small muted" id="cfUnDica">${sugerida && !ultimo ? (rel?.unidadePasta ? 'Pela pasta da unidade: confirme.' : 'Sugerida pelo nome do arquivo: confirme.') : 'O PDF não informa a unidade: a escolha é da sessão.'}</span></label>`,
-    med: '<div id="cfExtra"></div>',
-    tol: `<label class="campo">Tolerância de data (dias)<input id="cfTol" type="number" min="0" max="60" value="${ultimo?.parametros?.tol ?? tolPadrao}"></label>`
-  };
-  const naGaveta = OC_CAMPOS.filter(([k]) => !fixos.has(k));
   return { lote, topo: `${cab}<div class="oc-linha">${filtrosRel}
       <label class="campo oc-rel">Relatório MV<select id="cfRel">${opcoes(rels.map(r => [r.id, `${r.rel.cab.prestadorCod} - ${r.rel.cab.prestadorNome} · ${unDoRel(r) ? `unidade ${unDoRel(r)} ` : ''}${rotGr(grDoRel(r))} · ${r.rel.cab.descricao || r.nome}`]), relSel)}</select></label>
-      ${OC_CAMPOS.filter(([k]) => fixos.has(k)).map(([k]) => `<div class="oc-fixo" data-occampo="${k}">${campo[k]}</div>`).join('')}
-      <button type="button" class="sec" id="cfOcFiltros" aria-expanded="${gav}" aria-controls="cfOcGav">Filtros ${gav ? '▴' : '▾'}${naGaveta.length ? '' : ' (0)'}</button></div>
-    <div class="oc-resumo" id="cfOcResumo"${gav ? ' hidden' : ''}></div>
-    <div class="oc-gav" id="cfOcGav"${gav ? '' : ' hidden'}>${naGaveta.map(([k]) => `<div data-occampo="${k}">${campo[k]}</div>`).join('') || '<p class="small muted">Todos os filtros estão na linha de cima.</p>'}
-      <div class="oc-fixar small"><span class="muted">Mostrar na linha de cima:</span>${OC_CAMPOS.map(([k, t]) => `<label><input type="checkbox" data-ocfixar="${k}"${fixos.has(k) ? ' checked' : ''}> ${t}</label>`).join('')}</div></div>` };
+      <label class="campo oc-un">Unidade dos laudos<select id="cfUn"><option value="">— escolher —</option>${opcoes(S.cfg.unidades.map(u => [u.cod, `${u.cod} - ${u.nome}`]), unSel)}<option value="*"${unSel === '*' ? ' selected' : ''}>Todas as unidades (não recomendado)</option></select>
+        <span class="small muted" id="cfUnDica">${sugerida && !ultimo ? (rel?.unidadePasta ? 'Pela pasta da unidade: confirme.' : 'Sugerida pelo nome do arquivo: confirme.') : 'O PDF não informa a unidade: a escolha é da sessão.'}</span></label>
+      <div class="oc-med" id="cfExtra"></div>
+      <label class="campo oc-tol">Tolerância de data (dias)<input id="cfTol" type="number" min="0" max="60" value="${ultimo?.parametros?.tol ?? tolPadrao}"></label></div>` };
 }
-// Etiquetas com o valor dos filtros que estão na gaveta fechada; clicar abre a gaveta no filtro.
+// Textos de ajuda escondidos na linha viram dica (title) dos campos.
 function resumoOQueConferir() {
-  const alvo = $('cfOcResumo'); if (!alvo) return;
-  const fixos = ocFixos(), txt = id => { const e = $(id); return !e ? '' : e.tagName === 'SELECT' ? (e.selectedOptions[0]?.textContent || '').trim() : e.value; };
-  const semMed = $('cfMed') && $('cfMed').value !== '@prest' && $('cfMed').querySelector('option[value="@prest"]')?.disabled;
-  const itens = [['un', 'Unidade dos laudos', txt('cfUn'), !$('cfUn')?.value], ['med', 'Médico do laudo', txt('cfMed'), semMed], ['tol', 'Tolerância', `${txt('cfTol')} dia(s)`, false]].filter(([k]) => !fixos.has(k));
-  alvo.innerHTML = itens.map(([k, t, v, alerta]) => `<button type="button" class="oc-chip${alerta ? ' alerta' : ''}" data-ocabrir="${k}" title="Clique para mudar"><b>${t}:</b> ${esc(v)}</button>`).join('') + (itens.length ? '<span class="small muted">clique para mudar</span>' : '');
-  alvo.querySelectorAll('[data-ocabrir]').forEach(b => b.onclick = () => { ocGravar('gaveta', true); abrirGavetaOC(true); $('cfOcGav').querySelector(`[data-occampo="${b.dataset.ocabrir}"] select, [data-occampo="${b.dataset.ocabrir}"] input`)?.focus(); });
-}
-function abrirGavetaOC(aberta) {
-  const g = $('cfOcGav'), bt = $('cfOcFiltros'); if (!g || !bt) return;
-  g.hidden = !aberta; $('cfOcResumo').hidden = aberta; bt.setAttribute('aria-expanded', String(aberta)); bt.textContent = `Filtros ${aberta ? '▴' : '▾'}`;
-  if (!aberta) resumoOQueConferir();
+  if ($('cfUn') && $('cfUnDica')) $('cfUn').title = $('cfUnDica').textContent;
+  const medDica = $('cfExtra')?.querySelector('.campo>span.small.muted'); if ($('cfMed') && medDica) $('cfMed').title = medDica.textContent;
 }
 function ligarOQueConferir() {
-  if ($('cfOcFiltros')) $('cfOcFiltros').onclick = () => { const a = $('cfOcGav').hidden; ocGravar('gaveta', a); abrirGavetaOC(a); };
-  document.querySelectorAll('[data-ocfixar]').forEach(c => c.onchange = () => { const f = ocFixos(); c.checked ? f.add(c.dataset.ocfixar) : f.delete(c.dataset.ocfixar); ocGravar('fixos', [...f]); RENDER.conferencia(); });
-  ['cfUn', 'cfTol'].forEach(id => $(id)?.addEventListener('change', resumoOQueConferir));
-  $('cfExtra')?.addEventListener('change', resumoOQueConferir);
+  $('cfUn')?.addEventListener('change', () => setTimeout(resumoOQueConferir));
   resumoOQueConferir();
 }
 // Decisões da competência do topo: NCs registradas (pelas chaves da linha) e linhas consideradas no repasse.
