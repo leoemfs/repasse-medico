@@ -141,20 +141,26 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
 }
 
 /* Pedido de 11/12/2026 — releitura final antes do aceite: o que precisava sair do MV ou mudar de prestador, com a situação
- * de cada item no relatório atual. As NCs que vão para a próxima competência (faturamento retroativo) vêm à parte e não
- * pedem releitura. continua = itens que ainda estão no relatório reimportado (observação obrigatória no aceite). */
+ * de cada item no relatório atual. As NCs que vão para a próxima competência (faturamento retroativo) e as que são tarefa do
+ * faturista (procedimento fora do relatório) vêm à parte e não pedem releitura. continua = itens que ainda estão no relatório reimportado (observação obrigatória no aceite). */
 const FEITOS_MV = new Set(['corrigida', 'lancada', 'lancada-outro']);
+/* Correção de 11/12/2026: NC de conta aberta, sem remessa, não lançado etc. quer dizer que o procedimento NÃO está no relatório
+ * de repasse (não está sendo pago): é tarefa do faturista, não existe exclusão. Exclusão só para linha que está no relatório
+ * do MV (duplicidade, lançamento indevido…); transferência para a NC de prestador incorreto. */
+const NATUREZAS_FATURAMENTO = new Set(['nao-lancado', 'conta-aberta', 'sem-remessa', 'apos-geracao', 'sem-atendimento', 'guia-negada']);
 function releituraFinal(corr) {
-  const itens = [], retro = [];
+  const itens = [], retro = [], faturamento = [];
   for (const x of corr?.ncs || []) {
     if (x.situacao === 'proxima') { retro.push(x); continue; }
-    itens.push({ tipo: x.nc.natureza === 'prestador-incorreto' ? 'transferencia' : 'exclusao', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null });
+    if (x.nc.natureza === 'prestador-incorreto') { itens.push({ tipo: 'transferencia', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null }); continue; }
+    if (NATUREZAS_FATURAMENTO.has(x.nc.natureza) || !x.linha) { faturamento.push(x); continue; }
+    itens.push({ tipo: 'exclusao', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: null });
   }
   for (const x of corr?.resolvidos || []) itens.push({ tipo: 'resolvido', situacao: x.situacao, d: x.d, linha: x.linha });
   const hm = corr?.hm || [];
   if (hm.length) itens.push({ tipo: 'hm', situacao: hm.some(x => x.continua) ? 'continua' : 'aguardando', n: hm.length, valor: r2(hm.reduce((s, x) => s + (+x.linha?.r?.vlRepasse || 0), 0)) });
   const cont = itens.filter(i => i.situacao === 'continua');
-  return { itens, retro, continua: cont.length, valorContinua: r2(cont.reduce((s, i) => s + (i.tipo === 'hm' ? i.valor : +i.linha?.r?.vlRepasse || 0), 0)), feitos: itens.filter(i => FEITOS_MV.has(i.situacao)).length };
+  return { itens, retro, faturamento, continua: cont.length, valorContinua: r2(cont.reduce((s, i) => s + (i.tipo === 'hm' ? i.valor : +i.linha?.r?.vlRepasse || 0), 0)), feitos: itens.filter(i => FEITOS_MV.has(i.situacao)).length };
 }
 
 /* Pedido de 11/12/2026 — faturamento retroativo. Na conferência da competência C, linhas do MV com data do mês anterior à

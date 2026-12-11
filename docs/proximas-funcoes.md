@@ -34,6 +34,10 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 - Lançamento manual feito no MV para alguns prestadores (ex.: Dra. Mariana recebe 25%): vem num repasse próprio do relatório de produção. Diferente da NF complementar, que fica fora do relatório.
 - Reconhecido pelo «%» na descrição do repasse. A linha fica **«Repasse manual»**: não procura laudo, não vira NC e entra no pagamento como Devido (só uma NC registrada tira).
 - Fechamento: aviso «inclui repasse manual R$ …» no prestador.
+## Releitura final: NC de conta aberta não é exclusão — **CORRIGIDO (entra na próxima versão publicada)** (correção de 11/12/2026; tamanho P; teste: `test/nc_retroativa.mjs`)
+- NC de conta aberta, sem remessa, não lançado, após a geração, sem atendimento e guia negada quer dizer que o procedimento **não está** no relatório de repasse (não está sendo pago): é tarefa do faturista, não existe exclusão. Na releitura do aceite elas saem da lista «transferências e exclusões» e aparecem à parte, em «NCs com o faturamento», sem travar o aceite (`NATUREZAS_FATURAMENTO`, `63-classes.js`).
+- Exclusão fica só para NC de linha que está no relatório do MV (duplicidade, lançamento indevido, outras); transferência para a NC de prestador incorreto.
+
 ## Aceitar retroativo atrasado sem NC — **IMPLEMENTADA na v3.0.0-alpha.78** (pedido de 11/12/2026; tamanho P/M; prévia simples aprovada no chat: `docs/prototipos/nc-retroativa-releitura/retroativo-sem-nc-aceite.png`; teste: `test/nc_retroativa.mjs`)
 - No alerta «procedimento(s) com data do mês anterior sem NC registrada», cada linha tem uma caixa de marcar e o botão **«Aceitar como retroativo nesta competência»** (e «Marcar todos»). Abre o aceite de sempre, com a justificativa sugerida «Retroativo atrasado de MM/AAAA, pago na competência MM/AAAA» (editável).
 - A linha aceita sai do alerta, entra no valor para pagamento como **Aceito** e aparece num quadro verde com a justificativa, quem e quando.
