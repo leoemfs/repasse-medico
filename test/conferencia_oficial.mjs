@@ -52,7 +52,9 @@ t = await totais();
 ok(t.aceito === 30 && t.pagar === 60, `aceitar em lote move R$ 30 de Pendente para Aceito: para pagamento R$ ${t.pagar}`);
 await p.click('#cfLimpar'); await p.waitForTimeout(150);
 // NC na linha só no faturamento (seq 4): fora do fechamento.
-await p.evaluate(() => { const { S } = window.__RM, x = S.conf.res.linhas.find(y => y.r?.seq === 4); S.nc.itens.push({ id: 'ncT', competencia: S.comp, categoria: 'convenio', natureza: 'nao-lancado', situacao: 'aberta', paciente: 'DORA NUNES PIRES', codigo: '40901173', criadaEm: new Date().toISOString(), criadaPor: 'Teste Oficial', historico: [], origem: { tipo: 'conferencia', rodadaId: S.conf.ctx.rodadaId, chavesLinha: [`M|${x.r.conta}|${x.r.atendimento}|${x.r.codigo}|2026-10-06`] } }); window.__RM.irPara('conferencia'); });
+// 11/12/2026: «não lançado» e «exame incorreto» vão para a próxima competência (faturamento retroativo) e não esperam o MV;
+// a NC que espera a correção no MV é, por exemplo, a de conta aberta.
+await p.evaluate(() => { const { S } = window.__RM, x = S.conf.res.linhas.find(y => y.r?.seq === 4); S.nc.itens.push({ id: 'ncT', competencia: S.comp, categoria: 'convenio', natureza: 'conta-aberta', situacao: 'aberta', paciente: 'DORA NUNES PIRES', codigo: '40901173', criadaEm: new Date().toISOString(), criadaPor: 'Teste Oficial', historico: [], origem: { tipo: 'conferencia', rodadaId: S.conf.ctx.rodadaId, chavesLinha: [`M|${x.r.conta}|${x.r.atendimento}|${x.r.codigo}|2026-10-06`] } }); window.__RM.irPara('conferencia'); });
 await p.$eval('#cfVerTodas', b => b.click()).catch(() => {}); await p.waitForTimeout(200);
 t = await totais();
 ok(t.nc === 40 && t.pagar === 60, `NC registrada: R$ ${t.nc} fora do fechamento (para pagamento continua R$ ${t.pagar})`);

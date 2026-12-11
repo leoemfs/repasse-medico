@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: cartão O que conferir compacto</title>
+<meta name="claude:search" content="Prévia clicável do cartão de escolha do relatório na tela de Conferência de um app de repasse médico. Mostra os filtros principais numa linha, os demais numa gaveta que abre, os botões de conferir e a lista do passo de cada relatório. Dados fictícios.">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: o próprio app, sem enfeite. IDEA: o cartão real, só reorganizado. PICTURE: o cartão. COLOUR e TYPE: os do app (app.css). LAYOUT: uma linha principal, gaveta de filtros, linha de ações e passos. */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;align-items:end}
+.subabas{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px}
+.subabas button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:8px 14px;margin-bottom:-2px}
+.subabas button.on{color:var(--accent);border-bottom-color:var(--accent)}.subabas button:hover{background:var(--infobg);color:var(--accent)}
+.subabas button em{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;margin-left:4px}
+.subabas{overflow-x:auto;overflow-y:hidden;border-bottom:0;box-shadow:inset 0 -2px 0 var(--line)}.subabas button{white-space:nowrap;margin-bottom:0}   /* sem rolagem vertical (25/11/2026) */
+.sy-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:12px;padding:8px 12px;font-size:12.5px;margin-bottom:12px;border:1px solid var(--line)}
+.sy-barra.ok{background:var(--okbg);border-color:var(--ok)}.sy-barra.warn{background:var(--warnbg);border-color:var(--warn)}.sy-barra.off{background:var(--card)}
+.sy-barra code{font-size:12px;word-break:break-all}.sy-esp{flex:1}
+.sy-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}.sy-barra.ok .sy-dot{background:var(--ok)}.sy-barra.warn .sy-dot{background:var(--warn)}
+.modo-pag{display:inline-flex;gap:0;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.modo-pag[hidden]{display:none}
+.modo-pag a{padding:8px 16px;font-weight:600;font-size:13.5px;color:var(--muted);text-decoration:none;border-right:1px solid var(--line)}
+.modo-pag a:last-child{border-right:0}.modo-pag a:hover{background:var(--bg)}
+.modo-pag a.on{background:var(--accent);color:var(--on-accent)}
+.rot-rel{margin-top:10px;font-size:12.5px}.rot-rel:empty{display:none}
+.rr-topo{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rr-lista{border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+.rr-busca{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.rr-busca input{flex:1;max-width:320px}
+.rr-rolar{max-height:240px;overflow:auto}.rr-rolar table{width:100%;border-collapse:collapse}
+.rr-rolar th{position:sticky;top:0;background:var(--card);text-align:left;font-size:11.5px;color:var(--muted);padding:5px 10px;border-bottom:1px solid var(--line)}
+.rr-rolar td{padding:4px 10px;border-bottom:1px solid var(--line);cursor:pointer}.rr-rolar tr:hover td{background:var(--infobg)}
+.rr-rolar tr.sel td{background:var(--accent);color:var(--on-accent)}
+.rot-rel .marc{display:inline-flex;gap:6px;align-items:center}.rot-rel .marc i{font-style:normal;font-weight:700;font-size:11px;padding:0 6px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.rot-rel .marc.sel i{background:var(--card);color:var(--accent)}
+.oc-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.oc-cab h2{margin:0}
+.oc-linha{display:grid;grid-template-columns:auto minmax(170px,230px) minmax(0,1fr) auto;gap:10px;align-items:end}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted);padding:7px 14px;font-weight:600;font-size:13px}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--accent);color:var(--on-accent)}
+.seg button i{font-style:normal;font-weight:500;font-size:11px;opacity:.8;margin-left:4px}
+.oc-resumo{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.oc-chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);color:var(--text);cursor:pointer}
+.oc-chip b{font-weight:600;color:var(--muted);margin-right:4px}.oc-chip:hover{border-color:var(--accent);background:var(--infobg)}
+.oc-gav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.oc-gav[hidden]{display:none}.oc-gav .campo small{font-weight:400}
+.oc-fixar{display:flex;gap:6px;align-items:center;font-weight:400;font-size:11.5px;color:var(--muted)}
+.oc-fixos{display:contents}
+.oc-pe{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.oc-pe .rr-topo{flex-basis:100%;margin-top:4px}
+.nota{max-width:1100px;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.nota b{color:var(--text)}
+#pag .sy-barra{float:right;width:calc(100% - 560px);margin:-50px 0 8px 16px}#pag>.card{clear:both}
+</style></head><body>
+<div class="shell" data-pag="conferencia"><main class="main">
+<header class="topo"><div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1>Conferência</h1></div>
+<div class="topo-dir"><span class="chip">Competência 12/2026 · produção 11/2026</span><span class="chip">Operador: Leo</span></div></header>
+<nav class="modo-pag"><a class="on">Conferência cruzada</a><a>Correção de prestador</a><a>Histórico de rodadas</a></nav>
+<section id="pag">
+<div class="sy-barra ok"><span class="sy-dot"></span><b>Conferências sincronizadas</b> <code>REPASSE MÉDICO UNIDADES\2026-12 - Dezembro\conferencias.json</code><span class="muted">· 7 aceite(s)</span><span class="sy-esp"></span><button class="sec mini">Sincronizar conferências</button></div>
+<div class="subabas" role="tablist"><button class="on">Conferir relatório</button><button>Prestadores por unidade</button></div>
+
+<div class="card cf-param" id="oc">
+  <div class="oc-cab"><h2>O que conferir</h2><span class="small muted" id="ocCont"></span></div>
+  <div class="oc-linha">
+    <label class="campo">Grupo<select id="ocGr" style="min-width:130px"></select></label>
+    <label class="campo">Relatórios da unidade<select id="ocFUn"></select></label>
+    <label class="campo">Relatório MV<select id="ocRel"></select></label>
+    <button type="button" class="sec" id="ocFiltrosBt" aria-expanded="false" aria-controls="ocGav">Filtros ▾</button>
+  </div>
+  <div class="oc-resumo" id="ocResumo"></div>
+  <div class="oc-gav" id="ocGav" hidden>
+    <label class="campo">Unidade dos laudos<select id="ocUn"></select><small class="muted">O PDF não informa a unidade: a escolha é da sessão.</small>
+      <span class="oc-fixar"><input type="checkbox" data-fixar="un"> Mostrar sempre na linha de cima</span></label>
+    <label class="campo">Médico do laudo («Só no laudo»)<select id="ocMed"></select><small class="muted">Escolhido pelo cadastro do prestador: nome igual ao do cabeçalho do MV.</small>
+      <span class="oc-fixar"><input type="checkbox" data-fixar="med"> Mostrar sempre na linha de cima</span></label>
+    <label class="campo">Tolerância de data (dias)<input id="ocTol" type="number" min="0" max="60" value="7">
+      <span class="oc-fixar"><input type="checkbox" data-fixar="tol"> Mostrar sempre na linha de cima</span></label>
+  </div>
+  <div class="oc-pe">
+    <button id="ocConferir">Conferir</button><button class="sec" id="ocSync">Sincronizar pasta</button><button class="sec" id="ocLote"></button>
+    <div class="rr-topo rot-rel" id="ocPassos"></div>
+  </div>
+  <div class="rot-rel" id="ocLista"></div>
+  <p class="small muted" id="ocMsg" style="margin:8px 0 0" role="status"></p>
+</div>
+<p class="nota"><b>Prévia, dados fictícios.</b> Mude o Grupo e os filtros e clique em «Filtros ▾», nas etiquetas de resumo, nos passos e em «Ver lista». Nada é gravado. Na gaveta, «Mostrar sempre» sobe o filtro para a linha de cima (é a ideia da melhoria futura para todas as telas).</p>
+</section></main></div>
+<script src="app-menu.js"></script>
+<script>
+{
+const UN={10:'10 - ALPHASONIC CENTRO',17:'17 - ALPHASONIC LONDRINA (PALHANO)',22:'22 - ALPHASONIC MARINGÁ'};
+const NOMES=['BRUNO YUITI SEKI','CARLOS ALBERTO MORSELLI DINIZ','CRISLAINE ERIKA PELEGRINI SILVA','DANIEL BARRETO RAMOS','FAEDY FERNANDES PINHEIRO','FERNANDA RIBEIRO JUNQUEIRA','GABRIEL BIANCHINI GOMES','GUSTAVO ANDRADE DE MARGALHO','HELENA COSTA PRADO','IGOR MATSUDA LIMA','JULIANA REIS ALVES','LUCAS FRANKLIN AMARANTE','MARINA TOLEDO SANTOS','NATAN BORGES VIEIRA'];
+const PASSOS=['passo 2','passo 4','passo 5','passo 6','✓ enviado'];
+const R=[];let n=0;
+for(const u of [10,17,22])for(const g of ['USG','IMG'])NOMES.forEach((nm,i)=>{if((i+u+(g==='IMG'?3:0))%3===0&&!(u===17&&g==='USG'))return;n++;R.push({id:'r'+n,cod:String(800+((i*977+u*31+(g==='IMG'?7:0))%14000)),nome:nm,un:u,gr:g,passo:PASSOS[(i+u+(g==='IMG'?2:0))%5]});});
+const F={gr:'*',un:'17',rel:null,unL:'17',med:'@prest',tol:7,gav:false,lista:false,passo:null,q:'',fixos:new Set()};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const filtrados=()=>R.filter(r=>(F.gr==='*'||r.gr===F.gr)&&(F.un==='*'||String(r.un)===F.un));
+const rotMed=()=>{const r=R.find(x=>x.id===F.rel);return F.med==='*'?'Todos os médicos':r?r.nome.split(' ').slice(0,2).join(' ')+' (do cadastro)':'—';};
+function desenhar(){
+  const f=filtrados();if(!f.some(r=>r.id===F.rel))F.rel=f[0]?.id||null;const rel=R.find(r=>r.id===F.rel);
+  $('ocCont').textContent=f.length+' de '+R.length+' relatório(s)';
+  const cont=g=>R.filter(r=>(g==='*'||r.gr===g)&&(F.un==='*'||String(r.un)===F.un)).length;
+  $('ocGr').innerHTML=[['*','Todos'],['USG','USG'],['IMG','IMG']].map(([k,t])=>'<option value="'+k+'"'+(F.gr===k?' selected':'')+'>'+t+' ('+cont(k)+')</option>').join('');
+  $('ocFUn').innerHTML='<option value="*">Todas</option>'+Object.entries(UN).map(([k,t])=>'<option value="'+k+'"'+(F.un===k?' selected':'')+'>'+esc(t)+'</option>').join('');
+  $('ocRel').innerHTML=f.map(r=>'<option value="'+r.id+'"'+(r.id===F.rel?' selected':'')+'>'+esc(r.cod+' - '+r.nome+' · unidade '+r.un+' '+r.gr+' · REPASSE '+r.gr+' 12/2026')+'</option>').join('');
+  $('ocUn').innerHTML=Object.entries(UN).map(([k,t])=>'<option value="'+k+'"'+(F.unL===k?' selected':'')+'>'+esc(t)+'</option>').join('');
+  $('ocMed').innerHTML='<option value="@prest">'+esc(rel?rel.nome.split(' ').slice(0,2).join(' ')+' + '+rel.nome+' (do cadastro)':'—')+'</option><option value="*"'+(F.med==='*'?' selected':'')+'>Todos os médicos</option>';
+  $('ocTol').value=F.tol;
+  const res=[['un','Unidade dos laudos',UN[F.unL]],['med','Médico do laudo',rotMed()],['tol','Tolerância',F.tol+' dias']];
+  $('ocResumo').innerHTML=F.gav?'':res.map(([k,t,v])=>'<button type="button" class="oc-chip" data-abrir="'+k+'" title="Clique para mudar"><b>'+t+':</b>'+esc(v)+'</button>').join('')+'<span class="small muted">clique para mudar</span>';
+  $('ocGav').hidden=!F.gav;$('ocFiltrosBt').textContent=F.gav?'Filtros ▴':'Filtros ▾';$('ocFiltrosBt').setAttribute('aria-expanded',F.gav);
+  document.querySelectorAll('[data-fixar]').forEach(c=>c.checked=F.fixos.has(c.dataset.fixar));
+  // Filtros fixados sobem para a linha de cima, ao lado do Relatório MV.
+  const linha=document.querySelector('.oc-linha');linha.querySelectorAll('.oc-fixo').forEach(e=>e.remove());
+  const mini={un:()=>'<label class="campo oc-fixo">Unidade dos laudos<select data-espelho="ocUn">'+$('ocUn').innerHTML+'</select></label>',med:()=>'<label class="campo oc-fixo">Médico do laudo<select data-espelho="ocMed">'+$('ocMed').innerHTML+'</select></label>',tol:()=>'<label class="campo oc-fixo">Tolerância<input type="number" style="width:80px" data-espelho="ocTol" value="'+F.tol+'"></label>'};
+  const fx=[...F.fixos];linha.style.gridTemplateColumns='auto minmax(170px,230px) minmax(0,1fr) '+fx.map(()=>'auto').join(' ')+' auto';
+  fx.forEach(k=>$('ocFiltrosBt').insertAdjacentHTML('beforebegin',mini[k]()));
+  linha.querySelectorAll('[data-espelho]').forEach(e=>e.onchange=()=>{const o=$(e.dataset.espelho);o.value=e.value;o.dispatchEvent(new Event('change'));});
+  $('ocLote').textContent='Conferir os '+f.length+' relatórios filtrados';$('ocLote').hidden=f.length<2;
+  const porP={};f.forEach(r=>porP[r.passo]=(porP[r.passo]||0)+1);
+  $('ocPassos').innerHTML='<span class="small muted">Em que passo está cada relatório:</span>'+PASSOS.filter(p=>porP[p]).map(p=>'<button type="button" class="marc'+(F.passo===p?' sel':'')+'" data-passo="'+p+'">'+p+' <i>'+porP[p]+'</i></button>').join('')+'<button type="button" class="sec mini" id="ocAbrir" aria-expanded="'+F.lista+'">'+(F.lista?'Recolher ▴':'Ver lista ▾')+'</button>';
+  const q=F.q.toLowerCase(),vis=f.filter(r=>(!F.passo||r.passo===F.passo)&&(!q||(r.cod+' '+r.nome+' '+r.un+' '+r.gr).toLowerCase().includes(q)));
+  $('ocLista').innerHTML=F.lista?'<div class="rr-lista"><div class="rr-busca"><input id="ocBusca" placeholder="Buscar prestador ou unidade…" value="'+esc(F.q)+'"><span class="small muted">'+vis.length+' de '+f.length+(F.passo?' · '+F.passo:'')+'</span></div><div class="rr-rolar"><table><thead><tr><th>Prestador</th><th>Un.</th><th>Grupo</th><th>Passo</th></tr></thead><tbody>'+vis.map(r=>'<tr data-rel="'+r.id+'"'+(r.id===F.rel?' class="sel"':'')+'><td>'+esc(r.cod+' - '+r.nome)+'</td><td>'+r.un+'</td><td>'+r.gr+'</td><td>'+r.passo+'</td></tr>').join('')+'</tbody></table></div></div>':'';
+  ligar();
+}
+function msg(t){$('ocMsg').textContent=t;}
+function ligar(){
+  document.querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>{F.gav=true;desenhar();const id={un:'ocUn',med:'ocMed',tol:'ocTol'}[b.dataset.abrir];$(id).focus();});
+  document.querySelectorAll('[data-passo]').forEach(b=>b.onclick=()=>{F.passo=F.passo===b.dataset.passo?null:b.dataset.passo;if(F.passo)F.lista=true;desenhar();});
+  $('ocAbrir').onclick=()=>{F.lista=!F.lista;desenhar();};
+  document.querySelectorAll('[data-rel]').forEach(t=>t.onclick=()=>{F.rel=t.dataset.rel;const r=R.find(x=>x.id===F.rel);F.unL=String(r.un);desenhar();msg('Relatório escolhido: '+r.cod+' - '+r.nome+'.');});
+  const bu=$('ocBusca');if(bu)bu.oninput=()=>{F.q=bu.value;const p=bu.selectionStart;desenhar();const nb=$('ocBusca');nb.focus();nb.setSelectionRange(p,p);};
+}
+$('ocGr').onchange=e=>{F.gr=e.target.value;desenhar();};
+$('ocFUn').onchange=e=>{F.un=e.target.value;if(F.un!=='*')F.unL=F.un;desenhar();};
+$('ocRel').onchange=e=>{F.rel=e.target.value;F.unL=String(R.find(x=>x.id===F.rel).un);desenhar();};
+$('ocUn').onchange=e=>{F.unL=e.target.value;desenhar();};
+$('ocMed').onchange=e=>{F.med=e.target.value;desenhar();};
+$('ocTol').onchange=e=>{F.tol=Math.max(0,Math.min(60,+e.target.value||0));desenhar();};
+$('ocFiltrosBt').onclick=()=>{F.gav=!F.gav;desenhar();};
+document.querySelectorAll('[data-fixar]').forEach(c=>c.onchange=()=>{c.checked?F.fixos.add(c.dataset.fixar):F.fixos.delete(c.dataset.fixar);desenhar();});
+$('ocConferir').onclick=()=>{const r=R.find(x=>x.id===F.rel);msg(r?'Na tela real, aqui roda a conferência de '+r.cod+' - '+r.nome+' (unidade dos laudos '+F.unL+', tolerância '+F.tol+' dias).':'Escolha um relatório.');};
+$('ocSync').onclick=()=>msg('Na tela real, aqui a pasta da competência é lida de novo.');
+$('ocLote').onclick=()=>msg('Na tela real, aqui os '+filtrados().length+' relatórios filtrados são conferidos um atrás do outro.');
+desenhar();
+}
+</script></body></html>

@@ -37,6 +37,7 @@ function seletoresAnalise(prefixo, tolPadrao) {
   if (proximo && !todos.filter(passa).some(r => r.id === proximo.relId)) { F.un = '*'; F.gr = '*'; }
   const rels = todos.filter(passa).sort((a, b) => (+unDoRel(a) || 999) - (+unDoRel(b) || 999) || grDoRel(a).localeCompare(grDoRel(b)) || a.rel.cab.prestadorNome.localeCompare(b.rel.cab.prestadorNome));
   const uns = [...new Set(todos.map(unDoRel).filter(Boolean))].sort((a, b) => +a - +b), grs = [...new Set(todos.map(grDoRel))];
+  if (prefixo === 'cf') return cartaoOQueConferir({ todos, F, rels, uns, grs, ultimo, tolPadrao });
   const filtro = todos.length > 1 ? `<div class="filtros cf-fil"><label class="campo">Relatórios da unidade<select id="${prefixo}FUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`])], F.un)}</select></label>
     <label class="campo">Grupo<select id="${prefixo}FGr">${opcoes([['*', 'Todos'], ...grs.map(g => [g, rotGr(g)])], F.gr)}</select></label>
     <div class="campo"><span class="small muted">${rels.length} de ${todos.length} relatório(s)</span>${prefixo === 'cf' && rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec mini" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${prefixo === 'cf' && rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec mini" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(PASTA_PLAN_CONF.nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}</div></div>` : '';
@@ -51,6 +52,61 @@ function seletoresAnalise(prefixo, tolPadrao) {
       <span class="small muted" id="${prefixo}UnDica">${sugerida && !ultimo ? (rel?.unidadePasta ? 'Pela pasta da unidade: confirme.' : 'Sugerida pelo nome do arquivo: confirme.') : 'O PDF não informa a unidade: a escolha é da sessão.'}</span></label>
     <label class="campo">Tolerância de data (dias)<input id="${prefixo}Tol" type="number" min="0" max="60" value="${ultimo?.parametros?.tol ?? tolPadrao}"></label>
     <div id="${prefixo}Extra"></div></div>${prefixo === 'cf' ? '<div class="rot-rel" id="cfRotRels"></div>' : ''}`;
+}
+/* Cartão «O que conferir» compacto (proposta do Leonardo, 11/12/2026; prévia https://claude.ai/artifact/TezH2DD7TDZehmKtbJ45Sf):
+ * Grupo, Relatórios da unidade e Relatório MV numa linha; unidade dos laudos, médico do laudo e tolerância na gaveta
+ * «Filtros», resumidos em etiquetas. «Mostrar na linha de cima» sobe um filtro da gaveta (lembrado neste navegador),
+ * e a gaveta aberta ou fechada também fica lembrada (começa aberta). */
+const OC_CAMPOS = [['un', 'Unidade dos laudos'], ['med', 'Médico do laudo'], ['tol', 'Tolerância']];
+const ocLer = (k, padrao) => { try { const v = localStorage.getItem('rm2.conf.' + k); return v === null ? padrao : JSON.parse(v); } catch (_) { return padrao; } };
+const ocGravar = (k, v) => { try { localStorage.setItem('rm2.conf.' + k, JSON.stringify(v)); } catch (_) { /* sem armazenamento: só nesta tela */ } };
+const ocFixos = () => new Set(ocLer('fixos', []));
+function cartaoOQueConferir({ todos, F, rels, uns, grs, ultimo, tolPadrao }) {
+  const fixos = ocFixos(), gav = ocLer('gaveta', true);
+  const lote = `${rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(PASTA_PLAN_CONF.nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}`;
+  const filtrosRel = todos.length > 1 ? `<label class="campo">Grupo<select id="cfFGr">${opcoes([['*', 'Todos'], ...grs.map(g => [g, rotGr(g)])], F.gr)}</select></label>
+    <label class="campo">Relatórios da unidade<select id="cfFUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`])], F.un)}</select></label>` : '';
+  const cab = `<div class="oc-cab"><h2>O que conferir</h2><span class="small muted">${rels.length} de ${todos.length} relatório(s)</span></div>`;
+  if (!rels.length) return { topo: `${cab}<div class="oc-linha">${filtrosRel}</div><p class="muted">Nenhum relatório com esse filtro.</p>`, lote: '' };
+  const relSel = ultimo?.relId && rels.some(r => r.id === ultimo.relId) ? ultimo.relId : rels[0]?.id;
+  const rel = rels.find(r => r.id === relSel);
+  const sugerida = rel ? (rel.unidadePasta || unidadeSugeridaPeloArquivo(rel.nome)) : '';
+  const unSel = ultimo?.relId === relSel ? ultimo.unidadeCod : (sugerida && unidadePorCod(S.cfg, sugerida) ? sugerida : '');
+  const campo = {
+    un: `<label class="campo">Unidade dos laudos<select id="cfUn"><option value="">— escolher —</option>${opcoes(S.cfg.unidades.map(u => [u.cod, `${u.cod} - ${u.nome}`]), unSel)}<option value="*"${unSel === '*' ? ' selected' : ''}>Todas as unidades (não recomendado)</option></select>
+      <span class="small muted" id="cfUnDica">${sugerida && !ultimo ? (rel?.unidadePasta ? 'Pela pasta da unidade: confirme.' : 'Sugerida pelo nome do arquivo: confirme.') : 'O PDF não informa a unidade: a escolha é da sessão.'}</span></label>`,
+    med: '<div id="cfExtra"></div>',
+    tol: `<label class="campo">Tolerância de data (dias)<input id="cfTol" type="number" min="0" max="60" value="${ultimo?.parametros?.tol ?? tolPadrao}"></label>`
+  };
+  const naGaveta = OC_CAMPOS.filter(([k]) => !fixos.has(k));
+  return { lote, topo: `${cab}<div class="oc-linha">${filtrosRel}
+      <label class="campo oc-rel">Relatório MV<select id="cfRel">${opcoes(rels.map(r => [r.id, `${r.rel.cab.prestadorCod} - ${r.rel.cab.prestadorNome} · ${unDoRel(r) ? `unidade ${unDoRel(r)} ` : ''}${rotGr(grDoRel(r))} · ${r.rel.cab.descricao || r.nome}`]), relSel)}</select></label>
+      ${OC_CAMPOS.filter(([k]) => fixos.has(k)).map(([k]) => `<div class="oc-fixo" data-occampo="${k}">${campo[k]}</div>`).join('')}
+      <button type="button" class="sec" id="cfOcFiltros" aria-expanded="${gav}" aria-controls="cfOcGav">Filtros ${gav ? '▴' : '▾'}${naGaveta.length ? '' : ' (0)'}</button></div>
+    <div class="oc-resumo" id="cfOcResumo"${gav ? ' hidden' : ''}></div>
+    <div class="oc-gav" id="cfOcGav"${gav ? '' : ' hidden'}>${naGaveta.map(([k]) => `<div data-occampo="${k}">${campo[k]}</div>`).join('') || '<p class="small muted">Todos os filtros estão na linha de cima.</p>'}
+      <div class="oc-fixar small"><span class="muted">Mostrar na linha de cima:</span>${OC_CAMPOS.map(([k, t]) => `<label><input type="checkbox" data-ocfixar="${k}"${fixos.has(k) ? ' checked' : ''}> ${t}</label>`).join('')}</div></div>` };
+}
+// Etiquetas com o valor dos filtros que estão na gaveta fechada; clicar abre a gaveta no filtro.
+function resumoOQueConferir() {
+  const alvo = $('cfOcResumo'); if (!alvo) return;
+  const fixos = ocFixos(), txt = id => { const e = $(id); return !e ? '' : e.tagName === 'SELECT' ? (e.selectedOptions[0]?.textContent || '').trim() : e.value; };
+  const semMed = $('cfMed') && $('cfMed').value !== '@prest' && $('cfMed').querySelector('option[value="@prest"]')?.disabled;
+  const itens = [['un', 'Unidade dos laudos', txt('cfUn'), !$('cfUn')?.value], ['med', 'Médico do laudo', txt('cfMed'), semMed], ['tol', 'Tolerância', `${txt('cfTol')} dia(s)`, false]].filter(([k]) => !fixos.has(k));
+  alvo.innerHTML = itens.map(([k, t, v, alerta]) => `<button type="button" class="oc-chip${alerta ? ' alerta' : ''}" data-ocabrir="${k}" title="Clique para mudar"><b>${t}:</b> ${esc(v)}</button>`).join('') + (itens.length ? '<span class="small muted">clique para mudar</span>' : '');
+  alvo.querySelectorAll('[data-ocabrir]').forEach(b => b.onclick = () => { ocGravar('gaveta', true); abrirGavetaOC(true); $('cfOcGav').querySelector(`[data-occampo="${b.dataset.ocabrir}"] select, [data-occampo="${b.dataset.ocabrir}"] input`)?.focus(); });
+}
+function abrirGavetaOC(aberta) {
+  const g = $('cfOcGav'), bt = $('cfOcFiltros'); if (!g || !bt) return;
+  g.hidden = !aberta; $('cfOcResumo').hidden = aberta; bt.setAttribute('aria-expanded', String(aberta)); bt.textContent = `Filtros ${aberta ? '▴' : '▾'}`;
+  if (!aberta) resumoOQueConferir();
+}
+function ligarOQueConferir() {
+  if ($('cfOcFiltros')) $('cfOcFiltros').onclick = () => { const a = $('cfOcGav').hidden; ocGravar('gaveta', a); abrirGavetaOC(a); };
+  document.querySelectorAll('[data-ocfixar]').forEach(c => c.onchange = () => { const f = ocFixos(); c.checked ? f.add(c.dataset.ocfixar) : f.delete(c.dataset.ocfixar); ocGravar('fixos', [...f]); RENDER.conferencia(); });
+  ['cfUn', 'cfTol'].forEach(id => $(id)?.addEventListener('change', resumoOQueConferir));
+  $('cfExtra')?.addEventListener('change', resumoOQueConferir);
+  resumoOQueConferir();
 }
 // Decisões da competência do topo: NCs registradas (pelas chaves da linha) e linhas consideradas no repasse.
 const indiceDecisoesComp = (chave = S.comp) => indiceDecisoes(S.nc.itens.filter(x => x.competencia === chave), estadoCompetencia(S.compReg, chave).decisoes);
@@ -86,8 +142,9 @@ function desenharPaginaConferencia() {
   const p = $('pag-conferencia');
   if (!S.relatorios.length || !S.apolo) { p.innerHTML = faltamArquivos('cf'); return; }
   if (!relatoriosPara('cf').length) { p.innerHTML = semRelatorioPara('cf'); return; }
-  p.innerHTML = `${cartaoAvisoProducao()}<div class="card cf-param"><h2>O que conferir</h2>${seletoresAnalise('cf', S.cfg.parametros.tolConferencia)}
-    <div class="acoes"><button id="cfRodar">${S.conf && S.conf.ctx.chaveCompetencia === S.comp ? 'Conferir' : 'Executar conferência'}</button>${botaoSyncPasta('cf')}<span class="muted small" title="Cada execução vira uma rodada registrada, com versões das bases e parâmetros. O histórico fica na aba «Histórico e detalhes».">A unidade dos laudos vem do relatório (pasta ou nome do arquivo); o médico do laudo, do cadastro do prestador.</span></div></div>
+  const oc = seletoresAnalise('cf', S.cfg.parametros.tolConferencia);
+  p.innerHTML = `${cartaoAvisoProducao()}<div class="card cf-param">${oc.topo}
+    <div class="acoes oc-pe"><button id="cfRodar">${S.conf && S.conf.ctx.chaveCompetencia === S.comp ? 'Conferir' : 'Executar conferência'}</button>${botaoSyncPasta('cf')}${oc.lote}</div>${oc.topo.includes('id="cfRel"') ? '<div class="rot-rel" id="cfRotRels"></div>' : ''}</div>
     <div id="cfRoteiro"></div>
     <div id="cfRes">${cartaoOutraCompetencia(S.conf, 'conferência')}</div>`;
   const extra = () => {
@@ -114,10 +171,11 @@ function desenharPaginaConferencia() {
       prest.aliases = prest.aliases || [];
       prest.aliases.push({ nome: b.dataset.cfalias, status: 'validado', responsavel: op, em: agoraISO(), motivo: 'vinculado na Conferência', origem: 'conferência', competencia: S.comp });
       salvarCfg(`Alias «${b.dataset.cfalias}» validado para o prestador ${prest.cod}.`, 'aliases'); extra();
-    });
+    });    resumoOQueConferir();
   };
   if (!$('cfRel')) { $('cfRodar').disabled = true; return; }
   $('cfRel').onchange = extra; $('cfUn').onchange = extra; extra();
+  ligarOQueConferir();
   const relRot = $('cfRel'); if (relRot) { const f = relRot.onchange; relRot.onchange = e => { f(e); desenharRoteiroConf(); }; const fu = $('cfUn').onchange; $('cfUn').onchange = e => { fu(e); desenharRoteiroConf(); }; }
   desenharRoteiroConf();
   $('cfRodar').onclick = () => comProcessando($('cfRodar'), executarConferencia, 'a conferência');
@@ -190,7 +248,7 @@ async function rodarDeNovoAfetadas(rodadas) {
 /* SOL-F43 — A prévia de conferência é a conferência oficial: o que entra no fechamento é Devido + Aceito.
  * Resultado em abas (Prévia · O que falta decidir · NCs e correções no MV · Aceite do relatório · Detalhes e equivalências),
  * para não rolar uma página longa. A aba escolhida fica na sessão. */
-const ABAS_CONF = [['previa', 'Prévia de conferência'], ['decidir', 'O que falta decidir'], ['nc', 'NCs e correções no MV'], ['aceite', 'Aceite do relatório'], ['detalhes', 'Histórico e detalhes']];
+const ABAS_CONF = [['previa', 'Prévia de conferência'], ['decidir', 'Decisões'], ['nc', 'NCs e correções no MV'], ['aceite', 'Aceite do relatório'], ['detalhes', 'Histórico e detalhes']];
 const pillClasse = k => k ? `<span class="st cl-${k}" title="${esc(CLASSES_FECH[k].def)}">${esc(CLASSES_FECH[k].nome)}</span>` : '<span class="small muted">sem valor</span>';
 function irAbaConf(k) { if (!S.conf) return; S.conf.aba = k; desenharConferencia(); $('cfAbas')?.scrollIntoView({ block: 'start' }); }
 /* Coluna ocultável «% USG · Vl Total» (pedido de 11/12/2026): % aplicado só em USG/Doppler e o Vl Total de toda linha do MV.
@@ -208,6 +266,14 @@ function colunaPctConf(ctx) {
   } };
 }
 const comColPct = (cols, ctx) => colPctConf() ? [...cols.slice(0, -1), colunaPctConf(ctx), cols.at(-1)] : cols;
+/* Coluna ocultável «Convênio» e filtro «Convênio ou particular» (pedido de 11/12/2026): o convênio vem do MV ou, no
+ * «Só no laudo», do Apolo. Particular e SUS ganham etiqueta; o tipo vem de Bases → Convênios. */
+const convenioDaLinhaConf = x => x.r?.convenio || x.l?.convenio || '';
+const colConvConf = () => { try { return localStorage.getItem('rm2.conf.colConv') !== '0'; } catch (_) { return true; } };
+const guardarColConvConf = v => { try { localStorage.setItem('rm2.conf.colConv', v ? '1' : '0'); } catch (_) { /* sem armazenamento: só nesta tela */ } };
+const colunaConvConf = () => ({ t: 'Convênio', html: x => { const nome = convenioDaLinhaConf(x), k = tipoConvenioDoNome(S.cfg, nome);
+  return k === 'sem' ? '<span class="muted">—</span>' : `<span class="small">${esc(nome)}</span>${k === 'particular' ? ' <span class="badge warn">Particular</span>' : k === 'sus' ? ' <span class="badge">SUS</span>' : ''}`; } });
+const comColConv = cols => colConvConf() ? [...cols.slice(0, -2), colunaConvConf(), ...cols.slice(-2)] : cols;
 
 function desenharConferencia() {
   const { res, ctx, comparacao } = S.conf, c = $('cfRes'); if (!c) return;
@@ -215,6 +281,8 @@ function desenharConferencia() {
   const aba = S.conf.aba || 'previa', chave = ctx.chaveCompetencia || S.comp, idxObs = indiceObservacoes(estadoCompetencia(S.compReg, chave).observacoes);
   const CZ = causasDaConferencia(res, S.eq.compostas || []), T = totaisPorClasse(res.linhas, classeDaLinhaConf);
   const corr = situacaoCorrecoesMV(res, ctx, S.nc.itens.filter(x => x.competencia === chave), estadoCompetencia(S.compReg, chave).decisoes, S.rodadas);
+  const ret = retroativosDaConferencia(res, chave, S.nc.itens); S.conf.retro = ret;
+  const nRetro = ret.semNC.length + ret.comNC.filter(y => y.nc.situacao !== 'regularizada').length;
   const alertas = corr.ncs.filter(x => x.situacao === 'continua').length + corr.hm.filter(x => x.continua).length + corr.resolvidos.filter(x => x.situacao === 'continua').length;
   const ehSL = g => g.tipo === 'so-laudo' || g.tipo.startsWith('sl-'), nLote = CZ.grupos.filter(g => !ehSL(g)).reduce((t, g) => t + g.linhas.length, 0);
   const barra = T.total ? ORDEM_CLASSES.map(k => `<span class="cl-${k}" style="width:${T[k].valor / T.total * 100}%" title="${esc(CLASSES_FECH[k].nome)}: R$ ${fmtBR(T[k].valor)}"></span>`).join('') : '';
@@ -225,43 +293,44 @@ function desenharConferencia() {
   const opcL = f => [...contar(res.linhas.filter(x => x.l && f(x.l)), x => f(x.l))].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   const tile = k => `<button class="tot-cl${S.conf.filtroClasse === k ? ' sel' : ''}" data-cl="${k}" title="${esc(CLASSES_FECH[k].def)} · ${CLASSES_FECH[k].entra ? 'entra no fechamento' : 'fora do fechamento'} · clique para filtrar"><span class="faixa cl-${k}"></span><small>${esc(CLASSES_FECH[k].nome)}</small><b>R$ ${fmtBR(T[k].valor)}</b><small>${T[k].n} linha(s)${k === 'pend' && T[k].n ? ' · fora até decidir' : ''}</small></button>`;
   // v3.0.0-alpha.20 (simplificação): filtros ativos viram etiquetas; os 8 filtros ficam na gaveta «Filtros».
-  const fAtivos = [['fProc', 'Procedimento'], ['fData', 'Data'], ['fDataAte', 'até'], ['fConv', 'Convênio'], ['fTit', 'Título'], ['fMed', 'Médico']].filter(([k]) => S.conf[k] && S.conf[k] !== '*');
+  const fAtivos = [['fProc', 'Procedimento'], ['fData', 'Data'], ['fDataAte', 'até'], ['fConv', 'Convênio'], ['fTipoConv', 'Convênio ou particular'], ['fTit', 'Título'], ['fMed', 'Médico']].filter(([k]) => S.conf[k] && S.conf[k] !== '*');
   const nFiltros = fAtivos.length + (fObsAtual() ? 1 : 0);
   if (nFiltros) S.conf.verFiltros = true;
   const rotData = v => fmtData(new Date(v + 'T12:00:00'));
-  const etiquetas = [...fAtivos.map(([k, t]) => `<button type="button" class="cf-etq" data-tirar="${k}" title="Tirar este filtro">${t}: ${esc(k.startsWith('fData') ? rotData(S.conf[k]) : S.conf[k])} ✕</button>`), ...(fObsAtual() ? [`<button type="button" class="cf-etq" data-tirar="fObs">${fObsAtual() === 'com' ? 'Com' : 'Sem'} observação ✕</button>`] : []), ...(S.conf.filtroClasse ? [`<button type="button" class="cf-etq" data-tirar="filtroClasse">Classe: ${esc(CLASSES_FECH[S.conf.filtroClasse].nome)} ✕</button>`] : [])].join('');
+  const etiquetas = [...fAtivos.map(([k, t]) => `<button type="button" class="cf-etq" data-tirar="${k}" title="Tirar este filtro">${t}: ${esc(k.startsWith('fData') ? rotData(S.conf[k]) : k === 'fTipoConv' ? TIPO_CONV_NC[S.conf[k]] : S.conf[k])} ✕</button>`), ...(fObsAtual() ? [`<button type="button" class="cf-etq" data-tirar="fObs">${fObsAtual() === 'com' ? 'Com' : 'Sem'} observação ✕</button>`] : []), ...(S.conf.filtroClasse ? [`<button type="button" class="cf-etq" data-tirar="filtroClasse">Classe: ${esc(CLASSES_FECH[S.conf.filtroClasse].nome)} ✕</button>`] : [])].join('');
   const secao = (k, html) => `<section class="cf-sec" data-cfsec="${k}"${aba === k ? '' : ' hidden'} role="tabpanel" aria-labelledby="cfAba-${k}">${html}</section>`;
   c.innerHTML = `<div class="card cf-frase"><div class="cf-res-topo"><div class="cf-res-tit"><h2>${esc(ctx.relatorio.cab.prestadorCod)} - ${esc(ctx.relatorio.cab.prestadorNome)} · ${esc(ctx.unidadeNome)} <span class="muted small">rodada ${esc(ctx.rodadaId)}</span></h2>
       <div class="tot-cl pagar"><small>PARA PAGAMENTO (Devido + Aceito)</small><b>R$ ${fmtBR(T.pagar)}</b><small>de R$ ${fmtBR(T.total)} no relatório do MV</small></div></div>
       <div class="cf-cls">${ORDEM_CLASSES.map(tile).join('')}</div></div>
     <div class="cf-barra cf-barra-cl">${barra}</div>
-    <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
-    <div class="acoes cf-acoes">${CZ.faltam ? '<button id="cfIrCausas">Começar pelas decisões</button>' : '<button id="cfIrAceite">Ir para o aceite</button>'}${botaoReconferir(ctx)}
-      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
-      ${ctx.pbiResumo ? `<div class="pbi-resumo pbi-linha" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<details class="pbi-det"><summary>detalhes</summary><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>` : ''}</div>
+    <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''}${nRetro ? ` <b style="color:var(--warn)">${nRetro} procedimento(s) de ${esc(ret.mes)} (mês anterior) para conferir com as NCs: veja «NCs e correções no MV».</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
     ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : ''}</div>
-    <nav class="cf-abas" id="cfAbas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
+    <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
+      <div class="acoes cf-acoes">${botaoReconferir(ctx)}
+      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
+      ${ctx.pbiResumo ? `<div class="pbi-resumo pbi-linha" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<details class="pbi-det"><summary>detalhes</summary><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>` : ''}</div></div>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
       <div class="cf-rapido"><input type="search" id="cfBusca" aria-label="Buscar" placeholder="Buscar paciente, código, título ou médico…" value="${esc(S.conf.busca)}">
         <label class="small cf-sofalta"><input type="checkbox" id="cfSoFalta"${S.conf.soFalta !== false ? ' checked' : ''}> só o que falta decidir</label>
         <label class="small cf-ordem" for="cfOrdem">Ordenar por <select id="cfOrdem">${opcoes(Object.entries(ORDENS_CONF), ordemConf().k)}</select></label>
         <div class="marcadores" style="margin:0">${ordem.filter(k => res.porStatus[k].n).map(k => `<button class="marc st-chip${S.conf.filtroStatus.has(k) ? ' sel' : ''}" data-st="${k}" title="Situação: ${esc(STATUS_CONF[k].nome)}${res.porStatus[k].vlRepasse ? ` · R$ ${fmtBR(res.porStatus[k].vlRepasse)}` : ''}">${esc(STATUS_CONF[k].nome)} · ${res.porStatus[k].n}</button>`).join('')}${Object.entries(res.porDecisao || {}).filter(([, n]) => n).map(([k, n]) => `<button class="marc dec-${k}${S.conf.filtroMarc.has('dec-' + k) ? ' sel' : ''}" data-m="dec-${k}">${esc(TIPOS_DECISAO[k])} · ${n}</button>`).join('')}${Object.entries(res.porMarcador).filter(([, n]) => n).map(([k, n]) => `<button class="marc${S.conf.filtroMarc.has(k) ? ' sel' : ''}" data-m="${k}">${esc(MARCADORES[k])} · ${n}</button>`).join('')}</div>
-        <span class="sy-esp"></span><details class="cf-menu cf-cols"><summary class="sec mini">Colunas ▾</summary><div class="cf-menu-itens"><label class="small"><input type="checkbox" id="cfColPct"${colPctConf() ? ' checked' : ''}> % de repasse (USG) e Vl Total</label><span class="small muted">Fica lembrado neste navegador.</span></div></details><button type="button" class="sec mini" id="cfFiltrosBt" aria-expanded="${!!S.conf.verFiltros}" aria-controls="cfGaveta">Filtros${nFiltros ? ` (${nFiltros})` : ''}</button></div>
+        <span class="sy-esp"></span><details class="cf-menu cf-cols"><summary class="sec mini">Colunas ▾</summary><div class="cf-menu-itens"><label class="small"><input type="checkbox" id="cfColConv"${colConvConf() ? ' checked' : ''}> Convênio</label><label class="small"><input type="checkbox" id="cfColPct"${colPctConf() ? ' checked' : ''}> % de repasse (USG) e Vl Total</label><span class="small muted">Fica lembrado neste navegador.</span></div></details><button type="button" class="sec mini" id="cfFiltrosBt" aria-expanded="${!!S.conf.verFiltros}" aria-controls="cfGaveta">Filtros${nFiltros ? ` (${nFiltros})` : ''}</button></div>
       ${etiquetas ? `<div class="cf-etqs">${etiquetas}</div>` : ''}
       <div class="cf-filtros cf-gaveta" id="cfGaveta"${S.conf.verFiltros ? '' : ' hidden'}>
         <label class="campo">Procedimento<select id="cfFProc"><option value="*">Todos</option>${opc(x => x.r.codigo, x => `${x.r.codigo} · ${x.r.procDesc}`).map(([v, t]) => `<option value="${esc(v)}"${S.conf.fProc === v ? ' selected' : ''}>${esc(t)} (${comV.filter(x => x.r.codigo === v).length})</option>`).join('')}</select></label>
         <label class="campo">Data${S.conf.fDataAte && S.conf.fDataAte !== '*' ? ' (de)' : ''}<select id="cfFData"><option value="*">${S.conf.fDataAte && S.conf.fDataAte !== '*' ? 'Desde o início' : 'Todas'}</option>${diasF.map(([v, t]) => `<option value="${esc(v)}"${S.conf.fData === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <label class="campo">até<select id="cfFDataAte" aria-label="Data até"><option value="*">—</option>${diasF.map(([v, t]) => `<option value="${esc(v)}"${S.conf.fDataAte === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-        <label class="campo">Convênio<select id="cfFConv"><option value="*">Todos</option>${opc(x => x.r.convenio, x => x.r.convenio).map(([v, t]) => `<option value="${esc(v)}"${S.conf.fConv === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <label class="campo">Convênio ou particular<select id="cfFTipoConv"><option value="*">Todos</option>${Object.entries(TIPO_CONV_NC).map(([v, t]) => `<option value="${v}"${S.conf.fTipoConv === v ? ' selected' : ''}>${esc(t.replace(/ \(.*\)/, ''))} (${res.linhas.filter(x => tipoConvenioDoNome(S.cfg, convenioDaLinhaConf(x)) === v).length})</option>`).join('')}</select></label>
+        <label class="campo">Convênio<select id="cfFConv"><option value="*">Todos</option>${[...new Set(res.linhas.map(convenioDaLinhaConf).filter(Boolean))].sort().map(v => [v, v]).map(([v, t]) => `<option value="${esc(v)}"${S.conf.fConv === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <label class="campo">Título do laudo<select id="cfFTit"><option value="*">Todos</option>${opcL(l => l.titulo).map(([v, n]) => `<option value="${esc(v)}"${S.conf.fTit === v ? ' selected' : ''}>${esc(v)} (${n})</option>`).join('')}</select></label>
         <label class="campo">Médico do laudo<select id="cfFMed"><option value="*">Todos</option>${opcL(l => l.medico).map(([v, n]) => `<option value="${esc(v)}"${S.conf.fMed === v ? ' selected' : ''}>${esc(v)} (${n})</option>`).join('')}</select></label>
         <label class="campo">Observação<select id="cfFObs">${opcoes([['', 'Todas'], ['com', 'Com observação'], ['sem', 'Sem observação']], fObsAtual())}</select></label></div>
       <div class="cf-selinfo small" id="cfSelInfo"></div>
       ${S.conf.filtroLinhas ? `<div class="cf-fl small"><b>Mostrando as ${S.conf.filtroLinhas.idx.length} linha(s) de:</b> ${esc(S.conf.filtroLinhas.titulo)} <button class="sec mini" id="cfFlLimpar">Mostrar todas</button></div>` : ''}
       <div id="cfTab" style="margin-top:10px"></div></div>`)}
-    ${secao('decidir', CZ.faltam ? cartaoCausas(CZ, res) : '<div class="card"><h2>O que falta decidir</h2><p class="muted">Nada falta decidir neste relatório.</p></div>')}
-    ${secao('nc', cartaoCorrecoesMV(corr) + (ctx.fonteNC ? cartaoCandidatosNC(ctx.fonteNC) : ''))}
-    ${secao('aceite', `<div class="card cf-aceite-card">${quadroAceite()}</div>`)}
+    ${secao('decidir', CZ.faltam ? cartaoCausas(CZ, res) : '<div class="card"><h2>Decisões</h2><p class="muted">Nada falta decidir neste relatório.</p></div>')}
+    ${secao('nc', cartaoRetroativos(ret) + cartaoCorrecoesMV(corr) + (ctx.fonteNC ? cartaoCandidatosNC(ctx.fonteNC) : ''))}
+    ${secao('aceite', `<div class="card cf-aceite-card">${quadroAceite(corr)}</div>`)}
     ${secao('detalhes', `${cartaoHistoricoRelatorio(ctx)}<div class="card"><h2>Detalhes da rodada</h2>
       <dl class="kv"><dt>Relatório</dt><dd>${esc(ctx.relatorio.cab.prestadorCod)} - ${esc(ctx.relatorio.cab.prestadorNome)} · repasse ${esc(textoRepasses(ctx.relatorio.cab))}</dd>
       <dt>Unidade</dt><dd>${esc(ctx.unidadeNome)}</dd><dt>Médico(s) no escopo</dt><dd>${esc(ctx.medicosNomes || 'Todos os médicos')}</dd>
@@ -281,11 +350,10 @@ function desenharConferencia() {
   // Os dois botões de Excel (topo e tabela) exportam tudo; «só o filtrado» fica na faixa do filtro. Com «Processando…» (P1).
   c.querySelectorAll('[data-cfexcel]').forEach(bt => bt.onclick = () => exportarExcelConf(bt, res, ctx));
   ligarReconferir(c);
-  if ($('cfIrCausas')) $('cfIrCausas').onclick = () => irAbaConf('decidir');
-  if ($('cfIrAceite')) $('cfIrAceite').onclick = () => irAbaConf('aceite');
   // «Mais ações ▾» e «Colunas ▾» (11/12/2026): fecham ao escolher um item ou ao clicar fora.
   c.querySelectorAll('.cf-menu-itens button').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
   $('cfColPct').onchange = e => { guardarColPctConf(e.target.checked); desenharConferencia(); };
+  $('cfColConv').onchange = e => { guardarColConvConf(e.target.checked); desenharConferencia(); };
   $('cfVerTodas').onclick = () => { Object.assign(S.conf, { soFalta: false, filtroLinhas: null, filtroClasse: null, aba: 'previa' }); desenharConferencia(); $('cfTab')?.scrollIntoView({ block: 'start' }); };
   if ($('cfFlLimpar')) $('cfFlLimpar').onclick = () => { S.conf.filtroLinhas = null; desenharConferencia(); };
   ligarCausas(c, CZ, res, ctx);
@@ -302,7 +370,8 @@ function desenharConferencia() {
       && (!S.conf.filtroMarc.size || [...S.conf.filtroMarc].every(m => m.startsWith('dec-') ? x.decisao?.tipo === m.slice(4) : x.marcadores.has(m)))
       && (!S.conf.fProc || S.conf.fProc === '*' || x.r?.codigo === S.conf.fProc)
       && naFaixaDeData(isoDia(x.r?.data || x.l?.data))
-      && (!S.conf.fConv || S.conf.fConv === '*' || (x.r?.convenio || '') === S.conf.fConv)
+      && (!S.conf.fConv || S.conf.fConv === '*' || convenioDaLinhaConf(x) === S.conf.fConv)
+      && (!S.conf.fTipoConv || S.conf.fTipoConv === '*' || tipoConvenioDoNome(S.cfg, convenioDaLinhaConf(x)) === S.conf.fTipoConv)
       && (!S.conf.fTit || S.conf.fTit === '*' || x.l?.titulo === S.conf.fTit)
       && (!S.conf.fMed || S.conf.fMed === '*' || x.l?.medico === S.conf.fMed)
       && (!fObsAtual() || (observacoesDaLinha(idxObs, x.r, x.l).length > 0) === (fObsAtual() === 'com'))
@@ -330,7 +399,7 @@ function desenharConferencia() {
       ${filtroAtivo() ? '<button class="sec mini" id="cfLimpar">Limpar filtros</button>' : ''}${alvo.length < res.linhas.length ? `<button class="sec mini" id="cfExcelFiltro">Exportar só ${marcadas ? 'as marcadas' : 'o filtrado'} (${alvo.length})</button>` : ''}`;
     if ($('cfDesmarcar')) $('cfDesmarcar').onclick = () => { S.conf.sel.clear(); refiltrar(); };
     if ($('cfExcelFiltro')) $('cfExcelFiltro').onclick = () => exportarExcelConf($('cfExcelFiltro'), resultadoFiltrado(res, alvo), { ...ctx, filtroTexto: marcadas ? `${alvo.length} linha(s) marcada(s)` : textoFiltroConf(vis) });
-    if ($('cfLimpar')) $('cfLimpar').onclick = () => { S.conf.filtroStatus.clear(); S.conf.filtroMarc.clear(); S.conf.sel.clear(); Object.assign(S.conf, { busca: '', filtroLinhas: null, filtroClasse: null, fProc: '*', fData: '*', fDataAte: '*', fConv: '*', fTit: '*', fMed: '*', fObs: '' }); desenharConferencia(); };
+    if ($('cfLimpar')) $('cfLimpar').onclick = () => { S.conf.filtroStatus.clear(); S.conf.filtroMarc.clear(); S.conf.sel.clear(); Object.assign(S.conf, { busca: '', filtroLinhas: null, filtroClasse: null, fProc: '*', fData: '*', fDataAte: '*', fConv: '*', fTipoConv: '*', fTit: '*', fMed: '*', fObs: '' }); desenharConferencia(); };
     if (!lote) return;
     const fim = () => { S.conf.sel.clear(); aplicarDecisoes(res, indiceDecisoesComp()); desenharConferencia(); };
     $('cfLoteAceitar').onclick = async () => { if (await considerarLinhas(res, pend.map(x => res.linhas.indexOf(x)), `${pend.length} linha(s) pendente(s) ${marcadas ? 'marcada(s)' : 'do filtro'} · R$ ${fmtBR(pend.reduce((s, x) => s + x.r.vlRepasse, 0))}`, '')) fim(); };
@@ -340,7 +409,7 @@ function desenharConferencia() {
   };
   const textoFalta = x => x.decisao ? `${TIPOS_DECISAO[x.decisao.tipo] || ''}${x.decisao.justificativa ? ': ' + x.decisao.justificativa : ''}` : classeDaLinhaConf(x) === 'excluido' ? (x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago)' : `${TIPOS_ITEM[x.tipo] || x.tipo}: não compõe repasse`) : x.status === 'conferido' || x.status === 'nao-procedimental' ? '' : (CZ.porLinha.get(res.linhas.indexOf(x)) || x.motivos[0] || '');
   const t = tabela($('cfTab'), { ordenar: false,   // a Conferência tem a ordenação dela (seletor e títulos)
-    linhas: comGrupos(filtrar()), colunas: comColPct([
+    linhas: comGrupos(filtrar()), colunas: comColPct(comColConv([
       { t: '', th: ls => { const n = ls.filter(x => S.conf.sel.has(res.linhas.indexOf(x))).length;
         return `<input type="checkbox" class="cf-sel" data-seltodos aria-label="Selecionar todas as linhas do filtro" title="Selecionar todas as linhas do filtro"${ls.length && n === ls.length ? ' checked' : ''}>`; },
         html: x => { const i = res.linhas.indexOf(x); return `<input type="checkbox" class="cf-sel" data-sel="${i}" aria-label="Marcar a linha"${S.conf.sel.has(i) ? ' checked' : ''}>`; } },
@@ -350,7 +419,7 @@ function desenharConferencia() {
       // 11/12/2026: laudo de outro médico com todo o resto igual ganha destaque e o botão «Confirmar NC» na própria linha.
       { t: 'O que falta / por quê', v: textoFalta, html: x => aguardaConfirmacaoNC(x.status, x.decisao?.tipo) ? `<div class="cf-nc-bloco"><b>⚠ Laudo assinado por outro médico</b><small>Assinado por: ${esc(x.l?.medico || '(sem médico)')}${CZ.porLinha.get(res.linhas.indexOf(x))?.match(/\(decisão \d+\)/) ? ' ' + esc(CZ.porLinha.get(res.linhas.indexOf(x)).match(/\(decisão \d+\)/)[0]) : ''}</small><button type="button" class="mini perigo" data-nc-linha="${res.linhas.indexOf(x)}">Confirmar NC</button></div>` : esc(textoFalta(x)) },
       { t: 'Vl Repasse', n: true, th: () => thOrdem('vl', 'Vl Repasse'), v: x => x.r ? fmtBR(x.r.vlRepasse) : '' }
-    ], ctx),
+    ]), ctx),
     classeLinha: x => { const g = grupos.get(x), nc = aguardaConfirmacaoNC(x.status, x.decisao?.tipo) ? ' cf-nc-prest' : ''; return (g ? `${g.banda ? 'grp-b' : ''}${g.inicio ? ' grp-ini' : ''}` : '') + nc; },
     detalhe: x => detalheLinhaConf(x, res.linhas.indexOf(x), classeDaLinhaConf(x), observacoesDaLinha(idxObs, x.r, x.l), ctx)
   });
@@ -384,6 +453,7 @@ function desenharConferencia() {
   $('cfFProc').onchange = e => { S.conf.fProc = e.target.value; S.conf.soFalta = false; desenharConferencia(); };
   $('cfFData').onchange = e => { S.conf.fData = e.target.value; S.conf.soFalta = false; desenharConferencia(); };
   $('cfFConv').onchange = e => { S.conf.fConv = e.target.value; S.conf.soFalta = false; desenharConferencia(); };
+  $('cfFTipoConv').onchange = e => { S.conf.fTipoConv = e.target.value; S.conf.soFalta = false; desenharConferencia(); };
   $('cfSoFalta').onchange = e => { S.conf.soFalta = e.target.checked; desenharConferencia(); };
   $('cfFObs').onchange = e => { S.conf.fObs = e.target.value; if (e.target.value) S.conf.soFalta = false; desenharConferencia(); };
   $('cfFDataAte').onchange = e => { S.conf.fDataAte = e.target.value; S.conf.soFalta = false; desenharConferencia(); };
@@ -538,6 +608,7 @@ function textoFiltroConf(vis) {
   if (c.fDataAte && c.fDataAte !== '*') partes.push(`data ${c.fData && c.fData !== '*' ? `de ${fmtData(paraData(c.fData))} ` : ''}até ${fmtData(paraData(c.fDataAte))}`);
   else if (c.fData && c.fData !== '*') partes.push(`data ${fmtData(paraData(c.fData))}`);
   if (c.fConv && c.fConv !== '*') partes.push(`convênio ${c.fConv}`);
+  if (c.fTipoConv && c.fTipoConv !== '*') partes.push(TIPO_CONV_NC[c.fTipoConv].replace(/ \(.*\)/, '').toLowerCase());
   if (c.fTit && c.fTit !== '*') partes.push(`título «${c.fTit}»`);
   if (c.fMed && c.fMed !== '*') partes.push(`médico ${c.fMed}`);
   if (fObsAtual()) partes.push(fObsAtual() === 'com' ? 'com observação' : 'sem observação');
@@ -600,10 +671,34 @@ function cartaoAvisosV3(a) {
   return `<div class="v3-avisos" id="cfAvisosV3" role="status"><b>Curitiba (V3) — avisos para o MV</b><ul class="small">${itens.join('')}</ul></div>`;
 }
 // Aba «NCs e correções no MV»: o que devia ter saído do MV e o que já saiu (reconferência, SOL-F42).
+/* Pedido de 11/12/2026 — faturamento retroativo: procedimentos com data do mês anterior à produção × NCs da competência
+ * passada. Bateu: confirmar regulariza a NC e aceita a linha para pagamento. Não bateu: alerta para conferir. */
+function cartaoRetroativos(ret) {
+  if (!ret || (!ret.comNC.length && !ret.semNC.length)) return '';
+  const lin = x => `${esc(x.r.paciente)} · ${esc(fmtData(x.r.data))} · ${esc(x.r.codigo)} ${esc(x.r.procDesc || '')} · R$ ${fmtBR(x.r.vlRepasse)}`;
+  const pend = ret.comNC.filter(y => y.nc.situacao !== 'regularizada');
+  return `<div class="card rt-card"><h2>Procedimentos de ${esc(ret.mes)} (mês anterior)</h2>
+    ${ret.comNC.length ? `<div class="aviso-mv ok"><b>✓ ${ret.comNC.length} procedimento(s) com data de ${esc(ret.mes)} batem com NC registrada na competência passada</b> — faturamento retroativo.${pend.length ? ' Confirme para a NC passar a «Regularizada» e a linha entrar no repasse.' : ' NCs já regularizadas.'}
+      <ul class="small rl-lista">${ret.comNC.map(y => `<li>${lin(y.x)} — NC «${esc(NATUREZA_NC[y.nc.natureza]?.nome || y.nc.natureza)}» (${esc(rotuloCompetencia(y.nc.competencia))})${y.nc.situacao === 'regularizada' ? ' <span class="badge ok">regularizada</span>' : ''}</li>`).join('')}</ul>
+      ${pend.length ? '<div class="acoes" style="margin:6px 0 0"><button id="rtConfirmar">Confirmar faturamento retroativo</button></div>' : ''}</div>` : ''}
+    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar.
+      <ul class="small rl-lista">${ret.semNC.map(y => `<li>${lin(y.x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#rtConfirmar')) return;
+  const ret = S.conf?.retro, pend = (ret?.comNC || []).filter(y => y.nc.situacao !== 'regularizada'); if (!pend.length) return;
+  const aceitar = [...new Set(pend.filter(y => !CLASSES_FECH[classeDaLinhaConf(y.x)]?.entra).map(y => y.i))];
+  if (aceitar.length && !await considerarLinhas(S.conf.res, aceitar, `Faturamento retroativo de ${ret.mes}: procedimento que tinha NC na competência passada.`, `Faturamento retroativo da NC da competência passada (${ret.mes})`)) return;
+  if (!aceitar.length && !await exigirOperador()) return;
+  const feitas = regularizarNCsRetroativas({ comNC: pend }, S.operador || '');
+  salvarNC(`${feitas.length} NC(s) regularizada(s): faturamento retroativo.`);
+  desenharConferencia();
+});
+
 function cartaoCorrecoesMV(corr) {
   const lin = x => x ? `${esc(x.r.paciente)} · ${esc(fmtData(x.r.data))} · ${esc(x.r.codigo)} ${esc(x.r.procDesc)} · R$ ${fmtBR(x.r.vlRepasse)}` : '';
   const cont = [...corr.ncs.filter(x => x.situacao === 'continua'), ...corr.resolvidos.filter(x => x.situacao === 'continua'), ...corr.hm.filter(x => x.continua)];
-  const SIT = { corrigida: ['ok', 'Corrigida no MV (não está mais no relatório)'], aguardando: ['warn', 'Aguardando correção no MV (reimporte o PDF depois de corrigir)'], continua: ['err', 'Não corrigida: continua no MV'], lancada: ['ok', 'Corrigida: lançada no MV (o laudo agora tem par; a NC não passa para a linha)'], 'lancada-outro': ['ok', 'Corrigida: lançada no MV em outro prestador'] };
+  const SIT = { corrigida: ['ok', 'Corrigida no MV (não está mais no relatório)'], aguardando: ['warn', 'Aguardando correção no MV (reimporte o PDF depois de corrigir)'], continua: ['err', 'Não corrigida: continua no MV'], lancada: ['ok', 'Corrigida: lançada no MV (o laudo agora tem par; a NC não passa para a linha)'], 'lancada-outro': ['ok', 'Corrigida: lançada no MV em outro prestador'], proxima: ['info', 'Próxima competência (faturamento retroativo): não precisa reimportar'] };
   return `<div class="card cm-card"><h2>Correções no MV</h2>
     ${cont.length ? `<div class="aviso-mv" role="alert"><b>⚠ ${cont.length} item(ns) que deviam ter saído do MV continuam no relatório reimportado — R$ ${fmtBR(cont.reduce((s, x) => s + (x.linha?.r?.vlRepasse || 0), 0))} ainda compõem a produção que o MV vai pagar.</b> A ferramenta já tira esses valores do fechamento. Retire no MV e reimporte o PDF; se a NC estava errada, marque «não procede».</div>` : '<p class="small muted">Nada que devia ter saído do MV continua no relatório.</p>'}
     <h3>NCs deste relatório</h3>${corr.ncs.length ? `<div class="tw"><table class="cm-tab"><thead><tr><th>Situação no MV</th><th>Linha</th><th>NC</th></tr></thead><tbody>${corr.ncs.map((x, i) => `<tr class="cm-l" data-cmab="nc${i}"><td><span class="badge ${SIT[x.situacao][0]}">${SIT[x.situacao][1]}</span></td><td class="small">${x.linha ? lin(x.linha) : esc(`${x.nc.paciente || '—'} · ${x.nc.codigo || ''} ${x.nc.titulo || ''}`)}${x.outro ? ` <span class="muted">— agora no relatório de ${esc(`${x.outro.prestadorCod}${x.outro.prestadorNome ? ' - ' + x.outro.prestadorNome : ''}`)}</span>` : ''}</td><td class="small">${esc(NATUREZA_NC[x.nc.natureza]?.nome || x.nc.natureza || '')} · ${esc(x.nc.criadaPor || '—')} · ${new Date(x.nc.criadaEm).toLocaleDateString('pt-BR')}</td></tr><tr class="cm-det" data-cmdet="nc${i}" hidden><td colspan="3">${detalheCorrecaoMV(x.linha, x.nc, null, `nc${i}`)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nenhuma NC registrada para linhas deste relatório.</p>'}
@@ -752,8 +847,20 @@ function proximoRelatorioConf() {
   const i = lista.findIndex(r => r.id === cur);
   return lista.slice(i + 1).find(x => x.id !== cur && (!RR.passo || passoDe(x) === RR.passo)) || null;
 }
-function quadroAceite() {
+// Pedido de 11/12/2026: releitura final do relatório do MV antes do aceite (transferências e exclusões).
+function blocoReleitura(rl) {
+  if (!rl.itens.length && !rl.retro.length) return '';
+  const SITR = { corrigida: ['ok', 'Já saiu'], lancada: ['ok', 'Feita'], 'lancada-outro': ['ok', 'Feita'], aguardando: ['warn', 'Aguardando'], continua: ['err', 'Continua no MV'] };
+  const TIPO = { transferencia: 'Transferência', exclusao: 'Exclusão', resolvido: 'Resolvido no MV', hm: 'Exclusão de HM' };
+  const lin = (x, nc) => x?.r ? `${esc(x.r.paciente)} · ${esc(fmtData(x.r.data))} · ${esc(x.r.codigo)} ${esc(x.r.procDesc || '')} · R$ ${fmtBR(x.r.vlRepasse)}` : esc(`${nc?.paciente || '—'} · ${nc?.codigo || ''} ${nc?.titulo || ''}`);
+  const item = i => `<li><span class="badge ${SITR[i.situacao]?.[0] || 'warn'}">${SITR[i.situacao]?.[1] || i.situacao}</span> <b>${TIPO[i.tipo]}</b> · ${i.tipo === 'hm' ? `${i.n} HM sem regra · R$ ${fmtBR(i.valor)}` : lin(i.linha, i.nc)}${i.nc ? ` (${esc(NATUREZA_NC[i.nc.natureza]?.nome || '')})` : ''}${i.outro ? ` → ${esc(i.outro.prestadorCod)}${i.outro.prestadorNome ? ' - ' + esc(i.outro.prestadorNome) : ''}` : ''}</li>`;
+  return `${rl.continua ? `<div class="aviso-mv" role="alert"><b>⚠ ${rl.continua} item(ns) indicado(s) por você continuam no relatório do MV — R$ ${fmtBR(rl.valorContinua)} ainda compõem a produção que o MV vai pagar.</b> A ferramenta já tira esses valores do fechamento.</div>` : ''}
+    ${rl.itens.length ? `<h3 style="margin:10px 0 4px">Releitura final antes do aceite</h3><p class="small muted" style="margin:0 0 6px">Abra o relatório do MV e confira se as transferências e exclusões abaixo foram feitas.</p><ul class="small rl-lista">${rl.itens.map(item).join('')}</ul>` : ''}
+    ${rl.retro.length ? `<p class="small" style="margin:8px 0 2px"><b>Vão para a próxima competência (faturamento retroativo)</b> — não precisam de reimportação; já estão fora do valor deste mês:</p><ul class="small rl-lista">${rl.retro.map(x => `<li><span class="badge info">Próxima competência</span> <b>${esc(NATUREZA_NC[x.nc.natureza]?.nome || '')}</b> · ${lin(x.linha, x.nc)}</li>`).join('')}</ul>` : ''}`;
+}
+function quadroAceite(corr) {
   const r = rodadaDaConf(); if (!r) return '';
+  const rl = releituraFinal(corr); S.conf.releitura = rl;
   const chave = competenciaDaRodada(r), fechada = compFechada(chave), idx = indiceDecisoesComp(chave);
   const abertas = r.linhas.filter(l => !linhaResolvida(l)), comDecisao = abertas.filter(l => decisaoDaLinhaRodada(idx, l));
   // SOL-F41: quantas linhas desta conferência têm observação.
@@ -767,7 +874,8 @@ function quadroAceite() {
   return `<div class="aceite-box" id="cfAceite"><b>Aceite do relatório</b> <span class="badge warn">sem aceite</span>${resumoCl}
     <p class="small" style="margin:6px 0">${abertas.length} linha(s) com pendência ou ressalva · <b>${comDecisao.length} já com decisão</b>${comDecisao.length ? ` (${nNC} NC, ${comDecisao.length - nNC} considerada(s) no repasse)` : ''} · <b>${pend} pendente(s)</b></p>
     ${fechada ? `<div class="acoes" style="margin:0"><button disabled>Registrar aceite</button><span class="small muted">Competência ${rotuloCompetencia(chave)} fechada: reabra no Início para registrar aceite.</span></div>` : `
-    <label class="campo">Observação do aceite${pend ? ' (obrigatória: há pendências)' : ' (opcional)'}<textarea id="cfAceiteObs" rows="2" style="min-height:0;height:58px"></textarea></label>
+    ${blocoReleitura(rl)}${rl.itens.length ? '<label class="rl-chk"><input type="checkbox" id="cfReli"> Reli o relatório do MV e confirmo que as transferências e exclusões acima foram feitas (ou anotei o motivo abaixo).</label>' : ''}
+    <label class="campo">Observação do aceite${pend ? ' (obrigatória: há pendências)' : rl.continua ? ' (obrigatória: há item que continua no MV)' : ' (opcional)'}<textarea id="cfAceiteObs" rows="2" style="min-height:0;height:58px"></textarea></label>
     <div class="acoes" style="margin:0"><button id="cfAceitar">Registrar aceite</button>${prox ? `<button class="sec" id="cfAceitarProx">Registrar aceite e ir para o próximo relatório</button>` : ''}</div>
     <p class="small muted" style="margin:6px 0 0">O aceite aparece em Rodadas e muda a situação no Fechamento para «Conferido · a enviar».${prox ? ` Próximo relatório: ${esc(prox.rel.cab.prestadorCod)} - ${esc(prox.rel.cab.prestadorNome)}.` : ''}</p>`}</div>`;
 }
@@ -784,6 +892,9 @@ function ligarQuadroAceite() {
     const op = await exigirOperador(); if (!op) return;
     const pend = pendenciasDaRodada(r, indiceDecisoesComp(chave)).length, obs = ($('cfAceiteObs')?.value || '').trim();
     if (pend && !obs) { avisar('Com pendências abertas, informe uma observação para o aceite.', 'warn'); $('cfAceiteObs')?.focus(); return; }
+    const rl = S.conf?.releitura;
+    if (rl?.itens.length && !$('cfReli')?.checked) { avisar('Faça a releitura final do relatório do MV e marque a confirmação antes do aceite.', 'warn'); $('cfReli')?.focus(); return; }
+    if (rl?.continua && !obs) { avisar('Há item que continua no MV: informe uma observação para o aceite.', 'warn'); $('cfAceiteObs')?.focus(); return; }
     aceitarRodada(r, op, obs, pend); await guardarRodada(r);
     avisar(`Aceite registrado (${r.prestadorCod} - ${r.prestadorNome} · unidade ${r.unidadeCod}).`, 'ok');
     if (proximo) irProximo(); else desenharConferencia();
@@ -904,7 +1015,7 @@ function desenharRoteiroConf() {
   const rodar = mesmo ? '' : bt('rodar', ult ? 'Abrir a última conferência' : 'Executar conferência');
   const texto = [
     () => [`<b>Passo 1:</b> gere no MV a <b>versão hospitalar</b> (com o valor total) e salve na pasta da competência, em «Relatórios para conferência». ${pastaConectadaConf() ? 'Depois, sincronize a pasta.' : 'Ou carregue o PDF no Início.'}`, pastaConectadaConf() ? botaoSyncPasta('cf') : bt('inicio', 'Ir para o Início')],
-    () => [ult ? `<b>Passo 2:</b> faltam <b>${rt.pendentes} decisão(ões)</b>. Em «O que falta decidir», aceite para pagamento, registre NC ou marque «Resolvido no MV» o que você vai corrigir lá.` : '<b>Passo 2:</b> execute a conferência deste relatório e decida o que ficar pendente.', ult ? (mesmo ? bt('decidir', 'Começar pelas decisões') : rodar) : bt('rodar', 'Executar conferência')],
+    () => [ult ? `<b>Passo 2:</b> faltam <b>${rt.pendentes} decisão(ões)</b>. Na aba «Decisões», aceite para pagamento, registre NC ou marque «Resolvido no MV» o que você vai corrigir lá.` : '<b>Passo 2:</b> execute a conferência deste relatório e decida o que ficar pendente.', ult ? (mesmo ? bt('decidir', 'Começar pelas decisões') : rodar) : bt('rodar', 'Executar conferência')],
     () => [`<b>Passo 3:</b> ${rt.alerta ? '<b style="color:var(--err)">o PDF novo ainda traz</b>' : 'você marcou'} ${[rt.resolvidos && `<b>${rt.resolvidos} linha(s) «Resolvido no MV»</b>`, rt.ncs && `<b>${rt.ncs} NC</b>`].filter(Boolean).join(' e ')} ${rt.alerta ? '— corrija no MV antes de seguir.' : 'para corrigir.'} Depois de corrigir no MV, gere a versão hospitalar de novo, substitua o PDF na pasta e confira de novo: as decisões já tomadas continuam valendo.`, mesmo ? `${bt('nc', 'Ver o que corrigir', true)}${botaoReconferir(S.conf.ctx)}` : rodar],
     () => ['<b>Passo 4:</b> há um <b>PDF novo</b> deste relatório. Confira de novo: a ferramenta reaplica as decisões e mostra se as correções saíram do MV.', bt('rodar', 'Conferir o PDF novo')],
     () => ['<b>Passo 5:</b> nada falta decidir nem corrigir. Registre o aceite: o valor desta rodada passa a ser o do Fechamento.', mesmo ? bt('aceite', 'Ir para o aceite') : rodar],

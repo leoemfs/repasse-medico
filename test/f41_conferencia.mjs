@@ -85,5 +85,15 @@ await p.screenshot({ path: out + 'aceite.png' });
 await p.evaluate(() => { const { S } = window.__RM; const o = window.__RM.t.estadoCompetenciaObs(S.comp); o[0].em = '2026-08-01T10:00:00.000Z'; localStorage.setItem('rm2.compReg', JSON.stringify(S.compReg)); });
 const ret = await p.evaluate(() => { const { S, t } = window.__RM, n = t.aplicarRetencaoObservacoes(S.compReg, 60), o = t.estadoCompetenciaObs(S.comp); return { n, texto: o[0].texto, por: o[0].por, outras: o.slice(1).every(x => !/retenção/.test(x.texto)) }; });
 ok(ret.n === 1 && /retenção/.test(ret.texto) && ret.por === 'Teste F41' && ret.outras, `retenção: observação de mais de 60 dias tem o texto apagado (fica quem e quando): «${ret.texto}»`);
+// Tela reorganizada (11/12/2026): abas na linha das ações, «Decisões», cartão «O que conferir» com gaveta e etiquetas.
+ok(await p.evaluate(() => [...document.querySelectorAll('#cfAbas [data-cfaba]')].map(b => b.textContent)[1].startsWith('Decisões')) && await p.isVisible('#cfAbas #cfReconferir') && await p.isVisible('#cfAbas .cf-menu') && !(await p.$('#cfIrCausas')),
+  'aba «Decisões»; «Reler o PDF» e «Mais ações» na linha das abas; sem «Começar pelas decisões» no resumo');
+await p.click('#cfOcFiltros'); await p.waitForTimeout(100);
+const chips = await p.evaluate(() => [...document.querySelectorAll('#cfOcResumo [data-ocabrir]')].map(b => b.textContent));
+ok(await p.isHidden('#cfOcGav') && chips.length === 3 && /Unidade dos laudos: 17/.test(chips[0]) && /Tolerância: \d+ dia/.test(chips[2]), `gaveta «Filtros» fechada mostra etiquetas (${chips.join(' · ')})`);
+await p.click('[data-ocabrir="tol"]'); await p.waitForTimeout(100);
+ok(await p.isVisible('#cfOcGav') && await p.evaluate(() => document.activeElement?.id === 'cfTol'), 'clicar na etiqueta abre a gaveta no filtro');
+await p.check('[data-ocfixar="tol"]'); await p.waitForTimeout(200);
+ok(await p.evaluate(() => !!document.querySelector('.oc-linha #cfTol') && !document.querySelector('#cfOcGav #cfTol') && JSON.parse(localStorage.getItem('rm2.conf.fixos')).includes('tol')), '«Mostrar na linha de cima» sobe a tolerância e fica lembrado');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();

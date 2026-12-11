@@ -31,7 +31,7 @@ function cartaoCausas(CZ, res) {
   const MAX = S.conf.umaMais ? 1e9 : 25;
   const item = (c, n) => `<div class="cz${c.tipo === 'so-laudo' ? ' cz-sl' : ''}"><div><b>${esc(c.rotulo)}</b><small>${esc(c.acao)}${c.vl ? ` · R$ ${fmtBR(c.vl)} no MV` : ''}${c.linhas.length === 1 && res.linhas[c.linhas[0]] ? ` · ${esc(rotLinhaCz(res.linhas[c.linhas[0]]))}` : ''}</small>
     <div class="acoes" style="margin:6px 0 0">${botoesCausa(c, n)}</div></div><div class="cz-n">${c.linhas.length}<small>linha${c.linhas.length > 1 ? 's' : ''}</small></div></div>`;
-  return `<div class="card" id="cfCausas"><h2>O que falta decidir <span class="muted small">${CZ.faltam} decisão(ões), da que resolve mais linhas para a que resolve menos</span></h2>
+  return `<div class="card" id="cfCausas"><h2>Decisões <span class="muted small">${CZ.faltam} decisão(ões), da que resolve mais linhas para a que resolve menos</span></h2>
     ${CZ.grupos.map((c, n) => item(c, n)).join('')}
     ${CZ.umaUma.length ? `<div class="cz-sep">Uma a uma (${CZ.umaUma.length} linha${CZ.umaUma.length > 1 ? 's' : ''})</div>${CZ.umaUma.slice(0, MAX).map((c, n) => item(c, CZ.grupos.length + n)).join('')}
       ${CZ.umaUma.length > MAX ? `<button class="sec mini" id="czMais">Mostrar as outras ${CZ.umaUma.length - MAX}</button>` : ''}` : ''}

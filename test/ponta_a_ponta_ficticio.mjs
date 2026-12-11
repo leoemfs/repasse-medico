@@ -75,12 +75,12 @@ ok(/Conferir e decidir/.test(await p.textContent('#cfRoteiro .rot-passo.atual'))
 await p.click('#btnMenu'); await p.waitForTimeout(150);
 ok(await p.isVisible('#cfRoteiro .roteiro'), 'roteiro continua visível com o menu recolhido (alpha.27: a classe do cartão não colide com o nome dos itens do menu)');
 await p.click('#btnMenu'); await p.waitForTimeout(150);
-await p.click('#cfTab tbody tr.clicavel'); await p.waitForTimeout(150);
+await p.click('#cfTab tbody tr.clicavel td:nth-child(2)'); await p.waitForTimeout(150);
 ok(/MV/.test(await p.textContent('#cfTab .cf-cmp')) && await p.isVisible('#cfTab .cf-cmp'), 'linha aberta mostra MV × laudo lado a lado');
 ok(/15 - DR X\s*DR X\s*mesmo prestador/.test(await p.textContent('#cfTab .cf-cmp')), 'linha Médico: o prestador do relatório do MV ao lado do médico do laudo (alpha.39)');
 ok(await p.isVisible('#cfTab .qd .qd-tit') && /1 diferença: Convênio/.test(await p.textContent('#cfTab .qd .qd-rod')) && (await p.$$('#cfTab .qd tr.dif')).length === 1, `quadro 1 a 1 (alpha.40): título, linha da diferença destacada e resumo (${(await p.textContent('#cfTab .qd .qd-rod')).trim()})`);
 await p.screenshot({ path: out + 'conferencia.png', fullPage: true });
-await p.click('#cfTab tbody tr.clicavel'); await p.waitForTimeout(150);
+await p.click('#cfTab tbody tr.clicavel td:nth-child(2)'); await p.waitForTimeout(150);
 // Aceitar a ressalva de convênio (filtro por data + lote).
 await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 await abrirF(); await p.selectOption('#cfFData', '2026-10-05'); await p.waitForTimeout(150);
@@ -119,7 +119,14 @@ await p.keyboard.press('Escape'); ok(await conf2 === false, 'Esc cancela');
 // ---------- 3. Aceite do relatório e Excel da conferência ----------
 await p.goto(html + '#conferencia'); await p.waitForSelector('#cfAbas');
 await p.click('#cfAba-aceite'); await p.waitForTimeout(100);
-await p.fill('#cfAceiteObs', 'ELIS: título sem equivalência, fica pendente'); await p.click('#cfAceitar'); await p.waitForTimeout(300); if (await p.isVisible('#dlg[open]')) await okDlg();
+await p.fill('#cfAceiteObs', 'ELIS: título sem equivalência, fica pendente');
+// 11/12/2026: com transferências ou exclusões a conferir, o aceite pede a releitura final do relatório do MV.
+if (await p.$('#cfReli')) {
+  await p.click('#cfAceitar'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => { const { S } = window.__RM; return !S.rodadas.find(r => r.id === S.conf.ctx.rodadaId)?.aceite; }), 'sem marcar a releitura final, o aceite não é registrado');
+  await p.check('#cfReli');
+}
+await p.click('#cfAceitar'); await p.waitForTimeout(300); if (await p.isVisible('#dlg[open]')) await okDlg();
 ok(await p.evaluate(() => { const { S } = window.__RM; return !!S.rodadas.find(r => r.id === S.conf.ctx.rodadaId)?.aceite; }), 'aceite do relatório registrado com observação');
 await p.waitForTimeout(200);
 ok(/Versão final e envio/.test(await p.textContent('#cfRoteiro .rot-passo.atual')) && (await p.$$('#cfRoteiro .rot-passo.feito')).length === 5, `SOL-F51: depois do aceite, roteiro no passo 6 (${(await p.textContent('#cfRoteiro .rot-passo.atual')).trim()})`);

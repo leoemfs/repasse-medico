@@ -2,7 +2,7 @@
  * Não conformidades: registro por competência, candidatos vindos das análises,
  * importação da planilha manual e exportação para o Qualiex
  * ============================================================ */
-const NCV = { chave: null, aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
+const NCV = { chave: null, aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
 const CLS_SIT = { ressalva: 's-res', aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
 const chipSit = k => `<span class="nc-sit ${CLS_SIT[k]}">${esc(SITUACAO_NC[k])}</span>`;
 const ROTULO_ORIGEM = { conferencia: 'conferência', correcao: 'correção', manual: 'manual', importada: 'importada' };
@@ -152,7 +152,7 @@ function itensFiltradosNC() {
   const q = norm(NCV.busca), f = NCV.f;
   return S.nc.itens.filter(x => x.competencia === NCV.chave && (NCV.aba === 'todas' || x.categoria === NCV.aba)
     && (!f.situacao || x.situacao === f.situacao) && (!f.natureza || x.natureza === f.natureza) && (!f.unidade || x.unidade === f.unidade)
-    && (!f.responsavel || x.responsavel === f.responsavel) && (!f.mod || x.modalidade === f.mod)
+    && (!f.responsavel || x.responsavel === f.responsavel) && (!f.mod || x.modalidade === f.mod) && (!f.tipoConv || tipoConvenioNC(S.cfg, x) === f.tipoConv)
     && (!q || norm([x.paciente, x.idAtendimento, x.titulo, x.tituloEstudo, x.medico, x.detalhe, x.obs, x.convenio].join(' ')).includes(q)))
     .sort((a, b) => (a.unidade || '').localeCompare(b.unidade || '') || (a.data || '').localeCompare(b.data || ''));
 }
@@ -161,7 +161,7 @@ function desenharFiltrosNC(itens) {
   const sel = (k, rot, lista) => `<select data-f="${k}" aria-label="${rot}"><option value="">${rot}</option>${opcoes(lista, NCV.f[k])}</select>`;
   $('ncFiltros').innerHTML = sel('situacao', 'Todas as situações', Object.entries(SITUACAO_NC)) + sel('natureza', 'Todas as naturezas', NATUREZAS_NC.map(n => [n.id, n.nome]))
     + sel('unidade', 'Todas as unidades', valores('unidade').map(v => [v, v])) + sel('responsavel', 'Todos os responsáveis', valores('responsavel').map(v => [v, v]))
-    + sel('mod', 'Todas as modalidades', valores('modalidade').map(v => [v, v])) + `<input type="search" id="ncBusca" placeholder="Buscar paciente, ID, título ou médico…" value="${esc(NCV.busca)}">`;
+    + sel('mod', 'Todas as modalidades', valores('modalidade').map(v => [v, v])) + sel('tipoConv', 'Convênio e particular', Object.entries(TIPO_CONV_NC)) + `<input type="search" id="ncBusca" placeholder="Buscar paciente, ID, título ou médico…" value="${esc(NCV.busca)}">`;
   $('ncFiltros').querySelectorAll('[data-f]').forEach(s => s.onchange = () => { NCV.f[s.dataset.f] = s.value; desenharTabelaNC(); });
   $('ncBusca').oninput = e => { NCV.busca = e.target.value; desenharTabelaNC(); };
 }
@@ -181,6 +181,7 @@ function desenharTabelaNC() {
       { t: 'Data', v: x => fmtData(paraData(x.data)) },
       { t: 'Título do laudo', v: x => x.titulo || x.tituloEstudo },
       { t: 'Mod.', v: x => x.modalidade },
+      { t: 'Conv.', ord: x => `${tipoConvenioNC(S.cfg, x)} ${x.convenio || ''}`, html: x => { const k = tipoConvenioNC(S.cfg, x); return k === 'sem' ? '<span class="muted">—</span>' : `<span class="small">${esc(x.convenio)}</span>${k === 'particular' ? ' <span class="badge warn">Particular</span>' : k === 'sus' ? ' <span class="badge">SUS</span>' : ''}`; } },
       { t: 'Médico', v: x => x.medico },
       // 25/11/2026: «Responsável» é só quem fechou a conta; o prestador lançado → correto tem coluna própria.
       { t: 'Responsável', v: x => x.responsavel || '—' },

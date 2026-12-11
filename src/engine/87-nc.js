@@ -13,6 +13,20 @@ const SCHEMA_NC = 'repasse-medico/nao-conformidades';
  * seguinte) e a linha fica Pendente no fechamento. */
 const SITUACAO_NC = { ressalva: 'Em ressalva', aberta: 'Aberta', enviada: 'Enviada ao Qualiex', tratativa: 'Em tratativa', regularizada: 'Regularizada', 'nao-procede': 'Não procede' };
 const CATEGORIA_NC = { particular: 'Particular', convenio: 'Convênios (faturamento)', prestador: 'Correção de prestadores' };
+// Filtro «Convênio e particular» (11/12/2026): vale em todas as abas, inclusive na correção de prestadores, para decidir
+// se a NC vai para o faturamento (convênio) ou para a gestão da unidade (particular).
+const TIPO_CONV_NC = { convenio: 'Convênio (faturamento)', particular: 'Particular (gestão da unidade)', sus: 'SUS', sem: 'Sem convênio informado' };
+// Tipo pelo cadastro de Bases → Convênios; sem tipo cadastrado, o nome com «PARTICULAR» conta como particular e o resto como convênio.
+// Usado também no filtro e na coluna «Conv.» da Conferência.
+function tipoConvenioDoNome(cfg, nome) {
+  if (!String(nome || '').trim()) return 'sem';
+  const t = tipoConvenio(cfg, nome);
+  if (t === 'SUS') return 'sus';
+  if (t === 'PARTICULAR') return 'particular';
+  if (t === 'CONVENIO') return 'convenio';
+  return /PARTICULAR/.test(norm(nome)) ? 'particular' : 'convenio';
+}
+const tipoConvenioNC = (cfg, nc) => tipoConvenioDoNome(cfg, nc.convenio);
 // Ordem de exibição. «impacta» é só o valor inicial de «Impacta pagamento»; o usuário decide.
 const NATUREZAS_NC = [
   { id: 'prestador-incorreto', nome: 'Prestador incorreto', impacta: true },
