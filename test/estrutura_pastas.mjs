@@ -68,13 +68,14 @@ const ano = '03 - Repasse 2027/';
 const meses = fs.readdirSync(pasta + ano).sort();
 ok(meses.length === 12 && meses[0] === '2027-01 - Janeiro' && meses[2] === '2027-03 - Março' && meses[11] === '2027-12 - Dezembro', `«03 - Repasse 2027» com as 12 competências (${meses[0]} … ${meses[11]})`);
 const mar = ano + '2027-03 - Março/';
-ok(fs.readdirSync(pasta + mar).sort().join('|') === '01 - Correção de prestador|02 - Não conformidades|03 - NFS para pagamento|04 - Planilhas de conferência|05 - Relatórios de repasse MV|06 - Relatórios de prestadores conferidos|07 - Mutirão unidades|08 - Repasse final|09 - Planilhas de repasse conferidos', 'cada competência com as pastas 01 a 09');
-ok(fs.readdirSync(pasta + mar + '09 - Planilhas de repasse conferidos').sort().join('|') === fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV').filter(n => n !== 'Curitiba' || fs.existsSync(pasta + mar + '09 - Planilhas de repasse conferidos/Curitiba')).sort().join('|'), `09 - Planilhas de repasse conferidos com os mesmos grupos da 05 (${fs.readdirSync(pasta + mar + '09 - Planilhas de repasse conferidos').sort().join(', ')})`);
+// A partir de 01/2027 (pedido de 11/12/2026): 05 «para conferência», Mutirão dentro da 06, sem Repasse final, 09 vira 07.
+ok(fs.readdirSync(pasta + mar).sort().join('|') === '01 - Correção de prestador|02 - Não conformidades|03 - NFS para pagamento|04 - Planilhas de conferência|05 - Relatórios de repasse MV para conferência|06 - Relatórios de prestadores conferidos|07 - Planilhas de repasse conferidos', `cada competência de 2027 com as pastas 01 a 07 (${fs.readdirSync(pasta + mar).sort().join(', ')})`);
+ok(fs.readdirSync(pasta + mar + '06 - Relatórios de prestadores conferidos').sort().join('|') === ['Mutirão unidades', 'Repasse AlphaScann (Dr. Paulo Asshaias)', 'Repasse Curitiba', 'Repasse Ecodoppler', 'Repasse IMG', 'Repasse Mariana 25%', 'Repasse PET-CT', 'Repasse Sedação', 'Repasse USG'].sort().join('|'), `06 com as subpastas do modelo e o Mutirão (${fs.readdirSync(pasta + mar + '06 - Relatórios de prestadores conferidos').sort().join(', ')})`);
+ok(fs.readdirSync(pasta + mar + '07 - Planilhas de repasse conferidos').sort().join('|') === fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV para conferência').filter(n => n !== 'Curitiba' || fs.existsSync(pasta + mar + '07 - Planilhas de repasse conferidos/Curitiba')).sort().join('|'), `07 - Planilhas de repasse conferidos com os mesmos grupos da 05 (${fs.readdirSync(pasta + mar + '07 - Planilhas de repasse conferidos').sort().join(', ')})`);
 ok(fs.readdirSync(pasta + mar + '03 - NFS para pagamento').sort().join('|') === 'Pagamento 15|Pagamento 30', 'NFS para pagamento › Pagamento 15 | Pagamento 30');
-const rel = fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV').sort(), usg = fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV/USG');
+const rel = fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV para conferência').sort(), usg = fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV para conferência/USG');
 ok(rel.join('|') === 'Curitiba|IMG|USG' && usg.length >= 5 && usg.every(n => !/^Unidade \\d/.test(n)) && usg.includes('Alphasonic Londrina'), `05 › USG | IMG por unidade (${usg.slice(0, 4).join(', ')}…) e Curitiba; sem as pastas da equipe (20%, 25%)`);
-ok(fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV/Curitiba').sort().join('|') === 'Prestadores SRA|Prestadores Unidade', 'Curitiba › Prestadores Unidade | Prestadores SRA');
-ok(fs.readdirSync(pasta + mar + '06 - Relatórios de prestadores conferidos').length === 5, '06 › Repasse Ecodoppler, Sedação, IMG, Curitiba e USG');
+ok(fs.readdirSync(pasta + mar + '05 - Relatórios de repasse MV para conferência/Curitiba').sort().join('|') === 'Prestadores SRA|Prestadores Unidade', 'Curitiba › Prestadores Unidade | Prestadores SRA');
 ok(existe('01 - Sistema/Backups') && existe('01 - Sistema/Bases compartilhadas') && existe('01 - Sistema/Outros arquivos permanentes do sistema') && !existe('01 - Sistema/Equivalências TUSS'), '01 - Sistema completa, sem duplicar o que ainda está no lugar antigo');
 // Criar de novo não duplica nada.
 await p.evaluate(() => window.__RM.t.criarEstruturaAno(2027)); await p.waitForTimeout(800);
@@ -100,6 +101,12 @@ const n1 = await p.evaluate(async () => { const t = window.__RM.t; return [await
 const ncDir = pasta + '02 - Repasse 2026/2026-11 - Novembro/02 - Não conformidades/';
 ok(n1.join() === 'pasta,pasta' && fs.readdirSync(ncDir).sort().join('|') === 'teste (2).xlsx|teste.xlsx' && fs.readFileSync(ncDir + 'teste.xlsx', 'utf8') === 'a', 'NCs gravadas em «02 - Não conformidades»; mesmo nome não sobrescreve (« (2)»)');
 ok(existe('Equivalência TUSS (sincronização)'), 'nada da estrutura antiga foi apagado');
+// Planilha de controle do Fechamento: gravada na raiz da competência (pedido de 11/12/2026).
+const nr = await p.evaluate(() => window.__RM.t.entregarArquivo(new Blob(['x']), 'REPASSE_TODOS_11-2026.xlsx', 'raiz', '2026-11'));
+ok(nr === 'pasta' && existe('02 - Repasse 2026/2026-11 - Novembro/REPASSE_TODOS_11-2026.xlsx'), 'planilha de controle gravada na raiz da pasta da competência');
+// Até 12/2026 a estrutura continua a de antes (01 a 09).
+const e12 = await p.evaluate(() => window.__RM.t.estruturaCompetencia('2026-12').map(c => c.map(x => typeof x === 'string' ? x : x.nome).join(' › ')));
+ok(e12.some(c => c.endsWith('08 - Repasse final')) && e12.some(c => c.endsWith('07 - Mutirão unidades')) && e12.some(c => c.includes('09 - Planilhas de repasse conferidos')) && e12.some(c => c.includes('› 05 - Relatórios de repasse MV ›')), '12/2026 segue com a estrutura atual (05 a 09)');
 // Tela: árvore da estrutura em Configurações → Pastas.
 await p.evaluate(() => window.__RM.irPara('configuracoes')); await p.locator('[data-cfsub="pastas"]:visible').click(); await p.waitForSelector('#cardEstrutura');
 ok(/02 - Repasse 2026/.test(await p.textContent('#cardEstrutura')) && /Guia: mudar da estrutura antiga/.test(await p.textContent('#cardEstrutura')), 'Configurações → Pastas: árvore padronizada e guia de mudança');

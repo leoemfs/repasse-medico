@@ -104,9 +104,11 @@ const limpaXml = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F
 const escXml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* Gera .xlsx. sheets: [{nome, larguras, linhas:[[célula]], filtro, congelar, semFiltroUltimas, mesclar:['A1:M1'], alturas:{linha: pt}, zoom}]
- * célula: valor simples | {v, f, st:{b,fc,fill,fmt:'date'|'money'|'acct'|'pct'|'pct2'|'num2'|'int'|'text',al,va,wrap,bt,bd:'tudo'}}
+ * célula: valor simples | {v, f, st:{b,i,fc,fill,fmt:'date'|'money'|'acct'|'pct'|'pct2'|'num2'|'int'|'text',al,va,wrap,bt,bd:'tudo'}}
+ * opcoes: {fonte} (padrão Arial; a planilha de controle usa Aptos Display, modelo de 11/12/2026). sheet.alturaPadrao: altura da linha.
  * Textos são gravados como string em linha: códigos TUSS e zeros à esquerda não viram número. */
-function criarXlsx(sheets) {
+function criarXlsx(sheets, opcoes = {}) {
+  const fonte = escXml(opcoes.fonte || 'Arial');
   const fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
   const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
   const xfs = [], reg = {};
@@ -116,7 +118,7 @@ function criarXlsx(sheets) {
     st = st || {};
     const key = JSON.stringify(st);
     if (reg[key] !== undefined) return reg[key];
-    const f = idx(fonts, `<font>${st.b ? '<b/>' : ''}<sz val="10"/>${st.fc ? `<color rgb="FF${st.fc}"/>` : ''}<name val="Arial"/></font>`);
+    const f = idx(fonts, `<font>${st.b ? '<b/>' : ''}${st.i ? '<i/>' : ''}<sz val="10"/>${st.fc ? `<color rgb="FF${st.fc}"/>` : ''}<name val="${fonte}"/></font>`);
     const fl = st.fill ? idx(fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${st.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
     const fino = l => `<${l} style="thin"><color auto="1"/></${l}>`;
     const bd = st.bd === 'tudo' ? idx(borders, `<border>${fino('left')}${fino('right')}${fino('top')}${fino('bottom')}<diagonal/></border>`)
@@ -155,7 +157,7 @@ function criarXlsx(sheets) {
     const ult = Math.max(1, sh.linhas.length - (sh.semFiltroUltimas || 0));
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
       `<sheetViews><sheetView${sh.zoom ? ` zoomScale="${sh.zoom}" zoomScaleNormal="${sh.zoom}"` : ''} workbookViewId="0">${sh.congelar === false ? '' : '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'}</sheetView></sheetViews>` +
-      `<sheetFormatPr defaultRowHeight="15"/>${(sh.larguras || []).length ? `<cols>${sh.larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : ''}` +
+      `<sheetFormatPr defaultRowHeight="${sh.alturaPadrao || 15}"/>${(sh.larguras || []).length ? `<cols>${sh.larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : ''}` +
       `<sheetData>${rows}</sheetData>${sh.filtro && sh.linhas.length > 1 ? `<autoFilter ref="A1:${colLetra(nCols - 1)}${ult}"/>` : ''}` +
       `${(sh.mesclar || []).length ? `<mergeCells count="${sh.mesclar.length}">${sh.mesclar.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}</worksheet>`;
   });

@@ -91,7 +91,7 @@ function aplicarPastasConfig() { }
 /* ---------- Onde gravar o que a ferramenta gera (estrutura padronizada, v3.0.0-alpha.14) ----------
  * Com a pasta raiz conectada e a opção ligada, o Excel também é gravado na pasta da competência (estrutura nova):
  *   NCs → 02 - Não conformidades · correção → 01 - Correção de prestador · conferência → 05 - Relatórios de repasse MV ›
- *   USG | IMG | Curitiba › unidade (ao lado do PDF). Nunca substitui: se o nome já existe, grava com « (2)», « (3)»…
+ *   USG | IMG | Curitiba › unidade (ao lado do PDF) · planilha de controle do Fechamento → raiz da competência. Nunca substitui: se o nome já existe, grava com « (2)», « (3)»…
  * Sem pasta, sem permissão ou com erro, o arquivo é só baixado, como antes. */
 // Nome que ainda não existe na pasta (nunca sobrescreve um arquivo): «nome.xlsx», «nome (2).xlsx»…
 async function nomeLivre(d, nome) {
@@ -110,8 +110,8 @@ async function entregarArquivo(zipOuBlob, nome, destino = 'conf', chave = S.comp
   if (!exportarNaPasta()) return 'download';
   try {
     if (!(await temPermissaoPasta(false))) { avisar(`Excel baixado. Para gravar também na pasta da competência, libere o acesso à pasta (Configurações → Pastas e sincronização).`, 'warn'); return 'download'; }
-    const dC = await dirCompetenciaNova(chave, true), alvo = { conf: PASTA_REL, nc: PASTA_NC, corr: PASTA_CORR, conferidos: PASTA_PLAN_CONF }[destino] || PASTA_REL;
-    let d = await subpasta(dC, alvo, true); for (const p of sub) d = await subpasta(d, p, true);
+    const dC = await dirCompetenciaNova(chave, true), alvo = destino === 'raiz' ? null : { conf: pastaRelDe(chave), nc: PASTA_NC, corr: PASTA_CORR, conferidos: pastaPlanConfDe(chave) }[destino] || pastaRelDe(chave);
+    let d = alvo ? await subpasta(dC, alvo, true) : dC; for (const p of sub) d = await subpasta(d, p, true);
     const livre = await nomeLivre(d, nome), fh = await d.getFileHandle(livre, { create: true });
     const w = await fh.createWritable(); await w.write(blob); await w.close();
     if ((await fh.getFile()).size !== blob.size) throw new Error('o arquivo gravado ficou com tamanho diferente');

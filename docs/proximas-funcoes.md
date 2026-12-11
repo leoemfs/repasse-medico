@@ -30,6 +30,11 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Planilhas de fechamento no padrão do modelo e pastas de 2027 — **IMPLEMENTADA na v3.0.0-alpha.81** (pedido de 11/12/2026; tamanho G, em duas partes; prévia: `.xlsx` de exemplo enviado no chat, aguardando aprovação; testes: `test/quadro_fechamento.mjs`, `test/fechamento.mjs`, `test/estrutura_pastas.mjs`)
+- Planilha de controle com a fonte e as cores do modelo `REPASSE_12-2026_CONTROLE_USG_PREVIA` (Aptos Display 10; cabeçalho B2ECB5; CNPJ BEE8C9; Descontos F16579; Total geral FFFF99; médico em amarelo ou na cor da situação; valor lançado D9F2D0; linha 1 vazia, ou o aviso de prévia), o mesmo padrão nas abas IMG, Curitiba e Produção.
+- Nomes `REPASSE_USG | IMG | TODOS_MM-AAAA.xlsx`, gravados na raiz da competência (nunca substitui: « (2)»).
+- Pastas a partir de 01/2027: 05 «para conferência»; Mutirão dentro da 06; sem «Repasse final»; 09 vira 07 (decisão de 11/12/2026); 06 com as 8 subpastas da equipe.
+
 ## Correção: relatório vazio de uma unidade puxava o PDF de outra unidade — **CORRIGIDA na v3.0.0-alpha.79** (pedido de 11/12/2026; tamanho P/M; sem prévia; teste: `test/relatorio_outra_unidade.mjs`)
 - Caso: Dr. Henrique (10175), relatório do MV da unidade 17 salvo vazio. O PDF vazio não entra na sessão, e «Abrir conferência» na unidade 17 usava o único PDF dele carregado, o da unidade 2 (Jacarezinho): 165 linhas «Só no faturamento» que não eram da 17.
 - Agora: a escolha do PDF (motor, `relatorioDaUnidade`) nunca usa o PDF de outra unidade. «Abrir conferência» numa unidade sem PDF próprio, com PDF de outra unidade carregado, vai direto para «Sem relatório no MV» (a rodada nova substitui a errada).
