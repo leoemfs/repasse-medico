@@ -21,10 +21,12 @@ function complementoConferenciaUnidades() {
 }
 // «Abrir conferência»: escolhe o PDF do prestador (se carregado), a unidade e o médico do prestador.
 function preSelecionarConferencia(a) {
-  const doPrest = S.relatorios.filter(x => String(x.rel.cab.prestadorCod) === String(a.cod) && (x.finalidade || finalidadePadrao(x.rel)) !== 'correcao');
+  const conf = S.relatorios.filter(x => (x.finalidade || finalidadePadrao(x.rel)) !== 'correcao');
   // Mesmo prestador com vários PDFs (unidades e grupos diferentes): o da unidade e do grupo da linha, senão o da unidade.
-  const rel = S.relatorios.find(x => x.id === a.relId) || doPrest.find(x => x.unidadePasta === a.unidade && (!a.grupo || a.grupo === 'curitiba' || x.grupoPasta === a.grupo)) || doPrest.find(x => (x.unidadePasta || unidadeSugeridaPeloArquivo(x.nome)) === a.unidade) || (doPrest.length === 1 ? doPrest[0] : null);
-  if (!rel && doPrest.length > 1) return avisar(`O prestador ${a.cod} tem ${doPrest.length} PDFs carregados e nenhum é da unidade ${a.unidade}. Escolha o relatório na Conferência.`, 'warn');
+  // Nunca o PDF de outra unidade (correção de 11/12/2026): aí a conferência mostrava as linhas da unidade errada.
+  const { rel, outras = [], total = 0 } = relatorioDaUnidade(conf, a, unDoRel);
+  if (!rel && outras.length) return avisar(`Nenhum PDF do prestador ${a.cod} na unidade ${a.unidade}: o carregado é da unidade ${outras.join(', ')}. Se o relatório do MV desta unidade veio vazio, use «Sem relatório no MV…».`, 'warn');
+  if (!rel && total > 1) return avisar(`O prestador ${a.cod} tem ${total} PDFs carregados e nenhum é da unidade ${a.unidade}. Escolha o relatório na Conferência.`, 'warn');
   if (!rel || !$('cfRel')) return avisar(`O PDF do prestador ${a.cod} não está carregado nesta sessão. Carregue-o no Início para conferir.`, 'warn');
   $('cfRel').value = rel.id; $('cfRel').dispatchEvent(new Event('change'));
   if ($('cfUn')) { $('cfUn').value = a.unidade; $('cfUn').dispatchEvent(new Event('change')); }
@@ -110,6 +112,12 @@ async function desenharControleUnidadeBase() {
     const x = acharItem(b.dataset.cuabrir); CU.sub = 'conferir';
     const relSemMV = garantirRelSemMV(x, u.cod, G.grupo);
     CU.abrir = { cod: x.cod, relId: relSemMV?.id || x.relId, unidade: u.cod, grupo: G.grupo };
+    // Correção de 11/12/2026: o PDF desta unidade veio vazio (ou não existe) e o carregado é de outra unidade: a conferência
+    // desta unidade é «Sem relatório no MV» (a rodada nova substitui a que tiver sido feita com o PDF da outra unidade).
+    const conf = S.relatorios.filter(y => (y.finalidade || finalidadePadrao(y.rel)) !== 'correcao');
+    if (!relSemMV && S.apolo) { const achou = relatorioDaUnidade(conf, CU.abrir, unDoRel); if (!achou.rel && achou.outras.length) { CU.abrir = null; CU.sub = 'unidades';
+      avisar(`Nenhum PDF do prestador ${x.cod} na unidade ${u.cod} (o carregado é da unidade ${achou.outras.join(', ')}). Conferindo como «Sem relatório no MV».`, 'warn');
+      return comProcessando(b, () => conferirSemRelatorioMV(x, u, G.grupo), 'a conferência sem relatório'); } }
     if (!S.relatorios.length) { CU.abrir = null; return avisar(`Carregue o PDF do prestador ${x.cod} no Início para abrir a conferência.`, 'warn'); }
     RENDER.conferencia();
   });

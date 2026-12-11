@@ -164,6 +164,8 @@ async function executarConferencia() {
   if (!un) return avisar('Escolha a unidade dos laudos: o PDF não informa a unidade.', 'warn');
   if (!(tol >= 0)) return avisar('Tolerância inválida.', 'warn');
   if (!exigirAberta(S.comp, 'executar uma conferência')) return;
+  // Correção de 11/12/2026: PDF que está na pasta de outra unidade não é conferido nesta sem a pessoa confirmar.
+  if (x.unidadePasta && String(x.unidadePasta) !== String(un) && !await confirmar('Conferir com o PDF de outra unidade?', `${esc(x.nome)} está na pasta da unidade ${esc(x.unidadePasta)}, não da unidade ${esc(un)}. As linhas do MV seriam as da unidade ${esc(x.unidadePasta)}. Se o relatório desta unidade veio vazio, use «Sem relatório no MV…» em «Prestadores por unidade».`, 'Conferir mesmo assim')) return;
   const mesmo = S.conf && S.conf.ctx?.relId === x.id && S.conf.ctx?.unidadeCod === un, y = window.scrollY;
   const { res, rodada } = await rodarConferencia(x, un, tol, medSel);
   desenharConferencia();
