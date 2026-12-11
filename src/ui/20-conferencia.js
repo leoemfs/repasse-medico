@@ -301,7 +301,7 @@ function desenharConferencia() {
     const visSet = new Set(vis.map(x => res.linhas.indexOf(x)));
     for (const i of [...S.conf.sel]) if (!visSet.has(i)) S.conf.sel.delete(i);
     const marcadas = S.conf.sel.size ? vis.filter(x => S.conf.sel.has(res.linhas.indexOf(x))) : null, alvo = marcadas || vis;
-    const pend = alvo.filter(x => x.r && classeDaLinhaConf(x) === 'pend' && !x.decisao);
+    const pend = alvo.filter(x => x.r && (classeDaLinhaConf(x) === 'pend' || aguardaConfirmacaoNC(x.status, x.decisao?.tipo)) && !x.decisao);
     const slVis = alvo.filter(x => x.l && !x.r && x.status === 'so-laudo' && !x.decisao);   // SOL-F41: dispensar em lote
     const lote = !!marcadas || filtroAtivo();
     el.classList.toggle('cf-selbar', !!marcadas);
@@ -636,6 +636,7 @@ function botoesDecisao(x, i) {
   if (x.decisao?.tipo === 'resolvido') return `<span class="small">Resolvido no MV por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}» — pendente até a reconferência confirmar.</span> <button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (x.decisao?.tipo === 'considerar' || x.decisao?.tipo === 'dispensado') return `<span class="small">${x.decisao.tipo === 'dispensado' ? 'Laudo dispensado' : 'Aceito para pagamento'} por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}»</span> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (k === 'excluido') return `<span class="small muted">${x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago).' : 'Não compõe repasse: nenhuma decisão necessária.'}</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
+  if (aguardaConfirmacaoNC(x.status, x.decisao?.tipo)) return `<span class="small">Laudo de outro médico com todo o resto igual: NC de prestador incorreto, fora do fechamento. Corrija o prestador no MV.</span> <button class="mini" data-nc-linha="${i}">Confirmar NC de prestador incorreto…</button> <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button> <button class="sec mini" data-considerar="${i}">Aceitar para pagamento…</button>`;
   if (k === 'devido') return `<span class="small muted">Conferido: entra no fechamento sem decisão.</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
   return `${x.r ? `<button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> ` : ''}<button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>${x.r ? ` <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button>` : ''}${!x.r && x.l ? ` <button class="sec mini" data-dispensar="${i}">Dispensar laudo…</button>` : ''}`;
 }

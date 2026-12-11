@@ -9,6 +9,9 @@ const STATUS_CONF = {
   conferido: { nome: 'Conferido', cor: 'C6EFCE', ordem: 1 },
   ressalva: { nome: 'Conferido com ressalva', cor: 'FFEB9C', ordem: 2 },
   pendente: { nome: 'Pendente / ambíguo', cor: 'FCE4D6', ordem: 3 },
+  // 11/12/2026: paciente, data, procedimento e convênio batem com um laudo único, mas o laudo é de outro médico: não é
+  // ambíguo, é NC de prestador incorreto (corrigir no MV). A NC só é registrada com a confirmação do usuário.
+  'prestador-incorreto': { nome: 'NC: prestador incorreto', cor: 'FFC7CE', ordem: 3 },
   'so-faturamento': { nome: 'Só no faturamento', cor: 'FFC7CE', ordem: 4 },
   'so-laudo': { nome: 'Só no laudo', cor: 'F8CBAD', ordem: 5 },
   'hm-pendente': { nome: 'HM — regra pendente', cor: 'D9E1F2', ordem: 6 },
@@ -332,8 +335,11 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
         motivos.push(`${p.proc.motivo}.${falta.length ? '' : ' Composição completa no MV.'}`);
         if (falta.length) { marc.add('composta-falta'); out.compostaFalta = true; motivos.push(`Composição incompleta: o laudo «${p.l.titulo}» espera ${textoEsperados(u.esperados)}; falta ${falta.map(e => `${e.rotulo} (esperado ×${e.qtd}, lançado ×${u.usos[e.i] || 0})`).join(', ')} no MV.`); }
       }
-      const bloqueio = p.tier >= 3 || marc.has('ambiguo') || marc.has('outro-medico');
-      out.status = bloqueio ? 'pendente' : (p.tier === 2 || marc.has('convenio-divergente') || marc.has('id-duplo') || marc.has('composta-falta')) ? 'ressalva' : 'conferido';
+      const bloqueio = p.tier >= 3 || marc.has('ambiguo');
+      const comRessalva = p.tier === 2 || marc.has('convenio-divergente') || marc.has('id-duplo') || marc.has('composta-falta');
+      // Laudo de outro médico: só a diferença de médico (par que seria «Conferido») → NC de prestador incorreto;
+      // com qualquer outra diferença, continua Pendente para a pessoa avaliar.
+      out.status = bloqueio ? 'pendente' : marc.has('outro-medico') ? (comRessalva ? 'pendente' : 'prestador-incorreto') : comRessalva ? 'ressalva' : 'conferido';
       if (out.status === 'conferido') motivos.unshift(`Par único: ${p.nm === 3 ? 'nome idêntico' : 'nome truncado compatível'}, mesma data, ${p.proc.motivo.toLowerCase()}`);
     } else {
       out.status = 'so-faturamento';
@@ -443,7 +449,7 @@ function diagnosticoLinha(x) {
   if (x.status === 'so-laudo' && x.pbi?.situacao === 'outro-prestador') return { nivel: 'err', titulo: `Atendimento ${x.pbi.atendimento || ''} faturado, mas fora do repasse deste prestador`.replace('  ', ' '), texto: `No Power BI está faturado para o prestador ${x.pbi.prestador || '—'}. Provável lançamento para outro prestador; confira a conta ${x.pbi.conta || '—'} no MV.` };
   if (x.status === 'so-laudo') return { nivel: 'err', titulo: 'Laudo sem lançamento neste relatório do MV', texto: 'Em geral o exame está lançado para outro prestador. Também pode ser conta aberta, fora de remessa ou código TUSS errado na conta.' };
   if (x.status === 'so-faturamento') return { nivel: 'err', titulo: 'Lançado no MV sem laudo correspondente', texto: mot };
-  if (m.has('outro-medico')) return { nivel: 'err', titulo: 'Laudo assinado por outro médico', texto: `O laudo é de ${l?.medico || '(sem médico)'}, não do prestador deste relatório.` };
+  if (m.has('outro-medico')) return { nivel: 'err', titulo: 'Laudo assinado por outro médico', texto: `O laudo é de ${l?.medico || '(sem médico)'}, não do prestador deste relatório.${x.status === 'prestador-incorreto' ? ' Corrigir o prestador no MV.' : ''}` };
   if (m.has('ambiguo')) return { nivel: 'warn', titulo: 'Mais de um laudo plausível', texto: 'Escolha o laudo certo entre os candidatos.' };
   if (m.has('eq-divergente')) return { nivel: 'err', titulo: 'Procedimento do MV diferente do laudo', texto: `O MV lançou ${mv}; o laudo é «${l?.titulo || ''}».` };
   if (m.has('eq-pendente') || m.has('eq-sem-cadastro') || m.has('eq-conflito')) return { nivel: 'warn', titulo: 'Equivalência código × título ainda não decidida', texto: mot };

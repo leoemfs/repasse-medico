@@ -90,9 +90,18 @@ const r5 = await p.evaluate(() => {
   const r = { seq: 1, pagina: 1, codigo: '41001109', procDesc: 'TC ABDOME SUPERIOR-OP', grupoNome: 'TOMOGRAFIA', conta: '1', atendimento: '1', paciente: 'JOSE LIMA', convenio: 'UNIMED', data, vlRepasse: 27, vlTotal: 54, pct: .5, quant: 1, prestadorCod: '15', prestadorNome: 'MARCELO', repasse: '1' };
   const rel = { cab: { prestadorCod: '15', prestadorNome: 'MARCELO', repasse: '1', descricao: 'REPASSE', competencia: '11/2026' }, regs: [r] };
   const st = laudo => H.conferirCruzado(rel, { laudos: [laudo] }, cfg, eq, { unidadeCod: '*', tol: 7, medicos: ['MARCELO'] }).linhas.find(x => x.r).status;
-  return { cranio: st(L('TOMOGRAFIA DE CRANIO', 'OUTRO MEDICO')), compat: st(L('TC ABDOME SUPERIOR', 'OUTRO MEDICO')) };
+  const outroDia = { ...L('TC ABDOME SUPERIOR', 'OUTRO MEDICO'), data: new Date(Date.UTC(2026, 9, 30)), dia: dia - 1 };
+  return { cranio: st(L('TOMOGRAFIA DE CRANIO', 'OUTRO MEDICO')), compat: st(L('TC ABDOME SUPERIOR', 'OUTRO MEDICO')), outroDia: st(outroDia),
+    proprio: st(L('TC ABDOME SUPERIOR', 'MARCELO')),
+    classe: H.classeDaLinha('procedimento', 'prestador-incorreto', ''), aceito: H.classeDaLinha('procedimento', 'prestador-incorreto', 'considerar'),
+    aguarda: H.aguardaConfirmacaoNC('prestador-incorreto', ''), confirmada: H.aguardaConfirmacaoNC('prestador-incorreto', 'nc') };
 });
 ok(r5.cranio === 'so-faturamento', `laudo de crânio de outro médico não pareia com abdome superior: «Só no faturamento» (${r5.cranio})`);
-ok(r5.compat === 'pendente', `laudo compatível de outro médico continua pareando, como «laudo de outro médico» para avaliar (${r5.compat})`);
+// 11/12/2026: paciente, data, procedimento e convênio iguais e só o médico diferente não é ambíguo: é NC de prestador incorreto.
+ok(r5.compat === 'prestador-incorreto', `laudo de outro médico com todo o resto igual: «NC: prestador incorreto» (${r5.compat})`);
+ok(r5.outroDia === 'pendente', `laudo de outro médico com data diferente continua Pendente para avaliar (${r5.outroDia})`);
+ok(r5.proprio === 'conferido', `o mesmo laudo do próprio prestador continua Conferido (${r5.proprio})`);
+ok(r5.classe === 'nc' && r5.aceito === 'aceito', `no fechamento conta como NC; aceito para pagamento continua Aceito (${r5.classe}, ${r5.aceito})`);
+ok(r5.aguarda && !r5.confirmada, 'a NC espera a confirmação do usuário até ser registrada');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();

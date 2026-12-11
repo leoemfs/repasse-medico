@@ -65,7 +65,7 @@ textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tile{display:block;border-radius:10px;padding:10px 12px;cursor:pointer;border:2px solid transparent;color:var(--s-t);text-align:left;background:var(--s-cls);font:inherit}
 .tile b{display:block;font-size:22px}.tile small{font-size:12px;font-weight:600}
 .tile.sel{border-color:var(--text)}.tile.vazio{opacity:.45}
-.st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}
+.st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}.st-prestador-incorreto{background:var(--s-fat)}
 .st-so-faturamento,.st-nao-identificado{background:var(--s-fat)}.st-so-laudo{background:var(--s-laudo)}.st-hm-pendente{background:var(--s-hm)}
 .st-nao-procedimental{background:var(--s-np)}.st-classificacao-pendente,.st-insuficiente{background:var(--s-cls)}
 .marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}

@@ -43,8 +43,13 @@ function classeDaLinha(tipo, estado, decisao) {
   // V3: exame base Bradesco a 100% substituído pelo pacote de ressonância/mamografia não compõe repasse.
   if (estado === 'substituido-pacote') return 'excluido';
   if (decisao === 'resolvido') return 'pend';
+  // 11/12/2026: laudo de outro médico com todo o resto igual já conta como NC (fora do pagamento), mesmo antes de a NC
+  // ser registrada; o registro continua pedindo a confirmação do usuário (aguardaConfirmacaoNC).
+  if (estado === 'prestador-incorreto') return 'nc';
   return estado === 'conferido' ? 'devido' : 'pend';
 }
+// NC de prestador incorreto apontada pela conferência e ainda não confirmada: continua na lista do que falta decidir.
+const aguardaConfirmacaoNC = (estado, decisao) => estado === 'prestador-incorreto' && !decisao;
 // Linha do resultado da conferência (só as que vêm do MV têm classe; laudos «Só no laudo» não têm valor).
 const classeDaLinhaConf = x => x.r ? classeDaLinha(x.tipo, x.status, x.decisao?.tipo || '') : null;
 // Linha guardada numa rodada, com as decisões atuais da competência.
