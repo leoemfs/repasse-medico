@@ -119,7 +119,14 @@ await p.keyboard.press('Escape'); ok(await conf2 === false, 'Esc cancela');
 // ---------- 3. Aceite do relatório e Excel da conferência ----------
 await p.goto(html + '#conferencia'); await p.waitForSelector('#cfAbas');
 await p.click('#cfAba-aceite'); await p.waitForTimeout(100);
-await p.fill('#cfAceiteObs', 'ELIS: título sem equivalência, fica pendente'); await p.click('#cfAceitar'); await p.waitForTimeout(300); if (await p.isVisible('#dlg[open]')) await okDlg();
+await p.fill('#cfAceiteObs', 'ELIS: título sem equivalência, fica pendente');
+// 11/12/2026: com transferências ou exclusões a conferir, o aceite pede a releitura final do relatório do MV.
+if (await p.$('#cfReli')) {
+  await p.click('#cfAceitar'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => { const { S } = window.__RM; return !S.rodadas.find(r => r.id === S.conf.ctx.rodadaId)?.aceite; }), 'sem marcar a releitura final, o aceite não é registrado');
+  await p.check('#cfReli');
+}
+await p.click('#cfAceitar'); await p.waitForTimeout(300); if (await p.isVisible('#dlg[open]')) await okDlg();
 ok(await p.evaluate(() => { const { S } = window.__RM; return !!S.rodadas.find(r => r.id === S.conf.ctx.rodadaId)?.aceite; }), 'aceite do relatório registrado com observação');
 await p.waitForTimeout(200);
 ok(/Versão final e envio/.test(await p.textContent('#cfRoteiro .rot-passo.atual')) && (await p.$$('#cfRoteiro .rot-passo.feito')).length === 5, `SOL-F51: depois do aceite, roteiro no passo 6 (${(await p.textContent('#cfRoteiro .rot-passo.atual')).trim()})`);

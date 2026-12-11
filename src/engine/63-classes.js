@@ -68,6 +68,11 @@ function totaisPorClasse(linhas, classeDe, campo = 'vlRepasse') {
 const linhasParaPagamento = (rodada, idx) => rodada.linhas.filter(l => CLASSES_FECH[classeDaLinhaRodada(l, idx)]?.entra);
 const usaRegraF43 = r => r?.regraValor === REGRA_VALOR_F43;
 
+/* Pedido de 11/12/2026: NC de procedimento não lançado ou lançado incorretamente não se corrige a tempo do repasse atual:
+ * o faturamento lança o atendimento retroativo e ele chega na próxima competência. A NC não espera reimportação do PDF
+ * (situação «proxima»); a linha errada segue fora do valor. Conta aberta e sem remessa ainda podem ser corrigidas a tempo. */
+const NATUREZAS_RETROATIVAS = new Set(['nao-lancado', 'lancado-incorreto']);
+
 /* Reconferência (SOL-F42): o que devia ter saído do MV e continua no relatório.
  * ncs: NCs da competência; decisoes: registro de decisões da competência; res/ctx: conferência atual; rodadas: todas.
  * Devolve {ncs:[{nc, situacao, linha}], resolvidos:[{d, situacao, linha}], hm:[{linha, continua}]}. */
@@ -120,7 +125,8 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
   const desteRelatorio = nc => { const r = rodadas.find(y => y.id === nc.origem?.rodadaId); return r ? String(r.prestadorCod) === String(ctx.relatorio.cab.prestadorCod) && String(r.unidadeCod) === String(ctx.unidadeCod) : null; };
   for (const nc of ncs || []) {
     if (nc.situacao === 'nao-procede' || nc.situacao === 'ressalva') continue;
-    const a = avaliar(nc.origem?.chavesLinha, hashDaRodada(nc.origem?.rodadaId), nc.origem?.tipoCandidato === 'duplicidade'); if (!a) continue;
+    let a = avaliar(nc.origem?.chavesLinha, hashDaRodada(nc.origem?.rodadaId), nc.origem?.tipoCandidato === 'duplicidade'); if (!a) continue;
+    if (NATUREZAS_RETROATIVAS.has(nc.natureza) && (a.situacao === 'aguardando' || a.situacao === 'continua')) a = { ...a, situacao: 'proxima' };
     const deste = desteRelatorio(nc);
     if (deste === true || (deste === null && a.linha)) out.ncs.push({ nc, ...a });
   }
@@ -130,6 +136,52 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
   const kdsAntes = new Set(anteriores.flatMap(r => r.linhas.map(l => l.kd)));
   for (const x of res.linhas) if (x.r && x.tipo === 'hm' && classeDaLinhaConf(x) === 'excluido') out.hm.push({ linha: x, continua: kdsAntes.has(chaveMVDecisao(x.r)) });
   return out;
+}
+
+/* Pedido de 11/12/2026 — releitura final antes do aceite: o que precisava sair do MV ou mudar de prestador, com a situação
+ * de cada item no relatório atual. As NCs que vão para a próxima competência (faturamento retroativo) vêm à parte e não
+ * pedem releitura. continua = itens que ainda estão no relatório reimportado (observação obrigatória no aceite). */
+const FEITOS_MV = new Set(['corrigida', 'lancada', 'lancada-outro']);
+function releituraFinal(corr) {
+  const itens = [], retro = [];
+  for (const x of corr?.ncs || []) {
+    if (x.situacao === 'proxima') { retro.push(x); continue; }
+    itens.push({ tipo: x.nc.natureza === 'prestador-incorreto' ? 'transferencia' : 'exclusao', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null });
+  }
+  for (const x of corr?.resolvidos || []) itens.push({ tipo: 'resolvido', situacao: x.situacao, d: x.d, linha: x.linha });
+  const hm = corr?.hm || [];
+  if (hm.length) itens.push({ tipo: 'hm', situacao: hm.some(x => x.continua) ? 'continua' : 'aguardando', n: hm.length, valor: r2(hm.reduce((s, x) => s + (+x.linha?.r?.vlRepasse || 0), 0)) });
+  const cont = itens.filter(i => i.situacao === 'continua');
+  return { itens, retro, continua: cont.length, valorContinua: r2(cont.reduce((s, i) => s + (i.tipo === 'hm' ? i.valor : +i.linha?.r?.vlRepasse || 0), 0)), feitos: itens.filter(i => FEITOS_MV.has(i.situacao)).length };
+}
+
+/* Pedido de 11/12/2026 — faturamento retroativo. Na conferência da competência C, linhas do MV com data do mês anterior à
+ * produção (no máximo um mês para trás) são comparadas com as NCs registradas na competência C-1 (paciente e data; o ID do
+ * atendimento quando o nome já foi apagado). Devolve { mes: 'MM/AAAA', comNC: [{ i, x, nc }], semNC: [{ i, x }] }. */
+function retroativosDaConferencia(res, chave, ncs) {
+  if (!chave || !/^\d{4}-\d{2}$/.test(chave)) return { mes: '', comNC: [], semNC: [] };
+  const anterior = competenciaVizinha(chave, -1), mes = producaoDaCompetencia(anterior), [mm, aa] = mes.split('/');
+  const doMes = d => { const k = isoDia(d); return !!k && k.slice(0, 7) === `${aa}-${mm}`; };
+  const cands = (ncs || []).filter(n => n.competencia === anterior && !['nao-procede', 'ressalva'].includes(n.situacao) && n.natureza !== 'prestador-incorreto' && n.natureza !== 'duplicidade');
+  const out = { mes, comNC: [], semNC: [] };
+  (res?.linhas || []).forEach((x, i) => {
+    if (!x.r || x.tipo === 'taxa' || x.tipo === 'material' || x.tipo === 'medicamento' || !doMes(x.r.data)) return;
+    const dia = isoDia(x.r.data), pn = norm(x.r.paciente), at = norm(x.r.atendimento);
+    const nc = cands.find(n => n.data === dia && ((pn && norm(n.paciente) === pn) || (at && norm(n.idAtendimento) === at)));
+    if (nc) out.comNC.push({ i, x, nc }); else out.semNC.push({ i, x });
+  });
+  return out;
+}
+// Confirmação do usuário: as NCs que bateram passam a «Regularizada», com o motivo no histórico. Devolve as NCs mudadas.
+function regularizarNCsRetroativas(ret, operador = '') {
+  const feitas = [];
+  for (const { nc } of ret?.comNC || []) {
+    if (['regularizada', 'nao-procede'].includes(nc.situacao) || feitas.includes(nc)) continue;
+    mudarSituacaoNC(nc, 'regularizada', operador);
+    nc.historico.push({ em: agoraISO(), por: operador, acao: 'regularizada: faturamento retroativo lançado na competência seguinte' });
+    nc.atualizadaEm = agoraISO(); feitas.push(nc);
+  }
+  return feitas;
 }
 
 /* v3.0.0-alpha.38 — Ordem da tabela da Conferência (pedido de 24/11/2026, prévia aprovada). Só muda a ordem em que as linhas
