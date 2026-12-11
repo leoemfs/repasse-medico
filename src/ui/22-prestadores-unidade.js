@@ -50,7 +50,7 @@ async function desenharControleUnidadeBase() {
   const cur = G?.grupo === 'curitiba';
   const regraTxt = rg => !rg ? 'sem regra cadastrada (conta todos)' : rg.modo === 'fixo' ? `valor fixo · ${(rg.grupos || []).map(g => rotuloGrupoV3(g.grupo)).join(', ')}` : 'percentual · todos';
   const acao = x => {
-    if (x.situacao === 'gerar') return `<button class="sec mini" data-cuger="${esc(x.k)}">${x.gerado ? '↺ desmarcar gerado' : '✓ gerado no MV'}</button> <button class="sec mini" data-cudisp="${esc(x.k)}">Fora do repasse neste mês…</button>`;
+    if (x.situacao === 'gerar') return `<button class="sec mini" data-cuger="${esc(x.k)}">${x.gerado ? '↺ desmarcar gerado' : '✓ gerado no MV'}</button> <button class="sec mini" data-cusemmv="${esc(x.k)}" title="O MV não gerou relatório (ex.: todas as contas abertas): cada laudo vira candidato a NC">Sem relatório no MV…</button> <button class="sec mini" data-cudisp="${esc(x.k)}">Fora do repasse neste mês…</button>`;
     if (x.situacao === 'sem-cadastro' || x.situacao === 'conflito') return `<button class="sec mini" data-cucad="${esc(x.nome)}" data-n="${x.laudos}">Cadastrar ou vincular…</button>${cur ? ` <button class="sec mini" data-cunsra="${esc(x.nome)}">Não é pago pela SRA</button>` : ''}`;
     if (x.situacao === 'sem-laudo') return `<button class="sec mini" data-cudisp="${esc(x.k)}">Marcar como verificado…</button>`;
     if (x.situacao === 'conferido' || x.situacao === 'sem-conferencia' || x.situacao === 'aceito') return `<button class="mini" data-cuabrir="${esc(x.k)}">Abrir conferência</button>`;
@@ -105,8 +105,11 @@ async function desenharControleUnidadeBase() {
     salvarCfg(`«${b.dataset.cunsra}» marcado como não pago pela SRA (Curitiba).`, 'prestadores'); re();
   });
   pg.querySelectorAll('[data-cusra]').forEach(b => b.onclick = () => { S.cfg.medicosNaoSRA = (S.cfg.medicosNaoSRA || []).filter(x => x.mn !== b.dataset.cusra); salvarCfg('Médico volta a ser avaliado em Curitiba.', 'prestadores'); re(); });
+  pg.querySelectorAll('[data-cusemmv]').forEach(b => b.onclick = () => comProcessando(b, () => conferirSemRelatorioMV(acharItem(b.dataset.cusemmv), u, G.grupo), 'a conferência sem relatório'));
   pg.querySelectorAll('[data-cuabrir]').forEach(b => b.onclick = () => {
-    const x = acharItem(b.dataset.cuabrir); CU.sub = 'conferir'; CU.abrir = { cod: x.cod, relId: x.relId, unidade: u.cod, grupo: G.grupo };
+    const x = acharItem(b.dataset.cuabrir); CU.sub = 'conferir';
+    const relSemMV = garantirRelSemMV(x, u.cod, G.grupo);
+    CU.abrir = { cod: x.cod, relId: relSemMV?.id || x.relId, unidade: u.cod, grupo: G.grupo };
     if (!S.relatorios.length) { CU.abrir = null; return avisar(`Carregue o PDF do prestador ${x.cod} no Início para abrir a conferência.`, 'warn'); }
     RENDER.conferencia();
   });
@@ -132,3 +135,49 @@ function painelControleUnidade() {
       : '<p class="muted">Todos os prestadores que laudaram já têm repasse conferido e aceito.</p>'}</div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#btCtlUn')) { CU.sub = 'unidades'; location.hash = 'conferencia'; if (location.hash === '#conferencia') RENDER.conferencia(); } });
+
+/* «Sem relatório no MV…» (pedido de 11/12/2026): o prestador laudou, mas o MV não gerou relatório (ex.: todas as contas
+ * abertas). Mostra os laudos do grupo, com o Power BI quando carregado; só ao confirmar roda a conferência contra o
+ * relatório vazio (a linha passa a «Conferindo») e abre o registro de NC, que pede confirmação de novo. */
+async function conferirSemRelatorioMV(item, u, grupo) {
+  if (!S.apolo) return avisar('Carregue a planilha de laudos do Apolo no Início.', 'warn');
+  if (!exigirAberta(S.comp, 'conferir sem relatório')) return;
+  const x = relatorioSemMV({ prestadorCod: item.cod, prestadorNome: item.nome, unidadeCod: u.cod, grupo, chave: S.comp });
+  const tol = S.cfg.parametros.tolConferencia, medicos = medicosDoPrestador(S.cfg, item.cod);
+  const res = conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: u.cod, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) });
+  const sl = res.linhas.filter(l => l.status === 'so-laudo' && l.l);
+  if (!sl.length) return avisar(`Nenhum laudo de ${item.nome} encontrado na unidade ${u.cod} (${GRUPOS_CONTROLE[grupo]}).`, 'warn');
+  const opcPBI = S.pbi ? { unidadeCod: u.cod, tol, prestadorCod: item.cod, cfg: S.cfg, idxEq: indiceEquivalencias(S.eq), idxPrest: indicePrestadores(S.cfg) } : null;
+  const iniciais = n => String(n || '').split(/\s+/).filter(Boolean).map(p => p[0] + '.').join(' ');
+  const linha = l => {
+    const c = opcPBI ? conciliarLaudo(S.pbi, l.l, opcPBI) : null, nat = c ? SITUACAO_PBI[c.situacao]?.natureza : '';
+    const pbi = !S.pbi ? '<span class="muted">Power BI não carregado</span>' : c ? `<span class="badge warn">${esc(SITUACAO_PBI[c.situacao]?.nome || c.situacao)}</span>${c.conta ? ` conta ${esc(c.conta)}` : ''}` : '<span class="muted">—</span>';
+    const sug = nat === 'prestador-incorreto' ? 'Correção de prestador (na conferência)' : nat ? NATUREZA_NC[nat]?.nome || '—' : 'a escolher no registro';
+    return `<tr><td>${fmtData(l.l.data)}</td><td>${esc(iniciais(l.l.paciente))}</td><td>${esc(l.l.titulo || '')}</td><td>${pbi}</td><td class="small">${esc(sug)}</td></tr>`;
+  };
+  const r = await dialogo(`Sem relatório no MV — ${item.cod} ${item.nome} · Unidade ${u.cod} · ${GRUPOS_CONTROLE[grupo]}`, `<div class="dlg-largo">
+    <p class="small">O MV não gerou relatório. A ferramenta confere os <b>${sl.length} laudo(s)</b> do Apolo contra um relatório vazio: cada laudo vira candidato a NC.${S.pbi ? ' Com o Power BI, cada um já vem com o motivo.' : ' Carregue o Power BI no Início para ver o motivo (conta aberta, sem lançamento…).'}</p>
+    <div class="tw"><table><thead><tr><th>Data</th><th>Paciente</th><th>Exame (laudo)</th><th>Power BI</th><th>NC sugerida</th></tr></thead><tbody>${sl.map(linha).join('')}</tbody></table></div>
+    <p class="small muted">Nada é registrado sem a sua confirmação. Ao continuar, a linha passa a «Conferindo» (sem relatório) e segue para o aceite, como as outras. Se o relatório aparecer depois, é só conferir normalmente: a rodada nova substitui esta.</p></div>`,
+    [['', 'Cancelar', 'sec'], ['abrir', 'Abrir na conferência', 'sec'], ['nc', `Registrar ${sl.length} NC(s)…`]]);
+  if (r.botao !== 'abrir' && r.botao !== 'nc') return;
+  S.relatorios = S.relatorios.filter(y => y.id !== x.id); S.relatorios.push(x);
+  const { res: res2, ctx } = await rodarConferencia(x, u.cod, tol, '@prest');
+  if (r.botao === 'nc') {
+    const linhas = res2.linhas.filter(l => l.status === 'so-laudo' && l.l && l.pbi?.situacao !== 'outro-prestador');
+    const nOutro = res2.linhas.filter(l => l.status === 'so-laudo' && l.pbi?.situacao === 'outro-prestador').length;
+    if (linhas.length && await abrirRegistroNC(linhas.map(l => candidatoNCComPBI(l, ctx)))) avisar(`NC(s) registrada(s) para ${item.nome}.${nOutro ? ` ${nOutro} laudo(s) lançado(s) para outro prestador: aponte a correção na conferência.` : ''}`, 'ok');
+    else if (nOutro && !linhas.length) avisar(`${nOutro} laudo(s) lançado(s) para outro prestador: aponte a correção de prestador na conferência.`, 'warn');
+    if (!nOutro) return desenharControleUnidade();
+  }
+  CU.sub = 'conferir'; CU.abrir = { cod: item.cod, relId: x.id, unidade: u.cod, grupo };
+  RENDER.conferencia();
+}
+// «Abrir conferência» de uma rodada sem relatório: recria o relatório vazio (ele não é um PDF e não fica salvo).
+function garantirRelSemMV(item, unidadeCod, grupo) {
+  const rod = (S.rodadas || []).find(r => r.id === item.rodadaId), h = (rod?.arquivos || []).find(a => a.papel === 'MV')?.hash;
+  if (!ehRelatorioSemMV({ hash: h })) return null;
+  const ja = S.relatorios.find(y => y.id === h); if (ja) return ja;
+  const x = relatorioSemMV({ prestadorCod: item.cod, prestadorNome: item.nome, unidadeCod, grupo, chave: rod.chaveCompetencia || S.comp });
+  S.relatorios.push(x); return x;
+}
