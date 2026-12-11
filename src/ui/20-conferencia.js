@@ -267,8 +267,10 @@ function cartaoPbiAlternante(ctx) {
   return `<div class="pbi-resumo pbi-linha pbi-alt" id="cfPBI" title="${esc(dica)}"><button type="button" class="pbi-nav" data-pbinav="-1" aria-label="Anterior">‹</button>
     <span class="pbi-itens" aria-live="polite">${itens.map((h, i) => `<span class="pbi-item"${i === PBI_ALT.i ? '' : ' hidden'}>${h}</span>`).join('')}</span>
     <button type="button" class="pbi-nav" data-pbinav="1" aria-label="Próximo">›</button><span class="pbi-pos small muted">${PBI_ALT.i + 1}/${itens.length}</span>
-    <details class="pbi-det"><summary>detalhes</summary><p class="small">${esc(dica)}.</p><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>`;
+    <details class="pbi-det"><summary>detalhes</summary><div class="pbi-pop"><p class="small">${esc(dica)}.</p><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></div></details></div>`;
 }
+// «detalhes» do Power BI abre num painel por cima (fundo sólido); fecha ao clicar fora.
+document.addEventListener('click', e => { const det = document.querySelector('#cfPBI .pbi-det[open]'); if (det && !det.contains(e.target)) det.open = false; });
 function ligarPbiAlternante() {
   clearInterval(PBI_ALT.timer); const c = $('cfPBI'); if (!c) return;
   const itens = [...c.querySelectorAll('.pbi-item')], ir = d => { PBI_ALT.i = (PBI_ALT.i + d + itens.length) % itens.length; itens.forEach((e, i) => e.hidden = i !== PBI_ALT.i); c.querySelector('.pbi-pos').textContent = `${PBI_ALT.i + 1}/${itens.length}`; };
