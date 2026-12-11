@@ -171,10 +171,12 @@ async function executarConferencia() {
   avisar(`Conferência concluída: ${res.porStatus.conferido.n} conferidas, ${res.nMV - res.porStatus.conferido.n} linhas do MV com pendência ou ressalva.`, 'ok');
   return rodada;
 }
+// «Sem relatório no MV» (11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
+const filtroDoRelSemMV = x => x.semRelatorio ? filtroLaudosDoGrupo(S.cfg, x.semRelatorio.unidadeCod, x.semRelatorio.grupo, (S.cfg.prestadores || []).find(p => String(p.cod) === String(x.rel.cab.prestadorCod))) : null;
 // Executa e registra uma conferência (usada pelo botão e para rodar de novo após validar equivalências).
 async function rodarConferencia(x, un, tol, medSel) {
   const medicos = medSel === '*' ? null : medSel === '@prest' ? medicosDoPrestador(S.cfg, x.rel.cab.prestadorCod) : [medSel];
-  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi }), indiceDecisoesComp());
+  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) }), indiceDecisoesComp());
   const unidade = un === '*' ? 'Todas as unidades' : `${un} - ${unidadePorCod(S.cfg, un)?.nome || ''}`;
   const medicosNomes = medicos ? [...new Set(S.apolo.laudos.filter(l => medicos.includes(l.mn)).map(l => l.medico))].join(', ') : '';
   const ctx = { chaveCompetencia: S.comp, relId: x.id, relatorio: x.rel, apoloNome: S.apolo.nome, unidadeCod: un, unidadeNome: unidade, medicoSel: medSel, medicosNomes, parametros: { tol, medico: medSel }, operador: S.operador, cfgRevisao: S.cfg.revisao,

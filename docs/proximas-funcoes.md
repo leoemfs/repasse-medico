@@ -1876,3 +1876,9 @@ O usuário mandou o e-mail de 10/2026 do Dr. Ian, a regra dele e uma nova extra�
 - Em toda tela com muitos filtros, mostrar só os principais e um botão **«Filtros»** que expande os demais.
 - Um **seletor de quais filtros ficam à mostra** (ex.: «Mostrar sempre» em cada filtro da gaveta), lembrado no navegador.
 - Exemplo da ideia na prévia do cartão «O que conferir» acima.
+
+## «Sem relatório no MV…»: NC de laudo sem nenhum registro no MV — **IMPLEMENTADA, aguardando publicação** (pedido de 11/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/nc-sem-relatorio-mv.png`; teste: `test/sem_relatorio_mv.mjs`)
+- **Caso:** a prestadora (ex.: 794, unidade 17, USG) tem laudos no Apolo, mas todas as contas estão abertas; o MV não gera relatório, não há conferência e a NC nunca aparecia.
+- **Tela:** nas linhas «Gerar no MV» de Conferência → Prestadores por unidade, botão **«Sem relatório no MV…»**. A janela lista os laudos do grupo (USG ou IMG; em Curitiba, os da regra V3) com data, iniciais do paciente, exame e, com o Power BI carregado, a situação (conta aberta, sem lançamento, outro prestador) e a NC sugerida.
+- **Ações:** «Abrir na conferência» ou «Registrar N NC(s)…». As duas registram a conferência contra um **relatório vazio** (cada laudo vira «Só no laudo»; a linha passa a «Conferindo» e segue para o aceite). «Registrar» abre o registro de NC de sempre, que pede confirmação; laudos lançados para outro prestador ficam para «Apontar correção de prestador» na conferência.
+- **Regra** (`relatorioSemMV`, `filtroLaudosDoGrupo`, `src/engine/53-prestadores-unidade.js`; `opc.filtroLaudo` em `conferirCruzado`). O relatório vazio não é um PDF: «Abrir conferência» o recria depois de recarregar a página. Se o relatório do MV aparecer depois, é só conferir normalmente: a rodada nova substitui esta.

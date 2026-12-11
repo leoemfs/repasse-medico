@@ -135,3 +135,26 @@ function planilhaControleUnidade(ctl, chave) {
   const larg = [30, 20, 12, 36, 14, 26, 12, 24, 22, 36];
   return criarXlsx([{ nome: 'Gerar no MV', larguras: larg, linhas, filtro: true, congelar: 1 }, { nome: `Todos ${chave}`, larguras: larg, linhas: todas, filtro: true, congelar: 1 }]);
 }
+
+/* Pedido de 11/12/2026: o prestador laudou, mas o MV não gerou relatório (ex.: todas as contas abertas). Relatório vazio
+ * do prestador na unidade e grupo de «Prestadores por unidade»: a conferência contra ele lista cada laudo do grupo como
+ * «Só no laudo», candidato a NC. Nada é registrado sem confirmação. O id e o hash começam com «semrel|». */
+const ehRelatorioSemMV = x => !!x && String(x.hash || x.id || '').startsWith('semrel|');
+function relatorioSemMV({ prestadorCod, prestadorNome, unidadeCod, grupo, chave }) {
+  const rot = grupo === 'img' ? 'IMG' : grupo === 'usg' ? 'USG' : 'V3', id = `semrel|${chave}|${unidadeCod}|${grupo}|${prestadorCod}`;
+  return { id, hash: id, nome: `Sem relatório no MV — ${prestadorCod} ${prestadorNome} · un. ${unidadeCod} · ${GRUPOS_CONTROLE[grupo] || grupo}`, tamanho: 0,
+    semRelatorio: { unidadeCod: String(unidadeCod), grupo }, finalidade: 'conferencia', unidadePasta: String(unidadeCod), grupoPasta: grupo === 'curitiba' ? '' : grupo,
+    rel: { cab: { prestadorCod: String(prestadorCod), prestadorNome, grupoRepasseCod: '', grupoRepasseNome: '', repasse: rot, dataRepasse: '', descricao: `SEM RELATORIO NO MV (${rot})`, competencia: '', emitidoEm: '' },
+      regs: [], avisos: [], ok: true, arquivo: '' } };
+}
+// Laudos que contam para o prestador no grupo (mesma regra do quadro: USG × IMG; em Curitiba, a regra V3 ou a produção).
+function filtroLaudosDoGrupo(cfg, unidadeCod, grupo, prestador) {
+  return l => {
+    const g = grupoDoLaudo(cfg, unidadeCod, l.modalidade);
+    if (g !== grupo) return false;
+    if (g !== 'curitiba' || !prestador) return true;
+    const mod = modalidadeDoTituloV3(l.titulo) || l.modalidade;
+    if (!prestador.regras?.v3) return laudaV3Producao(prestador) && mod !== 'US';
+    return laudoNaRegraV3(prestador.regras?.v3regra, mod);
+  };
+}

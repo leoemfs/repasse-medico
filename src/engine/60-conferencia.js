@@ -360,10 +360,12 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   }
 
   // 4) Laudos do escopo sem lançamento no MV.
-  const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn))
+  // Relatório vazio («Sem relatório no MV», 11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
+  const doGrupo = opc.filtroLaudo || (() => true);
+  const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))
     && (!periodo || (l.data && l.data >= periodo[0] && l.data <= periodo[1])));
-  const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn))
+  const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))) : [];
   // Laudo do mesmo estudo de uma regra composta (ex.: «USG transvaginal com Doppler» fechou transvaginal + Doppler, e o
   // mesmo exame tem um 2º laudo «Doppler de transvaginal»): mesmo paciente e dia, e o título aponta para um código já
