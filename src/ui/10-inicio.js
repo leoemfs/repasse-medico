@@ -196,7 +196,11 @@ async function carregarPDFs(files, origem = null) {
       if (S.relatorios.some(x => x.hash === hash)) { avisar(`${f.name} já está carregado.`, 'warn'); continue; }
       const { linhas } = await lerLinhasPdf(pdfjs, bytes);
       const rel = interpretarMV(linhas, f.name);
-      if (!rel.regs.length) { avisar(`${f.name}: nenhuma linha de atendimento reconhecida. ${rel.avisos[0] || ''}`, 'err'); continue; }
+      if (!rel.regs.length) {
+        // Relatório vazio (ex.: todas as contas abertas): não entra na sessão. Da pasta, fica anotado para o aviso da leitura.
+        if (origem?.vazios) origem.vazios.push(`${rel.cab.prestadorCod || f.name}${rel.cab.prestadorCod ? ` (${f.name})` : ''}`);
+        avisar(`${f.name}: nenhuma linha de atendimento reconhecida${rel.cab.prestadorCod ? ` (relatório vazio do prestador ${rel.cab.prestadorCod})` : ''}. ${rel.avisos[0] || ''}`, 'err'); continue;
+      }
       const item = { id: novoId('mv'), nome: f.name, tamanho: f.size, hash, rel };
       Object.defineProperty(item, 'bytes', { value: bytes, enumerable: false });   // só na memória: vai para a pasta da competência
       if (!await aceitarProducao(f.name, producaoDoArquivo(item, () => rel.regs.map(l => l.data)), origem)) continue;

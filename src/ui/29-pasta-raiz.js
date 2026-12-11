@@ -228,7 +228,8 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
         const atual = S.relatorios.find(x => x.caminhoPasta === k);
         if (atual && PR.lidos.get(k) === sig) continue;
         if (atual) S.relatorios = S.relatorios.filter(x => x !== atual);
-        const n0 = S.relatorios.length; await carregarPDFs([f], { caminho: `${dC.name} › ${d.name} › ${c.split('/').join(' › ')}`, chave: k, sig });
+        const vazios = [], n0 = S.relatorios.length; await carregarPDFs([f], { caminho: `${dC.name} › ${d.name} › ${c.split('/').join(' › ')}`, chave: k, sig, vazios });
+        if (vazios.length) r.avisos.push(`PDF vazio na unidade ${un}: ${vazios.join(', ')}. Se o MV não gerou linhas, use «Sem relatório no MV…» em Conferência › Prestadores por unidade`);
         if (S.relatorios.length > n0) {
           const it = S.relatorios.at(-1); it.caminhoPasta = k; it.unidadePasta = un; it.grupoPasta = grupo; if (finalidade === 'correcao') it.finalidade = 'correcao';
           // Mesmo prestador × unidade lido de outro arquivo: fica o mais recente.

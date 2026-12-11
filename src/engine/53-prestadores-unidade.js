@@ -136,6 +136,21 @@ function planilhaControleUnidade(ctl, chave) {
   return criarXlsx([{ nome: 'Gerar no MV', larguras: larg, linhas, filtro: true, congelar: 1 }, { nome: `Todos ${chave}`, larguras: larg, linhas: todas, filtro: true, congelar: 1 }]);
 }
 
+/* Correção de 11/12/2026: PDF do prestador para a unidade e o grupo de «Prestadores por unidade». Nunca usa o PDF de outra
+ * unidade (antes, com um só PDF do prestador, ele era usado em qualquer unidade: o relatório vazio da unidade 17 virava o
+ * da unidade 2). unDe(x) dá a unidade do PDF (pasta ou nome do arquivo); sem unidade conhecida, o PDF ainda serve.
+ * relatorios: os PDFs de conferência (sem os de correção de prestador). Devolve { rel } ou { rel: null, outras: [unidades dos PDFs do prestador que não servem] }. */
+function relatorioDaUnidade(relatorios, { cod, relId, unidade, grupo }, unDe) {
+  const doPrest = relatorios.filter(x => String(x.rel.cab.prestadorCod) === String(cod));
+  const un = String(unidade || ''), serve = x => !un || !unDe(x) || String(unDe(x)) === un;
+  const porId = relId ? relatorios.find(x => x.id === relId) : null;
+  const rel = (porId && serve(porId) ? porId : null)
+    || doPrest.find(x => x.unidadePasta === un && (!grupo || grupo === 'curitiba' || x.grupoPasta === grupo))
+    || doPrest.find(x => String(unDe(x)) === un)
+    || (doPrest.length === 1 && serve(doPrest[0]) ? doPrest[0] : null);
+  return rel ? { rel } : { rel: null, total: doPrest.length, outras: [...new Set(doPrest.filter(x => !serve(x)).map(x => String(unDe(x))))] };
+}
+
 /* Pedido de 11/12/2026: o prestador laudou, mas o MV não gerou relatório (ex.: todas as contas abertas). Relatório vazio
  * do prestador na unidade e grupo de «Prestadores por unidade»: a conferência contra ele lista cada laudo do grupo como
  * «Só no laudo», candidato a NC. Nada é registrado sem confirmação. O id e o hash começam com «semrel|». */
