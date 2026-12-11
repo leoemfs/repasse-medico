@@ -68,31 +68,62 @@ function desfazerAceiteRodada(r, por, motivo = '') {
 }
 
 /* ============================================================
- * P1 (auditoria 16/11/2026) — Rodadas sem crescer à toa e lidas por competência.
+ * Retenção das rodadas (pedido de 11/12/2026; antes P1 de 16/11/2026, que só resumia).
  * - Janela: as telas leem só as rodadas da competência aberta e das vizinhas (4 antes, 1 depois), que é o que o Início
  *   (histórico de cobertura), o Fluxo e o Fechamento usam. «Rodadas → todas as competências» e a restauração leem tudo.
- * - Retenção: cada execução da conferência grava uma rodada (~650 KB com 2.000 linhas). Por relatório (competência ×
- *   tipo × prestador × unidade) ficam INTEIRAS: as com aceite e a mais recente de cada um dos 3 últimos PDFs do MV
- *   (o PDF anterior é o que a reconferência compara). As outras ficam «resumidas»: sem as linhas, com arquivos,
- *   contagens, versões e aceite — o id continua valendo para as NCs e decisões que apontam para ela.
+ * - Por relatório (competência × tipo × prestador × unidade) ficam INTEIRAS só: a última execução, as com aceite e a
+ *   última do PDF anterior do MV (é com ela que «Gerar de novo e reconferir» compara).
+ * - As outras são APAGADAS. Exceção: a rodada citada por uma NC ou por uma tarefa do fluxo, ou que teve aceite desfeito,
+ *   fica «resumida» (sem as linhas, com arquivos, contagens, versões e aceite), para o id continuar valendo.
  * ============================================================ */
 const somarMeses = (ch, n) => { const [a, m] = ch.split('-').map(Number), d = new Date(Date.UTC(a, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
 const janelaCompetencias = (ch, antes = 4, depois = 1) => [somarMeses(ch, -antes), somarMeses(ch, depois)];
-const RETENCAO_RODADAS = { pdfs: 3 };
 const grupoRodada = r => [competenciaDaRodada(r), r.tipo, r.prestadorCod, r.unidadeCod].join('|');
 const hashMVRodada = r => (r.arquivos || []).find(a => a.papel === 'MV')?.hash || r.id;
-// Devolve as rodadas que devem ficar resumidas agora (as que já estão resumidas não voltam).
-function rodadasParaResumir(rodadas, grupos = null) {
+// Rodadas que ficam inteiras num relatório: a última, as com aceite e a última do PDF anterior (lista de um grupo só).
+function rodadasMantidas(lista) {
+  const ord = [...lista].sort((a, b) => String(b.em).localeCompare(String(a.em))), manter = new Set();
+  if (!ord.length) return manter;
+  manter.add(ord[0]);
+  const h0 = hashMVRodada(ord[0]), ant = ord.find(r => hashMVRodada(r) !== h0);
+  if (ant) manter.add(ant);
+  for (const r of ord) if (r.aceite) manter.add(r);
+  return manter;
+}
+/* refs: ids citados por NCs ou tarefas do fluxo. Devolve { apagar: [rodadas], resumir: [rodadas] } (as já resumidas
+ * que continuam citadas não voltam para a lista). */
+function rodadasParaRetencao(rodadas, grupos = null, refs = new Set()) {
   const porGrupo = new Map();
   for (const r of rodadas) { const g = grupoRodada(r); if (grupos && !grupos.has(g)) continue; (porGrupo.get(g) || porGrupo.set(g, []).get(g)).push(r); }
-  const out = [];
+  const apagar = [], resumir = [];
   for (const lista of porGrupo.values()) {
-    lista.sort((a, b) => String(b.em).localeCompare(String(a.em)));
-    const manter = new Set(), hashes = [];
-    for (const r of lista) { const h = hashMVRodada(r); if (!hashes.includes(h)) { hashes.push(h); if (hashes.length <= RETENCAO_RODADAS.pdfs) manter.add(r); } }
-    for (const r of lista) if (!manter.has(r) && !r.aceite && !r.resumida && (r.linhas || []).length) out.push(r);
+    const manter = rodadasMantidas(lista);
+    for (const r of lista) {
+      if (manter.has(r)) continue;
+      if (refs.has(r.id) || (r.aceitesDesfeitos || []).length) { if (!r.resumida && (r.linhas || []).length) resumir.push(r); }
+      else apagar.push(r);
+    }
   }
-  return out;
+  return { apagar, resumir };
+}
+// Aplica a retenção a uma lista (sincronização pela pasta): devolve a lista que fica e os ids apagados.
+function reterListaRodadas(rodadas, refs = new Set()) {
+  const { apagar, resumir } = rodadasParaRetencao(rodadas, null, refs), fora = new Set(apagar.map(r => r.id)), res = new Set(resumir.map(r => r.id));
+  return { lista: rodadas.filter(r => !fora.has(r.id)).map(r => res.has(r.id) ? resumirRodada(clone(r)) : r), apagados: [...fora] };
+}
+// Ids de rodadas citados por NCs (origem.rodadaId) e por tarefas do fluxo (rodada vinculada).
+function idsRodadasCitadas(nc, fluxo) {
+  const s = new Set();
+  for (const x of nc?.itens || []) if (x.origem?.rodadaId) s.add(x.origem.rodadaId);
+  for (const c of Object.values(fluxo?.competencias || {})) for (const g of Object.values(c?.grupos || {})) for (const t of Object.values(g?.tarefas || {})) if (t?.rodada) s.add(t.rodada);
+  return s;
+}
+/* Tela «Histórico de rodadas»: uma linha por relatório (a última execução) e as outras guardadas como «anteriores». */
+function gruposDeRodadas(rodadas) {
+  const m = new Map();
+  for (const r of rodadas) { const g = grupoRodada(r); (m.get(g) || m.set(g, []).get(g)).push(r); }
+  return [...m].map(([grupo, l]) => { const o = [...l].sort((a, b) => String(b.em).localeCompare(String(a.em))); return { grupo, ultima: o[0], anteriores: o.slice(1) }; })
+    .sort((a, b) => String(b.ultima.em).localeCompare(String(a.ultima.em)));
 }
 function resumirRodada(r) {
   r.nLinhas = (r.linhas || []).length; r.linhas = []; r.resumida = agoraISO();

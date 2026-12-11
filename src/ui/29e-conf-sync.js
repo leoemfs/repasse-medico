@@ -23,6 +23,9 @@ async function sincronizarConf({ interativo = false } = {}) {
       const todas = await dbRodadasJanela(chave, true), local = partesConfSync(S.compReg, todas, chave);   // só as rodadas da competência (índice do banco)
       const rem = remoto ? { decisoes: remoto.decisoes || [], observacoes: remoto.observacoes || [], rodadas: remoto.rodadas || [] } : null;
       const { partes, novas } = mesclarConf(local, rem, baseConfSync(chave));
+      // Retenção também no que vem da pasta: as repetidas apagadas aqui não voltam, e a pasta não cresce à toa.
+      const ret = reterListaRodadas(partes.rodadas, rodadasCitadas()); partes.rodadas = ret.lista; novas.rodadas = partes.rodadas.filter(r => !local.rodadas.some(x => x.id === r.id)).length;
+      for (const id of ret.apagados) if (local.rodadas.some(x => x.id === id)) { await dbApagar(id); S.rodadas = S.rodadas.filter(x => x.id !== id); }
       // Decisões e observações → registro da competência; rodadas novas ou mudadas → banco do navegador.
       if (JSON.stringify([partes.decisoes, partes.observacoes]) !== JSON.stringify([local.decisoes, local.observacoes])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
       const porId = new Map(local.rodadas.map(r => [r.id, JSON.stringify(r)]));

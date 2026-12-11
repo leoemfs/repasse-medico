@@ -95,7 +95,7 @@ function ligarCausas(raiz, CZ, res, ctx) {
       (regra.historico ||= []).push({ em: agoraISO(), por: op, de: regra.status, para: regra.status, motivo: `laudo do mesmo estudo: «${c.titulo}»`, competencia: S.comp });
       S.eq.revisao++; S.eq.atualizadoEm = agoraISO(); salvarEq('Título incluído na regra composta. Conferindo de novo…'); await executarConferencia(); return;
     }
-    if (ac === 'nc') ok = await abrirRegistroNC(c.linhas.map(i => { const x = res.linhas[i], cd = candidatoComObservacao(x, ctx); const nat = x.pbi && SITUACAO_PBI[x.pbi.situacao]?.natureza; if (nat && nat !== 'prestador-incorreto') { cd.natureza = nat; cd.categoria = categoriaSugerida(cd.campos, nat); cd.chave = chaveNC({ ...cd.campos, categoria: cd.categoria }); } return cd; }));
+    if (ac === 'nc') ok = await abrirRegistroNC(c.linhas.map(i => candidatoNCComPBI(res.linhas[i], ctx)));
     if (ac === 'corrprest') ok = await abrirRegistroNC(c.linhas.map(i => candidatoCorrecaoPrestador(res.linhas[i], ctx)));
     if (ac === 'alternante') { await tornarAlternante(c.regraId); return; }
     if (ac === 'dispensar') ok = await dispensarLaudos(res, c.linhas);
@@ -109,6 +109,12 @@ function ligarCausas(raiz, CZ, res, ctx) {
 
 // «Só no laudo» que é correção de prestador: o laudo é deste médico, mas o lançamento foi para outro prestador
 // (o genérico, por exemplo). Vira NC «Prestador incorreto», com o prestador lançado (Power BI, quando houver) e o certo.
+// Candidato a NC da linha, com a natureza sugerida pelo Power BI (conta aberta, sem remessa…), quando houver.
+function candidatoNCComPBI(x, ctx) {
+  const cd = candidatoComObservacao(x, ctx), nat = x.pbi && SITUACAO_PBI[x.pbi.situacao]?.natureza;
+  if (nat && nat !== 'prestador-incorreto') { cd.natureza = nat; cd.categoria = categoriaSugerida(cd.campos, nat); cd.chave = chaveNC({ ...cd.campos, categoria: cd.categoria }); }
+  return cd;
+}
 function candidatoCorrecaoPrestador(x, ctx) {
   const cd = candidatoDaLinhaConferencia(x, ctx, S.cfg, 'so-laudo'), p = x.pbi || {};
   cd.natureza = 'prestador-incorreto'; cd.categoria = 'prestador';

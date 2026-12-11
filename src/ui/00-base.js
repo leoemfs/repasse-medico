@@ -176,11 +176,15 @@ async function guardarRodada(r, { reter = true } = {}) {
   if (reter) await reterRodadas(new Set([grupoRodada(r)]));
   return ok;
 }
-// Retenção (P1): resume as rodadas substituídas dos grupos indicados (ou de todos, na abertura).
+// Retenção: apaga as rodadas repetidas dos grupos indicados (ou de todos, na abertura) e resume as citadas por NCs/fluxo.
+const rodadasCitadas = () => idsRodadasCitadas(S.nc || lerLocal(CHAVES.nc), S.fluxo || lerLocal(CHAVES.fluxo));
 async function reterRodadas(grupos = null, base = S.rodadas) {
-  const lista = rodadasParaResumir(base, grupos);
-  for (const r of lista) { resumirRodada(r); await dbGravar(r); const j = S.rodadas.findIndex(x => x.id === r.id); if (j >= 0) S.rodadas[j] = r; }
-  return lista.length;
+  const { apagar, resumir } = rodadasParaRetencao(base, grupos, rodadasCitadas());
+  for (const r of resumir) { resumirRodada(r); await dbGravar(r); const j = S.rodadas.findIndex(x => x.id === r.id); if (j >= 0) S.rodadas[j] = r; }
+  const fora = new Set(apagar.map(r => r.id));
+  for (const id of fora) await dbApagar(id);
+  if (fora.size) S.rodadas = S.rodadas.filter(r => !fora.has(r.id));
+  return resumir.length + fora.size;
 }
 
 /* ---------- Mensagens, diálogos e downloads ---------- */

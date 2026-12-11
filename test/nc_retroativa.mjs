@@ -41,12 +41,13 @@ const r = await p.evaluate(() => {
     { r: mv('12', { paciente: 'JOSE L', data: new Date(Date.UTC(2026, 9, 20)) }), tipo: 'procedimento', status: 'so-faturamento' },
     { r: mv('13', { paciente: 'NOVEMBRO', data: nov }), tipo: 'procedimento', status: 'conferido' },
     { r: mv('14', { paciente: 'JOSE VELHO', data: set }), tipo: 'procedimento', status: 'so-faturamento' },
-    { r: mv('15', { paciente: 'TAXA', data: out }), tipo: 'taxa', status: 'so-faturamento' }
+    { r: mv('15', { paciente: 'TAXA', data: out }), tipo: 'taxa', status: 'so-faturamento' },
+    { r: mv('16', { paciente: 'LUCIRENE', data: new Date(Date.UTC(2026, 9, 7)) }), tipo: 'procedimento', status: 'conferido', decisao: { tipo: 'considerar', justificativa: 'Retroativo atrasado de 10/2026, pago na competência 12/2026', por: 'Teste' } }
   ] };
   const ret = T.retroativosDaConferencia(resN, '2026-12', ncsAnt);
   const feitas = T.regularizarNCsRetroativas(ret, 'Teste').map(n => n.id).join(','), deNovo = T.regularizarNCsRetroativas(ret, 'Teste').length;
   return { sit, classes, itens: rl.itens.map(i => `${i.tipo}:${i.situacao}`).join(','), retro: rl.retro.map(x => x.nc.id).join(','), continua: rl.continua, valor: rl.valorContinua, html,
-    mes: ret.mes, com: ret.comNC.map(y => `${y.x.r.conta}:${y.nc.id}`).join(','), sem: ret.semNC.map(y => y.x.r.conta).join(','), feitas, deNovo, sitAnt: ncsAnt.map(n => n.situacao).join(','), hist: ncsAnt[0].historico.map(h => h.acao).join(' / ') };
+    mes: ret.mes, com: ret.comNC.map(y => `${y.x.r.conta}:${y.nc.id}`).join(','), sem: ret.semNC.map(y => y.x.r.conta).join(','), aceitos: ret.aceitos.map(y => `${y.x.r.conta}:${y.d.por}`).join(','), feitas, deNovo, sitAnt: ncsAnt.map(n => n.situacao).join(','), hist: ncsAnt[0].historico.map(h => h.acao).join(' / ') };
 });
 ok(r.sit === 'n1:proxima,n2:proxima,n3:continua,n4:continua', `não lançado e exame incorreto vão para a próxima competência; conta aberta e prestador esperam o MV (${r.sit})`);
 ok(r.classes === 'nc,nc,nc,nc', `as linhas com NC seguem fora do valor (${r.classes})`);
@@ -57,6 +58,7 @@ ok(/Releitura final/.test(r.html) && /Próxima competência/.test(r.html) && /co
 ok(r.mes === '10/2026', `mês anterior à produção de novembro = outubro (${r.mes})`);
 ok(r.com === '10:a1,11:a2', `linha de outubro bate com NC pela paciente e data, ou pelo ID quando o nome foi apagado (${r.com})`);
 ok(r.sem === '12', `linha de outubro sem NC gera alerta; novembro, setembro e taxa ficam fora (${r.sem})`);
+ok(r.aceitos === '16:Teste', `retroativo atrasado sem NC aceito para pagamento sai do alerta e aparece como aceito (${r.aceitos})`);
 ok(r.feitas === 'a1,a2' && r.deNovo === 0, `confirmar regulariza as NCs, uma vez (${r.feitas}; de novo ${r.deNovo})`);
 ok(r.sitAnt === 'regularizada,regularizada,aberta' && /faturamento retroativo/.test(r.hist), `situações e histórico (${r.sitAnt} · ${r.hist})`);
 ok(!erros.length, `sem erro de script (${erros.join(' | ')})`);

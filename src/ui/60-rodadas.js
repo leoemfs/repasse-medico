@@ -1,21 +1,26 @@
 /* ============================================================
  * Rodadas: histórico de execuções, comparação e aceite humano (RN-186)
  * ============================================================ */
-const RD = { todas: false };
+const RD = { todas: false, abertos: new Set() };   // abertos: relatórios com as rodadas anteriores à mostra
 RENDER.rodadas = async () => {
   S.rodadas = RD.todas ? await dbTodas() : await dbRodadasJanela();
-  const lista = [...S.rodadas].filter(r => RD.todas || competenciaDaRodada(r) === S.comp).sort((a, b) => b.em.localeCompare(a.em));
+  // Uma linha por relatório (a última execução); as anteriores guardadas (aceita, PDF anterior) abrem logo abaixo.
+  // As resumidas (só citadas por NC/fluxo) ficam fora da tela. Pedido de 11/12/2026.
+  const grupos = gruposDeRodadas(S.rodadas.filter(r => (RD.todas || competenciaDaRodada(r) === S.comp) && !r.resumida));
+  // Cópias rasas com as marcas da tela (_ant, _sub): o registro gravado não leva essas marcas.
+  const lista = grupos.flatMap(g => [{ ...g.ultima, _ant: g.anteriores.length, _grupo: g.grupo }, ...(RD.abertos.has(g.grupo) ? g.anteriores.map(r => ({ ...r, _sub: true })) : [])]);
   $('pag-rodadas').innerHTML = `<div class="card"><h2>Rodadas registradas</h2>
-    <p class="lead">Cada execução guarda entradas (nome e impressão digital dos arquivos), parâmetros, versões do motor e das bases, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
+    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
     <p class="small muted">${DB.ok ? 'Guardadas neste navegador (IndexedDB).' : 'Armazenamento do navegador indisponível: as rodadas ficam só nesta sessão.'}</p>
     <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label><button id="rdExp" class="sec">Exportar histórico (.json)</button><button id="rdLimpar" class="perigo">Apagar histórico</button></div>
     <div id="rdTab" style="margin-top:10px"></div></div>`;
   tabela($('rdTab'), {
-    linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, colunas: [
-      { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
+    linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, ordenar: false,
+    classeLinha: r => r._sub ? 'rd-ant' : '', colunas: [
+      { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>${r._sub ? '<br><span class="small muted">anterior</span>' : r._ant ? `<br><button class="sec mini" data-rdant="${esc(r._grupo)}">${r._ant} anterior${r._ant > 1 ? 'es' : ''} ${RD.abertos.has(r._grupo) ? '▾' : '▸'}</button>` : ''}` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
       { t: 'Prestador', v: r => `${r.prestadorCod} - ${r.prestadorNome}` }, { t: 'Repasse', v: r => `${r.repasse} · ${r.descricao}` }, { t: 'Unidade', v: r => r.unidadeCod },
       { t: 'Resultado', v: r => Object.entries(r.contagens).filter(([, n]) => n).map(([k, n]) => `${(STATUS_CONF[k] || ESTADO_CORR[k])?.nome || k}: ${n}`).join(' · ') },
-      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
+      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
     ],
     detalhe: r => {
       const ant = r.resumida ? null : rodadaAnterior(S.rodadas, r), g = ant ? compararRodadas(ant, r) : null;
@@ -27,6 +32,8 @@ RENDER.rodadas = async () => {
     }
   });
   $('rdTab').addEventListener('click', async e => {
+    const ba = e.target.closest('[data-rdant]');
+    if (ba) { e.stopPropagation(); const g = ba.dataset.rdant; RD.abertos.has(g) ? RD.abertos.delete(g) : RD.abertos.add(g); RENDER.rodadas(); return; }
     const bd = e.target.closest('[data-desfazer]');
     if (bd) {
       const r = S.rodadas.find(x => x.id === bd.dataset.desfazer);

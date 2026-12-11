@@ -48,7 +48,7 @@ function pedidosDoDia(R) {
   if (!S.relatorios.length) out.push(['Carregar os relatórios do MV (PDF)', 'pasta raiz ou «Carregar manualmente»', '', '']);
   if (!S.apolo) out.push(['Carregar a planilha de laudos do Apolo', `produção ${rotuloMes(producaoEsperada(S.comp))}`, '', '']);
   if (semConf) out.push([`${semConf} relatório(s) sem conferência`, 'nesta competência', 'conferencia', 'Conferir']);
-  if (R.semAceite) out.push([`${R.semAceite} rodada(s) sem aceite`, 'conferência feita, falta o aceite', 'conferencia', 'Continuar']);
+  if (R.semAceite) out.push([`${R.semAceite} relatório(s) sem aceite`, 'conferência feita, falta o aceite', 'conferencia', 'Continuar']);
   if (eqp) out.push([`${eqp} equivalência(s) TUSS pendente(s)`, 'sem validação, nada é confirmado automaticamente', 'equivalencias', 'Validar']);
   if (R.indNC.porSituacao.aberta) out.push([`${R.indNC.porSituacao.aberta} NC(s) aberta(s)`, 'ainda não enviadas ao Qualiex', 'nc', 'Ver NCs']);
   // SOL-F49: descontos que mudam todo mês e o reajuste anual.
@@ -81,7 +81,8 @@ function resumoCompetencia(chave) {
   const fx = S.fluxo.competencias[chave], indFx = fx ? indicadoresFluxo(fx) : null;
   const eqVal = S.eq.itens.filter(e => (e.historico || []).some(h => h.competencia === chave && h.para === 'validada')).length;
   const alt = estadoCompetencia(S.compReg, chave).alteracoes || [];
-  return { rods, conf, corr, semAceite: rods.filter(r => !r.aceite).length, ncs, indNC, fx, indFx, eqVal, alt };
+  return { rods, conf, corr, semAceite: gruposDeRodadas(rods).filter(g => !g.ultima.aceite).length,   // por relatório: só a última rodada conta (pedido de 11/12/2026)
+    ncs, indNC, fx, indFx, eqVal, alt };
 }
 function painelCompetencia() {
   const ch = S.comp, R = resumoCompetencia(ch), esp = producaoEsperada(ch), r = S.relatorios, a = S.apolo;
@@ -126,7 +127,7 @@ function ligarPainelCompetencia() {
     const R = resumoCompetencia(ch), pend = [];
     if (R.indNC.porSituacao.aberta) pend.push(`${R.indNC.porSituacao.aberta} NC(s) abertas, não enviadas ao Qualiex`);
     if (R.indFx && R.indFx.total - R.indFx.ok - R.indFx.na > 0) pend.push(`${R.indFx.total - R.indFx.ok - R.indFx.na} etapa(s) do fluxo não concluídas`);
-    if (R.semAceite) pend.push(`${R.semAceite} rodada(s) sem aceite`);
+    if (R.semAceite) pend.push(`${R.semAceite} relatório(s) sem aceite`);
     const r = await dialogo(`Fechar a competência ${rotuloCompetencia(ch)}?`, `<p>Ela fica somente leitura: sem rodadas novas, NCs ou mudanças no fluxo. As bases continuam editáveis (valem para todas as competências).</p>
       ${pend.length ? `<p class="small" style="color:var(--warn)">Pendências (não impedem o fechamento):</p><ul class="small">${pend.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="small txt-ok">Sem pendências.</p>'}
       <label class="campo">Observação (opcional)<input type="text" name="obs"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Fechar competência']]);

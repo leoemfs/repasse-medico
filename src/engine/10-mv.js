@@ -52,6 +52,11 @@ const RE_MV = {
   data: /\d{2}\/\d{2}\/\d{2,4}/
 };
 
+/* Repasse manual (11/12/2026): lançamento feito à mão no MV para pagar um percentual ao prestador (ex.: «REPASSE 25%»).
+ * Vem no relatório de produção, num repasse próprio, e o valor entra no pagamento sem precisar de laudo. Reconhecido pelo
+ * percentual na descrição do repasse; as gerações normais («REPASSE USG 15/12/2026») não têm «%». */
+const ehRepasseManual = desc => /\d\s*%/.test(String(desc || ''));
+
 function interpretarMV(linhas, arquivo) {
   const cab = { prestadorCod: '', prestadorNome: '', grupoRepasseCod: '', grupoRepasseNome: '', repasse: '', dataRepasse: '', descricao: '', competencia: '', emitidoEm: '' };
   const regs = [], avisos = [], notas = [], naoReconhecidas = [];
@@ -70,6 +75,7 @@ function interpretarMV(linhas, arquivo) {
     secao = num;
     if (!repasses.has(num)) repasses.set(num, { numero: num, data: data || '', descricao: desc || '', linhas: 0, vlRepasse: 0, vlTotal: 0, totalGeral: null });
     const x = repasses.get(num); if (!x.data && data) x.data = data; if (!x.descricao && desc) x.descricao = desc;
+    x.manual = ehRepasseManual(x.descricao);
     if (!cab.repasse) { cab.repasse = num; cab.dataRepasse = data || ''; cab.descricao = desc || ''; }
     else if (cab.repasse === num) { if (!cab.dataRepasse && data) cab.dataRepasse = data; if (!cab.descricao && desc) cab.descricao = desc; }
   };
@@ -107,6 +113,8 @@ function interpretarMV(linhas, arquivo) {
     if (/^\d{5,}\s/.test(l) && RE_MV.data.test(l)) { avisos.push(`Linha NÃO reconhecida (página ${pagina}): ${l}`); naoReconhecidas.push({ pagina, texto: l }); }
   }
   for (const r of regs) Object.assign(r, { prestadorCod: cab.prestadorCod, prestadorNome: cab.prestadorNome, repasse: r.repasse || cab.repasse });
+  // Repasse manual (11/12/2026): a linha guarda a descrição do lançamento para a conferência (entra no valor sem laudo).
+  for (const r of regs) { const x = repasses.get(r.repasse); if (x?.manual) r.repasseManual = { numero: x.numero, data: x.data, descricao: x.descricao }; }
   cab.repasses = [...repasses.values()].map(x => ({ ...x, vlRepasse: r2(x.vlRepasse), vlTotal: r2(x.vlTotal) }));
   if (cab.repasses.length > 1) notas.push(`PDF com ${cab.repasses.length} repasses do prestador (geração complementar ou lançamento manual): ${cab.repasses.map(x => `${x.numero}${x.data ? ` de ${x.data}` : ''}${x.descricao ? ` «${x.descricao}»` : ''} · ${x.linhas} linha(s) · R$ ${fmtBR(x.vlRepasse)}`).join('; ')}. Cada linha guarda o seu repasse; a conferência considera todas.`);
 

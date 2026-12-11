@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.77</title>
+<title>Repasse Médico v3.0.0-alpha.78</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -75,6 +75,7 @@ textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tile.sel{border-color:var(--text)}.tile.vazio{opacity:.45}
 .st-conferido,.st-identificado{background:var(--s-conferido)}.st-ressalva,.st-conflito{background:var(--s-ressalva)}.st-pendente{background:var(--s-pendente)}.st-prestador-incorreto{background:var(--s-fat);color:var(--err);font-weight:600}
 .st-so-faturamento,.st-nao-identificado{background:var(--s-fat)}.st-so-laudo{background:var(--s-laudo)}.st-hm-pendente{background:var(--s-hm)}
+.st-repasse-manual{background:#DDEBF7;color:#1f4e79;font-weight:600}
 .st-nao-procedimental{background:var(--s-np)}.st-classificacao-pendente,.st-insuficiente{background:var(--s-cls)}
 .marcadores{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .marc{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--card);cursor:pointer;color:var(--text)}
@@ -468,6 +469,7 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .cf-selinfo.cf-selbar button:disabled{opacity:.6}
 .cf-sit{margin-top:3px}
 .cf-hist-atual td{background:var(--infobg)}
+.rd-ant td{background:var(--bg);color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:1100px){.cf-cls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Início como painel do dia (alpha.20) */
@@ -681,13 +683,19 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 .oc-linha .campo>span.small.muted{display:none}
 .oc-linha select,.oc-linha input{height:34px;width:100%}
 .acoes.oc-pe{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+/* Power BI em cartão alternante (11/12/2026): um item por vez, no mesmo espaço; ‹ › e troca a cada 4 s. */
+.cf-abas-linha .pbi-resumo.pbi-linha.pbi-alt{overflow:hidden;text-overflow:clip;display:flex;align-items:center;gap:4px;flex:0 1 340px;min-width:200px;max-width:340px;white-space:nowrap}
+.pbi-alt .pbi-itens{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.pbi-alt .pbi-item{display:inline}.pbi-alt .pbi-item[hidden]{display:none}
+.pbi-alt .pbi-item .marc{cursor:default}
+.pbi-alt .pbi-nav{background:none;border:0;color:var(--accent);padding:0 4px;font-size:15px;line-height:1;flex:none;min-width:0}.pbi-alt .pbi-nav[hidden],.pbi-alt .pbi-pos[hidden]{display:none}
+.pbi-alt .pbi-pos{flex:none}.pbi-alt .pbi-det{flex:none}
 
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.77 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.78 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -732,7 +740,7 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.77';
+const MOTOR_VERSAO = '3.0.0-alpha.78';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -992,6 +1000,11 @@ const RE_MV = {
   data: /\d{2}\/\d{2}\/\d{2,4}/
 };
 
+/* Repasse manual (11/12/2026): lançamento feito à mão no MV para pagar um percentual ao prestador (ex.: «REPASSE 25%»).
+ * Vem no relatório de produção, num repasse próprio, e o valor entra no pagamento sem precisar de laudo. Reconhecido pelo
+ * percentual na descrição do repasse; as gerações normais («REPASSE USG 15/12/2026») não têm «%». */
+const ehRepasseManual = desc => /\d\s*%/.test(String(desc || ''));
+
 function interpretarMV(linhas, arquivo) {
   const cab = { prestadorCod: '', prestadorNome: '', grupoRepasseCod: '', grupoRepasseNome: '', repasse: '', dataRepasse: '', descricao: '', competencia: '', emitidoEm: '' };
   const regs = [], avisos = [], notas = [], naoReconhecidas = [];
@@ -1010,6 +1023,7 @@ function interpretarMV(linhas, arquivo) {
     secao = num;
     if (!repasses.has(num)) repasses.set(num, { numero: num, data: data || '', descricao: desc || '', linhas: 0, vlRepasse: 0, vlTotal: 0, totalGeral: null });
     const x = repasses.get(num); if (!x.data && data) x.data = data; if (!x.descricao && desc) x.descricao = desc;
+    x.manual = ehRepasseManual(x.descricao);
     if (!cab.repasse) { cab.repasse = num; cab.dataRepasse = data || ''; cab.descricao = desc || ''; }
     else if (cab.repasse === num) { if (!cab.dataRepasse && data) cab.dataRepasse = data; if (!cab.descricao && desc) cab.descricao = desc; }
   };
@@ -1047,6 +1061,8 @@ function interpretarMV(linhas, arquivo) {
     if (/^\d{5,}\s/.test(l) && RE_MV.data.test(l)) { avisos.push(`Linha NÃO reconhecida (página ${pagina}): ${l}`); naoReconhecidas.push({ pagina, texto: l }); }
   }
   for (const r of regs) Object.assign(r, { prestadorCod: cab.prestadorCod, prestadorNome: cab.prestadorNome, repasse: r.repasse || cab.repasse });
+  // Repasse manual (11/12/2026): a linha guarda a descrição do lançamento para a conferência (entra no valor sem laudo).
+  for (const r of regs) { const x = repasses.get(r.repasse); if (x?.manual) r.repasseManual = { numero: x.numero, data: x.data, descricao: x.descricao }; }
   cab.repasses = [...repasses.values()].map(x => ({ ...x, vlRepasse: r2(x.vlRepasse), vlTotal: r2(x.vlTotal) }));
   if (cab.repasses.length > 1) notas.push(`PDF com ${cab.repasses.length} repasses do prestador (geração complementar ou lançamento manual): ${cab.repasses.map(x => `${x.numero}${x.data ? ` de ${x.data}` : ''}${x.descricao ? ` «${x.descricao}»` : ''} · ${x.linhas} linha(s) · R$ ${fmtBR(x.vlRepasse)}`).join('; ')}. Cada linha guarda o seu repasse; a conferência considera todas.`);
 
@@ -3134,6 +3150,29 @@ function planilhaControleUnidade(ctl, chave) {
   return criarXlsx([{ nome: 'Gerar no MV', larguras: larg, linhas, filtro: true, congelar: 1 }, { nome: `Todos ${chave}`, larguras: larg, linhas: todas, filtro: true, congelar: 1 }]);
 }
 
+/* Pedido de 11/12/2026: o prestador laudou, mas o MV não gerou relatório (ex.: todas as contas abertas). Relatório vazio
+ * do prestador na unidade e grupo de «Prestadores por unidade»: a conferência contra ele lista cada laudo do grupo como
+ * «Só no laudo», candidato a NC. Nada é registrado sem confirmação. O id e o hash começam com «semrel|». */
+const ehRelatorioSemMV = x => !!x && String(x.hash || x.id || '').startsWith('semrel|');
+function relatorioSemMV({ prestadorCod, prestadorNome, unidadeCod, grupo, chave }) {
+  const rot = grupo === 'img' ? 'IMG' : grupo === 'usg' ? 'USG' : 'V3', id = `semrel|${chave}|${unidadeCod}|${grupo}|${prestadorCod}`;
+  return { id, hash: id, nome: `Sem relatório no MV — ${prestadorCod} ${prestadorNome} · un. ${unidadeCod} · ${GRUPOS_CONTROLE[grupo] || grupo}`, tamanho: 0,
+    semRelatorio: { unidadeCod: String(unidadeCod), grupo }, finalidade: 'conferencia', unidadePasta: String(unidadeCod), grupoPasta: grupo === 'curitiba' ? '' : grupo,
+    rel: { cab: { prestadorCod: String(prestadorCod), prestadorNome, grupoRepasseCod: '', grupoRepasseNome: '', repasse: rot, dataRepasse: '', descricao: `SEM RELATORIO NO MV (${rot})`, competencia: '', emitidoEm: '' },
+      regs: [], avisos: [], ok: true, arquivo: '' } };
+}
+// Laudos que contam para o prestador no grupo (mesma regra do quadro: USG × IMG; em Curitiba, a regra V3 ou a produção).
+function filtroLaudosDoGrupo(cfg, unidadeCod, grupo, prestador) {
+  return l => {
+    const g = grupoDoLaudo(cfg, unidadeCod, l.modalidade);
+    if (g !== grupo) return false;
+    if (g !== 'curitiba' || !prestador) return true;
+    const mod = modalidadeDoTituloV3(l.titulo) || l.modalidade;
+    if (!prestador.regras?.v3) return laudaV3Producao(prestador) && mod !== 'US';
+    return laudoNaRegraV3(prestador.regras?.v3regra, mod);
+  };
+}
+
 /* ---- src/engine/53b-eq-planilha.js ---- */
 /* ============================================================
  * Equivalências em planilha (.xlsx), linha a linha, e a leitura em português de cada regra composta.
@@ -3473,6 +3512,8 @@ const STATUS_CONF = {
   'so-laudo': { nome: 'Só no laudo', cor: 'F8CBAD', ordem: 5 },
   'hm-pendente': { nome: 'HM — regra pendente', cor: 'D9E1F2', ordem: 6 },
   'hm-sem-base': { nome: 'HM sem exame base', cor: 'FFEB9C', ordem: 6 },
+  // 11/12/2026: lançamento manual do MV («REPASSE 25%»): entra no valor a pagar, sem laudo e sem NC.
+  'repasse-manual': { nome: 'Repasse manual', cor: 'DDEBF7', ordem: 6 },
   'convenio-excluir': { nome: 'Convênio fora do repasse', cor: 'E4E4E4', ordem: 7 },
   'substituido-pacote': { nome: 'Substituído pelo pacote', cor: 'E4E4E4', ordem: 7 },
   'nao-procedimental': { nome: 'Item não procedimental', cor: 'E2EFDA', ordem: 7 },
@@ -3577,7 +3618,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   });
   // V3: linha de convênio que não compõe o repasse (CURSO CETRUS) não disputa laudo (24/11/2026).
   const foraV3 = b => unidadeV3 && convenioForaV3(b.r.convenio);
-  const procs = B.filter(b => b.tipo === 'procedimento' && !foraV3(b));
+  const procs = B.filter(b => b.tipo === 'procedimento' && !foraV3(b) && !b.r.repasseManual);
   const modsRelatorio = new Set(procs.flatMap(b => b.mods || []));
   const modsDesconhecidas = procs.some(b => !b.mods);
   const periodo = periodoDoRelatorio(procs.map(b => b.r));
@@ -3713,6 +3754,11 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     if (b.ponte) Object.defineProperty(out, 'ponte', { value: b.ponte, enumerable: false });
     // V3 (Curitiba): HM de USG/Doppler Unimed é devido sem laudo próprio, desde que o exame base esteja no relatório.
     // HM de raio-X e mamografia (e qualquer outro que não seja USG Unimed) não é pago a ninguém: «HM a excluir do MV» (SOL-F30, regras de 23/11/2026).
+    if (r.repasseManual) {
+      const m = r.repasseManual; out.status = 'repasse-manual';
+      motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»). Entra no valor a pagar; não precisa de laudo e não vira NC.`);
+      linhas.push(out); continue;
+    }
     if (foraV3(b)) {
       marc.add('conv-excluir-v3'); out.status = 'convenio-excluir';
       motivos.push(`Convênio «${r.convenio}» não compõe o repasse da V3: excluir do MV (fora da contagem de exames e do cálculo).`);
@@ -3817,10 +3863,12 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   }
 
   // 4) Laudos do escopo sem lançamento no MV.
-  const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn))
+  // Relatório vazio («Sem relatório no MV», 11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
+  const doGrupo = opc.filtroLaudo || (() => true);
+  const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))
     && (!periodo || (l.data && l.data >= periodo[0] && l.data <= periodo[1])));
-  const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn))
+  const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))) : [];
   // Laudo do mesmo estudo de uma regra composta (ex.: «USG transvaginal com Doppler» fechou transvaginal + Doppler, e o
   // mesmo exame tem um 2º laudo «Doppler de transvaginal»): mesmo paciente e dia, e o título aponta para um código já
@@ -4025,6 +4073,8 @@ const REGRA_VALOR_F43 = 'f43';
 /* Classe de uma linha do MV. tipo = tipo do item (procedimento, hm, taxa…); estado = situação da conferência;
  * decisao = tipo da decisão da competência (nc, considerar, resolvido…) ou ''. */
 function classeDaLinha(tipo, estado, decisao) {
+  // 11/12/2026: repasse manual do MV («REPASSE 25%») é pagamento decidido pelo usuário: Devido (só uma NC registrada tira).
+  if (estado === 'repasse-manual') return decisao === 'nc' ? 'nc' : 'devido';
   if (TIPOS_NUNCA_REPASSE.has(tipo)) return 'excluido';
   if (decisao === 'nc') return 'nc';
   // 09/12/2026: duplicidade «Em ressalva» ainda não é NC: espera a revisão, fora do pagamento.
@@ -4155,18 +4205,20 @@ function releituraFinal(corr) {
 
 /* Pedido de 11/12/2026 — faturamento retroativo. Na conferência da competência C, linhas do MV com data do mês anterior à
  * produção (no máximo um mês para trás) são comparadas com as NCs registradas na competência C-1 (paciente e data; o ID do
- * atendimento quando o nome já foi apagado). Devolve { mes: 'MM/AAAA', comNC: [{ i, x, nc }], semNC: [{ i, x }] }. */
+ * atendimento quando o nome já foi apagado). Devolve { mes: 'MM/AAAA', comNC: [{ i, x, nc }], semNC: [{ i, x }], aceitos: [{ i, x, d }] }
+ * (aceitos = sem NC, mas já aceitos para pagamento: retroativo atrasado pago nesta competência). */
 function retroativosDaConferencia(res, chave, ncs) {
-  if (!chave || !/^\d{4}-\d{2}$/.test(chave)) return { mes: '', comNC: [], semNC: [] };
+  if (!chave || !/^\d{4}-\d{2}$/.test(chave)) return { mes: '', comNC: [], semNC: [], aceitos: [] };
   const anterior = competenciaVizinha(chave, -1), mes = producaoDaCompetencia(anterior), [mm, aa] = mes.split('/');
   const doMes = d => { const k = isoDia(d); return !!k && k.slice(0, 7) === `${aa}-${mm}`; };
   const cands = (ncs || []).filter(n => n.competencia === anterior && !['nao-procede', 'ressalva'].includes(n.situacao) && n.natureza !== 'prestador-incorreto' && n.natureza !== 'duplicidade');
-  const out = { mes, comNC: [], semNC: [] };
+  const out = { mes, comNC: [], semNC: [], aceitos: [] };
   (res?.linhas || []).forEach((x, i) => {
     if (!x.r || x.tipo === 'taxa' || x.tipo === 'material' || x.tipo === 'medicamento' || !doMes(x.r.data)) return;
     const dia = isoDia(x.r.data), pn = norm(x.r.paciente), at = norm(x.r.atendimento);
     const nc = cands.find(n => n.data === dia && ((pn && norm(n.paciente) === pn) || (at && norm(n.idAtendimento) === at)));
-    if (nc) out.comNC.push({ i, x, nc }); else out.semNC.push({ i, x });
+    // Pedido de 11/12/2026: retroativo atrasado sem NC, aceito para pagamento nesta competência → sai do alerta.
+    if (nc) out.comNC.push({ i, x, nc }); else if (x.decisao?.tipo === 'considerar') out.aceitos.push({ i, x, d: x.decisao }); else out.semNC.push({ i, x });
   });
   return out;
 }
@@ -4487,31 +4539,62 @@ function desfazerAceiteRodada(r, por, motivo = '') {
 }
 
 /* ============================================================
- * P1 (auditoria 16/11/2026) — Rodadas sem crescer à toa e lidas por competência.
+ * Retenção das rodadas (pedido de 11/12/2026; antes P1 de 16/11/2026, que só resumia).
  * - Janela: as telas leem só as rodadas da competência aberta e das vizinhas (4 antes, 1 depois), que é o que o Início
  *   (histórico de cobertura), o Fluxo e o Fechamento usam. «Rodadas → todas as competências» e a restauração leem tudo.
- * - Retenção: cada execução da conferência grava uma rodada (~650 KB com 2.000 linhas). Por relatório (competência ×
- *   tipo × prestador × unidade) ficam INTEIRAS: as com aceite e a mais recente de cada um dos 3 últimos PDFs do MV
- *   (o PDF anterior é o que a reconferência compara). As outras ficam «resumidas»: sem as linhas, com arquivos,
- *   contagens, versões e aceite — o id continua valendo para as NCs e decisões que apontam para ela.
+ * - Por relatório (competência × tipo × prestador × unidade) ficam INTEIRAS só: a última execução, as com aceite e a
+ *   última do PDF anterior do MV (é com ela que «Gerar de novo e reconferir» compara).
+ * - As outras são APAGADAS. Exceção: a rodada citada por uma NC ou por uma tarefa do fluxo, ou que teve aceite desfeito,
+ *   fica «resumida» (sem as linhas, com arquivos, contagens, versões e aceite), para o id continuar valendo.
  * ============================================================ */
 const somarMeses = (ch, n) => { const [a, m] = ch.split('-').map(Number), d = new Date(Date.UTC(a, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
 const janelaCompetencias = (ch, antes = 4, depois = 1) => [somarMeses(ch, -antes), somarMeses(ch, depois)];
-const RETENCAO_RODADAS = { pdfs: 3 };
 const grupoRodada = r => [competenciaDaRodada(r), r.tipo, r.prestadorCod, r.unidadeCod].join('|');
 const hashMVRodada = r => (r.arquivos || []).find(a => a.papel === 'MV')?.hash || r.id;
-// Devolve as rodadas que devem ficar resumidas agora (as que já estão resumidas não voltam).
-function rodadasParaResumir(rodadas, grupos = null) {
+// Rodadas que ficam inteiras num relatório: a última, as com aceite e a última do PDF anterior (lista de um grupo só).
+function rodadasMantidas(lista) {
+  const ord = [...lista].sort((a, b) => String(b.em).localeCompare(String(a.em))), manter = new Set();
+  if (!ord.length) return manter;
+  manter.add(ord[0]);
+  const h0 = hashMVRodada(ord[0]), ant = ord.find(r => hashMVRodada(r) !== h0);
+  if (ant) manter.add(ant);
+  for (const r of ord) if (r.aceite) manter.add(r);
+  return manter;
+}
+/* refs: ids citados por NCs ou tarefas do fluxo. Devolve { apagar: [rodadas], resumir: [rodadas] } (as já resumidas
+ * que continuam citadas não voltam para a lista). */
+function rodadasParaRetencao(rodadas, grupos = null, refs = new Set()) {
   const porGrupo = new Map();
   for (const r of rodadas) { const g = grupoRodada(r); if (grupos && !grupos.has(g)) continue; (porGrupo.get(g) || porGrupo.set(g, []).get(g)).push(r); }
-  const out = [];
+  const apagar = [], resumir = [];
   for (const lista of porGrupo.values()) {
-    lista.sort((a, b) => String(b.em).localeCompare(String(a.em)));
-    const manter = new Set(), hashes = [];
-    for (const r of lista) { const h = hashMVRodada(r); if (!hashes.includes(h)) { hashes.push(h); if (hashes.length <= RETENCAO_RODADAS.pdfs) manter.add(r); } }
-    for (const r of lista) if (!manter.has(r) && !r.aceite && !r.resumida && (r.linhas || []).length) out.push(r);
+    const manter = rodadasMantidas(lista);
+    for (const r of lista) {
+      if (manter.has(r)) continue;
+      if (refs.has(r.id) || (r.aceitesDesfeitos || []).length) { if (!r.resumida && (r.linhas || []).length) resumir.push(r); }
+      else apagar.push(r);
+    }
   }
-  return out;
+  return { apagar, resumir };
+}
+// Aplica a retenção a uma lista (sincronização pela pasta): devolve a lista que fica e os ids apagados.
+function reterListaRodadas(rodadas, refs = new Set()) {
+  const { apagar, resumir } = rodadasParaRetencao(rodadas, null, refs), fora = new Set(apagar.map(r => r.id)), res = new Set(resumir.map(r => r.id));
+  return { lista: rodadas.filter(r => !fora.has(r.id)).map(r => res.has(r.id) ? resumirRodada(clone(r)) : r), apagados: [...fora] };
+}
+// Ids de rodadas citados por NCs (origem.rodadaId) e por tarefas do fluxo (rodada vinculada).
+function idsRodadasCitadas(nc, fluxo) {
+  const s = new Set();
+  for (const x of nc?.itens || []) if (x.origem?.rodadaId) s.add(x.origem.rodadaId);
+  for (const c of Object.values(fluxo?.competencias || {})) for (const g of Object.values(c?.grupos || {})) for (const t of Object.values(g?.tarefas || {})) if (t?.rodada) s.add(t.rodada);
+  return s;
+}
+/* Tela «Histórico de rodadas»: uma linha por relatório (a última execução) e as outras guardadas como «anteriores». */
+function gruposDeRodadas(rodadas) {
+  const m = new Map();
+  for (const r of rodadas) { const g = grupoRodada(r); (m.get(g) || m.set(g, []).get(g)).push(r); }
+  return [...m].map(([grupo, l]) => { const o = [...l].sort((a, b) => String(b.em).localeCompare(String(a.em))); return { grupo, ultima: o[0], anteriores: o.slice(1) }; })
+    .sort((a, b) => String(b.ultima.em).localeCompare(String(a.ultima.em)));
 }
 function resumirRodada(r) {
   r.nLinhas = (r.linhas || []).length; r.linhas = []; r.resumida = agoraISO();
@@ -5727,8 +5810,9 @@ function resumoValorNC(v) {
  *   - decisão e observação: mudou só de um lado → vale a mudança; removida de um lado e intacta do outro → sai
  *     («Remover decisão» vale para os dois); o que só um tem entra. As decisões ficam em ordem de data: na mesma linha,
  *     a mais recente vale (o índice usa a última) e as duas aparecem com quem decidiu e quando;
- *   - rodada: nunca é apagada pela pasta (a retenção e «Limpar histórico» são de cada navegador); versões diferentes da
- *     mesma rodada → fica a de aceite mais recente (aceite e desfazer aceite viajam), juntando o histórico do aceite.
+ *   - rodada: a mescla não apaga («Limpar histórico» é de cada navegador); versões diferentes da mesma rodada → fica a
+ *     de aceite mais recente (aceite e desfazer aceite viajam), juntando o histórico do aceite. Depois da mescla, a tela
+ *     aplica a retenção (reterListaRodadas, 80-rodadas.js): as repetidas saem da pasta e não voltam para o navegador.
  * Cada registro guarda quem fez (por / operador), para cada pessoa saber o que foi feito por ela e pela outra.
  * ============================================================ */
 const SCHEMA_CONF_SYNC = 'repasse-medico/conferencias-sync';
@@ -5934,6 +6018,11 @@ function montarFechamento({ rodadas, cfg, chave, decisoes, fluxoComp, fech, ante
       {
         const hm = r.linhas.filter(l => l.tipoItem === 'hm' && classeDaLinhaRodada(l, decisoes) === 'excluido'), vl = r2(hm.reduce((s2, l) => s2 + (+l.vlRepasse || 0), 0));
         if (hm.length) { x.hmExcluir = { qtd: (x.hmExcluir?.qtd || 0) + hm.length, valor: r2((x.hmExcluir?.valor || 0) + vl) }; x.avisos.push(`unidade ${g.unidadeCod}: ${hm.length} HM a excluir do MV (R$ ${fmtBR(vl)}), fora do valor: ${ehUnidadeV3(cfg, g.unidadeCod) ? 'na V3 só o HM de USG Unimed é pago' : 'fora da V3 nenhum HM é pago'}`); }
+      }
+      // 11/12/2026: repasse manual do MV («REPASSE 25%») entra no valor; o aviso mostra quanto dele veio.
+      {
+        const rm = base.linhas.filter(l => l.estado === 'repasse-manual'), vl = r2(rm.reduce((s2, l) => s2 + (+l.vlRepasse || 0), 0));
+        if (rm.length) { x.repasseManual = { qtd: (x.repasseManual?.qtd || 0) + rm.length, valor: r2((x.repasseManual?.valor || 0) + vl) }; x.avisos.push(`inclui repasse manual R$ ${fmtBR(vl)} (unidade ${g.unidadeCod}, ${rm.length} lançamento(s))`); }
       }
     } else x.regraAntiga = true;
     // Na V3 o relatório de USG e o de IMG da mesma unidade somam.
@@ -7316,11 +7405,15 @@ async function guardarRodada(r, { reter = true } = {}) {
   if (reter) await reterRodadas(new Set([grupoRodada(r)]));
   return ok;
 }
-// Retenção (P1): resume as rodadas substituídas dos grupos indicados (ou de todos, na abertura).
+// Retenção: apaga as rodadas repetidas dos grupos indicados (ou de todos, na abertura) e resume as citadas por NCs/fluxo.
+const rodadasCitadas = () => idsRodadasCitadas(S.nc || lerLocal(CHAVES.nc), S.fluxo || lerLocal(CHAVES.fluxo));
 async function reterRodadas(grupos = null, base = S.rodadas) {
-  const lista = rodadasParaResumir(base, grupos);
-  for (const r of lista) { resumirRodada(r); await dbGravar(r); const j = S.rodadas.findIndex(x => x.id === r.id); if (j >= 0) S.rodadas[j] = r; }
-  return lista.length;
+  const { apagar, resumir } = rodadasParaRetencao(base, grupos, rodadasCitadas());
+  for (const r of resumir) { resumirRodada(r); await dbGravar(r); const j = S.rodadas.findIndex(x => x.id === r.id); if (j >= 0) S.rodadas[j] = r; }
+  const fora = new Set(apagar.map(r => r.id));
+  for (const id of fora) await dbApagar(id);
+  if (fora.size) S.rodadas = S.rodadas.filter(r => !fora.has(r.id));
+  return resumir.length + fora.size;
 }
 
 /* ---------- Mensagens, diálogos e downloads ---------- */
@@ -7774,7 +7867,7 @@ function pedidosDoDia(R) {
   if (!S.relatorios.length) out.push(['Carregar os relatórios do MV (PDF)', 'pasta raiz ou «Carregar manualmente»', '', '']);
   if (!S.apolo) out.push(['Carregar a planilha de laudos do Apolo', `produção ${rotuloMes(producaoEsperada(S.comp))}`, '', '']);
   if (semConf) out.push([`${semConf} relatório(s) sem conferência`, 'nesta competência', 'conferencia', 'Conferir']);
-  if (R.semAceite) out.push([`${R.semAceite} rodada(s) sem aceite`, 'conferência feita, falta o aceite', 'conferencia', 'Continuar']);
+  if (R.semAceite) out.push([`${R.semAceite} relatório(s) sem aceite`, 'conferência feita, falta o aceite', 'conferencia', 'Continuar']);
   if (eqp) out.push([`${eqp} equivalência(s) TUSS pendente(s)`, 'sem validação, nada é confirmado automaticamente', 'equivalencias', 'Validar']);
   if (R.indNC.porSituacao.aberta) out.push([`${R.indNC.porSituacao.aberta} NC(s) aberta(s)`, 'ainda não enviadas ao Qualiex', 'nc', 'Ver NCs']);
   // SOL-F49: descontos que mudam todo mês e o reajuste anual.
@@ -7807,7 +7900,8 @@ function resumoCompetencia(chave) {
   const fx = S.fluxo.competencias[chave], indFx = fx ? indicadoresFluxo(fx) : null;
   const eqVal = S.eq.itens.filter(e => (e.historico || []).some(h => h.competencia === chave && h.para === 'validada')).length;
   const alt = estadoCompetencia(S.compReg, chave).alteracoes || [];
-  return { rods, conf, corr, semAceite: rods.filter(r => !r.aceite).length, ncs, indNC, fx, indFx, eqVal, alt };
+  return { rods, conf, corr, semAceite: gruposDeRodadas(rods).filter(g => !g.ultima.aceite).length,   // por relatório: só a última rodada conta (pedido de 11/12/2026)
+    ncs, indNC, fx, indFx, eqVal, alt };
 }
 function painelCompetencia() {
   const ch = S.comp, R = resumoCompetencia(ch), esp = producaoEsperada(ch), r = S.relatorios, a = S.apolo;
@@ -7852,7 +7946,7 @@ function ligarPainelCompetencia() {
     const R = resumoCompetencia(ch), pend = [];
     if (R.indNC.porSituacao.aberta) pend.push(`${R.indNC.porSituacao.aberta} NC(s) abertas, não enviadas ao Qualiex`);
     if (R.indFx && R.indFx.total - R.indFx.ok - R.indFx.na > 0) pend.push(`${R.indFx.total - R.indFx.ok - R.indFx.na} etapa(s) do fluxo não concluídas`);
-    if (R.semAceite) pend.push(`${R.semAceite} rodada(s) sem aceite`);
+    if (R.semAceite) pend.push(`${R.semAceite} relatório(s) sem aceite`);
     const r = await dialogo(`Fechar a competência ${rotuloCompetencia(ch)}?`, `<p>Ela fica somente leitura: sem rodadas novas, NCs ou mudanças no fluxo. As bases continuam editáveis (valem para todas as competências).</p>
       ${pend.length ? `<p class="small" style="color:var(--warn)">Pendências (não impedem o fechamento):</p><ul class="small">${pend.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="small txt-ok">Sem pendências.</p>'}
       <label class="campo">Observação (opcional)<input type="text" name="obs"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Fechar competência']]);
@@ -8297,10 +8391,12 @@ async function executarConferencia() {
   avisar(`Conferência concluída: ${res.porStatus.conferido.n} conferidas, ${res.nMV - res.porStatus.conferido.n} linhas do MV com pendência ou ressalva.`, 'ok');
   return rodada;
 }
+// «Sem relatório no MV» (11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
+const filtroDoRelSemMV = x => x.semRelatorio ? filtroLaudosDoGrupo(S.cfg, x.semRelatorio.unidadeCod, x.semRelatorio.grupo, (S.cfg.prestadores || []).find(p => String(p.cod) === String(x.rel.cab.prestadorCod))) : null;
 // Executa e registra uma conferência (usada pelo botão e para rodar de novo após validar equivalências).
 async function rodarConferencia(x, un, tol, medSel) {
   const medicos = medSel === '*' ? null : medSel === '@prest' ? medicosDoPrestador(S.cfg, x.rel.cab.prestadorCod) : [medSel];
-  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi }), indiceDecisoesComp());
+  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) }), indiceDecisoesComp());
   const unidade = un === '*' ? 'Todas as unidades' : `${un} - ${unidadePorCod(S.cfg, un)?.nome || ''}`;
   const medicosNomes = medicos ? [...new Set(S.apolo.laudos.filter(l => medicos.includes(l.mn)).map(l => l.medico))].join(', ') : '';
   const ctx = { chaveCompetencia: S.comp, relId: x.id, relatorio: x.rel, apoloNome: S.apolo.nome, unidadeCod: un, unidadeNome: unidade, medicoSel: medSel, medicosNomes, parametros: { tol, medico: medSel }, operador: S.operador, cfgRevisao: S.cfg.revisao,
@@ -8375,6 +8471,29 @@ const colunaConvConf = () => ({ t: 'Convênio', html: x => { const nome = conven
   return k === 'sem' ? '<span class="muted">—</span>' : `<span class="small">${esc(nome)}</span>${k === 'particular' ? ' <span class="badge warn">Particular</span>' : k === 'sus' ? ' <span class="badge">SUS</span>' : ''}`; } });
 const comColConv = cols => colConvConf() ? [...cols.slice(0, -2), colunaConvConf(), ...cols.slice(-2)] : cols;
 
+/* Power BI em cartão alternante (pedido de 11/12/2026): no espaço de hoje, mostra uma informação por vez (o arquivo,
+ * depois cada situação dos laudos «Só no laudo»), troca sozinho a cada 4 s (para com o mouse em cima) e tem ‹ › para
+ * passar à mão. Todo o texto fica no cartão (e na dica), só um item aparece por vez. */
+let PBI_ALT = { i: 0, timer: null };
+const CURTO_PBI = { 'sem-lancamento': 'Sem lançamento', 'outro-prestador': 'Outro prestador', 'outro-relatorio': 'No relatório do médico do laudo', 'conta-aberta': 'Conta aberta' };
+function cartaoPbiAlternante(ctx) {
+  const sit = Object.entries(ctx.pbiResumo).filter(([, n]) => n);
+  const itens = [`<b>Power BI</b> <span class="small muted">${esc(ctx.pbiNome || '')}</span>`,
+    ...(sit.length ? sit.map(([k, n]) => `<span class="muted">Só no laudo:</span> <span class="marc">${esc(CURTO_PBI[k] || SITUACAO_PBI[k].nome)} · ${n}</span>`) : ['<span class="muted">Só no laudo:</span> nenhum no Power BI'])];
+  const dica = `Power BI (${ctx.pbiNome || ''}) — laudos «Só no laudo»: ${sit.map(([k, n]) => `${SITUACAO_PBI[k].nome} · ${n}`).join('; ') || 'nenhum'}`;
+  if (PBI_ALT.i >= itens.length) PBI_ALT.i = 0;
+  return `<div class="pbi-resumo pbi-linha pbi-alt" id="cfPBI" title="${esc(dica)}"><button type="button" class="pbi-nav" data-pbinav="-1" aria-label="Anterior">‹</button>
+    <span class="pbi-itens" aria-live="polite">${itens.map((h, i) => `<span class="pbi-item"${i === PBI_ALT.i ? '' : ' hidden'}>${h}</span>`).join('')}</span>
+    <button type="button" class="pbi-nav" data-pbinav="1" aria-label="Próximo">›</button><span class="pbi-pos small muted">${PBI_ALT.i + 1}/${itens.length}</span>
+    <details class="pbi-det"><summary>detalhes</summary><p class="small">${esc(dica)}.</p><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>`;
+}
+function ligarPbiAlternante() {
+  clearInterval(PBI_ALT.timer); const c = $('cfPBI'); if (!c) return;
+  const itens = [...c.querySelectorAll('.pbi-item')], ir = d => { PBI_ALT.i = (PBI_ALT.i + d + itens.length) % itens.length; itens.forEach((e, i) => e.hidden = i !== PBI_ALT.i); c.querySelector('.pbi-pos').textContent = `${PBI_ALT.i + 1}/${itens.length}`; };
+  c.querySelectorAll('[data-pbinav]').forEach(b => b.onclick = () => ir(+b.dataset.pbinav));
+  if (itens.length < 2) { c.querySelectorAll('.pbi-nav,.pbi-pos').forEach(e => e.hidden = true); return; }
+  PBI_ALT.timer = setInterval(() => { if (!document.body.contains(c)) return clearInterval(PBI_ALT.timer); if (!c.matches(':hover') && !c.querySelector('details[open]')) ir(1); }, 4000);
+}
 function desenharConferencia() {
   const { res, ctx, comparacao } = S.conf, c = $('cfRes'); if (!c) return;
   aplicarDecisoes(res, indiceDecisoesComp(ctx.chaveCompetencia));
@@ -8408,7 +8527,7 @@ function desenharConferencia() {
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
-      ${ctx.pbiResumo ? `<div class="pbi-resumo pbi-linha" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<details class="pbi-det"><summary>detalhes</summary><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>` : ''}</div></div>
+      ${ctx.pbiResumo ? cartaoPbiAlternante(ctx) : ''}</div></div>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
       <div class="cf-rapido"><input type="search" id="cfBusca" aria-label="Buscar" placeholder="Buscar paciente, código, título ou médico…" value="${esc(S.conf.busca)}">
         <label class="small cf-sofalta"><input type="checkbox" id="cfSoFalta"${S.conf.soFalta !== false ? ' checked' : ''}> só o que falta decidir</label>
@@ -8440,6 +8559,7 @@ function desenharConferencia() {
       ${comparacao ? resumoComparacao(comparacao) : ''}</div>
       <div class="card"><h2>Equivalências desta rodada</h2><div id="cfEq"></div></div>`)}`;
   ligarCartaoCandidatosNC(c);
+  ligarPbiAlternante();
   c.querySelectorAll('[data-cfaba]').forEach(b => b.onclick = () => irAbaConf(b.dataset.cfaba));
   c.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { S.conf.filtroClasse = S.conf.filtroClasse === b.dataset.cl ? null : b.dataset.cl; if (S.conf.filtroClasse) S.conf.soFalta = false; desenharConferencia(); });
   c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const s = S.conf.filtroStatus; s.has(b.dataset.st) ? s.delete(b.dataset.st) : s.add(b.dataset.st); desenharConferencia(); });
@@ -8781,9 +8901,22 @@ function cartaoRetroativos(ret) {
     ${ret.comNC.length ? `<div class="aviso-mv ok"><b>✓ ${ret.comNC.length} procedimento(s) com data de ${esc(ret.mes)} batem com NC registrada na competência passada</b> — faturamento retroativo.${pend.length ? ' Confirme para a NC passar a «Regularizada» e a linha entrar no repasse.' : ' NCs já regularizadas.'}
       <ul class="small rl-lista">${ret.comNC.map(y => `<li>${lin(y.x)} — NC «${esc(NATUREZA_NC[y.nc.natureza]?.nome || y.nc.natureza)}» (${esc(rotuloCompetencia(y.nc.competencia))})${y.nc.situacao === 'regularizada' ? ' <span class="badge ok">regularizada</span>' : ''}</li>`).join('')}</ul>
       ${pend.length ? '<div class="acoes" style="margin:6px 0 0"><button id="rtConfirmar">Confirmar faturamento retroativo</button></div>' : ''}</div>` : ''}
-    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar.
-      <ul class="small rl-lista">${ret.semNC.map(y => `<li>${lin(y.x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar. Se for retroativo atrasado que deve ser pago agora, marque e aceite.
+      <ul class="small rl-lista rt-sel">${ret.semNC.map(y => `<li><label><input type="checkbox" data-rtsel="${y.i}"> ${lin(y.x)}</label></li>`).join('')}</ul>
+      <div class="acoes" style="margin:6px 0 0"><button id="rtAceitar" disabled>Aceitar como retroativo nesta competência</button><button class="sec" id="rtTodos">Marcar todos</button></div></div>` : ''}
+    ${ret.aceitos?.length ? `<div class="aviso-mv ok"><b>✓ ${ret.aceitos.length} procedimento(s) de ${esc(ret.mes)} aceitos como retroativo, pagos na competência ${esc(rotuloCompetencia(S.conf?.ctx?.chaveCompetencia || S.comp))}</b>
+      <ul class="small rl-lista">${ret.aceitos.map(y => `<li>${lin(y.x)} — «${esc(y.d.justificativa || '')}»${y.d.por ? ` · ${esc(y.d.por)}` : ''}${y.d.em ? ` · ${new Date(y.d.em).toLocaleDateString('pt-BR')}` : ''}</li>`).join('')}</ul></div>` : ''}</div>`;
 }
+// Pedido de 11/12/2026: aceitar como retroativo atrasado os procedimentos do mês anterior sem NC (aceite de sempre, justificativa sugerida).
+const rtAtualizarBotao = () => { const b = $('rtAceitar'); if (!b) return; const n = document.querySelectorAll('[data-rtsel]:checked').length; b.disabled = !n; b.textContent = `Aceitar como retroativo nesta competência${n ? ` (${n})` : ''}`; };
+document.addEventListener('change', e => { if (e.target.closest('[data-rtsel]')) rtAtualizarBotao(); });
+document.addEventListener('click', async e => {
+  if (e.target.closest('#rtTodos')) { const cx = [...document.querySelectorAll('[data-rtsel]')], todos = cx.every(c => c.checked); cx.forEach(c => { c.checked = !todos; }); e.target.textContent = todos ? 'Marcar todos' : 'Desmarcar todos'; rtAtualizarBotao(); return; }
+  if (!e.target.closest('#rtAceitar')) return;
+  const ret = S.conf?.retro, idxs = [...document.querySelectorAll('[data-rtsel]:checked')].map(c => +c.dataset.rtsel); if (!idxs.length) return;
+  const comp = rotuloCompetencia(S.conf.ctx.chaveCompetencia || S.comp);
+  if (await considerarLinhas(S.conf.res, idxs, `Procedimento(s) de ${ret.mes} sem NC: retroativo atrasado, pago na competência ${comp}.`, `Retroativo atrasado de ${ret.mes}, pago na competência ${comp}`)) { aplicarDecisoes(S.conf.res, indiceDecisoesComp()); desenharConferencia(); }
+});
 document.addEventListener('click', async e => {
   if (!e.target.closest('#rtConfirmar')) return;
   const ret = S.conf?.retro, pend = (ret?.comNC || []).filter(y => y.nc.situacao !== 'regularizada'); if (!pend.length) return;
@@ -9263,7 +9396,7 @@ function ligarCausas(raiz, CZ, res, ctx) {
       (regra.historico ||= []).push({ em: agoraISO(), por: op, de: regra.status, para: regra.status, motivo: `laudo do mesmo estudo: «${c.titulo}»`, competencia: S.comp });
       S.eq.revisao++; S.eq.atualizadoEm = agoraISO(); salvarEq('Título incluído na regra composta. Conferindo de novo…'); await executarConferencia(); return;
     }
-    if (ac === 'nc') ok = await abrirRegistroNC(c.linhas.map(i => { const x = res.linhas[i], cd = candidatoComObservacao(x, ctx); const nat = x.pbi && SITUACAO_PBI[x.pbi.situacao]?.natureza; if (nat && nat !== 'prestador-incorreto') { cd.natureza = nat; cd.categoria = categoriaSugerida(cd.campos, nat); cd.chave = chaveNC({ ...cd.campos, categoria: cd.categoria }); } return cd; }));
+    if (ac === 'nc') ok = await abrirRegistroNC(c.linhas.map(i => candidatoNCComPBI(res.linhas[i], ctx)));
     if (ac === 'corrprest') ok = await abrirRegistroNC(c.linhas.map(i => candidatoCorrecaoPrestador(res.linhas[i], ctx)));
     if (ac === 'alternante') { await tornarAlternante(c.regraId); return; }
     if (ac === 'dispensar') ok = await dispensarLaudos(res, c.linhas);
@@ -9277,6 +9410,12 @@ function ligarCausas(raiz, CZ, res, ctx) {
 
 // «Só no laudo» que é correção de prestador: o laudo é deste médico, mas o lançamento foi para outro prestador
 // (o genérico, por exemplo). Vira NC «Prestador incorreto», com o prestador lançado (Power BI, quando houver) e o certo.
+// Candidato a NC da linha, com a natureza sugerida pelo Power BI (conta aberta, sem remessa…), quando houver.
+function candidatoNCComPBI(x, ctx) {
+  const cd = candidatoComObservacao(x, ctx), nat = x.pbi && SITUACAO_PBI[x.pbi.situacao]?.natureza;
+  if (nat && nat !== 'prestador-incorreto') { cd.natureza = nat; cd.categoria = categoriaSugerida(cd.campos, nat); cd.chave = chaveNC({ ...cd.campos, categoria: cd.categoria }); }
+  return cd;
+}
 function candidatoCorrecaoPrestador(x, ctx) {
   const cd = candidatoDaLinhaConferencia(x, ctx, S.cfg, 'so-laudo'), p = x.pbi || {};
   cd.natureza = 'prestador-incorreto'; cd.categoria = 'prestador';
@@ -9353,7 +9492,7 @@ async function desenharControleUnidadeBase() {
   const cur = G?.grupo === 'curitiba';
   const regraTxt = rg => !rg ? 'sem regra cadastrada (conta todos)' : rg.modo === 'fixo' ? `valor fixo · ${(rg.grupos || []).map(g => rotuloGrupoV3(g.grupo)).join(', ')}` : 'percentual · todos';
   const acao = x => {
-    if (x.situacao === 'gerar') return `<button class="sec mini" data-cuger="${esc(x.k)}">${x.gerado ? '↺ desmarcar gerado' : '✓ gerado no MV'}</button> <button class="sec mini" data-cudisp="${esc(x.k)}">Fora do repasse neste mês…</button>`;
+    if (x.situacao === 'gerar') return `<button class="sec mini" data-cuger="${esc(x.k)}">${x.gerado ? '↺ desmarcar gerado' : '✓ gerado no MV'}</button> <button class="sec mini" data-cusemmv="${esc(x.k)}" title="O MV não gerou relatório (ex.: todas as contas abertas): cada laudo vira candidato a NC">Sem relatório no MV…</button> <button class="sec mini" data-cudisp="${esc(x.k)}">Fora do repasse neste mês…</button>`;
     if (x.situacao === 'sem-cadastro' || x.situacao === 'conflito') return `<button class="sec mini" data-cucad="${esc(x.nome)}" data-n="${x.laudos}">Cadastrar ou vincular…</button>${cur ? ` <button class="sec mini" data-cunsra="${esc(x.nome)}">Não é pago pela SRA</button>` : ''}`;
     if (x.situacao === 'sem-laudo') return `<button class="sec mini" data-cudisp="${esc(x.k)}">Marcar como verificado…</button>`;
     if (x.situacao === 'conferido' || x.situacao === 'sem-conferencia' || x.situacao === 'aceito') return `<button class="mini" data-cuabrir="${esc(x.k)}">Abrir conferência</button>`;
@@ -9408,8 +9547,11 @@ async function desenharControleUnidadeBase() {
     salvarCfg(`«${b.dataset.cunsra}» marcado como não pago pela SRA (Curitiba).`, 'prestadores'); re();
   });
   pg.querySelectorAll('[data-cusra]').forEach(b => b.onclick = () => { S.cfg.medicosNaoSRA = (S.cfg.medicosNaoSRA || []).filter(x => x.mn !== b.dataset.cusra); salvarCfg('Médico volta a ser avaliado em Curitiba.', 'prestadores'); re(); });
+  pg.querySelectorAll('[data-cusemmv]').forEach(b => b.onclick = () => comProcessando(b, () => conferirSemRelatorioMV(acharItem(b.dataset.cusemmv), u, G.grupo), 'a conferência sem relatório'));
   pg.querySelectorAll('[data-cuabrir]').forEach(b => b.onclick = () => {
-    const x = acharItem(b.dataset.cuabrir); CU.sub = 'conferir'; CU.abrir = { cod: x.cod, relId: x.relId, unidade: u.cod, grupo: G.grupo };
+    const x = acharItem(b.dataset.cuabrir); CU.sub = 'conferir';
+    const relSemMV = garantirRelSemMV(x, u.cod, G.grupo);
+    CU.abrir = { cod: x.cod, relId: relSemMV?.id || x.relId, unidade: u.cod, grupo: G.grupo };
     if (!S.relatorios.length) { CU.abrir = null; return avisar(`Carregue o PDF do prestador ${x.cod} no Início para abrir a conferência.`, 'warn'); }
     RENDER.conferencia();
   });
@@ -9435,6 +9577,52 @@ function painelControleUnidade() {
       : '<p class="muted">Todos os prestadores que laudaram já têm repasse conferido e aceito.</p>'}</div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#btCtlUn')) { CU.sub = 'unidades'; location.hash = 'conferencia'; if (location.hash === '#conferencia') RENDER.conferencia(); } });
+
+/* «Sem relatório no MV…» (pedido de 11/12/2026): o prestador laudou, mas o MV não gerou relatório (ex.: todas as contas
+ * abertas). Mostra os laudos do grupo, com o Power BI quando carregado; só ao confirmar roda a conferência contra o
+ * relatório vazio (a linha passa a «Conferindo») e abre o registro de NC, que pede confirmação de novo. */
+async function conferirSemRelatorioMV(item, u, grupo) {
+  if (!S.apolo) return avisar('Carregue a planilha de laudos do Apolo no Início.', 'warn');
+  if (!exigirAberta(S.comp, 'conferir sem relatório')) return;
+  const x = relatorioSemMV({ prestadorCod: item.cod, prestadorNome: item.nome, unidadeCod: u.cod, grupo, chave: S.comp });
+  const tol = S.cfg.parametros.tolConferencia, medicos = medicosDoPrestador(S.cfg, item.cod);
+  const res = conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: u.cod, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) });
+  const sl = res.linhas.filter(l => l.status === 'so-laudo' && l.l);
+  if (!sl.length) return avisar(`Nenhum laudo de ${item.nome} encontrado na unidade ${u.cod} (${GRUPOS_CONTROLE[grupo]}).`, 'warn');
+  const opcPBI = S.pbi ? { unidadeCod: u.cod, tol, prestadorCod: item.cod, cfg: S.cfg, idxEq: indiceEquivalencias(S.eq), idxPrest: indicePrestadores(S.cfg) } : null;
+  const iniciais = n => String(n || '').split(/\s+/).filter(Boolean).map(p => p[0] + '.').join(' ');
+  const linha = l => {
+    const c = opcPBI ? conciliarLaudo(S.pbi, l.l, opcPBI) : null, nat = c ? SITUACAO_PBI[c.situacao]?.natureza : '';
+    const pbi = !S.pbi ? '<span class="muted">Power BI não carregado</span>' : c ? `<span class="badge warn">${esc(SITUACAO_PBI[c.situacao]?.nome || c.situacao)}</span>${c.conta ? ` conta ${esc(c.conta)}` : ''}` : '<span class="muted">—</span>';
+    const sug = nat === 'prestador-incorreto' ? 'Correção de prestador (na conferência)' : nat ? NATUREZA_NC[nat]?.nome || '—' : 'a escolher no registro';
+    return `<tr><td>${fmtData(l.l.data)}</td><td>${esc(iniciais(l.l.paciente))}</td><td>${esc(l.l.titulo || '')}</td><td>${pbi}</td><td class="small">${esc(sug)}</td></tr>`;
+  };
+  const r = await dialogo(`Sem relatório no MV — ${item.cod} ${item.nome} · Unidade ${u.cod} · ${GRUPOS_CONTROLE[grupo]}`, `<div class="dlg-largo">
+    <p class="small">O MV não gerou relatório. A ferramenta confere os <b>${sl.length} laudo(s)</b> do Apolo contra um relatório vazio: cada laudo vira candidato a NC.${S.pbi ? ' Com o Power BI, cada um já vem com o motivo.' : ' Carregue o Power BI no Início para ver o motivo (conta aberta, sem lançamento…).'}</p>
+    <div class="tw"><table><thead><tr><th>Data</th><th>Paciente</th><th>Exame (laudo)</th><th>Power BI</th><th>NC sugerida</th></tr></thead><tbody>${sl.map(linha).join('')}</tbody></table></div>
+    <p class="small muted">Nada é registrado sem a sua confirmação. Ao continuar, a linha passa a «Conferindo» (sem relatório) e segue para o aceite, como as outras. Se o relatório aparecer depois, é só conferir normalmente: a rodada nova substitui esta.</p></div>`,
+    [['', 'Cancelar', 'sec'], ['abrir', 'Abrir na conferência', 'sec'], ['nc', `Registrar ${sl.length} NC(s)…`]]);
+  if (r.botao !== 'abrir' && r.botao !== 'nc') return;
+  S.relatorios = S.relatorios.filter(y => y.id !== x.id); S.relatorios.push(x);
+  const { res: res2, ctx } = await rodarConferencia(x, u.cod, tol, '@prest');
+  if (r.botao === 'nc') {
+    const linhas = res2.linhas.filter(l => l.status === 'so-laudo' && l.l && l.pbi?.situacao !== 'outro-prestador');
+    const nOutro = res2.linhas.filter(l => l.status === 'so-laudo' && l.pbi?.situacao === 'outro-prestador').length;
+    if (linhas.length && await abrirRegistroNC(linhas.map(l => candidatoNCComPBI(l, ctx)))) avisar(`NC(s) registrada(s) para ${item.nome}.${nOutro ? ` ${nOutro} laudo(s) lançado(s) para outro prestador: aponte a correção na conferência.` : ''}`, 'ok');
+    else if (nOutro && !linhas.length) avisar(`${nOutro} laudo(s) lançado(s) para outro prestador: aponte a correção de prestador na conferência.`, 'warn');
+    if (!nOutro) return desenharControleUnidade();
+  }
+  CU.sub = 'conferir'; CU.abrir = { cod: item.cod, relId: x.id, unidade: u.cod, grupo };
+  RENDER.conferencia();
+}
+// «Abrir conferência» de uma rodada sem relatório: recria o relatório vazio (ele não é um PDF e não fica salvo).
+function garantirRelSemMV(item, unidadeCod, grupo) {
+  const rod = (S.rodadas || []).find(r => r.id === item.rodadaId), h = (rod?.arquivos || []).find(a => a.papel === 'MV')?.hash;
+  if (!ehRelatorioSemMV({ hash: h })) return null;
+  const ja = S.relatorios.find(y => y.id === h); if (ja) return ja;
+  const x = relatorioSemMV({ prestadorCod: item.cod, prestadorNome: item.nome, unidadeCod, grupo, chave: rod.chaveCompetencia || S.comp });
+  S.relatorios.push(x); return x;
+}
 
 /* ---- src/ui/25-fluxo.js ---- */
 /* ============================================================
@@ -11002,6 +11190,9 @@ async function sincronizarConf({ interativo = false } = {}) {
       const todas = await dbRodadasJanela(chave, true), local = partesConfSync(S.compReg, todas, chave);   // só as rodadas da competência (índice do banco)
       const rem = remoto ? { decisoes: remoto.decisoes || [], observacoes: remoto.observacoes || [], rodadas: remoto.rodadas || [] } : null;
       const { partes, novas } = mesclarConf(local, rem, baseConfSync(chave));
+      // Retenção também no que vem da pasta: as repetidas apagadas aqui não voltam, e a pasta não cresce à toa.
+      const ret = reterListaRodadas(partes.rodadas, rodadasCitadas()); partes.rodadas = ret.lista; novas.rodadas = partes.rodadas.filter(r => !local.rodadas.some(x => x.id === r.id)).length;
+      for (const id of ret.apagados) if (local.rodadas.some(x => x.id === id)) { await dbApagar(id); S.rodadas = S.rodadas.filter(x => x.id !== id); }
       // Decisões e observações → registro da competência; rodadas novas ou mudadas → banco do navegador.
       if (JSON.stringify([partes.decisoes, partes.observacoes]) !== JSON.stringify([local.decisoes, local.observacoes])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
       const porId = new Map(local.rodadas.map(r => [r.id, JSON.stringify(r)]));
@@ -13702,21 +13893,26 @@ function atualizarPillMenu() {
 /* ============================================================
  * Rodadas: histórico de execuções, comparação e aceite humano (RN-186)
  * ============================================================ */
-const RD = { todas: false };
+const RD = { todas: false, abertos: new Set() };   // abertos: relatórios com as rodadas anteriores à mostra
 RENDER.rodadas = async () => {
   S.rodadas = RD.todas ? await dbTodas() : await dbRodadasJanela();
-  const lista = [...S.rodadas].filter(r => RD.todas || competenciaDaRodada(r) === S.comp).sort((a, b) => b.em.localeCompare(a.em));
+  // Uma linha por relatório (a última execução); as anteriores guardadas (aceita, PDF anterior) abrem logo abaixo.
+  // As resumidas (só citadas por NC/fluxo) ficam fora da tela. Pedido de 11/12/2026.
+  const grupos = gruposDeRodadas(S.rodadas.filter(r => (RD.todas || competenciaDaRodada(r) === S.comp) && !r.resumida));
+  // Cópias rasas com as marcas da tela (_ant, _sub): o registro gravado não leva essas marcas.
+  const lista = grupos.flatMap(g => [{ ...g.ultima, _ant: g.anteriores.length, _grupo: g.grupo }, ...(RD.abertos.has(g.grupo) ? g.anteriores.map(r => ({ ...r, _sub: true })) : [])]);
   $('pag-rodadas').innerHTML = `<div class="card"><h2>Rodadas registradas</h2>
-    <p class="lead">Cada execução guarda entradas (nome e impressão digital dos arquivos), parâmetros, versões do motor e das bases, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
+    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
     <p class="small muted">${DB.ok ? 'Guardadas neste navegador (IndexedDB).' : 'Armazenamento do navegador indisponível: as rodadas ficam só nesta sessão.'}</p>
     <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label><button id="rdExp" class="sec">Exportar histórico (.json)</button><button id="rdLimpar" class="perigo">Apagar histórico</button></div>
     <div id="rdTab" style="margin-top:10px"></div></div>`;
   tabela($('rdTab'), {
-    linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, colunas: [
-      { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
+    linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, ordenar: false,
+    classeLinha: r => r._sub ? 'rd-ant' : '', colunas: [
+      { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>${r._sub ? '<br><span class="small muted">anterior</span>' : r._ant ? `<br><button class="sec mini" data-rdant="${esc(r._grupo)}">${r._ant} anterior${r._ant > 1 ? 'es' : ''} ${RD.abertos.has(r._grupo) ? '▾' : '▸'}</button>` : ''}` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
       { t: 'Prestador', v: r => `${r.prestadorCod} - ${r.prestadorNome}` }, { t: 'Repasse', v: r => `${r.repasse} · ${r.descricao}` }, { t: 'Unidade', v: r => r.unidadeCod },
       { t: 'Resultado', v: r => Object.entries(r.contagens).filter(([, n]) => n).map(([k, n]) => `${(STATUS_CONF[k] || ESTADO_CORR[k])?.nome || k}: ${n}`).join(' · ') },
-      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
+      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
     ],
     detalhe: r => {
       const ant = r.resumida ? null : rodadaAnterior(S.rodadas, r), g = ant ? compararRodadas(ant, r) : null;
@@ -13728,6 +13924,8 @@ RENDER.rodadas = async () => {
     }
   });
   $('rdTab').addEventListener('click', async e => {
+    const ba = e.target.closest('[data-rdant]');
+    if (ba) { e.stopPropagation(); const g = ba.dataset.rdant; RD.abertos.has(g) ? RD.abertos.delete(g) : RD.abertos.add(g); RENDER.rodadas(); return; }
     const bd = e.target.closest('[data-desfazer]');
     if (bd) {
       const r = S.rodadas.find(x => x.id === bd.dataset.desfazer);
@@ -14275,7 +14473,7 @@ function iniciarVerificacaoAtualizacao() {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
-  window.__RM = { S, irPara, t: { confirmar, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
+  window.__RM = { S, irPara, t: { confirmar, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
     sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 

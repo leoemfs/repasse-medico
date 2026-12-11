@@ -171,10 +171,12 @@ async function executarConferencia() {
   avisar(`Conferência concluída: ${res.porStatus.conferido.n} conferidas, ${res.nMV - res.porStatus.conferido.n} linhas do MV com pendência ou ressalva.`, 'ok');
   return rodada;
 }
+// «Sem relatório no MV» (11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
+const filtroDoRelSemMV = x => x.semRelatorio ? filtroLaudosDoGrupo(S.cfg, x.semRelatorio.unidadeCod, x.semRelatorio.grupo, (S.cfg.prestadores || []).find(p => String(p.cod) === String(x.rel.cab.prestadorCod))) : null;
 // Executa e registra uma conferência (usada pelo botão e para rodar de novo após validar equivalências).
 async function rodarConferencia(x, un, tol, medSel) {
   const medicos = medSel === '*' ? null : medSel === '@prest' ? medicosDoPrestador(S.cfg, x.rel.cab.prestadorCod) : [medSel];
-  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi }), indiceDecisoesComp());
+  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) }), indiceDecisoesComp());
   const unidade = un === '*' ? 'Todas as unidades' : `${un} - ${unidadePorCod(S.cfg, un)?.nome || ''}`;
   const medicosNomes = medicos ? [...new Set(S.apolo.laudos.filter(l => medicos.includes(l.mn)).map(l => l.medico))].join(', ') : '';
   const ctx = { chaveCompetencia: S.comp, relId: x.id, relatorio: x.rel, apoloNome: S.apolo.nome, unidadeCod: un, unidadeNome: unidade, medicoSel: medSel, medicosNomes, parametros: { tol, medico: medSel }, operador: S.operador, cfgRevisao: S.cfg.revisao,
@@ -249,6 +251,29 @@ const colunaConvConf = () => ({ t: 'Convênio', html: x => { const nome = conven
   return k === 'sem' ? '<span class="muted">—</span>' : `<span class="small">${esc(nome)}</span>${k === 'particular' ? ' <span class="badge warn">Particular</span>' : k === 'sus' ? ' <span class="badge">SUS</span>' : ''}`; } });
 const comColConv = cols => colConvConf() ? [...cols.slice(0, -2), colunaConvConf(), ...cols.slice(-2)] : cols;
 
+/* Power BI em cartão alternante (pedido de 11/12/2026): no espaço de hoje, mostra uma informação por vez (o arquivo,
+ * depois cada situação dos laudos «Só no laudo»), troca sozinho a cada 4 s (para com o mouse em cima) e tem ‹ › para
+ * passar à mão. Todo o texto fica no cartão (e na dica), só um item aparece por vez. */
+let PBI_ALT = { i: 0, timer: null };
+const CURTO_PBI = { 'sem-lancamento': 'Sem lançamento', 'outro-prestador': 'Outro prestador', 'outro-relatorio': 'No relatório do médico do laudo', 'conta-aberta': 'Conta aberta' };
+function cartaoPbiAlternante(ctx) {
+  const sit = Object.entries(ctx.pbiResumo).filter(([, n]) => n);
+  const itens = [`<b>Power BI</b> <span class="small muted">${esc(ctx.pbiNome || '')}</span>`,
+    ...(sit.length ? sit.map(([k, n]) => `<span class="muted">Só no laudo:</span> <span class="marc">${esc(CURTO_PBI[k] || SITUACAO_PBI[k].nome)} · ${n}</span>`) : ['<span class="muted">Só no laudo:</span> nenhum no Power BI'])];
+  const dica = `Power BI (${ctx.pbiNome || ''}) — laudos «Só no laudo»: ${sit.map(([k, n]) => `${SITUACAO_PBI[k].nome} · ${n}`).join('; ') || 'nenhum'}`;
+  if (PBI_ALT.i >= itens.length) PBI_ALT.i = 0;
+  return `<div class="pbi-resumo pbi-linha pbi-alt" id="cfPBI" title="${esc(dica)}"><button type="button" class="pbi-nav" data-pbinav="-1" aria-label="Anterior">‹</button>
+    <span class="pbi-itens" aria-live="polite">${itens.map((h, i) => `<span class="pbi-item"${i === PBI_ALT.i ? '' : ' hidden'}>${h}</span>`).join('')}</span>
+    <button type="button" class="pbi-nav" data-pbinav="1" aria-label="Próximo">›</button><span class="pbi-pos small muted">${PBI_ALT.i + 1}/${itens.length}</span>
+    <details class="pbi-det"><summary>detalhes</summary><p class="small">${esc(dica)}.</p><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>`;
+}
+function ligarPbiAlternante() {
+  clearInterval(PBI_ALT.timer); const c = $('cfPBI'); if (!c) return;
+  const itens = [...c.querySelectorAll('.pbi-item')], ir = d => { PBI_ALT.i = (PBI_ALT.i + d + itens.length) % itens.length; itens.forEach((e, i) => e.hidden = i !== PBI_ALT.i); c.querySelector('.pbi-pos').textContent = `${PBI_ALT.i + 1}/${itens.length}`; };
+  c.querySelectorAll('[data-pbinav]').forEach(b => b.onclick = () => ir(+b.dataset.pbinav));
+  if (itens.length < 2) { c.querySelectorAll('.pbi-nav,.pbi-pos').forEach(e => e.hidden = true); return; }
+  PBI_ALT.timer = setInterval(() => { if (!document.body.contains(c)) return clearInterval(PBI_ALT.timer); if (!c.matches(':hover') && !c.querySelector('details[open]')) ir(1); }, 4000);
+}
 function desenharConferencia() {
   const { res, ctx, comparacao } = S.conf, c = $('cfRes'); if (!c) return;
   aplicarDecisoes(res, indiceDecisoesComp(ctx.chaveCompetencia));
@@ -282,7 +307,7 @@ function desenharConferencia() {
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
-      ${ctx.pbiResumo ? `<div class="pbi-resumo pbi-linha" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<details class="pbi-det"><summary>detalhes</summary><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>` : ''}</div></div>
+      ${ctx.pbiResumo ? cartaoPbiAlternante(ctx) : ''}</div></div>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
       <div class="cf-rapido"><input type="search" id="cfBusca" aria-label="Buscar" placeholder="Buscar paciente, código, título ou médico…" value="${esc(S.conf.busca)}">
         <label class="small cf-sofalta"><input type="checkbox" id="cfSoFalta"${S.conf.soFalta !== false ? ' checked' : ''}> só o que falta decidir</label>
@@ -314,6 +339,7 @@ function desenharConferencia() {
       ${comparacao ? resumoComparacao(comparacao) : ''}</div>
       <div class="card"><h2>Equivalências desta rodada</h2><div id="cfEq"></div></div>`)}`;
   ligarCartaoCandidatosNC(c);
+  ligarPbiAlternante();
   c.querySelectorAll('[data-cfaba]').forEach(b => b.onclick = () => irAbaConf(b.dataset.cfaba));
   c.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { S.conf.filtroClasse = S.conf.filtroClasse === b.dataset.cl ? null : b.dataset.cl; if (S.conf.filtroClasse) S.conf.soFalta = false; desenharConferencia(); });
   c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const s = S.conf.filtroStatus; s.has(b.dataset.st) ? s.delete(b.dataset.st) : s.add(b.dataset.st); desenharConferencia(); });
@@ -655,9 +681,22 @@ function cartaoRetroativos(ret) {
     ${ret.comNC.length ? `<div class="aviso-mv ok"><b>✓ ${ret.comNC.length} procedimento(s) com data de ${esc(ret.mes)} batem com NC registrada na competência passada</b> — faturamento retroativo.${pend.length ? ' Confirme para a NC passar a «Regularizada» e a linha entrar no repasse.' : ' NCs já regularizadas.'}
       <ul class="small rl-lista">${ret.comNC.map(y => `<li>${lin(y.x)} — NC «${esc(NATUREZA_NC[y.nc.natureza]?.nome || y.nc.natureza)}» (${esc(rotuloCompetencia(y.nc.competencia))})${y.nc.situacao === 'regularizada' ? ' <span class="badge ok">regularizada</span>' : ''}</li>`).join('')}</ul>
       ${pend.length ? '<div class="acoes" style="margin:6px 0 0"><button id="rtConfirmar">Confirmar faturamento retroativo</button></div>' : ''}</div>` : ''}
-    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar.
-      <ul class="small rl-lista">${ret.semNC.map(y => `<li>${lin(y.x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar. Se for retroativo atrasado que deve ser pago agora, marque e aceite.
+      <ul class="small rl-lista rt-sel">${ret.semNC.map(y => `<li><label><input type="checkbox" data-rtsel="${y.i}"> ${lin(y.x)}</label></li>`).join('')}</ul>
+      <div class="acoes" style="margin:6px 0 0"><button id="rtAceitar" disabled>Aceitar como retroativo nesta competência</button><button class="sec" id="rtTodos">Marcar todos</button></div></div>` : ''}
+    ${ret.aceitos?.length ? `<div class="aviso-mv ok"><b>✓ ${ret.aceitos.length} procedimento(s) de ${esc(ret.mes)} aceitos como retroativo, pagos na competência ${esc(rotuloCompetencia(S.conf?.ctx?.chaveCompetencia || S.comp))}</b>
+      <ul class="small rl-lista">${ret.aceitos.map(y => `<li>${lin(y.x)} — «${esc(y.d.justificativa || '')}»${y.d.por ? ` · ${esc(y.d.por)}` : ''}${y.d.em ? ` · ${new Date(y.d.em).toLocaleDateString('pt-BR')}` : ''}</li>`).join('')}</ul></div>` : ''}</div>`;
 }
+// Pedido de 11/12/2026: aceitar como retroativo atrasado os procedimentos do mês anterior sem NC (aceite de sempre, justificativa sugerida).
+const rtAtualizarBotao = () => { const b = $('rtAceitar'); if (!b) return; const n = document.querySelectorAll('[data-rtsel]:checked').length; b.disabled = !n; b.textContent = `Aceitar como retroativo nesta competência${n ? ` (${n})` : ''}`; };
+document.addEventListener('change', e => { if (e.target.closest('[data-rtsel]')) rtAtualizarBotao(); });
+document.addEventListener('click', async e => {
+  if (e.target.closest('#rtTodos')) { const cx = [...document.querySelectorAll('[data-rtsel]')], todos = cx.every(c => c.checked); cx.forEach(c => { c.checked = !todos; }); e.target.textContent = todos ? 'Marcar todos' : 'Desmarcar todos'; rtAtualizarBotao(); return; }
+  if (!e.target.closest('#rtAceitar')) return;
+  const ret = S.conf?.retro, idxs = [...document.querySelectorAll('[data-rtsel]:checked')].map(c => +c.dataset.rtsel); if (!idxs.length) return;
+  const comp = rotuloCompetencia(S.conf.ctx.chaveCompetencia || S.comp);
+  if (await considerarLinhas(S.conf.res, idxs, `Procedimento(s) de ${ret.mes} sem NC: retroativo atrasado, pago na competência ${comp}.`, `Retroativo atrasado de ${ret.mes}, pago na competência ${comp}`)) { aplicarDecisoes(S.conf.res, indiceDecisoesComp()); desenharConferencia(); }
+});
 document.addEventListener('click', async e => {
   if (!e.target.closest('#rtConfirmar')) return;
   const ret = S.conf?.retro, pend = (ret?.comNC || []).filter(y => y.nc.situacao !== 'regularizada'); if (!pend.length) return;

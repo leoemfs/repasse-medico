@@ -93,6 +93,7 @@ await p.click('#cfAba-aceite'); await p.waitForTimeout(100); await p.click('#cfA
 
 // ---------- 2. Excel único: baixado e gravado em 09 › IMG › unidade ----------
 await p.selectOption('#cfFUn', '17'); await p.waitForTimeout(150); await p.selectOption('#cfFGr', 'img'); await p.waitForTimeout(150);
+const nRodAntes = await p.evaluate(() => window.__RM.S.rodadas.filter(r => r.tipo === 'conferencia').length);   // a retenção já tirou a rodada repetida do 21
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-cfunica]')]); await dl.saveAs(out + 'baixado.xlsx');
 await p.waitForTimeout(800);
 const achar = (d, re) => { const r = []; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const c = path.join(d, e.name); if (e.isDirectory()) r.push(...achar(c, re)); else if (re.test(c)) r.push(c); } return r; };
@@ -113,7 +114,7 @@ const C = X['Conferência'];
 ok(C[0][0] === 'Cód. prestador' && C[0][1] === 'Prestador' && C.length - 1 === 5 && new Set(C.slice(1).map(r => String(r[0]))).size === 2, `aba Conferência: ${C.length - 1} linhas dos 2 prestadores, com o prestador nas 2 primeiras colunas`);
 ok(X['O que falta decidir'].slice(1).some(r => String(r[0]) === '22' && r.includes('ELIANE SOUZA BRAZ')), 'o que falta decidir: a TC do DR B sem laudo, com o prestador');
 ok(X['Informações'].some(r => r[0] === 'Grupo' && r[1] === 'IMG') && X['Informações'].some(r => r[0] === 'Unidade' && String(r[1]).startsWith('17')), 'Informações: unidade 17 · IMG');
-ok(await p.evaluate(() => window.__RM.S.rodadas.filter(r => r.tipo === 'conferencia').length) === 3, 'gerar o Excel único não grava rodada nova');
+ok(await p.evaluate(() => window.__RM.S.rodadas.filter(r => r.tipo === 'conferencia').length) === nRodAntes, `gerar o Excel único não grava rodada nova (${nRodAntes})`);
 
 // ---------- 3. Na aba «Prestadores por unidade», o mesmo botão ----------
 await p.click('[data-cusub="unidades"]'); await p.waitForTimeout(200);
