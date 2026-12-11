@@ -30,7 +30,7 @@ await p.evaluate(() => {
 });
 await p.waitForSelector('#cfRodar'); await p.selectOption('#cfUn', '17').catch(() => {}); await p.waitForTimeout(150);
 await p.selectOption('#cfMed', '*'); await p.click('#cfRodar'); await p.waitForSelector('#cfAbas', { timeout: 15000 }); await p.waitForTimeout(200);
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 const vis = () => p.evaluate(() => [...document.querySelectorAll('#cfTab tbody tr.clicavel')].length);
 const info = () => p.textContent('#cfSelInfo');
 // 1) Filtros novos.
@@ -42,18 +42,18 @@ await abrirF(); await p.selectOption('#cfFMed', '*'); await abrirF(); await p.se
 ok(/3 linha\(s\) no filtro · R\$ 90,00/.test(await info()), `intervalo 04/10 a 06/10: 3 linhas, R$ 90 (${(await info()).match(/\d+ linha\(s\) no filtro · R\$ [\d.,]+/)?.[0]})`);
 await p.click('#cfLimpar'); await p.waitForTimeout(150);
 // 2) Lote: dispensar os laudos «Só no laudo» do filtro (DR X, 2ª página).
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 await abrirF(); await p.selectOption('#cfFMed', 'DR X'); await abrirF(); await p.selectOption('#cfFData', '2026-10-03'); await p.waitForTimeout(150);
 ok(await p.isVisible('#cfLoteDisp') && /Dispensar os 1 laudo/.test(await p.textContent('#cfLoteDisp')), 'lote: «Dispensar os 1 laudo(s) «Só no laudo»…» para o filtrado');
 await p.click('#cfLoteDisp'); await p.waitForSelector('#dlg[open]'); await okDlg();
 ok(await p.evaluate(() => window.__RM.S.conf.res.linhas.find(x => !x.r && x.l?.titulo === 'DOPPLER TIREOIDE PAGINA 2')?.decisao?.tipo) === 'dispensado', 'laudo da 2ª página dispensado em lote');
 await p.click('#cfLimpar'); await p.waitForTimeout(150);
 // 3) Lote: observação nas linhas do DR Y.
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 await abrirF(); await p.selectOption('#cfFMed', 'DR Y'); await p.waitForTimeout(150);
 await p.click('#cfLoteObs'); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="txt"]', 'Conferir no relatório do DR Y'); await okDlg();
 await p.click('#cfLimpar'); await p.waitForTimeout(150);
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 await abrirF(); await p.selectOption('#cfFObs', 'com'); await p.waitForTimeout(150);
 ok(/2 linha\(s\) no filtro/.test(await info()), 'observação em lote nas 2 linhas; filtro «Com observação» mostra as 2');
 await abrirF(); await p.selectOption('#cfFObs', 'sem'); await p.waitForTimeout(150);
@@ -61,17 +61,17 @@ const nTot = await p.evaluate(() => window.__RM.S.conf.res.linhas.length);
 ok(new RegExp(`${nTot - 2} linha\\(s\\) no filtro`).test(await info()), `filtro «Sem observação»: as outras ${nTot - 2}`);
 await abrirF(); await p.selectOption('#cfFObs', ''); await p.waitForTimeout(150);
 // 4) NC a partir de uma linha com observação: a observação vai para a NC.
-await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().click(); await p.waitForTimeout(150);
+await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().locator('td').last().click(); await p.waitForTimeout(150);
 const iD = await p.evaluate(() => window.__RM.S.conf.res.linhas.findIndex(x => x.r?.paciente === 'DORA NUNES PIRES'));
 await p.fill(`[data-obs="${iD}"]`, 'Paciente não compareceu'); await p.click(`[data-obs-salvar="${iD}"]`); await p.waitForTimeout(300);
-await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().click().catch(() => {}); await p.waitForTimeout(150);
-if (!(await p.isVisible(`[data-nc-linha="${iD}"]`))) { await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().click(); await p.waitForTimeout(150); }
+await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().locator('td').last().click().catch(() => {}); await p.waitForTimeout(150);
+if (!(await p.isVisible(`[data-nc-linha="${iD}"]`))) { await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().locator('td').last().click(); await p.waitForTimeout(150); }
 await p.click(`[data-nc-linha="${iD}"]`); await p.waitForSelector('#dlg[open]');
 ok(/Paciente não compareceu/.test(await p.inputValue('#dlgCorpo textarea[name=obs]')), 'registro da NC já traz a observação da linha');
 await p.selectOption('#dlgCorpo select[name=natureza]', 'lancado-incorreto'); await okDlg();
 ok(await p.evaluate(() => window.__RM.S.nc.itens.some(n => /Paciente não compareceu/.test(n.obs))), 'a NC registrada tem a observação da linha nas Observações');
 // 5) Excel: coluna «Observação (na linha)» no modelo Padrão.
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcel')]); await dl.saveAs(out + 'conf.xlsx');
+const [dl] = await Promise.all([p.waitForEvent('download'), p.$eval('#cfExcel', b => b.click())]); await dl.saveAs(out + 'conf.xlsx');
 const xl = JSON.parse(execFileSync('python3', ['-I', '-c', `import openpyxl,json,sys
 wb=openpyxl.load_workbook(sys.argv[1],read_only=True); ws=wb['Conferência']; rows=[list(r) for r in ws.iter_rows(values_only=True)]
 h=rows[0]; i=h.index('Observação (na linha)') if 'Observação (na linha)' in h else -1

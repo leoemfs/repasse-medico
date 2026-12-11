@@ -51,7 +51,7 @@ const vls = await p.$$eval('#cfTab tbody tr:not(.detalhe) td:last-child', ts => 
 ok(vls.join('|') === '30,00|25,00|25,00|20,00|20,00' && (await p.inputValue('#cfOrdem')) === 'vl' && !(await p.$('#cfTab tr.grp-b')), `título «Vl Repasse»: maior primeiro, seletor acompanha, sem faixa (${vls.join(' · ')})`);
 // Excel na ordem escolhida (Paciente A→Z).
 await p.selectOption('#cfOrdem', 'pac'); await p.waitForTimeout(200);
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcel')]); await dl.saveAs(out + 'conf.xlsx');
+const [dl] = await Promise.all([p.waitForEvent('download'), p.$eval('#cfExcel', b => b.click())]); await dl.saveAs(out + 'conf.xlsx');
 const X = py(`import openpyxl,json,sys
 ws=openpyxl.load_workbook(sys.argv[1],read_only=True)['Conferência']; r=list(ws.iter_rows(values_only=True)); i=list(r[0]).index('Paciente')
 print(json.dumps([x[i] for x in r[1:]]))`, out + 'conf.xlsx');

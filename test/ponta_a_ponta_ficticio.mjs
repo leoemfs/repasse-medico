@@ -42,7 +42,7 @@ await p.clock.install({ time: new Date('2026-11-17T10:00:00') });
 await p.addInitScript(() => localStorage.setItem('rm2.operador', JSON.stringify('Teste Ficticio')));
 await p.goto(html + '#inicio'); await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 const okDlg = async (botao = 'ok') => { await p.waitForSelector('#dlg[open]'); await p.click(`#dlgBotoes button[value="${botao}"]`); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(200); };
-const baixar = async (sel, nome) => { const [dl] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); await dl.saveAs(out + nome); return out + nome; };
+const baixar = async (sel, nome) => { const [dl] = await Promise.all([p.waitForEvent('download'), p.$eval(sel, b => b.click())]); await dl.saveAs(out + nome); return out + nome; };
 const abas = (arq) => py(`import openpyxl,json,sys
 wb=openpyxl.load_workbook(sys.argv[1],read_only=True); r={}
 for n in wb.sheetnames: r[n]=[[c for c in row] for row in wb[n].iter_rows(values_only=True)]
@@ -82,15 +82,15 @@ ok(await p.isVisible('#cfTab .qd .qd-tit') && /1 diferença: Convênio/.test(awa
 await p.screenshot({ path: out + 'conferencia.png', fullPage: true });
 await p.click('#cfTab tbody tr.clicavel'); await p.waitForTimeout(150);
 // Aceitar a ressalva de convênio (filtro por data + lote).
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 await abrirF(); await p.selectOption('#cfFData', '2026-10-05'); await p.waitForTimeout(150);
 await p.click('#cfLoteAceitar'); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="just"]', 'Mesmo convênio escrito de outro jeito');
 // v3.0.0-alpha.28: Enter no campo confirma (antes acionava «Cancelar»).
 await p.press('#dlgCorpo [name="just"]', 'Enter'); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(200);
 await p.click('#cfLimpar'); await p.waitForTimeout(150);
 // NC na linha sem laudo, pelo detalhe da linha.
-await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
-await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().click(); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
+await p.locator('#cfTab tr', { hasText: 'DORA NUNES PIRES' }).first().locator('td').last().click(); await p.waitForTimeout(150);
 await p.locator('[data-nc-linha]').first().click(); await p.waitForSelector('#dlg[open]');
 await p.selectOption('#dlgCorpo select[name=natureza]', 'lancado-incorreto'); await okDlg();
 ok(await classes() === 'ANA:devido BRUNA:devido CARLA:aceito DORA:nc ELIS:pend', `depois das decisões: ${await classes()}`);

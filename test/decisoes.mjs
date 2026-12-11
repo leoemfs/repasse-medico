@@ -64,7 +64,7 @@ ok(dec.cand === nCand0 - 1, `a linha tratada não volta como candidata (${nCand0
 ok(dec.rod === 'considerar', 'a rodada guarda a decisão por linha');
 await p.screenshot({ path: out + 'decisoes_conferencia.png' });
 // Excel da conferência (SOL-F23): MV × Apolo lado a lado, decisão e abas técnicas à parte.
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcel')]); const xl = out + 'conferencia_f23.xlsx'; await dl.saveAs(xl);
+const [dl] = await Promise.all([p.waitForEvent('download'), p.$eval('#cfExcel', b => b.click())]); const xl = out + 'conferencia_f23.xlsx'; await dl.saveAs(xl);
 const rodId = await S(() => window.__RM.S.conf.ctx.rodadaId);
 ok(dl.suggestedFilename() === `conferencia_medico_15_unidade_1_comp_10-2026_rodada_${rodId}.xlsx`, `nome do arquivo com médico, unidade, competência e rodada (${dl.suggestedFilename()})`);
 const xs = JSON.parse(execFileSync('python3', ['-I', '-c', `import openpyxl,json,sys

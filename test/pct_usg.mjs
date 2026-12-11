@@ -45,6 +45,19 @@ ok(r.semCad.sem && r.semCad.ks === 'pct-100:1' && r.semCad.av.some(a => /sem per
 ok(r.v3 === false, 'médico da V3 (Curitiba) fica fora da validação');
 ok(r.un5 === false && r.un17 === true, 'unidade 5 fora; unidade 17 dentro (42% bate)');
 ok(r.hm === '', 'HM e linha sem valor faturado não entram');
+// Coluna «% USG · Vl Total» da Conferência (11/12/2026): % só em USG/Doppler; situação só onde a validação vale.
+const col = await p.evaluate(() => {
+  const { S, t } = window.__RM, cfg = S.cfg;
+  const regras = x => ({ tipo: 'medico', faixaUSG: 'geral', pctUSGUnidade: {}, board: 0, participaIMG: false, v3: false, v3regra: null, classeFixa: '', tabelaIMG: 'padrao', excecoesIMG: [], obs: '', ...x });
+  const pr = { cod: '9201', regras: regras() }, v3 = { cod: '9202', regras: regras({ v3: true }) };
+  const r = (rep, desc, grupo = 'ULTRASSONOGRAFIA') => ({ vlRepasse: rep, vlTotal: 100, procDesc: desc, grupoNome: grupo });
+  const f = (p0, un, l, tipo = 'procedimento') => { const u = t.pctUSGDaLinha(cfg, p0, un, l, tipo, 0.5); return u ? `${Math.round(u.pct * 100)}|${u.situacao}` : null; };
+  return { ok: f(pr, '1', r(44, 'USG ABDOME')), dop: f(pr, '1', r(30, 'DOPPLER COLORIDO', 'DOPPLER')), tc: f(pr, '1', r(15, 'TC CRANIO', 'TOMOGRAFIA')),
+    hm: f(pr, '1', r(44, 'USG ABDOME'), 'hm'), un5: f(pr, '5', r(30, 'USG ABDOME')), v3: f(v3, '1', r(100, 'USG ABDOME')), semTot: t.pctUSGDaLinha(cfg, pr, '1', { vlRepasse: 0, vlTotal: 0, procDesc: 'USG' }, 'procedimento') };
+});
+ok(col.ok === '44|' && col.dop === '30|pct-abaixo', `coluna: USG a 44% sem aviso; Doppler a 30% fica marcado (${col.ok} · ${col.dop})`);
+ok(col.tc === null && col.hm === null && col.semTot === null, 'coluna: tomografia, HM e linha sem Vl Total não mostram %');
+ok(col.un5 === '30|' && col.v3 === '100|', `coluna: unidade 5 e V3 mostram o %, sem marcar (${col.un5} · ${col.v3})`);
 // No Fechamento: rodada fictícia de USG na unidade 1 com uma linha a 100% e outra a 44%.
 const fe = await p.evaluate(() => {
   const { S, t } = window.__RM;

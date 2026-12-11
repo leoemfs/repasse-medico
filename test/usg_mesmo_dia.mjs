@@ -77,10 +77,10 @@ await p.evaluate(() => {
   window.__RM.irPara('conferencia');
 });
 await p.waitForSelector('#cfRodar'); if (await p.isVisible('#cfUn')) await p.selectOption('#cfUn', '17').catch(() => {});
-await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { timeout: 15000 });
+await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { state: 'attached', timeout: 15000 });
 await p.evaluate(() => { window.__RM.S.conf.soFalta = false; });
-await p.click('#cfVerTodas'); await p.waitForTimeout(200);
-await p.locator('#cfTab tr', { hasText: 'ABDOME TOTAL' }).first().click(); await p.waitForTimeout(200);
+await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(200);
+await p.locator('#cfTab tr', { hasText: 'ABDOME TOTAL' }).first().locator('td').last().click(); await p.waitForTimeout(200);
 const det = await p.textContent('#cfTab');
 ok(/título 100%/.test(det) && /título 0%/.test(det), 'detalhe da linha mostra a afinidade de cada laudo candidato («título 100%» × «título 0%»)');
 ok(/Laudo escolhido pelo título/.test(det), 'detalhe da linha explica por que o laudo foi escolhido');
