@@ -1876,3 +1876,4 @@ O usuário mandou o e-mail de 10/2026 do Dr. Ian, a regra dele e uma nova extra�
 - Em toda tela com muitos filtros, mostrar só os principais e um botão **«Filtros»** que expande os demais.
 - Um **seletor de quais filtros ficam à mostra** (ex.: «Mostrar sempre» em cada filtro da gaveta), lembrado no navegador.
 - Exemplo da ideia na prévia do cartão «O que conferir» acima.
+- **alpha.78:** o resumo do Power BI na linha das abas vira um cartão alternante, no mesmo espaço: mostra o arquivo e depois cada situação dos laudos «Só no laudo», troca a cada 4 s (para com o mouse em cima), tem ‹ › e «detalhes» com o texto completo. Prévia: `previas/power-bi-alternante-v1.png` (pasta do projeto).
