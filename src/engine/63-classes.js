@@ -20,7 +20,7 @@ const CLASSES_FECH = {
   excluido: { nome: 'Excluído', entra: false, cor: 'E4E4E4', def: 'Não compõe repasse: taxa, material, medicamento e HM sem regra do prestador' }
 };
 const ORDEM_CLASSES = ['devido', 'aceito', 'pend', 'nc', 'excluido'];
-const TIPOS_NUNCA_REPASSE = new Set(['taxa', 'material', 'medicamento']);
+const TIPOS_NUNCA_REPASSE = new Set(['taxa', 'material', 'medicamento', 'excluir']);   // excluir: ato de coleta etc. (11/12/2026)
 // Rodadas feitas a partir desta versão guardam a regra de valor; as anteriores continuam com o total do MV.
 const REGRA_VALOR_F43 = 'f43';
 
@@ -122,7 +122,7 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
     if (!x) return { situacao: 'corrigida', linha: null };
     return { situacao: hashOrigem && hashOrigem !== hashAtual ? 'continua' : 'aguardando', linha: x };
   };
-  const out = { ncs: [], resolvidos: [], hm: [] };
+  const out = { ncs: [], resolvidos: [], hm: [], excluir: [] };
   // Só as NCs deste relatório (prestador × unidade da rodada em que nasceram); sem rodada, só se a linha está aqui.
   const desteRelatorio = nc => { const r = rodadas.find(y => y.id === nc.origem?.rodadaId); return r ? String(r.prestadorCod) === String(ctx.relatorio.cab.prestadorCod) && String(r.unidadeCod) === String(ctx.unidadeCod) : null; };
   for (const nc of ncs || []) {
@@ -137,24 +137,33 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
   const anteriores = rodadas.filter(r => r.tipo === 'conferencia' && r.id !== ctx.rodadaId && String(r.prestadorCod) === String(ctx.relatorio.cab.prestadorCod) && String(r.unidadeCod) === String(ctx.unidadeCod) && (r.arquivos || []).find(a => a.papel === 'MV')?.hash !== hashAtual);
   const kdsAntes = new Set(anteriores.flatMap(r => r.linhas.map(l => l.kd)));
   for (const x of res.linhas) if (x.r && x.tipo === 'hm' && classeDaLinhaConf(x) === 'excluido') out.hm.push({ linha: x, continua: kdsAntes.has(chaveMVDecisao(x.r)) });
+  // 11/12/2026: procedimento que não é pago (ato de coleta…): notificado para exclusão do MV, como o HM.
+  for (const x of res.linhas) if (x.r && x.tipo === 'excluir') out.excluir.push({ linha: x, continua: kdsAntes.has(chaveMVDecisao(x.r)) });
   return out;
 }
 
 /* Pedido de 11/12/2026 — releitura final antes do aceite: o que precisava sair do MV ou mudar de prestador, com a situação
- * de cada item no relatório atual. As NCs que vão para a próxima competência (faturamento retroativo) vêm à parte e não
- * pedem releitura. continua = itens que ainda estão no relatório reimportado (observação obrigatória no aceite). */
+ * de cada item no relatório atual. As NCs que vão para a próxima competência (faturamento retroativo) e as que são tarefa do
+ * faturista (procedimento fora do relatório) vêm à parte e não pedem releitura. continua = itens que ainda estão no relatório reimportado (observação obrigatória no aceite). */
 const FEITOS_MV = new Set(['corrigida', 'lancada', 'lancada-outro']);
+/* Correção de 11/12/2026: NC de conta aberta, sem remessa, não lançado etc. quer dizer que o procedimento NÃO está no relatório
+ * de repasse (não está sendo pago): é tarefa do faturista, não existe exclusão. Exclusão só para linha que está no relatório
+ * do MV (duplicidade, lançamento indevido…); transferência para a NC de prestador incorreto. */
+const NATUREZAS_FATURAMENTO = new Set(['nao-lancado', 'conta-aberta', 'sem-remessa', 'apos-geracao', 'sem-atendimento', 'guia-negada']);
 function releituraFinal(corr) {
-  const itens = [], retro = [];
+  const itens = [], retro = [], faturamento = [];
   for (const x of corr?.ncs || []) {
     if (x.situacao === 'proxima') { retro.push(x); continue; }
-    itens.push({ tipo: x.nc.natureza === 'prestador-incorreto' ? 'transferencia' : 'exclusao', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null });
+    if (x.nc.natureza === 'prestador-incorreto') { itens.push({ tipo: 'transferencia', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null }); continue; }
+    if (NATUREZAS_FATURAMENTO.has(x.nc.natureza) || !x.linha) { faturamento.push(x); continue; }
+    itens.push({ tipo: 'exclusao', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: null });
   }
   for (const x of corr?.resolvidos || []) itens.push({ tipo: 'resolvido', situacao: x.situacao, d: x.d, linha: x.linha });
+  for (const x of corr?.excluir || []) itens.push({ tipo: 'exclusao', situacao: x.continua ? 'continua' : 'aguardando', linha: x.linha, item: true });
   const hm = corr?.hm || [];
   if (hm.length) itens.push({ tipo: 'hm', situacao: hm.some(x => x.continua) ? 'continua' : 'aguardando', n: hm.length, valor: r2(hm.reduce((s, x) => s + (+x.linha?.r?.vlRepasse || 0), 0)) });
   const cont = itens.filter(i => i.situacao === 'continua');
-  return { itens, retro, continua: cont.length, valorContinua: r2(cont.reduce((s, i) => s + (i.tipo === 'hm' ? i.valor : +i.linha?.r?.vlRepasse || 0), 0)), feitos: itens.filter(i => FEITOS_MV.has(i.situacao)).length };
+  return { itens, retro, faturamento, continua: cont.length, valorContinua: r2(cont.reduce((s, i) => s + (i.tipo === 'hm' ? i.valor : +i.linha?.r?.vlRepasse || 0), 0)), feitos: itens.filter(i => FEITOS_MV.has(i.situacao)).length };
 }
 
 /* Pedido de 11/12/2026 — faturamento retroativo. Na conferência da competência C, linhas do MV com data do mês anterior à
@@ -168,7 +177,7 @@ function retroativosDaConferencia(res, chave, ncs) {
   const cands = (ncs || []).filter(n => n.competencia === anterior && !['nao-procede', 'ressalva'].includes(n.situacao) && n.natureza !== 'prestador-incorreto' && n.natureza !== 'duplicidade');
   const out = { mes, comNC: [], semNC: [], aceitos: [] };
   (res?.linhas || []).forEach((x, i) => {
-    if (!x.r || x.tipo === 'taxa' || x.tipo === 'material' || x.tipo === 'medicamento' || !doMes(x.r.data)) return;
+    if (!x.r || TIPOS_NUNCA_REPASSE.has(x.tipo) || !doMes(x.r.data)) return;
     const dia = isoDia(x.r.data), pn = norm(x.r.paciente), at = norm(x.r.atendimento);
     const nc = cands.find(n => n.data === dia && ((pn && norm(n.paciente) === pn) || (at && norm(n.idAtendimento) === at)));
     // Pedido de 11/12/2026: retroativo atrasado sem NC, aceito para pagamento nesta competência → sai do alerta.
