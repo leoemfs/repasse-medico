@@ -36,7 +36,7 @@ await passo('validar 3 pares pela tela e reprocessar', async () => {
   await page.waitForTimeout(300);
 });
 console.log('  após validar:', await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(window.__RM.S.conf.res.porStatus).map(([k, v]) => [k, v.n]))) + ' comparação=' + JSON.stringify(Object.fromEntries(Object.entries(window.__RM.S.conf.comparacao?.grupos || {}).map(([k, v]) => [k, v.length])))));
-await passo('exportar Excel da conferência', async () => { const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#cfExcel')]); await dl.saveAs(out + 'e2e_conferencia.xlsx'); });
+await passo('exportar Excel da conferência', async () => { const [dl] = await Promise.all([page.waitForEvent('download'), page.$eval('#cfExcel', b => b.click())]); await dl.saveAs(out + 'e2e_conferencia.xlsx'); });
 await passo('correção de prestador', async () => {
   await page.goto(page.url().split('#')[0] + '#correcao');
   await page.selectOption('#coRel', { index: 0 }); await page.selectOption('#coUn', '2');

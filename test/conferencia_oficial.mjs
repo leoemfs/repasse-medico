@@ -53,16 +53,16 @@ ok(t.aceito === 30 && t.pagar === 60, `aceitar em lote move R$ 30 de Pendente pa
 await p.click('#cfLimpar'); await p.waitForTimeout(150);
 // NC na linha só no faturamento (seq 4): fora do fechamento.
 await p.evaluate(() => { const { S } = window.__RM, x = S.conf.res.linhas.find(y => y.r?.seq === 4); S.nc.itens.push({ id: 'ncT', competencia: S.comp, categoria: 'convenio', natureza: 'nao-lancado', situacao: 'aberta', paciente: 'DORA NUNES PIRES', codigo: '40901173', criadaEm: new Date().toISOString(), criadaPor: 'Teste Oficial', historico: [], origem: { tipo: 'conferencia', rodadaId: S.conf.ctx.rodadaId, chavesLinha: [`M|${x.r.conta}|${x.r.atendimento}|${x.r.codigo}|2026-10-06`] } }); window.__RM.irPara('conferencia'); });
-await p.click('#cfVerTodas').catch(() => {}); await p.waitForTimeout(200);
+await p.$eval('#cfVerTodas', b => b.click()).catch(() => {}); await p.waitForTimeout(200);
 t = await totais();
 ok(t.nc === 40 && t.pagar === 60, `NC registrada: R$ ${t.nc} fora do fechamento (para pagamento continua R$ ${t.pagar})`);
 // Resolvido no MV (seq 5) + observação.
 await p.evaluate(() => { window.__RM.S.conf.soFalta = false; });
-await p.locator('#cfTab tr', { hasText: 'ELIS SOUZA REIS' }).first().click(); await p.waitForTimeout(150);
+await p.locator('#cfTab tr', { hasText: 'ELIS SOUZA REIS' }).first().locator('td').last().click(); await p.waitForTimeout(150);
 const i5 = await p.evaluate(() => window.__RM.S.conf.res.linhas.findIndex(x => x.r?.seq === 5));
 await p.click(`[data-resolvido="${i5}"]`); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="just"]', 'Lançamento retirado da conta'); await okDlg();
 ok((await classes()).includes('5:pend') && (await p.evaluate(i => window.__RM.S.conf.res.linhas[i].decisao?.tipo, i5)) === 'resolvido', '«Resolvido no MV» registra a decisão e a linha continua Pendente (fora do fechamento)');
-await p.locator('#cfTab tr', { hasText: 'ANA PAULA ROCHA' }).first().click(); await p.waitForTimeout(150);
+await p.locator('#cfTab tr', { hasText: 'ANA PAULA ROCHA' }).first().locator('td').last().click(); await p.waitForTimeout(150);
 const i1 = await p.evaluate(() => window.__RM.S.conf.res.linhas.findIndex(x => x.r?.seq === 1));
 await p.fill(`[data-obs="${i1}"]`, 'Conferido com a recepção'); await p.click(`[data-obs-salvar="${i1}"]`); await p.waitForTimeout(300);
 await p.click('#cfAba-aceite'); const ace = await p.textContent('#cfAceite');
@@ -80,7 +80,7 @@ ok(/Confirmado pela reconferência/.test(nc), '«Resolvido no MV» confirmado: a
 ok(/continua no MV depois da reconferência/.test(nc), 'HM sem regra que continua no MV depois da reconferência: notificado para excluir');
 ok(/\d+/.test(await p.textContent('#cfAba-nc .n.alerta')), 'aba «NCs e correções no MV» com o número de alertas em vermelho');
 await p.screenshot({ path: out + 'conferencia_oficial_nc.png' });
-await p.click('#cfAba-previa'); await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.click('#cfVerTodas'); await p.waitForTimeout(150);
+await p.click('#cfAba-previa'); await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);
 ok(/✎/.test(await p.textContent('#cfTab')), 'observação continua na nova rodada (marca ✎ na linha)');
 await p.screenshot({ path: out + 'conferencia_oficial_previa.png' });
 // Rodada antiga (sem a regra nova): Fechamento com o total do MV e aviso para conferir de novo.

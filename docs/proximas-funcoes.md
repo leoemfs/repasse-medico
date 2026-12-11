@@ -30,6 +30,13 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Conferência mais compacta e coluna «% USG · Vl Total» — **IMPLEMENTADA na v3.0.0-alpha.74** (pedido de 11/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/conferencia-compacta.png`; testes: `test/pct_usg.mjs` e os da Conferência)
+- **Roteiro em uma linha:** as 6 etapas viram etiquetas; o detalhe aparece no passo atual (nos outros, ao passar o mouse). O passo atual continua numa faixa com o botão.
+- **Resumo do relatório:** o total para pagamento fica na linha do título, e as classes (Devido, Aceito, Pendente, NC, Excluído) viram cartões pequenos numa linha só, ainda clicáveis para filtrar.
+- **Ações:** «Ir para o aceite» (ou «Começar pelas decisões») e «Reler o PDF» continuam à vista; «Ver todas as linhas» e «Exportar Excel» foram para «Mais ações ▾». O resumo do Power BI ocupa uma linha, com o texto explicativo em «detalhes».
+- **Coluna nova «% USG · Vl Total»** na tabela da Prévia, ocultável em «Colunas ▾» (lembrado no navegador). O % aparece só em USG/Doppler; fica em amarelo quando foge do contrato ou dos limites (mesma regra da validação do Fechamento, só nas unidades onde ela vale). O Vl Total aparece em toda linha do MV. Regra em `pctUSGDaLinha` (`src/engine/45-regras.js`).
+- O destaque do «Laudo assinado por outro médico» ficou com a mudança «NC: prestador incorreto» (outra conversa).
+
 ## Fechamento: planilha de controle completa, só USG ou só IMG — **IMPLEMENTADA na v3.0.0-alpha.73** (pedido de 10/12/2026; tamanho M; prévia simples aprovada no chat; testes: `test/quadro_fechamento.mjs` e `test/fechamento.mjs`)
 - O botão «Planilha de controle ▾» abre um menu: **Completa da competência** (USG, IMG, Curitiba e produção, como antes), **Só USG** (só a aba de USG) e **Só IMG** (aba de IMG e a de produção/classe).
 - Arquivos `REPASSE_MM-AAAA_CONTROLE[_USG|_IMG][_PREVIA]_….xlsx`. A evidência no Fluxo mensal vai só para a etapa de envio do grupo exportado.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.73</title>
+<title>Repasse Médico v3.0.0-alpha.74</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -427,10 +427,19 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .modo-pag a:last-child{border-right:0}.modo-pag a:hover{background:var(--bg)}
 .modo-pag a.on{background:var(--accent);color:var(--on-accent)}
 /* Conferência simplificada (alpha.20): topo do resultado, filtros recolhidos, lote por marcação, MV × laudo */
-.cf-res-topo{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.cf-res-tit{flex:1 1 300px;min-width:0}.cf-res-tit h2{margin-bottom:8px}
-.cf-res-tit .tot-cl.pagar{display:inline-block;min-width:240px}
-.cf-cls{display:grid;grid-template-columns:repeat(5,minmax(104px,1fr));gap:6px;flex:2 1 520px}
-.cf-cls .tot-cl{display:block;padding:8px 10px}.cf-cls .tot-cl b{font-size:15px}
+/* Compacto (11/12/2026): título e total numa linha; as classes viram cartões pequenos numa linha só */
+.cf-res-topo{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.cf-res-tit{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cf-res-tit h2{margin:0;font-size:15px}
+.cf-res-tit .tot-cl.pagar{display:flex;align-items:baseline;gap:8px;margin-left:auto;padding:5px 12px;flex-wrap:wrap}.cf-res-tit .tot-cl.pagar b{font-size:20px}.cf-res-tit .tot-cl.pagar small{font-size:11px}
+.cf-cls{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.cf-cls .tot-cl{display:inline-flex;align-items:baseline;gap:6px;padding:3px 10px 3px 14px;position:relative;overflow:hidden;border-radius:8px}.cf-cls .tot-cl b{font-size:13px;display:inline}.cf-cls .tot-cl small{display:inline;font-size:11px}.cf-cls .tot-cl small:first-of-type{color:var(--text);font-size:12px}
+.cf-cls .tot-cl .faixa{position:absolute;left:0;top:0;bottom:0;width:5px;height:auto;margin:0;border-radius:0}
+.cf-acoes{margin-top:6px}.cf-menu{position:relative}.cf-menu>summary{list-style:none;cursor:pointer;display:inline-block}.cf-menu>summary::-webkit-details-marker{display:none}
+.cf-menu>summary.sec{border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px}.cf-menu>summary.mini{padding:4px 10px;font-size:12px}
+.cf-menu-itens{position:absolute;left:0;top:calc(100% + 4px);z-index:6;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sombra-card);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px}
+.cf-cols .cf-menu-itens{left:auto;right:0;padding:8px 10px}.cf-menu-itens button{text-align:left;border:0;background:none;color:var(--text)}.cf-menu-itens button:hover{background:var(--bg)}
+.pbi-resumo.pbi-linha{margin:0 0 0 auto;padding:4px 10px;font-size:12px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.pbi-det summary{cursor:pointer;color:var(--accent);font-size:12px}.pbi-det p{margin:4px 0 0}
+.pct-usg{display:inline-block;background:var(--infobg);color:var(--info);border-radius:6px;padding:0 6px;font-weight:700;font-size:11.5px}.pct-usg.fora{background:var(--warnbg);color:var(--warn)}
+.pct-tot{font-size:12px;white-space:nowrap}
 .cf-rapido{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.cf-rapido input[type=search]{flex:0 1 340px;min-width:220px}
 .cf-sofalta{white-space:nowrap}
 .cf-etqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -487,16 +496,17 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .v3-exc-form input[type=text]{width:190px}.v3-exc-form input[type=number]{width:100px}
 .v3-exc-nota{border-left:3px solid var(--info);padding-left:8px;margin:6px 0 0}
 /* SOL-F51 — Roteiro deste relatório (alpha.26) */
-.roteiro{padding:14px 16px}
-.rot-cab{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.rot-cab h2{margin:0;font-size:16px}
-.rot-passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.rot-passo{border:1px solid var(--line);border-radius:10px;padding:9px 10px 10px;background:var(--card);min-width:0}
-.rot-passo .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;background:var(--bg);color:var(--muted);border:1px solid var(--line);margin-bottom:6px}
-.rot-passo b{display:block;font-size:13px;line-height:1.25}.rot-passo small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.3}
+/* Roteiro compacto (11/12/2026): as 6 etapas como etiquetas numa linha; detalhe só no passo atual (nos outros, no título) */
+.roteiro{padding:10px 14px}
+.rot-cab{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}.rot-cab h2{margin:0;font-size:14px}.rot-sub{margin-left:auto;font-size:11.5px}
+.rot-passos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0}
+.rot-passo{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 3px;background:var(--card);min-width:0;font-size:12px}
+.rot-passo .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.rot-passo b{font-size:12px;line-height:1.25;white-space:nowrap}.rot-passo small{display:none;color:var(--muted);font-size:11px}.rot-passo.atual small{display:inline}
 .rot-passo.feito{background:var(--bg)}.rot-passo.feito .n{background:var(--okbg);color:var(--ok);border-color:transparent}.rot-passo.feito b{color:var(--muted);font-weight:600}
 .rot-passo.atual{border:2px solid var(--accent);background:var(--infobg)}.rot-passo.atual .n{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .rot-passo.alerta .n{background:var(--errbg);color:var(--err);border-color:transparent}
-.rot-agora{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.rot-agora{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .rot-agora p{margin:0;font-size:13px;max-width:72ch}.rot-agora .acoes{margin:0}
 .rot-rel{margin-top:10px;font-size:12.5px}.rot-rel:empty{display:none}
 .rr-topo{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -655,7 +665,7 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.73 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.74 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -700,7 +710,7 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.73';
+const MOTOR_VERSAO = '3.0.0-alpha.74';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -1681,6 +1691,20 @@ const SITUACOES_PCT_USG = {
 function validacaoPctUSGAplica(p, unidadeCod) {
   return UNIDADES_VALIDACAO_USG.includes(String(unidadeCod)) && !p?.regras?.v3;
 }
+// Situação de um percentual (fração) de USG: '' quando está dentro do esperado. tol: fração (0,005 = 0,5 p.p.).
+function situacaoPctUSG(pc, esperado, tol) {
+  return pc >= 1 - 0.005 ? 'pct-100' : pc > LIMITES_PCT_USG.max + 1e-9 ? 'pct-acima' : pc < LIMITES_PCT_USG.min - 1e-9 ? 'pct-abaixo'
+    : esperado !== null && Math.abs(pc - esperado) > tol + 1e-9 ? 'pct-divergente' : '';
+}
+/* Coluna «% USG · Vl Total» da Conferência (pedido de 11/12/2026): % aplicado na linha, só em procedimento de USG/Doppler.
+ * A situação (fora do contrato ou dos limites) só é avaliada onde a validação do % de USG vale (unidades e fora da V3).
+ * Devolve null quando a linha não tem % de USG a mostrar. */
+function pctUSGDaLinha(cfg, p, unidadeCod, r, tipoItem, tolPP = 0.5) {
+  if (!r || (tipoItem && tipoItem !== 'procedimento') || !(+r.vlTotal > 0) || !ehUSGouDoppler(r.grupoNome, r.procDesc)) return null;
+  const pct = (+r.vlRepasse || 0) / +r.vlTotal, aplica = validacaoPctUSGAplica(p, unidadeCod);
+  const esperado = aplica ? pctUSGEsperado(cfg, p, unidadeCod) : null;
+  return { pct, esperado, situacao: aplica ? situacaoPctUSG(pct, esperado, (+tolPP || 0) / 100) : '' };
+}
 // linhas: do MV ou da rodada (vlRepasse, vlTotal e, se houver, tipoItem). tolPP: tolerância em pontos percentuais.
 function validarPctUSG(cfg, p, unidadeCod, linhas, tolPP = 0.5) {
   if (!validacaoPctUSGAplica(p, unidadeCod)) return { aplica: false, esperado: null, semCadastro: false, grupos: [], avisos: [] };
@@ -1688,9 +1712,7 @@ function validarPctUSG(cfg, p, unidadeCod, linhas, tolPP = 0.5) {
   for (const l of linhas || []) {
     if (l.tipoItem && l.tipoItem !== 'procedimento') continue;   // HM, materiais etc. têm regra própria
     if (!(+l.vlTotal > 0)) continue;
-    const pc = (+l.vlRepasse || 0) / +l.vlTotal;
-    const k = pc >= 1 - 0.005 ? 'pct-100' : pc > LIMITES_PCT_USG.max + 1e-9 ? 'pct-acima' : pc < LIMITES_PCT_USG.min - 1e-9 ? 'pct-abaixo'
-      : esperado !== null && Math.abs(pc - esperado) > tol + 1e-9 ? 'pct-divergente' : '';
+    const pc = (+l.vlRepasse || 0) / +l.vlTotal, k = situacaoPctUSG(pc, esperado, tol);
     if (!k) continue;
     const g = grupos.get(k) || { k, n: 0, pcts: new Set() };
     g.n++; g.pcts.add(r2(pc * 100)); grupos.set(k, g);
@@ -8198,6 +8220,22 @@ async function rodarDeNovoAfetadas(rodadas) {
 const ABAS_CONF = [['previa', 'Prévia de conferência'], ['decidir', 'O que falta decidir'], ['nc', 'NCs e correções no MV'], ['aceite', 'Aceite do relatório'], ['detalhes', 'Histórico e detalhes']];
 const pillClasse = k => k ? `<span class="st cl-${k}" title="${esc(CLASSES_FECH[k].def)}">${esc(CLASSES_FECH[k].nome)}</span>` : '<span class="small muted">sem valor</span>';
 function irAbaConf(k) { if (!S.conf) return; S.conf.aba = k; desenharConferencia(); $('cfAbas')?.scrollIntoView({ block: 'start' }); }
+/* Coluna ocultável «% USG · Vl Total» (pedido de 11/12/2026): % aplicado só em USG/Doppler e o Vl Total de toda linha do MV.
+ * Em amarelo quando o % foge do contrato ou dos limites (mesma regra da validação do Fechamento). Lembrada neste navegador. */
+const colPctConf = () => { try { return localStorage.getItem('rm2.conf.colPct') !== '0'; } catch (_) { return true; } };
+const guardarColPctConf = v => { try { localStorage.setItem('rm2.conf.colPct', v ? '1' : '0'); } catch (_) { /* sem armazenamento: só nesta tela */ } };
+const NOME_SIT_PCT = { 'pct-100': '100% (nenhum prestador recebe 100%)', 'pct-acima': 'acima de 75%', 'pct-abaixo': 'abaixo de 35%', 'pct-divergente': 'diferente do contrato' };
+function colunaPctConf(ctx) {
+  const prest = (S.cfg.prestadores || []).find(y => String(y.cod) === String(ctx.relatorio.cab.prestadorCod)), tol = S.cfg.fechamento?.toleranciaPct ?? 0.5;
+  return { t: '% USG · Vl Total', n: true, html: x => {
+    if (!x.r) return '<span class="muted">—</span>';
+    const u = pctUSGDaLinha(S.cfg, prest, ctx.unidadeCod, x.r, x.tipo, tol);
+    const pct = !u ? '<span class="muted">—</span>' : `<span class="pct-usg${u.situacao ? ' fora' : ''}" title="${u.situacao ? `Fora do esperado: ${esc(NOME_SIT_PCT[u.situacao])}` : 'Percentual de repasse aplicado'}${u.esperado !== null ? ` · contrato ${fmtPct(u.esperado * 100)}%` : ''}">${fmtPct(u.pct * 100)}%${u.situacao === 'pct-divergente' && u.esperado !== null ? ` ≠ ${fmtPct(u.esperado * 100)}%` : ''}</span>`;
+    return `${pct}<div class="pct-tot"><span class="muted">de</span> ${fmtBR(x.r.vlTotal)}</div>`;
+  } };
+}
+const comColPct = (cols, ctx) => colPctConf() ? [...cols.slice(0, -1), colunaPctConf(ctx), cols.at(-1)] : cols;
+
 function desenharConferencia() {
   const { res, ctx, comparacao } = S.conf, c = $('cfRes'); if (!c) return;
   aplicarDecisoes(res, indiceDecisoesComp(ctx.chaveCompetencia));
@@ -8225,8 +8263,9 @@ function desenharConferencia() {
       <div class="cf-cls">${ORDEM_CLASSES.map(tile).join('')}</div></div>
     <div class="cf-barra cf-barra-cl">${barra}</div>
     <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
-    <div class="acoes">${CZ.faltam ? '<button id="cfIrCausas">Começar pelas decisões</button>' : '<button id="cfIrAceite">Ir para o aceite</button>'}<button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button>${botaoReconferir(ctx)}</div>
-    ${ctx.pbiResumo ? `<div class="pbi-resumo" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<p class="small muted" style="margin:4px 0 0">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></div>` : ''}
+    <div class="acoes cf-acoes">${CZ.faltam ? '<button id="cfIrCausas">Começar pelas decisões</button>' : '<button id="cfIrAceite">Ir para o aceite</button>'}${botaoReconferir(ctx)}
+      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
+      ${ctx.pbiResumo ? `<div class="pbi-resumo pbi-linha" id="cfPBI"><b>Power BI</b> <span class="small muted">(${esc(ctx.pbiNome || '')})</span> — laudos «Só no laudo»: ${Object.entries(ctx.pbiResumo).filter(([, n]) => n).map(([k, n]) => `<span class="marc">${esc(SITUACAO_PBI[k].nome)} · ${n}</span>`).join(' ') || '<span class="small muted">nenhum</span>'}<details class="pbi-det"><summary>detalhes</summary><p class="small muted">A natureza e o responsável (quem fechou a conta) já vêm sugeridos nos candidatos a NC; abra a linha para ver a conta e o atendimento.</p></details></div>` : ''}</div>
     ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : ''}</div>
     <nav class="cf-abas" id="cfAbas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
@@ -8234,7 +8273,7 @@ function desenharConferencia() {
         <label class="small cf-sofalta"><input type="checkbox" id="cfSoFalta"${S.conf.soFalta !== false ? ' checked' : ''}> só o que falta decidir</label>
         <label class="small cf-ordem" for="cfOrdem">Ordenar por <select id="cfOrdem">${opcoes(Object.entries(ORDENS_CONF), ordemConf().k)}</select></label>
         <div class="marcadores" style="margin:0">${ordem.filter(k => res.porStatus[k].n).map(k => `<button class="marc st-chip${S.conf.filtroStatus.has(k) ? ' sel' : ''}" data-st="${k}" title="Situação: ${esc(STATUS_CONF[k].nome)}${res.porStatus[k].vlRepasse ? ` · R$ ${fmtBR(res.porStatus[k].vlRepasse)}` : ''}">${esc(STATUS_CONF[k].nome)} · ${res.porStatus[k].n}</button>`).join('')}${Object.entries(res.porDecisao || {}).filter(([, n]) => n).map(([k, n]) => `<button class="marc dec-${k}${S.conf.filtroMarc.has('dec-' + k) ? ' sel' : ''}" data-m="dec-${k}">${esc(TIPOS_DECISAO[k])} · ${n}</button>`).join('')}${Object.entries(res.porMarcador).filter(([, n]) => n).map(([k, n]) => `<button class="marc${S.conf.filtroMarc.has(k) ? ' sel' : ''}" data-m="${k}">${esc(MARCADORES[k])} · ${n}</button>`).join('')}</div>
-        <span class="sy-esp"></span><button type="button" class="sec mini" id="cfFiltrosBt" aria-expanded="${!!S.conf.verFiltros}" aria-controls="cfGaveta">Filtros${nFiltros ? ` (${nFiltros})` : ''}</button></div>
+        <span class="sy-esp"></span><details class="cf-menu cf-cols"><summary class="sec mini">Colunas ▾</summary><div class="cf-menu-itens"><label class="small"><input type="checkbox" id="cfColPct"${colPctConf() ? ' checked' : ''}> % de repasse (USG) e Vl Total</label><span class="small muted">Fica lembrado neste navegador.</span></div></details><button type="button" class="sec mini" id="cfFiltrosBt" aria-expanded="${!!S.conf.verFiltros}" aria-controls="cfGaveta">Filtros${nFiltros ? ` (${nFiltros})` : ''}</button></div>
       ${etiquetas ? `<div class="cf-etqs">${etiquetas}</div>` : ''}
       <div class="cf-filtros cf-gaveta" id="cfGaveta"${S.conf.verFiltros ? '' : ' hidden'}>
         <label class="campo">Procedimento<select id="cfFProc"><option value="*">Todos</option>${opc(x => x.r.codigo, x => `${x.r.codigo} · ${x.r.procDesc}`).map(([v, t]) => `<option value="${esc(v)}"${S.conf.fProc === v ? ' selected' : ''}>${esc(t)} (${comV.filter(x => x.r.codigo === v).length})</option>`).join('')}</select></label>
@@ -8271,6 +8310,9 @@ function desenharConferencia() {
   ligarReconferir(c);
   if ($('cfIrCausas')) $('cfIrCausas').onclick = () => irAbaConf('decidir');
   if ($('cfIrAceite')) $('cfIrAceite').onclick = () => irAbaConf('aceite');
+  // «Mais ações ▾» e «Colunas ▾» (11/12/2026): fecham ao escolher um item ou ao clicar fora.
+  c.querySelectorAll('.cf-menu-itens button').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
+  $('cfColPct').onchange = e => { guardarColPctConf(e.target.checked); desenharConferencia(); };
   $('cfVerTodas').onclick = () => { Object.assign(S.conf, { soFalta: false, filtroLinhas: null, filtroClasse: null, aba: 'previa' }); desenharConferencia(); $('cfTab')?.scrollIntoView({ block: 'start' }); };
   if ($('cfFlLimpar')) $('cfFlLimpar').onclick = () => { S.conf.filtroLinhas = null; desenharConferencia(); };
   ligarCausas(c, CZ, res, ctx);
@@ -8324,7 +8366,7 @@ function desenharConferencia() {
     $('cfLoteObs').onclick = async () => { if (await observacaoEmLote(alvo)) { S.conf.sel.clear(); desenharConferencia(); } };
   };
   const t = tabela($('cfTab'), { ordenar: false,   // a Conferência tem a ordenação dela (seletor e títulos)
-    linhas: comGrupos(filtrar()), colunas: [
+    linhas: comGrupos(filtrar()), colunas: comColPct([
       { t: '', th: ls => { const n = ls.filter(x => S.conf.sel.has(res.linhas.indexOf(x))).length;
         return `<input type="checkbox" class="cf-sel" data-seltodos aria-label="Selecionar todas as linhas do filtro" title="Selecionar todas as linhas do filtro"${ls.length && n === ls.length ? ' checked' : ''}>`; },
         html: x => { const i = res.linhas.indexOf(x); return `<input type="checkbox" class="cf-sel" data-sel="${i}" aria-label="Marcar a linha"${S.conf.sel.has(i) ? ' checked' : ''}>`; } },
@@ -8333,7 +8375,7 @@ function desenharConferencia() {
       { t: 'Procedimento no MV', th: () => thOrdem('proc', 'Procedimento no MV'), html: x => x.r ? `${comCopia(x.r.codigo, 'o código')} · ${x.r.procDesc ? comCopia(x.r.procDesc, 'o procedimento') : ''}` : '—' }, { t: 'Laudo (Apolo)', th: () => thOrdem('laudo', 'Laudo (Apolo)'), html: x => comCopia(x.l?.titulo, 'o laudo') },
       { t: 'O que falta / por quê', v: x => x.decisao ? `${TIPOS_DECISAO[x.decisao.tipo] || ''}${x.decisao.justificativa ? ': ' + x.decisao.justificativa : ''}` : classeDaLinhaConf(x) === 'excluido' ? (x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago)' : `${TIPOS_ITEM[x.tipo] || x.tipo}: não compõe repasse`) : x.status === 'conferido' || x.status === 'nao-procedimental' ? '' : (CZ.porLinha.get(res.linhas.indexOf(x)) || x.motivos[0] || '') },
       { t: 'Vl Repasse', n: true, th: () => thOrdem('vl', 'Vl Repasse'), v: x => x.r ? fmtBR(x.r.vlRepasse) : '' }
-    ],
+    ], ctx),
     classeLinha: x => { const g = grupos.get(x); return g ? `${g.banda ? 'grp-b' : ''}${g.inicio ? ' grp-ini' : ''}` : ''; },
     detalhe: x => detalheLinhaConf(x, res.linhas.indexOf(x), classeDaLinhaConf(x), observacoesDaLinha(idxObs, x.r, x.l), ctx)
   });
@@ -8893,9 +8935,11 @@ function desenharRoteiroConf() {
     () => ['<b>Passo 6:</b> o relatório está aceito. Tire no MV a <b>versão final</b> (sem o valor total e sem a %), salve e envie por e-mail com a prévia de todas as unidades. Depois, marque <b>E-mail</b> na linha do prestador em Fechamento e envio.', bt('fechamento', 'Abrir no Fechamento')],
     () => ['<b>Concluído:</b> aceito e e-mail marcado. Depois vêm NF recebida e NF ao Financeiro, na linha do prestador em Fechamento e envio.', bt('fechamento', 'Abrir no Fechamento', true)]
   ][rt.passo]();
-  c.innerHTML = `<section class="card roteiro" aria-labelledby="cfRotTit"><div class="rot-cab"><h2 id="cfRotTit">Roteiro deste relatório</h2><span class="small muted">${sub}</span></div>
-    <ol class="rot-passos">${PASSOS_ROTEIRO.map((ps, i) => { const cls = i < rt.passo ? 'feito' : i === rt.passo ? `atual${rt.alerta ? ' alerta' : ''}` : '';
-      return `<li class="rot-passo ${cls}"${i === rt.passo ? ' aria-current="step"' : ''}><span class="n">${i < rt.passo ? '✓' : i + 1}</span><b>${esc(ps.nome)}</b><small>${esc(rt.detalhes[i] || ps.dica)}</small></li>`; }).join('')}</ol>
+  // Compacto (11/12/2026): as 6 etapas numa linha; o detalhe aparece no passo atual e, nos outros, ao passar o mouse.
+  c.innerHTML = `<section class="card roteiro" aria-labelledby="cfRotTit"><div class="rot-cab"><h2 id="cfRotTit">Roteiro</h2>
+    <ol class="rot-passos">${PASSOS_ROTEIRO.map((ps, i) => { const cls = i < rt.passo ? 'feito' : i === rt.passo ? `atual${rt.alerta ? ' alerta' : ''}` : '', det = rt.detalhes[i] || ps.dica;
+      return `<li class="rot-passo ${cls}"${i === rt.passo ? ' aria-current="step"' : ''} title="${esc(ps.nome)}: ${esc(det)}"><span class="n">${i < rt.passo ? '✓' : i + 1}</span><b>${esc(ps.nome)}</b><small>${esc(det)}</small></li>`; }).join('')}</ol>
+    <span class="small muted rot-sub">${sub}</span></div>
     <div class="rot-agora"><p>${texto[0]}</p><div class="acoes">${texto[1]}</div></div></section>`;
   c.querySelectorAll('[data-rot]').forEach(b => b.onclick = () => {
     const k = b.dataset.rot;
@@ -14043,7 +14087,7 @@ function iniciarVerificacaoAtualizacao() {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
-  window.__RM = { S, irPara, t: { confirmar, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
+  window.__RM = { S, irPara, t: { confirmar, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
     sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 

@@ -82,7 +82,7 @@ ok(/HM a excluir do MV/.test(txtNC) && /Fora da V3 nenhum HM é pago/.test(txtNC
 const aceito = await p.evaluate(() => window.__RM.t.classeDaLinhaRodada({ tipoItem: 'hm', estado: 'hm-pendente', decisao: 'considerar' }));
 ok(aceito === 'excluido', 'HM fora da V3 continua Excluído mesmo com «Aceito para pagamento»');
 // Excel do prestador: aba «HM a excluir do MV».
-const [dl1] = await Promise.all([p.waitForEvent('download'), p.click('#cfExcel')]); await dl1.saveAs(out + 'conf_15.xlsx');
+const [dl1] = await Promise.all([p.waitForEvent('download'), p.$eval('#cfExcel', b => b.click())]); await dl1.saveAs(out + 'conf_15.xlsx');
 const X1 = abas(out + 'conf_15.xlsx'), H1 = X1['HM a excluir do MV'] || [];
 ok(H1.length === 5 && H1.slice(1).reduce((s, r) => s + +r[9], 0) === 31, `Excel do prestador: aba «HM a excluir do MV» com ${H1.length - 1} HM (R$ ${H1.slice(1).reduce((s, r) => s + +r[9], 0)})`);
 // Aceite e Fechamento: aviso de HM a excluir e valor só das USG.

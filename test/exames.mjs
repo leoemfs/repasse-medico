@@ -49,11 +49,11 @@ await p.evaluate(() => {
   window.__RM.irPara('conferencia');
 });
 await p.waitForSelector('#cfRodar'); if (await p.isVisible('#cfUn')) await p.selectOption('#cfUn', '17').catch(() => {});
-await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { timeout: 15000 });
+await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { state: 'attached', timeout: 15000 });
 const linhaSL = await p.evaluate(() => window.__RM.S.conf.res.linhas.findIndex(x => x.status === 'so-laudo'));
 await p.evaluate(() => { window.__RM.S.conf.soFalta = false; });
-await p.click('#cfVerTodas'); await p.waitForTimeout(200);
-await p.locator('#cfTab tr', { hasText: 'MARIA TESTE' }).first().click(); await p.waitForTimeout(200);
+await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(200);
+await p.locator('#cfTab tr', { hasText: 'MARIA TESTE' }).first().locator('td').last().click(); await p.waitForTimeout(200);
 await p.click(`[data-dispensar="${linhaSL}"]`); await p.waitForSelector('#dlg[open]');
 await p.selectOption('#dlgCorpo [name="mot"]', { index: 2 }); await p.click('#dlgBotoes button[value="ok"]'); await p.waitForTimeout(400);
 const dec = await p.evaluate(i => { const x = window.__RM.S.conf.res.linhas[i]; return x.decisao ? `${x.decisao.tipo}|${x.decisao.justificativa}` : ''; }, linhaSL);
@@ -61,7 +61,7 @@ ok(/^dispensado\|Exame sem cobrança/.test(dec), `«Dispensar laudo…» grava a
 await p.evaluate(() => { window.__RM.S.conf.soFalta = true; }); await p.check('#cfSoFalta').catch(() => {}); await p.waitForTimeout(200);
 const tab = await p.textContent('#cfTab'), falta = await p.textContent('.cf-frase');
 ok(!/MARIA TESTE/.test(tab) && /dispensado/i.test(await p.textContent('.marcadores')), `o laudo dispensado sai de «só o que falta decidir» e aparece no marcador «Laudo dispensado»`);
-await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { timeout: 15000 });
+await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { state: 'attached', timeout: 15000 });
 const dec2 = await p.evaluate(() => window.__RM.S.conf.res.linhas.find(x => x.status === 'so-laudo')?.decisao?.tipo);
 ok(dec2 === 'dispensado', `a dispensa vale na nova rodada da competência (${dec2})`);
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));

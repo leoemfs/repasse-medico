@@ -19,10 +19,10 @@ await p.evaluate(() => {
   window.__RM.irPara('conferencia');
 });
 await p.waitForSelector('#cfRodar'); if (await p.isVisible('#cfUn')) await p.selectOption('#cfUn', '17').catch(() => {});
-await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { timeout: 15000 });
+await p.click('#cfRodar'); await p.waitForSelector('#cfExcel', { state: 'attached', timeout: 15000 });
 const st = await p.evaluate(() => window.__RM.S.conf.res.linhas.map(l => `${l.status}/${l.origem}`).join(','));
 ok(st === 'pendente/MV', `«DAMARIS VIEIRA DE MATTOS» (MV) forma par com «DAMARIS VIEIRA MATTOS» (Apolo): pendente por falta de equivalência, não «Só no faturamento» + «Só no laudo» (${st})`);
-const baixar = async () => { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('#cfExcel')]); return dl.suggestedFilename(); };
+const baixar = async () => { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.$eval('#cfExcel', b => b.click())]); return dl.suggestedFilename(); };
 const n1 = await baixar().catch(e => 'ERRO ' + e.message);
 ok(/^conferencia_medico_10714_.*\.xlsx$/.test(n1), `sem pasta: Excel baixado (${n1})`);
 // Pasta conectada, mas o Edge ainda não liberou o acesso nesta sessão: antes a exportação parava sem aviso.
