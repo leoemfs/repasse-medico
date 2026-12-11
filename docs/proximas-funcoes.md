@@ -30,6 +30,11 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Correção: relatório vazio de uma unidade puxava o PDF de outra unidade — **CORRIGIDA, a publicar** (pedido de 11/12/2026; tamanho P/M; sem prévia; teste: `test/relatorio_outra_unidade.mjs`)
+- Caso: Dr. Henrique (10175), relatório do MV da unidade 17 salvo vazio. O PDF vazio não entra na sessão, e «Abrir conferência» na unidade 17 usava o único PDF dele carregado, o da unidade 2 (Jacarezinho): 165 linhas «Só no faturamento» que não eram da 17.
+- Agora: a escolha do PDF (motor, `relatorioDaUnidade`) nunca usa o PDF de outra unidade. «Abrir conferência» numa unidade sem PDF próprio, com PDF de outra unidade carregado, vai direto para «Sem relatório no MV» (a rodada nova substitui a errada).
+- Conferir à mão um PDF que está na pasta de outra unidade pede confirmação. A leitura da pasta avisa «PDF vazio na unidade …».
+
 ## Repasse manual do MV («REPASSE 25%») entra no valor — **IMPLEMENTADA na v3.0.0-alpha.78** (pedido de 11/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/repasse-manual/previa-v1.png`; teste: `test/repasse_manual.mjs`)
 - Lançamento manual feito no MV para alguns prestadores (ex.: Dra. Mariana recebe 25%): vem num repasse próprio do relatório de produção. Diferente da NF complementar, que fica fora do relatório.
 - Reconhecido pelo «%» na descrição do repasse. A linha fica **«Repasse manual»**: não procura laudo, não vira NC e entra no pagamento como Devido (só uma NC registrada tira).
