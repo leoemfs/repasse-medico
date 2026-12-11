@@ -130,10 +130,11 @@ function arvoreEstrutura(chave) {
   return [`(pasta raiz)`, `├─ ${PASTA_SISTEMA.nome}`, ...Object.values(SISTEMA).map((x, i, a) => `│   ${i === a.length - 1 ? '└' : '├'}─ ${x.nome}`),
     `├─ ${pastaAno(ano).nome}`, `│   ├─ ${nomePastaMes(`${ano}-01`)} … ${nomePastaMes(`${ano}-12`)}`, `│   └─ ${nomePastaMes(chave)}`,
     `│       ├─ ${PASTA_CORR.nome}            (PDFs «nome_unidade», sem subpastas)`, `│       ├─ ${PASTA_NC.nome}`, `│       ├─ ${PASTA_NFS.nome} › Pagamento 15 | Pagamento 30`,
-    `│       ├─ ${PASTA_PLAN.nome}         (laudos do Apolo e Power BI)`, `│       ├─ ${PASTA_REL.nome}`, `│       │   ├─ USG › ${uns.join(' | ')}`, `│       │   ├─ IMG › (as mesmas unidades)`,
-    `│       │   └─ Curitiba › ${SUB_CURITIBA.join(' | ')}`, `│       ├─ ${PASTA_CONFERIDOS.nome} › ${SUB_CONFERIDOS.join(' | ')}   (manual)`,
-    `│       ├─ ${PASTA_MUTIRAO.nome}                (manual)`, `│       ├─ ${PASTA_FINAL.nome}                  (manual; a ferramenta não grava aqui)`,
-    `│       └─ ${PASTA_PLAN_CONF.nome}   (planilha única por unidade: USG | IMG › unidade; Curitiba)`, `└─ ${pastaAno(ano + 1).nome}   (mesma estrutura)`].join('\n');
+    `│       ├─ ${PASTA_PLAN.nome}         (laudos do Apolo e Power BI)`, `│       ├─ ${pastaRelDe(chave).nome}`, `│       │   ├─ USG › ${uns.join(' | ')}`, `│       │   ├─ IMG › (as mesmas unidades)`,
+    `│       │   └─ Curitiba › ${SUB_CURITIBA.join(' | ')}`, `│       ├─ ${PASTA_CONFERIDOS.nome} › ${subConferidosDe(chave).join(' | ')}   (manual)`,
+    ...(estrutura2027(chave) ? [] : [`│       ├─ ${PASTA_MUTIRAO.nome}                (manual)`, `│       ├─ ${PASTA_FINAL.nome}                  (manual; a ferramenta não grava aqui)`]),
+    `│       ├─ ${pastaPlanConfDe(chave).nome}   (planilha única por unidade: USG | IMG › unidade; Curitiba)`, `│       └─ REPASSE_USG | IMG | TODOS_MM-AAAA.xlsx   (planilha de controle do Fechamento)`,
+    `└─ ${pastaAno(ano + 1).nome}   (${estrutura2027(`${ano + 1}-01`) && !estrutura2027(chave) ? 'a partir de 01/2027: 05 «para conferência», Mutirão dentro da 06, sem Repasse final, 09 vira 07' : 'mesma estrutura'})`].join('\n');
 }
 const GUIA_MUDANCA_PASTAS = `<ol class="small">
   <li><b>Os dois atualizam a ferramenta</b> para esta versão (ou mais nova) antes de mover qualquer coisa.</li>

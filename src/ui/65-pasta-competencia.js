@@ -70,7 +70,7 @@ async function exportarPastaCompetencia(ch = S.comp) {
     }
     const tipo = tipoDoRelatorio(x.rel).toUpperCase(), uCad = unidadePorCod(S.cfg, un);
     // Estrutura padronizada: 05 - Relatórios de repasse MV › USG | IMG › nome da unidade (Curitiba: pasta Curitiba).
-    const pastaRel = `${PASTA_REL.nome}/${uCad && ehUnidadeV3(S.cfg, un) ? 'Curitiba' : `${tipo}/${uCad ? nomePastaUnidadeRel(uCad) : `Unidade ${unRot}`}`}`;
+    const pastaRel = `${pastaRelDe(ch).nome}/${uCad && ehUnidadeV3(S.cfg, un) ? 'Curitiba' : `${tipo}/${uCad ? nomePastaUnidadeRel(uCad) : `Unidade ${unRot}`}`}`;
     const nomePdf = `medico_${nomeArquivo(cab.prestadorCod)}_${nomeArquivo(cab.prestadorNome)}_repasse_${tipo.toLowerCase()}_unidade_${unRot}.pdf`;
     if (x.bytes) add(`${pastaRel}/${nomePdf}`, x.bytes);
     if (rod && S.apolo) {

@@ -11,7 +11,7 @@ const relatoriosPara = prefixo => S.relatorios.filter(x => (x.finalidade || fina
  * Correção de prestador lê «Correção de prestador». Só aparece com a pasta raiz conectada. */
 function botaoSyncPasta(prefixo) {
   if (!pastaConectadaConf()) return '';
-  const so = prefixo === 'co' ? 'correcao' : 'conferencia', nome = so === 'correcao' ? PASTA_CORR.nome : PASTA_REL.nome;
+  const so = prefixo === 'co' ? 'correcao' : 'conferencia', nome = so === 'correcao' ? PASTA_CORR.nome : pastaRelDe(S.comp).nome;
   return `<button class="sec" data-syncpasta="${so}" title="Lê só «${esc(nome)}» da competência ${esc(rotuloCompetencia(S.comp))}: PDFs novos ou que mudaram">Sincronizar pasta</button>`;
 }
 document.addEventListener('click', e => {
@@ -40,7 +40,7 @@ function seletoresAnalise(prefixo, tolPadrao) {
   if (prefixo === 'cf') return cartaoOQueConferir({ todos, F, rels, uns, grs, ultimo, tolPadrao });
   const filtro = todos.length > 1 ? `<div class="filtros cf-fil"><label class="campo">Relatórios da unidade<select id="${prefixo}FUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`])], F.un)}</select></label>
     <label class="campo">Grupo<select id="${prefixo}FGr">${opcoes([['*', 'Todos'], ...grs.map(g => [g, rotGr(g)])], F.gr)}</select></label>
-    <div class="campo"><span class="small muted">${rels.length} de ${todos.length} relatório(s)</span>${prefixo === 'cf' && rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec mini" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${prefixo === 'cf' && rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec mini" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(PASTA_PLAN_CONF.nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}</div></div>` : '';
+    <div class="campo"><span class="small muted">${rels.length} de ${todos.length} relatório(s)</span>${prefixo === 'cf' && rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec mini" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${prefixo === 'cf' && rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec mini" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(pastaPlanConfDe(S.comp).nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}</div></div>` : '';
   if (!rels.length) return filtro + '<p class="muted">Nenhum relatório com esse filtro.</p>';
   const relSel = ultimo?.relId && rels.some(r => r.id === ultimo.relId) ? ultimo.relId : rels[0]?.id;
   const rel = rels.find(r => r.id === relSel);
@@ -57,7 +57,7 @@ function seletoresAnalise(prefixo, tolPadrao) {
  * (Grupo, Relatórios da unidade, Relatório MV, Unidade dos laudos, Médico do laudo e Tolerância). Os textos de ajuda
  * não ficam embaixo dos campos (quebravam a linha): viram dica ao passar o mouse. Sem gaveta (escolha do Leonardo). */
 function cartaoOQueConferir({ todos, F, rels, uns, grs, ultimo, tolPadrao }) {
-  const lote = `${rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(PASTA_PLAN_CONF.nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}`;
+  const lote = `${rels.length > 1 && (F.un !== '*' || F.gr !== '*') ? `<button type="button" class="sec" data-cflote>Conferir os ${rels.length} relatórios filtrados</button>` : ''}${rels.length && F.un !== '*' && F.gr !== '*' ? `<button type="button" class="sec" data-cfunica title="Todos os prestadores desta unidade e grupo num Excel só, gravado em ${esc(pastaPlanConfDe(S.comp).nome)}">Excel único: ${esc(rotGr(F.gr))} · unidade ${esc(F.un)} (${rels.length})</button>` : ''}`;
   const filtrosRel = todos.length > 1 ? `<label class="campo oc-gr">Grupo<select id="cfFGr">${opcoes([['*', 'Todos'], ...grs.map(g => [g, rotGr(g)])], F.gr)}</select></label>
     <label class="campo oc-fun">Relatórios da unidade<select id="cfFUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`])], F.un)}</select></label>` : '';
   const cab = `<div class="oc-cab"><h2>O que conferir</h2><span class="small muted">${rels.length} de ${todos.length} relatório(s)</span></div>`;
