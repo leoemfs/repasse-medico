@@ -88,12 +88,8 @@ ok(ret.n === 1 && /retenção/.test(ret.texto) && ret.por === 'Teste F41' && ret
 // Tela reorganizada (11/12/2026): abas na linha das ações, «Decisões», cartão «O que conferir» com gaveta e etiquetas.
 ok(await p.evaluate(() => [...document.querySelectorAll('#cfAbas [data-cfaba]')].map(b => b.textContent)[1].startsWith('Decisões')) && await p.isVisible('#cfAbas #cfReconferir') && await p.isVisible('#cfAbas .cf-menu') && !(await p.$('#cfIrCausas')),
   'aba «Decisões»; «Reler o PDF» e «Mais ações» na linha das abas; sem «Começar pelas decisões» no resumo');
-await p.click('#cfOcFiltros'); await p.waitForTimeout(100);
-const chips = await p.evaluate(() => [...document.querySelectorAll('#cfOcResumo [data-ocabrir]')].map(b => b.textContent));
-ok(await p.isHidden('#cfOcGav') && chips.length === 3 && /Unidade dos laudos: 17/.test(chips[0]) && /Tolerância: \d+ dia/.test(chips[2]), `gaveta «Filtros» fechada mostra etiquetas (${chips.join(' · ')})`);
-await p.click('[data-ocabrir="tol"]'); await p.waitForTimeout(100);
-ok(await p.isVisible('#cfOcGav') && await p.evaluate(() => document.activeElement?.id === 'cfTol'), 'clicar na etiqueta abre a gaveta no filtro');
-await p.check('[data-ocfixar="tol"]'); await p.waitForTimeout(200);
-ok(await p.evaluate(() => !!document.querySelector('.oc-linha #cfTol') && !document.querySelector('#cfOcGav #cfTol') && JSON.parse(localStorage.getItem('rm2.conf.fixos')).includes('tol')), '«Mostrar na linha de cima» sobe a tolerância e fica lembrado');
+const linha = await p.evaluate(() => { const ids = ['cfRel', 'cfUn', 'cfMed', 'cfTol'], r = ids.map(id => document.getElementById(id).getBoundingClientRect());
+  return { mesmaLinha: r.every(x => Math.abs(x.bottom - r[0].bottom) < 2 && Math.abs(x.height - r[0].height) < 2), semGaveta: !document.getElementById('cfOcFiltros'), dica: document.getElementById('cfUn').title }; });
+ok(linha.mesmaLinha && linha.semGaveta && linha.dica, `«O que conferir»: relatório, unidade, médico e tolerância na mesma linha e altura, sem gaveta; ajuda vira dica («${linha.dica}»)`);
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();

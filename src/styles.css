@@ -666,19 +666,10 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 /* 11/12/2026: laudo de outro médico (NC de prestador incorreto a confirmar) em destaque na tabela da Conferência. */
 .tw tr.cf-nc-prest td{background:var(--errbg)}.tw tr.cf-nc-prest td:first-child{box-shadow:inset 4px 0 0 var(--err)}
 .cf-nc-bloco{border-left:3px solid var(--err);padding:6px 10px;border-radius:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.cf-nc-bloco b{color:var(--err)}.cf-nc-bloco small{color:var(--muted)}
-/* Cartão «O que conferir» compacto (11/12/2026): filtros principais numa linha, os demais na gaveta «Filtros». */
+/* Cartão «O que conferir» compacto (11/12/2026): os seis filtros numa linha só, mesma altura, sem texto de ajuda embaixo. */
 .oc-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.oc-cab h2{margin:0}
-.oc-linha{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.oc-linha>.campo{flex:0 1 200px}.oc-linha>.oc-rel{flex:1 1 320px}
-.oc-linha>.oc-fixo{flex:0 1 300px}.oc-linha>.oc-fixo .campo{margin:0}.oc-linha>button{flex:none}
-.oc-resumo{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.oc-resumo[hidden]{display:none}
-.oc-chip{font-size:12px;font-weight:400;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);color:var(--text);cursor:pointer}
-.oc-chip b{font-weight:600;color:var(--muted)}.oc-chip:hover{border-color:var(--accent);background:var(--infobg)}
-.oc-chip.alerta{border-color:var(--warn);background:var(--warnbg)}
-.oc-gav{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.oc-gav[hidden]{display:none}.oc-gav .campo{margin:0}
-.oc-fixar{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:8px}
-.oc-fixar label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.oc-linha{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.oc-linha .campo{margin:0;min-width:0}
+.oc-linha>.oc-gr{flex:0 1 110px}.oc-linha>.oc-fun{flex:0 1 170px}.oc-linha>.oc-rel{flex:3 1 300px}.oc-linha>.oc-un{flex:1 1 200px}.oc-linha>.oc-med{flex:1 1 200px;min-width:0}.oc-linha>.oc-tol{flex:0 1 150px}
+.oc-linha .campo>span.small.muted{display:none}
+.oc-linha select,.oc-linha input{height:34px;width:100%}
 .acoes.oc-pe{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-/* 11/12/2026: na linha de cima, nada de texto de ajuda embaixo do campo (vira dica ao passar o mouse) e o «Filtros» na altura dos campos. */
-.oc-linha .oc-fixo .campo>span.small.muted{display:none}
-.oc-linha select,.oc-linha input{height:34px}.oc-linha>button{height:34px;padding-top:0;padding-bottom:0;align-self:flex-end}
