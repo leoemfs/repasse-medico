@@ -144,12 +144,13 @@ ok(doPdf1.length === 1, `do PDF anterior, só a mais recente fica inteira (a rec
 ok(ret.f === 60, `Fechamento usa a rodada com aceite: R$ ${ret.f}`);
 // Rodadas: uma linha por relatório; as anteriores guardadas abrem pelo botão.
 await p.evaluate(() => window.__RM.irPara('rodadas'));
-await p.waitForSelector('#rdTab [data-rdant]', { timeout: 15000 }).catch(() => {});   // a tela lê o banco antes de desenhar (lento no GitHub)
+await p.waitForSelector('#rdTab [data-rdant]', { timeout: 15000 }).catch(() => {});
 const nLin = async () => p.$$eval('#rdTab tbody tr', l => l.filter(x => /^rod/.test(x.querySelector('code')?.textContent || '')).length);
 const antes1 = await nLin();
 ok(await p.isVisible('#rdTab [data-rdant]'), 'tela Rodadas mostra o botão «anteriores» na linha do relatório');
 await p.click('#rdTab [data-rdant]'); await p.waitForSelector('#rdTab tr.rd-ant', { timeout: 15000 }).catch(() => {});
 ok(await nLin() > antes1 && await p.$('#rdTab tr.rd-ant'), `«anteriores» abre as rodadas guardadas abaixo (${antes1} → ${await nLin()} linhas)`);
+ok(!(await p.$('#rdTab tr.rd-ant [data-ac]')), 'as anteriores não pedem aceite (não são pendência): mostram «substituída»');
 
 // ---------- 4c. Backup só da competência e troca de competência relê a janela ----------
 const bk = await p.evaluate(async () => { const { t } = window.__RM, so = await t.dbRodadasJanela('2026-11', true); return { n: so.length, outras: so.filter(r => r.comp !== '2026-11').length }; });
