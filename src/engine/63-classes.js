@@ -157,18 +157,20 @@ function releituraFinal(corr) {
 
 /* Pedido de 11/12/2026 — faturamento retroativo. Na conferência da competência C, linhas do MV com data do mês anterior à
  * produção (no máximo um mês para trás) são comparadas com as NCs registradas na competência C-1 (paciente e data; o ID do
- * atendimento quando o nome já foi apagado). Devolve { mes: 'MM/AAAA', comNC: [{ i, x, nc }], semNC: [{ i, x }] }. */
+ * atendimento quando o nome já foi apagado). Devolve { mes: 'MM/AAAA', comNC: [{ i, x, nc }], semNC: [{ i, x }], aceitos: [{ i, x, d }] }
+ * (aceitos = sem NC, mas já aceitos para pagamento: retroativo atrasado pago nesta competência). */
 function retroativosDaConferencia(res, chave, ncs) {
-  if (!chave || !/^\d{4}-\d{2}$/.test(chave)) return { mes: '', comNC: [], semNC: [] };
+  if (!chave || !/^\d{4}-\d{2}$/.test(chave)) return { mes: '', comNC: [], semNC: [], aceitos: [] };
   const anterior = competenciaVizinha(chave, -1), mes = producaoDaCompetencia(anterior), [mm, aa] = mes.split('/');
   const doMes = d => { const k = isoDia(d); return !!k && k.slice(0, 7) === `${aa}-${mm}`; };
   const cands = (ncs || []).filter(n => n.competencia === anterior && !['nao-procede', 'ressalva'].includes(n.situacao) && n.natureza !== 'prestador-incorreto' && n.natureza !== 'duplicidade');
-  const out = { mes, comNC: [], semNC: [] };
+  const out = { mes, comNC: [], semNC: [], aceitos: [] };
   (res?.linhas || []).forEach((x, i) => {
     if (!x.r || x.tipo === 'taxa' || x.tipo === 'material' || x.tipo === 'medicamento' || !doMes(x.r.data)) return;
     const dia = isoDia(x.r.data), pn = norm(x.r.paciente), at = norm(x.r.atendimento);
     const nc = cands.find(n => n.data === dia && ((pn && norm(n.paciente) === pn) || (at && norm(n.idAtendimento) === at)));
-    if (nc) out.comNC.push({ i, x, nc }); else out.semNC.push({ i, x });
+    // Pedido de 11/12/2026: retroativo atrasado sem NC, aceito para pagamento nesta competência → sai do alerta.
+    if (nc) out.comNC.push({ i, x, nc }); else if (x.decisao?.tipo === 'considerar') out.aceitos.push({ i, x, d: x.decisao }); else out.semNC.push({ i, x });
   });
   return out;
 }

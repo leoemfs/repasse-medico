@@ -655,9 +655,22 @@ function cartaoRetroativos(ret) {
     ${ret.comNC.length ? `<div class="aviso-mv ok"><b>✓ ${ret.comNC.length} procedimento(s) com data de ${esc(ret.mes)} batem com NC registrada na competência passada</b> — faturamento retroativo.${pend.length ? ' Confirme para a NC passar a «Regularizada» e a linha entrar no repasse.' : ' NCs já regularizadas.'}
       <ul class="small rl-lista">${ret.comNC.map(y => `<li>${lin(y.x)} — NC «${esc(NATUREZA_NC[y.nc.natureza]?.nome || y.nc.natureza)}» (${esc(rotuloCompetencia(y.nc.competencia))})${y.nc.situacao === 'regularizada' ? ' <span class="badge ok">regularizada</span>' : ''}</li>`).join('')}</ul>
       ${pend.length ? '<div class="acoes" style="margin:6px 0 0"><button id="rtConfirmar">Confirmar faturamento retroativo</button></div>' : ''}</div>` : ''}
-    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar.
-      <ul class="small rl-lista">${ret.semNC.map(y => `<li>${lin(y.x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+    ${ret.semNC.length ? `<div class="aviso-mv"><b>⚠ ${ret.semNC.length} procedimento(s) com data de ${esc(ret.mes)} sem NC registrada</b> — confira antes de aceitar. Se for retroativo atrasado que deve ser pago agora, marque e aceite.
+      <ul class="small rl-lista rt-sel">${ret.semNC.map(y => `<li><label><input type="checkbox" data-rtsel="${y.i}"> ${lin(y.x)}</label></li>`).join('')}</ul>
+      <div class="acoes" style="margin:6px 0 0"><button id="rtAceitar" disabled>Aceitar como retroativo nesta competência</button><button class="sec" id="rtTodos">Marcar todos</button></div></div>` : ''}
+    ${ret.aceitos?.length ? `<div class="aviso-mv ok"><b>✓ ${ret.aceitos.length} procedimento(s) de ${esc(ret.mes)} aceitos como retroativo, pagos na competência ${esc(rotuloCompetencia(S.conf?.ctx?.chaveCompetencia || S.comp))}</b>
+      <ul class="small rl-lista">${ret.aceitos.map(y => `<li>${lin(y.x)} — «${esc(y.d.justificativa || '')}»${y.d.por ? ` · ${esc(y.d.por)}` : ''}${y.d.em ? ` · ${new Date(y.d.em).toLocaleDateString('pt-BR')}` : ''}</li>`).join('')}</ul></div>` : ''}</div>`;
 }
+// Pedido de 11/12/2026: aceitar como retroativo atrasado os procedimentos do mês anterior sem NC (aceite de sempre, justificativa sugerida).
+const rtAtualizarBotao = () => { const b = $('rtAceitar'); if (!b) return; const n = document.querySelectorAll('[data-rtsel]:checked').length; b.disabled = !n; b.textContent = `Aceitar como retroativo nesta competência${n ? ` (${n})` : ''}`; };
+document.addEventListener('change', e => { if (e.target.closest('[data-rtsel]')) rtAtualizarBotao(); });
+document.addEventListener('click', async e => {
+  if (e.target.closest('#rtTodos')) { const cx = [...document.querySelectorAll('[data-rtsel]')], todos = cx.every(c => c.checked); cx.forEach(c => { c.checked = !todos; }); e.target.textContent = todos ? 'Marcar todos' : 'Desmarcar todos'; rtAtualizarBotao(); return; }
+  if (!e.target.closest('#rtAceitar')) return;
+  const ret = S.conf?.retro, idxs = [...document.querySelectorAll('[data-rtsel]:checked')].map(c => +c.dataset.rtsel); if (!idxs.length) return;
+  const comp = rotuloCompetencia(S.conf.ctx.chaveCompetencia || S.comp);
+  if (await considerarLinhas(S.conf.res, idxs, `Procedimento(s) de ${ret.mes} sem NC: retroativo atrasado, pago na competência ${comp}.`, `Retroativo atrasado de ${ret.mes}, pago na competência ${comp}`)) { aplicarDecisoes(S.conf.res, indiceDecisoesComp()); desenharConferencia(); }
+});
 document.addEventListener('click', async e => {
   if (!e.target.closest('#rtConfirmar')) return;
   const ret = S.conf?.retro, pend = (ret?.comNC || []).filter(y => y.nc.situacao !== 'regularizada'); if (!pend.length) return;
