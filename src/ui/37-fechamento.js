@@ -288,8 +288,10 @@ function abrirMenuExportar(btn, f, mk) {
 }
 const nomePlanilhaControle = (parte, ch) => `REPASSE_${parte ? parte.toUpperCase() : 'TODOS'}_${ch.slice(5)}-${ch.slice(0, 4)}.xlsx`;
 async function exportarFechamento(f, mk, parte = '') {
+  // Pede o acesso à pasta ainda no clique (depois de gerar o Excel o navegador já não aceita o pedido).
+  if (exportarNaPasta()) await temPermissaoPasta(true).catch(() => false);
   // Nome padrão (11/12/2026): REPASSE_USG | IMG | TODOS_MM-AAAA, gravado também na raiz da pasta da competência.
-  await entregarArquivo(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), nomePlanilhaControle(parte, S.comp), 'raiz');
+  await entregarArquivo(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), nomePlanilhaControle(parte, S.comp), 'raiz', S.comp, [], { soPasta: true });
   registrarEvidenciaEnvio(f, true, parte ? [parte] : ['usg', 'img']);
 }
 function registrarEvidenciaEnvio(f, aviso = true, grupos = ['usg', 'img']) {
