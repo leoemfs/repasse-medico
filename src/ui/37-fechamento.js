@@ -286,9 +286,10 @@ function abrirMenuExportar(btn, f, mk) {
   m.style.top = (r.bottom + 4 + m.offsetHeight > window.innerHeight ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + 'px';
   m.querySelectorAll('[data-parte]').forEach(b => b.onclick = async e => { e.stopPropagation(); fecharMenuSituacao(); await exportarFechamento(f, mk, b.dataset.parte); });
 }
+const nomePlanilhaControle = (parte, ch) => `REPASSE_${parte ? parte.toUpperCase() : 'TODOS'}_${ch.slice(5)}-${ch.slice(0, 4)}.xlsx`;
 async function exportarFechamento(f, mk, parte = '') {
-  const mmaaaa = `${S.comp.slice(5)}-${S.comp.slice(0, 4)}`;
-  await baixarZip(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), `REPASSE_${mmaaaa}_CONTROLE${parte ? '_' + parte.toUpperCase() : ''}${f.previa ? '_PREVIA' : ''}_${carimbo()}.xlsx`);
+  // Nome padrão (11/12/2026): REPASSE_USG | IMG | TODOS_MM-AAAA, gravado também na raiz da pasta da competência.
+  await entregarArquivo(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), nomePlanilhaControle(parte, S.comp), 'raiz');
   registrarEvidenciaEnvio(f, true, parte ? [parte] : ['usg', 'img']);
 }
 function registrarEvidenciaEnvio(f, aviso = true, grupos = ['usg', 'img']) {

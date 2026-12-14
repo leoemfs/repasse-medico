@@ -47,6 +47,15 @@ const PASTA_CONF = { nome: 'Conferência cruzada', re: /^CONFERENCIA CRUZADA/ };
 const GRUPOS_REL = { usg: { nome: 'USG', re: /^(USG|ULTRA)/ }, img: { nome: 'IMG', re: /^(IMG|IMAGEM)/ }, curitiba: { nome: 'Curitiba', re: /^(CURITIBA|V3)/ } };
 const SUB_CURITIBA = ['Prestadores Unidade', 'Prestadores SRA'];
 const SUB_CONFERIDOS = ['Repasse Ecodoppler', 'Repasse Sedação', 'Repasse IMG', 'Repasse Curitiba', 'Repasse USG'];
+/* Estrutura a partir da competência 01/2027 (pedido de 11/12/2026): «05 - Relatórios de repasse MV para conferência»;
+ * «Mutirão unidades» dentro da 06; sem «Repasse final»; «09 - Planilhas de repasse conferidos» vira 07; a 06 com as
+ * subpastas da equipe. Até 12/2026 a estrutura continua a mesma. As regras de leitura (re) valem para as duas. */
+const ESTRUTURA_2027 = '2027-01';
+const estrutura2027 = chave => String(chave || '') >= ESTRUTURA_2027;
+const SUB_CONFERIDOS_2027 = ['Repasse AlphaScann (Dr. Paulo Asshaias)', 'Repasse Curitiba', 'Repasse Ecodoppler', 'Repasse IMG', 'Repasse Mariana 25%', 'Repasse PET-CT', 'Repasse Sedação', 'Repasse USG', 'Mutirão unidades'];
+const pastaRelDe = chave => estrutura2027(chave) ? { ...PASTA_REL, nome: '05 - Relatórios de repasse MV para conferência' } : PASTA_REL;
+const pastaPlanConfDe = chave => estrutura2027(chave) ? { ...PASTA_PLAN_CONF, nome: '07 - Planilhas de repasse conferidos' } : PASTA_PLAN_CONF;
+const subConferidosDe = chave => estrutura2027(chave) ? SUB_CONFERIDOS_2027 : SUB_CONFERIDOS;
 // Nome da pasta da unidade em USG e IMG: o nome cadastrado, sem o complemento entre parênteses (ex.: «Alphasonic Londrina»).
 const PALAVRAS_MINUSC = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
 const nomePastaUnidadeRel = u => limparNomePasta(String(u.nome || `Unidade ${u.cod}`).replace(/\([^)]*\)/g, '').trim().toLowerCase().split(/\s+/)
@@ -105,12 +114,13 @@ function estruturaCompetencia(chave) {
   cam.push([...base, PASTA_CORR], [...base, PASTA_NC]);
   for (const s of ['Pagamento 15', 'Pagamento 30']) cam.push([...base, PASTA_NFS, s]);
   cam.push([...base, PASTA_PLAN]);
-  for (const g of ['usg', 'img']) for (const u of normais) cam.push([...base, PASTA_REL, GRUPOS_REL[g], nomePastaUnidadeRel(u)]);
-  for (const s of SUB_CURITIBA) cam.push([...base, PASTA_REL, GRUPOS_REL.curitiba, s]);
-  for (const s of SUB_CONFERIDOS) cam.push([...base, PASTA_CONFERIDOS, s]);
-  cam.push([...base, PASTA_MUTIRAO], [...base, PASTA_FINAL]);
-  for (const g of ['usg', 'img']) for (const u of normais) cam.push([...base, PASTA_PLAN_CONF, GRUPOS_REL[g], nomePastaUnidadeRel(u)]);
-  if (uns.some(u => ehUnidadeV3(S.cfg, u.cod))) cam.push([...base, PASTA_PLAN_CONF, GRUPOS_REL.curitiba]);
+  const rel = pastaRelDe(chave), planConf = pastaPlanConfDe(chave);
+  for (const g of ['usg', 'img']) for (const u of normais) cam.push([...base, rel, GRUPOS_REL[g], nomePastaUnidadeRel(u)]);
+  for (const s of SUB_CURITIBA) cam.push([...base, rel, GRUPOS_REL.curitiba, s]);
+  for (const s of subConferidosDe(chave)) cam.push([...base, PASTA_CONFERIDOS, s]);
+  if (!estrutura2027(chave)) cam.push([...base, PASTA_MUTIRAO], [...base, PASTA_FINAL]);
+  for (const g of ['usg', 'img']) for (const u of normais) cam.push([...base, planConf, GRUPOS_REL[g], nomePastaUnidadeRel(u)]);
+  if (uns.some(u => ehUnidadeV3(S.cfg, u.cod))) cam.push([...base, planConf, GRUPOS_REL.curitiba]);
   return cam;
 }
 // «01 - Sistema»: só as pastas que ainda não existem nem na estrutura antiga (as antigas são movidas à mão, pelo guia).
@@ -243,7 +253,7 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
     PR.ultima = { em: Date.now(), ...r };
   } catch (e) { r.avisos.push(e.message); if (!silencioso) avisar(`Erro ao ler a pasta (${e.message}).`, 'err'); }
   finally { PR.lendo = false; }
-  const ondeSo = so ? ` (${so === 'correcao' ? PASTA_CORR.nome : PASTA_REL.nome})` : '';   // nomes da estrutura nova
+  const ondeSo = so ? ` (${so === 'correcao' ? PASTA_CORR.nome : pastaRelDe(S.comp).nome})` : '';   // nomes da estrutura nova
   if (!silencioso || r.novos || r.mudaram || r.planilhas) avisar(`Pasta da competência ${rotuloCompetencia(S.comp)}${ondeSo}: ${r.novos} PDF(s) novo(s), ${r.mudaram} atualizado(s)${r.planilhas ? `, ${r.planilhas} planilha(s)` : ''}${r.pdfs ? ` (${r.pdfs} na pasta)` : ''}${r.ignorados ? ` · ${r.ignorados} ignorado(s)` : ''}${r.avisos.length ? ' · ' + r.avisos.join(' · ') : ''}.`, r.avisos.length ? 'warn' : 'ok');
   if (r.mudaram) avisar(`${r.mudaram} relatório(s) mudaram desde a última leitura: rode a conferência deles de novo.`, 'warn');
   if (location.hash === '#inicio' || !location.hash) RENDER.inicio();
@@ -335,7 +345,7 @@ function cartaoPastaRaiz() {
   return `<div class="card pr-card ${perm || (v && v.faltam.length) ? 'warn' : 'ok'}"><div class="fx-topo"><h2 style="margin:0">Pasta raiz: ${esc(SY.handle.name)}</h2>
     <div class="acoes" style="margin:0">${perm ? '<button id="prLiberar">Liberar acesso</button>' : `<button id="prAtualizar"${PR.lendo ? ' disabled' : ''}>${PR.lendo ? 'Lendo a pasta…' : 'Atualizar da pasta'}</button><button class="sec" id="prCriar">Criar pastas da competência ${rotuloCompetencia(S.comp)}</button><button class="sec" id="prCriarAno" data-ano="${+S.comp.slice(0, 4) + 1}">Criar pastas de ${+S.comp.slice(0, 4) + 1}</button>`}<button class="sec" id="prConectar">Trocar pasta raiz…</button></div></div>
     ${perm ? '<p class="small"><b>O Edge pede para liberar o acesso à pasta</b> a cada sessão (ou marque «permitir sempre»). Clique em «Liberar acesso».</p>' : `
-    <p class="small muted">Lê de <code>${esc(pastaAno(+S.comp.slice(0, 4)).nome)} › ${esc(nomePastaMes(S.comp))}</code>: <code>${PASTA_REL.nome}</code> (USG e IMG por unidade, Curitiba), <code>${PASTA_CORR.nome}</code> e <code>${PASTA_PLAN.nome}</code> (laudos e Power BI). Só lê o que é novo ou mudou; pastas que começam com «_» (ex.: _antigos) ficam de fora.</p>
+    <p class="small muted">Lê de <code>${esc(pastaAno(+S.comp.slice(0, 4)).nome)} › ${esc(nomePastaMes(S.comp))}</code>: <code>${pastaRelDe(S.comp).nome}</code> (USG e IMG por unidade, Curitiba), <code>${PASTA_CORR.nome}</code> e <code>${PASTA_PLAN.nome}</code> (laudos e Power BI). Só lê o que é novo ou mudou; pastas que começam com «_» (ex.: _antigos) ficam de fora.</p>
     ${v && (v.antiga || v.sistemaAntigo.length) ? `<div class="aviso-fixo warn small"><b>Estrutura antiga ainda em uso</b> — continua funcionando, e nada se perde. Quando puder, mova à mão (guia em Configurações → Pastas e sincronização):
       <ul style="margin:4px 0 0">${v.sistemaAntigo.map(x => `<li><code>${esc(x.de)}</code> → <code>${esc(x.para)}</code></li>`).join('')}${v.antiga ? `<li><code>Competências › ${esc(nomeCompPasta(S.comp))}</code> → <code>${esc(pastaAno(+S.comp.slice(0, 4)).nome)} › ${esc(nomePastaMes(S.comp))}</code> (a ferramenta lê as duas enquanto isso)</li>` : ''}</ul></div>` : ''}
     <div class="pr-st"><span>${v ? (v.faltam.length ? `<span class="badge warn">${v.faltam.length} pasta(s) faltando</span> <span class="small muted">${esc(v.faltam.slice(0, 3).join(' · '))}${v.faltam.length > 3 ? ' …' : ''}</span>` : '<span class="badge ok">pastas da competência em ordem</span>') : '<span class="small muted">conferindo as pastas…</span>'}</span>

@@ -81,9 +81,9 @@ ok(q.cab[3] === 'Coluna do quadro' && q.x[0]?.[3] === 'Concluído', `Excel de in
 const abasDe = async parte => { await p.click('#fhExp'); await p.waitForSelector('#menuSit [data-parte]'); const [d] = await Promise.all([p.waitForEvent('download'), p.click(`#menuSit [data-parte="${parte}"]`)]); const a = out + `quadro_controle_${parte || 'completa'}.xlsx`; await d.saveAs(a);
   return { nome: d.suggestedFilename(), abas: JSON.parse(execFileSync('python3', ['-I', '-c', 'import openpyxl,json,sys; print(json.dumps(openpyxl.load_workbook(sys.argv[1],read_only=True).sheetnames))', a], { encoding: 'utf8' })) }; };
 const pc = await abasDe(''), pu = await abasDe('usg'), pi = await abasDe('img');
-ok(pc.abas.length === 4 && /_CONTROLE_(PREVIA_)?\d/.test(pc.nome), `planilha completa: 4 abas (${pc.abas.join(', ')} · ${pc.nome})`);
-ok(pu.abas.length === 1 && /^REPASSE USG/.test(pu.abas[0]) && /_CONTROLE_USG/.test(pu.nome), `só USG: só a aba de USG (${pu.abas.join(', ')} · ${pu.nome})`);
-ok(pi.abas.length === 2 && /^REPASSE IMG/.test(pi.abas[0]) && /^PRODUÇÃO USG CLASSE/.test(pi.abas[1]) && /_CONTROLE_IMG/.test(pi.nome), `só IMG: IMG e produção (${pi.abas.join(', ')} · ${pi.nome})`);
+ok(pc.abas.length === 4 && /^REPASSE_TODOS_\d\d-\d{4}\.xlsx$/.test(pc.nome), `planilha completa: 4 abas (${pc.abas.join(', ')} · ${pc.nome})`);
+ok(pu.abas.length === 1 && /^REPASSE USG/.test(pu.abas[0]) && /^REPASSE_USG_\d\d-\d{4}\.xlsx$/.test(pu.nome), `só USG: só a aba de USG (${pu.abas.join(', ')} · ${pu.nome})`);
+ok(pi.abas.length === 2 && /^REPASSE IMG/.test(pi.abas[0]) && /^PRODUÇÃO USG CLASSE/.test(pi.abas[1]) && /^REPASSE_IMG_\d\d-\d{4}\.xlsx$/.test(pi.nome), `só IMG: IMG e produção (${pi.abas.join(', ')} · ${pi.nome})`);
 // Abrir conferência a partir do cartão.
 await menu('abrir'); await p.waitForFunction(() => location.hash === '#conferencia', null, { timeout: 5000 }).catch(() => {});
 ok(await p.evaluate(() => location.hash) === '#conferencia', '«Abrir conferência» leva à Conferência do prestador');

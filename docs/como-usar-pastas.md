@@ -32,6 +32,19 @@ Cada competência tem:
 | `08 - Repasse final` | Só cria a pasta. A ferramenta **não grava** aqui |
 | `09 - Planilhas de repasse conferidos` › `USG` \| `IMG` › unidade; `Curitiba` | Grava o **Excel único** de cada unidade e grupo (todos os prestadores num arquivo só, para trabalhar com filtros). **Não é lida** como planilha de laudos |
 
+- **Planilha de controle do Fechamento** (`REPASSE_USG_MM-AAAA`, `REPASSE_IMG_MM-AAAA`, `REPASSE_TODOS_MM-AAAA`): gravada na **raiz** da pasta da competência (v3.0.0-alpha.81).
+
+**A partir da competência 01/2027** (pedido de 11/12/2026; até 12/2026 continua a tabela acima):
+
+| Pasta | Mudança |
+|---|---|
+| `05 - Relatórios de repasse MV para conferência` | Novo nome da 05 (mesmo conteúdo) |
+| `06 - Relatórios de prestadores conferidos` › Repasse AlphaScann (Dr. Paulo Asshaias), Repasse Curitiba, Repasse Ecodoppler, Repasse IMG, Repasse Mariana 25%, Repasse PET-CT, Repasse Sedação, Repasse USG, Mutirão unidades | O Mutirão passa para dentro da 06 |
+| `07 - Planilhas de repasse conferidos` | Era a 09 (mesmo conteúdo) |
+| ~~`08 - Repasse final`~~ | Deixa de existir |
+
+A leitura reconhece as pastas pelo nome, com qualquer número na frente: pastas antigas e novas continuam sendo lidas.
+
 - **Nomes das pastas das unidades** (em USG e IMG): saem do cadastro de unidades (Bases e regras → Unidades), sem o complemento entre parênteses. Exemplo: «17 - ALPHASONIC LONDRINA (PALHANO)» vira `Alphasonic Londrina`.
 - **Mesmo nome de arquivo:** quando já existe um arquivo com o mesmo nome, a ferramenta grava como « (2)», « (3)»… Nunca substitui.
 
