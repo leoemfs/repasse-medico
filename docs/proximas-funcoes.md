@@ -30,6 +30,9 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Correção: planilha de controle ia para Downloads — **CORRIGIDA na v3.0.0-alpha.82** (pedido de 14/12/2026; tamanho P; teste: `test/estrutura_pastas.mjs`)
+- O acesso à pasta é pedido no clique de «Exportar» (antes de gerar o Excel) e, com a pasta conectada, a planilha vai só para a pasta do mês da competência, sem baixar. Sem pasta ou sem acesso, continua baixando.
+
 ## Planilhas de fechamento no padrão do modelo e pastas de 2027 — **IMPLEMENTADA na v3.0.0-alpha.81** (pedido de 11/12/2026; tamanho G, em duas partes; prévia aprovada em 14/12/2026: `docs/prototipos/planilha-controle/`; testes: `test/quadro_fechamento.mjs`, `test/fechamento.mjs`, `test/estrutura_pastas.mjs`)
 - Planilha de controle com a fonte e as cores do modelo `REPASSE_12-2026_CONTROLE_USG_PREVIA` (Aptos Display 10; cabeçalho B2ECB5; CNPJ BEE8C9; Descontos F16579; Total geral FFFF99; médico em amarelo ou na cor da situação; valor lançado D9F2D0; linha 1 vazia, ou o aviso de prévia), o mesmo padrão nas abas IMG, Curitiba e Produção.
 - Nomes `REPASSE_USG | IMG | TODOS_MM-AAAA.xlsx`, gravados na raiz da competência (nunca substitui: « (2)»).

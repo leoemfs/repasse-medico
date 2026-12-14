@@ -104,6 +104,11 @@ ok(existe('Equivalência TUSS (sincronização)'), 'nada da estrutura antiga foi
 // Planilha de controle do Fechamento: gravada na raiz da competência (pedido de 11/12/2026).
 const nr = await p.evaluate(() => window.__RM.t.entregarArquivo(new Blob(['x']), 'REPASSE_TODOS_11-2026.xlsx', 'raiz', '2026-11'));
 ok(nr === 'pasta' && existe('02 - Repasse 2026/2026-11 - Novembro/REPASSE_TODOS_11-2026.xlsx'), 'planilha de controle gravada na raiz da pasta da competência');
+// Com a pasta conectada, a planilha de controle vai só para a pasta (não para Downloads; pedido de 14/12/2026).
+let baixou = false; p.on('download', () => { baixou = true; });
+const ns = await p.evaluate(() => window.__RM.t.entregarArquivo(new Blob(['y']), 'REPASSE_USG_11-2026.xlsx', 'raiz', '2026-11', [], { soPasta: true }));
+await p.waitForTimeout(500);
+ok(ns === 'pasta' && existe('02 - Repasse 2026/2026-11 - Novembro/REPASSE_USG_11-2026.xlsx') && !baixou, 'planilha de controle vai só para a pasta da competência, sem baixar');
 // Até 12/2026 a estrutura continua a de antes (01 a 09).
 const e12 = await p.evaluate(() => window.__RM.t.estruturaCompetencia('2026-12').map(c => c.map(x => typeof x === 'string' ? x : x.nome).join(' › ')));
 ok(e12.some(c => c.endsWith('08 - Repasse final')) && e12.some(c => c.endsWith('07 - Mutirão unidades')) && e12.some(c => c.includes('09 - Planilhas de repasse conferidos')) && e12.some(c => c.includes('› 05 - Relatórios de repasse MV ›')), '12/2026 segue com a estrutura atual (05 a 09)');
