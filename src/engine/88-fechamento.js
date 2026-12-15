@@ -471,14 +471,14 @@ function xlsxFechamento(f, cfg, meta = {}) {
     P.push([{ v: x.classe, st: E.centroB }, { v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) }, ...unProd.map(u => valorFech(prod[u.cod] ?? '', E.num)),
       { v: x.producaoUSG, f: `SUM(D${n}:${col(cTot - 1)}${n})`, st: { ...E.numB, fill: COR_FECH.geral } }, { v: x.classeFixa ? `FIXO CLASSE ${x.classe}` : !x.producaoUSG ? 'SEM PROD. USG/CLASSE D' : '', st: E.centroB }]);
   }
-  // meta.parte: 'usg' só a aba de USG; 'img' a de IMG e a de produção/classe; sem parte, a planilha completa (SOL desta versão).
+  // meta.parte: 'usg' só a aba de USG; 'img' a de IMG e a de produção/classe; 'producao' só a de produção/classe (15/12/2026); sem parte, a planilha completa (SOL desta versão).
   const abas = [
     { nome: `REPASSE USG ${dt(meta.pagUSG)}`.trim(), larguras: [6, 49.57, ...unUSG.map(() => 17.57), 18.57, 18.14, 16.43, 16.43, 18.14], linhas: U, mesclar: MU, alturas: AU, filtro: false, congelar: false, alturaPadrao: 13.5 },
     { nome: `REPASSE IMG ${dt(meta.pagIMG)}`.trim(), larguras: [18, 8.4, 10, 48.3, ...Array(tI.ultima - 6).fill(21.3), 15, 12, 16], linhas: I, mesclar: MI, alturas: AI, filtro: false, congelar: false },
     { nome: `REPASSE CURITIBA ${dt(meta.pagCuritiba)}`.trim(), larguras: [8, 42, 13, 16, 16, 16, 18, 11, ...unV3.map(() => 21.3), 15, 16, 14, 18], linhas: C, mesclar: MC, alturas: AC, filtro: false, congelar: false },
     { nome: `PRODUÇÃO USG CLASSE ${f.chave.slice(5)}-${f.chave.slice(0, 4)}`, larguras: [8.4, 10, 49.6, ...unProd.map(() => 14), 15, 26], linhas: P, mesclar: MP, alturas: AP, filtro: false, congelar: false }
   ].map(a => ({ alturaPadrao: 13.5, ...a }));
-  return criarXlsx(meta.parte === 'usg' ? [abas[0]] : meta.parte === 'img' ? [abas[1], abas[3]] : abas, { fonte: FONTE_FECH });
+  return criarXlsx(meta.parte === 'usg' ? [abas[0]] : meta.parte === 'img' ? [abas[1], abas[3]] : meta.parte === 'producao' ? [abas[3]] : abas, { fonte: FONTE_FECH });
 }
 function xlsxIndicadoresFechamento(f, ind, meta = {}) {
   const bloco = (titulo, pares, fmt = 'money') => [[{ v: titulo, st: { b: true, fill: 'D9E1F2' } }, { v: '', st: { fill: 'D9E1F2' } }], ...pares.map(([k, v]) => [k, { v, st: { fmt } }]), []];
