@@ -84,7 +84,7 @@ const pc = await abasDe(''), pu = await abasDe('usg'), pi = await abasDe('img'),
 ok(pc.abas.length === 4 && /^REPASSE_TODOS_\d\d-\d{4}\.xlsx$/.test(pc.nome), `planilha completa: 4 abas (${pc.abas.join(', ')} · ${pc.nome})`);
 ok(pu.abas.length === 1 && /^REPASSE USG/.test(pu.abas[0]) && /^REPASSE_USG_\d\d-\d{4}\.xlsx$/.test(pu.nome), `só USG: só a aba de USG (${pu.abas.join(', ')} · ${pu.nome})`);
 ok(pi.abas.length === 2 && /^REPASSE IMG/.test(pi.abas[0]) && /^PRODUÇÃO USG CLASSE/.test(pi.abas[1]) && /^REPASSE_IMG_\d\d-\d{4}\.xlsx$/.test(pi.nome), `só IMG: IMG e produção (${pi.abas.join(', ')} · ${pi.nome})`);
-ok(pp.abas.length === 1 && /^PRODUÇÃO USG CLASSE/.test(pp.abas[0]) && /^REPASSE_PRODUCAO_\d\d-\d{4}\.xlsx$/.test(pp.nome), `só produção USG e classe: só a aba de produção (${pp.abas.join(', ')} · ${pp.nome})`);
+ok(pp.abas.length === 1 && /^PRODUÇÃO USG CLASSE/.test(pp.abas[0]) && /^PRODUCAO_USG_CLASSIFICACAO_\d\d-\d{4}\.xlsx$/.test(pp.nome), `só produção USG e classe: só a aba de produção (${pp.abas.join(', ')} · ${pp.nome})`);
 // Abrir conferência a partir do cartão.
 await menu('abrir'); await p.waitForFunction(() => location.hash === '#conferencia', null, { timeout: 5000 }).catch(() => {});
 ok(await p.evaluate(() => location.hash) === '#conferencia', '«Abrir conferência» leva à Conferência do prestador');

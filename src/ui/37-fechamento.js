@@ -287,7 +287,7 @@ function abrirMenuExportar(btn, f, mk) {
   m.style.top = (r.bottom + 4 + m.offsetHeight > window.innerHeight ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + 'px';
   m.querySelectorAll('[data-parte]').forEach(b => b.onclick = async e => { e.stopPropagation(); fecharMenuSituacao(); await exportarFechamento(f, mk, b.dataset.parte); });
 }
-const nomePlanilhaControle = (parte, ch) => `REPASSE_${parte ? parte.toUpperCase() : 'TODOS'}_${ch.slice(5)}-${ch.slice(0, 4)}.xlsx`;
+const nomePlanilhaControle = (parte, ch) => `${parte === 'producao' ? 'PRODUCAO_USG_CLASSIFICACAO' : `REPASSE_${parte ? parte.toUpperCase() : 'TODOS'}`}_${ch.slice(5)}-${ch.slice(0, 4)}.xlsx`;
 async function exportarFechamento(f, mk, parte = '') {
   // Pede o acesso à pasta ainda no clique (depois de gerar o Excel o navegador já não aceita o pedido).
   if (exportarNaPasta()) await temPermissaoPasta(true).catch(() => false);
