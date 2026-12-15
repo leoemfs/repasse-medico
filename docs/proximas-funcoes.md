@@ -30,6 +30,9 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Fechamento: exportar só a produção USG e classe — **IMPLEMENTADA na v3.0.0-alpha.83** (pedido de 15/12/2026; tamanho P; sem prévia; teste: `test/quadro_fechamento.mjs`)
+- Nova opção «Só produção USG e classe» no menu «Planilha de controle»: só a aba PRODUÇÃO USG CLASSE, no arquivo `PRODUCAO_USG_CLASSIFICACAO_MM-AAAA.xlsx`, gravado na pasta da competência. Não conta como envio no Fluxo mensal.
+
 ## Correção: planilha de controle ia para Downloads — **CORRIGIDA na v3.0.0-alpha.82** (pedido de 14/12/2026; tamanho P; teste: `test/estrutura_pastas.mjs`)
 - O acesso à pasta é pedido no clique de «Exportar» (antes de gerar o Excel) e, com a pasta conectada, a planilha vai só para a pasta do mês da competência, sem baixar. Sem pasta ou sem acesso, continua baixando.
 
