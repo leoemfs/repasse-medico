@@ -260,7 +260,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     // HM de raio-X e mamografia (e qualquer outro que não seja USG Unimed) não é pago a ninguém: «HM a excluir do MV» (SOL-F30, regras de 23/11/2026).
     if (r.repasseManual) {
       const m = r.repasseManual; out.status = 'repasse-manual';
-      motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»). Sem equivalência possível: confira a coerência à mão e aceite para entrar no valor a pagar (não vira NC sozinho).`);
+      motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»${r.semLinhaNoPDF ? ', só com o total no PDF' : ''}). Sem equivalência possível: confira a coerência à mão e aceite para entrar no valor a pagar (não vira NC sozinho).`);
       linhas.push(out); continue;
     }
     if (foraV3(b)) {
