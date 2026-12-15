@@ -17,7 +17,7 @@ const STATUS_CONF = {
   'hm-pendente': { nome: 'HM — regra pendente', cor: 'D9E1F2', ordem: 6 },
   'hm-sem-base': { nome: 'HM sem exame base', cor: 'FFEB9C', ordem: 6 },
   // 11/12/2026: lançamento manual do MV («REPASSE 25%»): entra no valor a pagar, sem laudo e sem NC.
-  'repasse-manual': { nome: 'Repasse manual', cor: 'DDEBF7', ordem: 6 },
+  'repasse-manual': { nome: 'Manual: conferir coerência', cor: 'DDEBF7', ordem: 6 },
   'convenio-excluir': { nome: 'Convênio fora do repasse', cor: 'E4E4E4', ordem: 7 },
   'substituido-pacote': { nome: 'Substituído pelo pacote', cor: 'E4E4E4', ordem: 7 },
   'nao-procedimental': { nome: 'Item não procedimental', cor: 'E2EFDA', ordem: 7 },
@@ -260,7 +260,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     // HM de raio-X e mamografia (e qualquer outro que não seja USG Unimed) não é pago a ninguém: «HM a excluir do MV» (SOL-F30, regras de 23/11/2026).
     if (r.repasseManual) {
       const m = r.repasseManual; out.status = 'repasse-manual';
-      motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»). Entra no valor a pagar; não precisa de laudo e não vira NC.`);
+      motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»). Sem equivalência possível: confira a coerência à mão e aceite para entrar no valor a pagar (não vira NC sozinho).`);
       linhas.push(out); continue;
     }
     if (foraV3(b)) {

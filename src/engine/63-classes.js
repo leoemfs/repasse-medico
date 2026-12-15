@@ -27,8 +27,9 @@ const REGRA_VALOR_F43 = 'f43';
 /* Classe de uma linha do MV. tipo = tipo do item (procedimento, hm, taxa…); estado = situação da conferência;
  * decisao = tipo da decisão da competência (nc, considerar, resolvido…) ou ''. */
 function classeDaLinha(tipo, estado, decisao) {
-  // 11/12/2026: repasse manual do MV («REPASSE 25%») é pagamento decidido pelo usuário: Devido (só uma NC registrada tira).
-  if (estado === 'repasse-manual') return decisao === 'nc' ? 'nc' : 'devido';
+  // Repasse manual do MV (11/12/2026): não tem equivalência nem laudo, então fica destacado para a conferência de coerência
+  // do usuário e só entra no valor depois de aceito (decisão de 15/12/2026). NC registrada tira.
+  if (estado === 'repasse-manual') return decisao === 'nc' ? 'nc' : decisao === 'considerar' ? 'aceito' : 'pend';
   if (TIPOS_NUNCA_REPASSE.has(tipo)) return 'excluido';
   if (decisao === 'nc') return 'nc';
   // 09/12/2026: duplicidade «Em ressalva» ainda não é NC: espera a revisão, fora do pagamento.
