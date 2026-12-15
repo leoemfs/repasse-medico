@@ -279,17 +279,21 @@ function abrirMenuExportar(btn, f, mk) {
   m.innerHTML = `<div class="cab">Planilha de controle</div>
     <button type="button" data-parte="">Completa da competência <small>USG, IMG, Curitiba e produção</small></button>
     <button type="button" data-parte="usg">Só USG</button>
-    <button type="button" data-parte="img">Só IMG <small>com a aba de produção</small></button>`;
+    <button type="button" data-parte="img">Só IMG <small>com a aba de produção</small></button>
+    <button type="button" data-parte="producao">Só produção USG e classe</button>`;
   document.body.appendChild(m); menuSitEm = Date.now();
   const r = btn.getBoundingClientRect(), w = 320;
   m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
   m.style.top = (r.bottom + 4 + m.offsetHeight > window.innerHeight ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + 'px';
   m.querySelectorAll('[data-parte]').forEach(b => b.onclick = async e => { e.stopPropagation(); fecharMenuSituacao(); await exportarFechamento(f, mk, b.dataset.parte); });
 }
+const nomePlanilhaControle = (parte, ch) => `${parte === 'producao' ? 'PRODUCAO_USG_CLASSIFICACAO' : `REPASSE_${parte ? parte.toUpperCase() : 'TODOS'}`}_${ch.slice(5)}-${ch.slice(0, 4)}.xlsx`;
 async function exportarFechamento(f, mk, parte = '') {
-  const mmaaaa = `${S.comp.slice(5)}-${S.comp.slice(0, 4)}`;
-  await baixarZip(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), `REPASSE_${mmaaaa}_CONTROLE${parte ? '_' + parte.toUpperCase() : ''}${f.previa ? '_PREVIA' : ''}_${carimbo()}.xlsx`);
-  registrarEvidenciaEnvio(f, true, parte ? [parte] : ['usg', 'img']);
+  // Pede o acesso à pasta ainda no clique (depois de gerar o Excel o navegador já não aceita o pedido).
+  if (exportarNaPasta()) await temPermissaoPasta(true).catch(() => false);
+  // Nome padrão (11/12/2026): REPASSE_USG | IMG | TODOS_MM-AAAA, gravado também na raiz da pasta da competência.
+  await entregarArquivo(xlsxFechamento(f, S.cfg, { pagUSG: mk.pagUSG, pagIMG: mk.pagIMG, pagCuritiba: mk.pagCuritiba, parte }), nomePlanilhaControle(parte, S.comp), 'raiz', S.comp, [], { soPasta: true });
+  if (parte !== 'producao') registrarEvidenciaEnvio(f, true, parte ? [parte] : ['usg', 'img']);   // a produção sozinha não é o envio do repasse
 }
 function registrarEvidenciaEnvio(f, aviso = true, grupos = ['usg', 'img']) {
   // Evidência nas etapas de envio do Fluxo mensal (não conclui nada sozinha).

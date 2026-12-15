@@ -91,7 +91,7 @@ function aplicarPastasConfig() { }
 /* ---------- Onde gravar o que a ferramenta gera (estrutura padronizada, v3.0.0-alpha.14) ----------
  * Com a pasta raiz conectada e a opção ligada, o Excel também é gravado na pasta da competência (estrutura nova):
  *   NCs → 02 - Não conformidades · correção → 01 - Correção de prestador · conferência → 05 - Relatórios de repasse MV ›
- *   USG | IMG | Curitiba › unidade (ao lado do PDF). Nunca substitui: se o nome já existe, grava com « (2)», « (3)»…
+ *   USG | IMG | Curitiba › unidade (ao lado do PDF) · planilha de controle do Fechamento → raiz da competência. Nunca substitui: se o nome já existe, grava com « (2)», « (3)»…
  * Sem pasta, sem permissão ou com erro, o arquivo é só baixado, como antes. */
 // Nome que ainda não existe na pasta (nunca sobrescreve um arquivo): «nome.xlsx», «nome (2).xlsx»…
 async function nomeLivre(d, nome) {
@@ -100,22 +100,25 @@ async function nomeLivre(d, nome) {
   return `${base} (${Date.now()})${ext}`;
 }
 const exportarNaPasta = () => !!SY.handle && !SY.legado && S.cfg?.parametros?.exportarNaPasta !== false;
-async function entregarArquivo(zipOuBlob, nome, destino = 'conf', chave = S.comp, sub = []) {
+// soPasta (planilha de controle do Fechamento, pedido de 14/12/2026): com a pasta conectada, grava só na pasta, sem
+// baixar; só baixa se não houver pasta, acesso ou se a gravação falhar. A permissão deve ser pedida antes, no clique.
+async function entregarArquivo(zipOuBlob, nome, destino = 'conf', chave = S.comp, sub = [], { soPasta = false } = {}) {
   // O arquivo é SEMPRE baixado. Com a pasta conectada e o acesso já liberado, também é gravado na pasta da competência.
   // (Pedir permissão aqui falhava: depois de gerar o Excel o Edge já não considera o clique, e a exportação parava sem aviso.)
   let blob;
   try { blob = zipOuBlob instanceof Blob ? zipOuBlob : await zipOuBlob.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' }); }
   catch (e) { avisar(`Não foi possível gerar o Excel (${e.message}).`, 'err'); return 'erro'; }
-  baixarBlob(blob, nome);
-  if (!exportarNaPasta()) return 'download';
+  const baixar = () => { if (soPasta) baixarBlob(blob, nome); };
+  if (!soPasta) baixarBlob(blob, nome);
+  if (!exportarNaPasta()) { baixar(); return 'download'; }
   try {
-    if (!(await temPermissaoPasta(false))) { avisar(`Excel baixado. Para gravar também na pasta da competência, libere o acesso à pasta (Configurações → Pastas e sincronização).`, 'warn'); return 'download'; }
-    const dC = await dirCompetenciaNova(chave, true), alvo = { conf: PASTA_REL, nc: PASTA_NC, corr: PASTA_CORR, conferidos: PASTA_PLAN_CONF }[destino] || PASTA_REL;
-    let d = await subpasta(dC, alvo, true); for (const p of sub) d = await subpasta(d, p, true);
+    if (!(await temPermissaoPasta(false))) { baixar(); avisar(`Excel baixado. Para gravar ${soPasta ? '' : 'também '}na pasta da competência, libere o acesso à pasta (Configurações → Pastas e sincronização).`, 'warn'); return 'download'; }
+    const dC = await dirCompetenciaNova(chave, true), alvo = destino === 'raiz' ? null : { conf: pastaRelDe(chave), nc: PASTA_NC, corr: PASTA_CORR, conferidos: pastaPlanConfDe(chave) }[destino] || pastaRelDe(chave);
+    let d = alvo ? await subpasta(dC, alvo, true) : dC; for (const p of sub) d = await subpasta(d, p, true);
     const livre = await nomeLivre(d, nome), fh = await d.getFileHandle(livre, { create: true });
     const w = await fh.createWritable(); await w.write(blob); await w.close();
     if ((await fh.getFile()).size !== blob.size) throw new Error('o arquivo gravado ficou com tamanho diferente');
-    avisar(`Excel baixado e gravado na pasta: ${textoCaminho([pastaAno(+chave.slice(0, 4)), dC.name, d === dC ? '' : alvo, ...sub].filter(Boolean))} › ${livre}`, 'ok');
+    avisar(`Excel ${soPasta ? '' : 'baixado e '}gravado na pasta: ${textoCaminho([pastaAno(+chave.slice(0, 4)), dC.name, d === dC ? '' : alvo, ...sub].filter(Boolean))} › ${livre}`, 'ok');
     return 'pasta';
-  } catch (e) { avisar(`Excel baixado, mas não foi gravado na pasta (${e.message}).`, 'warn'); return 'download'; }
+  } catch (e) { baixar(); avisar(`Excel baixado, mas não foi gravado na pasta (${e.message}).`, 'warn'); return 'download'; }
 }

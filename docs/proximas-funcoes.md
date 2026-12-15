@@ -30,6 +30,17 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Fechamento: exportar só a produção USG e classe — **IMPLEMENTADA na v3.0.0-alpha.83** (pedido de 15/12/2026; tamanho P; sem prévia; teste: `test/quadro_fechamento.mjs`)
+- Nova opção «Só produção USG e classe» no menu «Planilha de controle»: só a aba PRODUÇÃO USG CLASSE, no arquivo `PRODUCAO_USG_CLASSIFICACAO_MM-AAAA.xlsx`, gravado na pasta da competência. Não conta como envio no Fluxo mensal.
+
+## Correção: planilha de controle ia para Downloads — **CORRIGIDA na v3.0.0-alpha.82** (pedido de 14/12/2026; tamanho P; teste: `test/estrutura_pastas.mjs`)
+- O acesso à pasta é pedido no clique de «Exportar» (antes de gerar o Excel) e, com a pasta conectada, a planilha vai só para a pasta do mês da competência, sem baixar. Sem pasta ou sem acesso, continua baixando.
+
+## Planilhas de fechamento no padrão do modelo e pastas de 2027 — **IMPLEMENTADA na v3.0.0-alpha.81** (pedido de 11/12/2026; tamanho G, em duas partes; prévia aprovada em 14/12/2026: `docs/prototipos/planilha-controle/`; testes: `test/quadro_fechamento.mjs`, `test/fechamento.mjs`, `test/estrutura_pastas.mjs`)
+- Planilha de controle com a fonte e as cores do modelo `REPASSE_12-2026_CONTROLE_USG_PREVIA` (Aptos Display 10; cabeçalho B2ECB5; CNPJ BEE8C9; Descontos F16579; Total geral FFFF99; médico em amarelo ou na cor da situação; valor lançado D9F2D0; linha 1 vazia, ou o aviso de prévia), o mesmo padrão nas abas IMG, Curitiba e Produção.
+- Nomes `REPASSE_USG | IMG | TODOS_MM-AAAA.xlsx`, gravados na raiz da competência (nunca substitui: « (2)»).
+- Pastas a partir de 01/2027: 05 «para conferência»; Mutirão dentro da 06; sem «Repasse final»; 09 vira 07 (decisão de 11/12/2026); 06 com as 8 subpastas da equipe.
+
 ## Correção: relatório vazio de uma unidade puxava o PDF de outra unidade — **CORRIGIDA na v3.0.0-alpha.79** (pedido de 11/12/2026; tamanho P/M; sem prévia; teste: `test/relatorio_outra_unidade.mjs`)
 - Caso: Dr. Henrique (10175), relatório do MV da unidade 17 salvo vazio. O PDF vazio não entra na sessão, e «Abrir conferência» na unidade 17 usava o único PDF dele carregado, o da unidade 2 (Jacarezinho): 165 linhas «Só no faturamento» que não eram da 17.
 - Agora: a escolha do PDF (motor, `relatorioDaUnidade`) nunca usa o PDF de outra unidade. «Abrir conferência» numa unidade sem PDF próprio, com PDF de outra unidade carregado, vai direto para «Sem relatório no MV» (a rodada nova substitui a errada).
@@ -44,6 +55,8 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 - Exclusão fica só para NC de linha que está no relatório do MV (duplicidade, lançamento indevido, outras); transferência para a NC de prestador incorreto.
 - **Ato de coleta** (pedido de 11/12/2026; teste: `test/ato_coleta.mjs`): procedimento cuja descrição começa com «ATO DE COLETA» (ex.: 40601099 ATO DE COLETA DE PAAF DE ÓRGÃOS OU ESTRUTURAS SUPERFICIAIS) não é pago. Nova regra de classificação «ato-coleta» (tipo «Não compõe o repasse — excluir do MV», editável em Configurações): fica fora do valor (Excluído), aparece em «Correções no MV → Procedimentos a excluir do MV» e na releitura final como «Exclusão». Configurações antigas ganham a regra automaticamente.
 
+
+- **15/12/2026 (decisão no chat, v3.0.0-alpha.84):** o lançamento manual fica destacado como **«Manual: conferir coerência»** e só entra no valor depois de aceito (Pendente até lá). Também reconhece o formato «PACIENTE - EXAME» (descrição livre, sem «%», fora do 1º repasse do PDF), um repasse por lançamento: sem linha de paciente no PDF, o valor vem do «Total do Repasse». Feito pelo print, sem o PDF real: conferir no primeiro relatório.
 ## Aceitar retroativo atrasado sem NC — **IMPLEMENTADA na v3.0.0-alpha.78** (pedido de 11/12/2026; tamanho P/M; prévia simples aprovada no chat: `docs/prototipos/nc-retroativa-releitura/retroativo-sem-nc-aceite.png`; teste: `test/nc_retroativa.mjs`)
 - No alerta «procedimento(s) com data do mês anterior sem NC registrada», cada linha tem uma caixa de marcar e o botão **«Aceitar como retroativo nesta competência»** (e «Marcar todos»). Abre o aceite de sempre, com a justificativa sugerida «Retroativo atrasado de MM/AAAA, pago na competência MM/AAAA» (editável).
 - A linha aceita sai do alerta, entra no valor para pagamento como **Aceito** e aparece num quadro verde com a justificativa, quem e quando.

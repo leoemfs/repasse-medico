@@ -129,15 +129,18 @@ const x = JSON.parse(execFileSync('python3', ['-I', '-c', `import openpyxl,json,
 wb=openpyxl.load_workbook(sys.argv[1]); u=wb.worksheets[0]
 linha=[r for r in u.iter_rows(values_only=True) if r[0]==15][0]
 form=[c.value for c in u[[c.row for c in u['A'] if c.value==15][0]] if isinstance(c.value,str) and c.value.startswith('=')]
-print(json.dumps({'abas':wb.sheetnames,'linha':[v for v in linha if v is not None],'form':form,'leg':any(r[1]=='Concluído' for r in u.iter_rows(values_only=True)),'mesc':[str(m) for m in u.merged_cells.ranges],'fmt':u.cell(row=[c.row for c in u['A'] if c.value==15][0],column=3).number_format,'zoom':u.sheet_view.zoomScale}))`, arq]).toString());
+print(json.dumps({'abas':wb.sheetnames,'linha':[v for v in linha if v is not None],'form':form,'leg':any(r[1]=='Concluído' for r in u.iter_rows(values_only=True)),'mesc':[str(m) for m in u.merged_cells.ranges],'fmt':u.cell(row=[c.row for c in u['A'] if c.value==15][0],column=3).number_format,'zoom':u.sheet_view.zoomScale,'est':{'fonte':u['A3'].font.name,'cab':u['C3'].fill.fgColor.rgb,'desc':u[[c for c in u[3] if c.value=='DESCONTOS'][0].coordinate].fill.fgColor.rgb,'geral':u[[c for c in u[3] if c.value=='TOTAL GERAL BRUTO'][0].coordinate].fill.fgColor.rgb,'cnpj':u['C4'].fill.fgColor.rgb,'nome':u.cell(row=[c.row for c in u['A'] if c.value==15][0],column=2).fill.fgColor.rgb,'valor':[c for c in u[[c.row for c in u['A'] if c.value==15][0]][2:] if isinstance(c.value,(int,float)) and c.value][0].fill.fgColor.rgb,'vazio':[c for c in u[[c.row for c in u['A'] if c.value==15][0]][2:] if c.value is None][0].fill.fgColor.rgb,'titulo':u['A2'].font.b and u['A2'].font.i}}))`, arq]).toString());
+x.nome = dl.suggestedFilename();
 ok(JSON.stringify(x.abas) === JSON.stringify(['REPASSE USG 15-10-2026', 'REPASSE IMG 30-10-2026', 'REPASSE CURITIBA 30-10-2026', 'PRODUÇÃO USG CLASSE 10-2026']), `abas: ${x.abas.join(', ')}`);
 // Planilha de controle só USG ou só IMG (IMG leva a aba de produção/classe).
 const abasDe = async parte => { await p.click('#fhExp'); const [d] = await Promise.all([p.waitForEvent('download'), p.click(`#menuSit [data-parte="${parte}"]`)]); const a = out + `fechamento_${parte}.xlsx`; await d.saveAs(a);
   return { nome: d.suggestedFilename(), abas: JSON.parse(execFileSync('python3', ['-I', '-c', 'import openpyxl,json,sys; print(json.dumps(openpyxl.load_workbook(sys.argv[1]).sheetnames))', a]).toString()) }; };
 const sU = await abasDe('usg'), sI = await abasDe('img');
-ok(JSON.stringify(sU.abas) === '["REPASSE USG 15-10-2026"]' && /_CONTROLE_USG/.test(sU.nome), `só USG: uma aba (${sU.abas.join(', ')} · ${sU.nome})`);
-ok(JSON.stringify(sI.abas) === '["REPASSE IMG 30-10-2026","PRODUÇÃO USG CLASSE 10-2026"]' && /_CONTROLE_IMG/.test(sI.nome), `só IMG: IMG e produção (${sI.abas.join(', ')} · ${sI.nome})`);
-ok(x.mesc.includes('A1:M1') && x.mesc.includes('A3:M3') && x.mesc.includes('A4:B4') && x.mesc.includes('K4:K6') && x.mesc.includes('I5:I6') && x.fmt.includes('R$') && x.zoom === 85, `layout do modelo: mesclagens, formato contábil R$ e zoom 85% (${x.mesc.slice(0, 6).join(' ')})`);
+ok(JSON.stringify(sU.abas) === '["REPASSE USG 15-10-2026"]' && sU.nome === 'REPASSE_USG_10-2026.xlsx', `só USG: uma aba (${sU.abas.join(', ')} · ${sU.nome})`);
+ok(JSON.stringify(sI.abas) === '["REPASSE IMG 30-10-2026","PRODUÇÃO USG CLASSE 10-2026"]' && sI.nome === 'REPASSE_IMG_10-2026.xlsx', `só IMG: IMG e produção (${sI.abas.join(', ')} · ${sI.nome})`);
+ok(x.mesc.includes('A2:M2') && x.mesc.includes('A3:B3') && x.mesc.includes('K3:K5') && x.mesc.includes('I4:I5') && x.fmt.includes('R$') && !x.zoom, `layout do modelo de 11/12/2026: mesclagens, formato contábil R$ e zoom 100% (${x.mesc.slice(0, 6).join(' ')})`);
+ok(x.est.fonte === 'Aptos Display' && x.est.cab === 'FFB2ECB5' && x.est.desc === 'FFF16579' && x.est.geral === 'FFFFFF99' && x.est.cnpj === 'FFBEE8C9' && x.est.nome === 'FFFFFF99' && x.est.valor === 'FFD9F2D0' && x.est.vazio === '00000000' && x.est.titulo, `cores e fonte do modelo (${JSON.stringify(x.est)})`);
+ok(x.nome === 'REPASSE_TODOS_10-2026.xlsx', `nome padrão da planilha completa (${x.nome})`);
 ok(x.linha.includes(4926.59) && x.linha.includes(725) && x.form.length === 2 && x.leg, `linha do prestador 15 com valor, plantão e fórmulas de total (${JSON.stringify(x.linha.slice(0, 6))})`);
 const nfx = JSON.parse(execFileSync('python3', ['-I', '-c', `import openpyxl,json,sys
 wb=openpyxl.load_workbook(sys.argv[1]); w=wb.worksheets[1]

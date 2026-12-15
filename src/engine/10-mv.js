@@ -45,6 +45,7 @@ const RE_MV = {
   totalProc: /^Total do Procedimento:\s*([\d.,]+)\s+([\d.,]+)\s*$/,
   totalGrupo: /Total do Grupo de Procedimento:\s*([\d.,]+)\s+([\d.,]+)/,
   totalGeral: /Total Geral do Repasse:\s*([\d.,]+)\s+([\d.,]+)/,
+  totalRepasse: /^Total do Repasse:\s*([\d.,]+)\s+([\d.,]+)/,
   // Remessa (opcional) · Conta · Atendimento · Paciente · CP · Atividade · Convênio · Data · Quant. · Qt.CH · valores
   linha: /^(?:(\d+)\s+)?(\d{6,})\s+(\d+)\s+(.+?)\s+(N|S|G|RM)\s+(\S+)\s+(.+?)\s+(\d{2}\/\d{2}\/\d{2,4})\s+(\d+)\s+(\d+)\s+((?:-?[\d.]+,\d+\s*)+)$/,
   // Atendimento não informado (lançamento manual): uma coluna a menos
@@ -54,8 +55,9 @@ const RE_MV = {
 
 /* Repasse manual (11/12/2026): lançamento feito à mão no MV para pagar um percentual ao prestador (ex.: «REPASSE 25%»).
  * Vem no relatório de produção, num repasse próprio, e o valor entra no pagamento sem precisar de laudo. Reconhecido pelo
- * percentual na descrição do repasse; as gerações normais («REPASSE USG 15/12/2026») não têm «%». */
-const ehRepasseManual = desc => /\d\s*%/.test(String(desc || ''));
+ * percentual na descrição («REPASSE 25%») ou pela descrição livre, que não começa com «REPASSE» («NEIDE GASPAR - USG MÃO
+ * DIREITA», 15/12/2026). As gerações normais («REPASSE USG 15/12/2026») não são manuais. */
+const ehRepasseManual = (desc, original) => { const d = String(desc || '').trim(); return !!d && (/\d\s*%/.test(d) || (!original && !/^REPASSE\b/i.test(d))); };
 
 function interpretarMV(linhas, arquivo) {
   const cab = { prestadorCod: '', prestadorNome: '', grupoRepasseCod: '', grupoRepasseNome: '', repasse: '', dataRepasse: '', descricao: '', competencia: '', emitidoEm: '' };
@@ -75,7 +77,6 @@ function interpretarMV(linhas, arquivo) {
     secao = num;
     if (!repasses.has(num)) repasses.set(num, { numero: num, data: data || '', descricao: desc || '', linhas: 0, vlRepasse: 0, vlTotal: 0, totalGeral: null });
     const x = repasses.get(num); if (!x.data && data) x.data = data; if (!x.descricao && desc) x.descricao = desc;
-    x.manual = ehRepasseManual(x.descricao);
     if (!cab.repasse) { cab.repasse = num; cab.dataRepasse = data || ''; cab.descricao = desc || ''; }
     else if (cab.repasse === num) { if (!cab.dataRepasse && data) cab.dataRepasse = data; if (!cab.descricao && desc) cab.descricao = desc; }
   };
@@ -88,7 +89,8 @@ function interpretarMV(linhas, arquivo) {
     if (!cab.emitidoEm && (m = l.match(RE_MV.emitido))) cab.emitidoEm = m[1];
     if ((m = l.match(RE_MV.grupoProc))) { grupo = { cod: m[1], nome: m[2].trim() }; continue; }
     if ((m = l.match(RE_MV.proc))) { proc = { codigo: m[1], desc: m[2].trim(), grupo }; continue; }
-    if ((m = l.match(RE_MV.totalProc)) && proc) { totaisProc.set(`${secao}|${proc.codigo}|${proc.desc}`, [numBR(m[1]), numBR(m[2])]); continue; }
+    if ((m = l.match(RE_MV.totalRepasse))) { if (repasses.has(secao)) repasses.get(secao).totalRepasse = [numBR(m[1]), numBR(m[2])]; continue; }
+    if ((m = l.match(RE_MV.totalProc)) && proc) { if (repasses.has(secao)) repasses.get(secao).proc = proc; totaisProc.set(`${secao}|${proc.codigo}|${proc.desc}`, [numBR(m[1]), numBR(m[2])]); continue; }
     if ((m = l.match(RE_MV.totalGrupo)) && grupo) { totaisGrupo.set(`${secao}|${grupo.cod}`, [numBR(m[1]), numBR(m[2])]); }
     if ((m = l.match(RE_MV.totalGeral))) { totalGeral = [numBR(m[1]), numBR(m[2])]; if (repasses.has(secao)) repasses.get(secao).totalGeral = totalGeral; continue; }
     m = l.match(RE_MV.linha) || l.match(RE_MV.linhaSemAtend);
@@ -112,6 +114,23 @@ function interpretarMV(linhas, arquivo) {
     }
     if (/^\d{5,}\s/.test(l) && RE_MV.data.test(l)) { avisos.push(`Linha NÃO reconhecida (página ${pagina}): ${l}`); naoReconhecidas.push({ pagina, texto: l }); }
   }
+  /* Lançamento manual sem linha de paciente (15/12/2026): o bloco traz só o cabeçalho e os totais. Vira uma linha com o
+   * valor do «Total do Repasse» (ou do total do procedimento), o paciente e o exame tirados da descrição. */
+  // Descrição livre só conta como manual fora do 1º repasse do PDF (o original), para não pegar uma geração normal com outro texto.
+  for (const x of repasses.values()) x.manual = ehRepasseManual(x.descricao, x.numero === cab.repasse);
+  for (const x of repasses.values()) {
+    if (!x.manual || x.linhas) continue;
+    const pr = x.proc, tp = pr ? totaisProc.get(`${x.numero}|${pr.codigo}|${pr.desc}`) : null, t = x.totalRepasse || tp || x.totalGeral;
+    if (!t) { avisos.push(`Repasse manual ${x.numero} «${x.descricao}» sem linha e sem total no PDF: valor não lido.`); continue; }
+    const [pac, ...ex] = x.descricao.split(/\s+-\s+/), vlTotal = t[1];
+    regs.push({
+      seq: regs.length + 1, pagina: 0, arquivo, codigo: pr?.codigo || '', procDesc: pr?.desc || ex.join(' - ') || x.descricao, grupoCod: pr?.grupo?.cod || '', grupoNome: pr?.grupo?.nome || '',
+      remessa: '', conta: `REP ${x.numero}`, atendimento: '', paciente: ex.length ? pac.trim() : '', cp: '', atividade: '', convenio: '',
+      data: x.data ? dataBR(x.data) : null, dataTexto: x.data, quant: 1, qtCh: 0, vlRepasse: t[0], pct: vlTotal ? t[0] / vlTotal : 0, vlTotal, pctCalculado: true,
+      textoOriginal: `Repasse ${x.numero} «${x.descricao}» (só totais no PDF)`, repasse: x.numero, semLinhaNoPDF: true
+    });
+    x.linhas = 1; x.vlRepasse = t[0]; x.vlTotal = vlTotal;
+  }
   for (const r of regs) Object.assign(r, { prestadorCod: cab.prestadorCod, prestadorNome: cab.prestadorNome, repasse: r.repasse || cab.repasse });
   // Repasse manual (11/12/2026): a linha guarda a descrição do lançamento para a conferência (entra no valor sem laudo).
   for (const r of regs) { const x = repasses.get(r.repasse); if (x?.manual) r.repasseManual = { numero: x.numero, data: x.data, descricao: x.descricao }; }
@@ -132,8 +151,9 @@ function interpretarMV(linhas, arquivo) {
   };
   const varios = repasses.size > 1, rotRep = k => { const [rp, ...resto] = k.split('|'); return `${resto.join(' - ')}${varios ? ` (repasse ${rp})` : ''}`; };
   for (const [k, t] of totaisProc) confere(`Procedimento ${rotRep(k)}`, t, soma.get(k) || [0, 0]);
-  for (const k of soma.keys()) if (!totaisProc.has(k)) avisos.push(`Procedimento sem «Total do Procedimento» no PDF: ${rotRep(k)}`);
+  for (const k of soma.keys()) if (!totaisProc.has(k) && !regs.some(r => r.semLinhaNoPDF && `${r.repasse}|${r.codigo}|${r.procDesc}` === k)) avisos.push(`Procedimento sem «Total do Procedimento» no PDF: ${rotRep(k)}`);
   for (const [k, t] of totaisGrupo) confere(`Grupo ${rotRep(k)}`, t, somaGrupo.get(k) || [0, 0]);
+  for (const x of repasses.values()) if (x.totalRepasse) confere(`Total do Repasse ${x.numero}`, x.totalRepasse, [x.vlRepasse, x.vlTotal]);
   const totExtraido = [regs.reduce((a, r) => a + r.vlRepasse, 0), regs.reduce((a, r) => a + r.vlTotal, 0)];
   // Total geral: um por repasse (cada geração tem o seu) ou um só no fim do PDF (soma de tudo).
   const comTotal = [...repasses.values()].filter(x => x.totalGeral);
