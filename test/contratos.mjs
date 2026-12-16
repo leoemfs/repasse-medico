@@ -142,7 +142,7 @@ ok(I.ck1 === 100 && I.ck2.pendentes.map(x => x.id).join() === 'razaoCnpj,empresa
 ok(I.ad1.total === 1 && I.ad1.ultimoAssinado === '2026-12-01' && I.c3.situacao === 'Encerrado', 'aditivo assinado e encerramento (CT-003 Encerrado) importados');
 ok(I.c4.situacao === 'Pendente de solicitação' && !I.p3.cod, 'situação desconhecida vira «Pendente de solicitação»; prestador fora da aba PRESTADORES entra só com o nome');
 const av = I.avisos.join(' | ');
-ok(/CT-003: «1 - Ultramed Jacarezinho» — o código 1 é Ultramed Apucarana/.test(av) && /CARLOS SEM CADASTRO não está na aba PRESTADORES/.test(av) && /CT-004: situação «Esperando»/.test(av)
+ok(/CT-003: «1 - Ultramed Jacarezinho» — o código 1 não é Ultramed Jacarezinho; ficou 2 - Ultramed Jacarezinho/.test(av) && I.c3.unidades.join() === '2' && /CARLOS SEM CADASTRO não está na aba PRESTADORES/.test(av) && /CT-004: situação «Esperando»/.test(av)
   && /CT-004: ID repetido/.test(av) && /Checklist de CT-099/.test(av), `avisos para conferir (${I.avisos.length}): ${av}`);
 ok(I.m.novos.join() === 'CT-002,CT-003,CT-004' && I.m.existentes.join() === 'CT-001' && I.m.aditivos === 0 && I.m.encerramentos === 1 && I.atualN === 4 && I.atualPrest === 3,
   `importar numa base com dados não substitui o CT-001 (${JSON.stringify(I.m)})`);

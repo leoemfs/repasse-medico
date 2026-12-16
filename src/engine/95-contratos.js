@@ -373,9 +373,12 @@ const _semFormula = v => { const t = _txt(v); return /^(=|#N\/A|ID não encontra
 function _unidadesDoTexto(t, avisos, onde) {
   const out = [];
   for (const m of String(t || '').matchAll(/(\d+)\s*-\s*([^,%\d]+?)(?=\s*(?:,|\d+%|$))/g)) {
-    const cod = m[1], u = UNIDADES_CONTRATO.find(x => x.cod === cod);
+    // Código e nome que não batem: vale o nome (decisão de 16/12/2026, CT-055 «1 - Ultramed Jacarezinho» → 2).
+    let cod = m[1], u = UNIDADES_CONTRATO.find(x => x.cod === cod);
+    const peloNome = norm(m[2]) ? UNIDADES_CONTRATO.find(x => norm(x.nome) === norm(m[2])) : null;
+    if (peloNome && peloNome !== u) { avisos.push(`${onde}: «${m[0].trim()}» — o código ${cod} não é ${peloNome.nome}; ficou ${peloNome.cod} - ${peloNome.nome} (pelo nome).`); u = peloNome; cod = u.cod; }
     if (!u) { avisos.push(`${onde}: unidade «${m[0].trim()}» não reconhecida.`); continue; }
-    if (norm(m[2]) && norm(m[2]) !== norm(u.nome)) avisos.push(`${onde}: «${m[0].trim()}» — o código ${cod} é ${u.nome}; ficou ${cod}, conferir.`);
+    if (norm(m[2]) && norm(m[2]) !== norm(u.nome)) avisos.push(`${onde}: «${m[0].trim()}» — o nome não bate com ${u.cod} - ${u.nome}; ficou ${cod}, conferir.`);
     if (!out.includes(cod)) out.push(cod);
   }
   return out;
