@@ -30,6 +30,17 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Controle de contratos de prestadores — **APROVADA, a construir** (pedido de 16/12/2026; tamanho G, em 2 partes; prévia visual aprovada em 16/12/2026: https://claude.ai/artifact/DmHzoDQMuy29gfRkfk26qF)
+Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel, Contratos, Prestadores, Checklist, Aditivos, Encerramentos, Listas) por uma tela com formulários.
+- **Item próprio no menu, «Contratos»** (por enquanto isolado; no futuro vai para dentro de Prestadores em Bases e regras — construir de modo que a mudança seja só de lugar).
+- **Pasta própria dos contratos**, escolhida na tela e separada da pasta do repasse; subpasta por contrato («CT-024 Nome»).
+- **Painel:** pendentes de solicitação, em andamento, vigentes, vencem em 90 dias, vencidos, % checklist; por situação e por empresa; próximos vencimentos e revisões de valores; documentos que mais faltam; aditivos em andamento; atenção (não anexado ao MV, sem arquivo, parado há 30+ dias, prestadores da base sem contrato).
+- **Contratos:** lista com filtros (situação, empresa, unidade) e **«Incluir prestadores da base»** (entram como «Pendente de solicitação»). Formulário: prestador (vem da base), contrato (tipo, empresa, situação, pagamento, regra, unidades, anexado ao MV), datas (solicitação, assinatura, início, prazo, fim calculado, revisão, alertas 90/60/30, renovação), checklist de 16 documentos (OK/Pendente/N/A), arquivos, histórico e observações.
+- **Aditivos** e **Encerramentos** (encerrar muda o contrato para «Encerrado»).
+- **Exportar planilha de controle** (.xlsx: Resumo, Contratos, Aditivos, Pendências, Encerramentos) na pasta dos contratos.
+- **Importar a planilha antiga** (contratos, checklist, aditivos, encerramentos).
+- Partes: (1) regras em `src/engine/` + testes; (2) tela. Guardar a prévia aprovada em `docs/prototipos/contratos/` no commit da implementação.
+
 ## Fechamento: exportar só a produção USG e classe — **IMPLEMENTADA na v3.0.0-alpha.83** (pedido de 15/12/2026; tamanho P; sem prévia; teste: `test/quadro_fechamento.mjs`)
 - Nova opção «Só produção USG e classe» no menu «Planilha de controle»: só a aba PRODUÇÃO USG CLASSE, no arquivo `PRODUCAO_USG_CLASSIFICACAO_MM-AAAA.xlsx`, gravado na pasta da competência. Não conta como envio no Fluxo mensal.
 
