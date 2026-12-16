@@ -16,9 +16,9 @@ await p.goto(html + '#inicio'); await p.waitForFunction(() => document.getElemen
 const r = await p.evaluate(() => {
   const T = window.__RM.t, d = new Date(Date.UTC(2026, 10, 3));
   const mv = (conta, extra = {}) => ({ conta, atendimento: 'A' + conta, codigo: '40901114', procDesc: 'USG ABDOME TOTAL', paciente: 'PACIENTE ' + conta, data: d, vlRepasse: 100, ...extra });
-  const rs = ['1', '2', '3', '4'].map(c => mv(c));
+  const rs = ['1', '2', '3', '4', '5'].map(c => mv(c));
   const nc = (id, r, natureza) => ({ id, situacao: 'aberta', natureza, historico: [], criadaEm: '2026-12-10', origem: { rodadaId: 'r1', chavesLinha: [T.chaveMVDecisao(r)] } });
-  const ncs = [nc('n1', rs[0], 'nao-lancado'), nc('n2', rs[1], 'lancado-incorreto'), nc('n3', rs[2], 'conta-aberta'), nc('n4', rs[3], 'prestador-incorreto')];
+  const ncs = [nc('n1', rs[0], 'nao-lancado'), nc('n2', rs[1], 'lancado-incorreto'), nc('n3', rs[2], 'conta-aberta'), nc('n4', rs[3], 'prestador-incorreto'), nc('n5', rs[4], 'duplicidade')];
   const res = { linhas: rs.map(r => ({ r, tipo: 'procedimento', status: 'pendente' })) };
   const ctx = { relatorio: { cab: { prestadorCod: '15' } }, unidadeCod: '17', chaveCompetencia: '2026-12', arquivos: [{ papel: 'MV', hash: 'h2' }], rodadaId: 'r2' };
   const rods = [{ id: 'r1', tipo: 'conferencia', prestadorCod: '15', unidadeCod: '17', chaveCompetencia: '2026-12', arquivos: [{ papel: 'MV', hash: 'h1' }], linhas: [] }];
@@ -46,15 +46,16 @@ const r = await p.evaluate(() => {
   ] };
   const ret = T.retroativosDaConferencia(resN, '2026-12', ncsAnt);
   const feitas = T.regularizarNCsRetroativas(ret, 'Teste').map(n => n.id).join(','), deNovo = T.regularizarNCsRetroativas(ret, 'Teste').length;
-  return { sit, classes, itens: rl.itens.map(i => `${i.tipo}:${i.situacao}`).join(','), retro: rl.retro.map(x => x.nc.id).join(','), continua: rl.continua, valor: rl.valorContinua, html,
+  return { sit, classes, itens: rl.itens.map(i => `${i.tipo}:${i.situacao}`).join(','), retro: rl.retro.map(x => x.nc.id).join(','), fat: rl.faturamento.map(x => x.nc.id).join(','), continua: rl.continua, valor: rl.valorContinua, html,
     mes: ret.mes, com: ret.comNC.map(y => `${y.x.r.conta}:${y.nc.id}`).join(','), sem: ret.semNC.map(y => y.x.r.conta).join(','), aceitos: ret.aceitos.map(y => `${y.x.r.conta}:${y.d.por}`).join(','), feitas, deNovo, sitAnt: ncsAnt.map(n => n.situacao).join(','), hist: ncsAnt[0].historico.map(h => h.acao).join(' / ') };
 });
-ok(r.sit === 'n1:proxima,n2:proxima,n3:continua,n4:continua', `não lançado e exame incorreto vão para a próxima competência; conta aberta e prestador esperam o MV (${r.sit})`);
-ok(r.classes === 'nc,nc,nc,nc', `as linhas com NC seguem fora do valor (${r.classes})`);
-ok(r.itens === 'exclusao:continua,transferencia:continua', `releitura lista exclusão e transferência (${r.itens})`);
+ok(r.sit === 'n1:proxima,n2:proxima,n3:continua,n4:continua,n5:continua', `não lançado e exame incorreto vão para a próxima competência; conta aberta e prestador esperam o MV (${r.sit})`);
+ok(r.classes === 'nc,nc,nc,nc,nc', `as linhas com NC seguem fora do valor (${r.classes})`);
+ok(r.itens === 'transferencia:continua,exclusao:continua', `releitura lista transferência e exclusão (duplicidade); conta aberta não é exclusão (${r.itens})`);
 ok(r.retro === 'n1,n2', `retroativas à parte, sem pedir releitura (${r.retro})`);
+ok(r.fat === 'n3', `conta aberta fica com o faturamento, sem exclusão nem trava (${r.fat})`);
 ok(r.continua === 2 && r.valor === 200, `alerta: 2 itens continuam no MV, R$ 200 (${r.continua}, ${r.valor})`);
-ok(/Releitura final/.test(r.html) && /Próxima competência/.test(r.html) && /continuam no relatório do MV/.test(r.html), 'bloco do aceite mostra alerta, releitura e retroativas');
+ok(/Releitura final/.test(r.html) && /Próxima competência/.test(r.html) && /continuam no relatório do MV/.test(r.html) && /NCs com o faturamento/.test(r.html), 'bloco do aceite mostra alerta, releitura e retroativas');
 ok(r.mes === '10/2026', `mês anterior à produção de novembro = outubro (${r.mes})`);
 ok(r.com === '10:a1,11:a2', `linha de outubro bate com NC pela paciente e data, ou pelo ID quando o nome foi apagado (${r.com})`);
 ok(r.sem === '12', `linha de outubro sem NC gera alerta; novembro, setembro e taxa ficam fora (${r.sem})`);
