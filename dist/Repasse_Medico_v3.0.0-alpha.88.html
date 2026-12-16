@@ -731,6 +731,7 @@ select.ct-sit.s-pend{background-color:var(--s-pendente)}select.ct-sit.s-elab{bac
 button.ct-mv{background:var(--bg);color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;min-height:0}
 button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;border-color:transparent}button.ct-mv.nao{background:var(--warnbg);color:var(--warn);border-style:solid;border-color:transparent}
 .ct-form div.campo{font-size:12px;font-weight:600;color:var(--muted)}.ct-form [name=prazoMeses]{width:92px!important;flex:none}
+.ct-msg{margin-right:auto;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}.ct-msg.ok{background:var(--okbg);color:var(--ok)}.ct-msg.warn{background:var(--warnbg);color:var(--warn)}.ct-msg.err{background:var(--errbg,#fde8e8);color:var(--err)}.ct-msg small{font-weight:400;opacity:.8}
 
 </style>
 </head>
@@ -14644,9 +14645,11 @@ function carregarContratosLocal() {
 }
 async function permissaoContratos(pedir = false) {
   const h = CT.handle; if (!h) return false;
-  if (!h.queryPermission) return true;
-  if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
-  return pedir && h.requestPermission ? await h.requestPermission({ mode: 'readwrite' }) === 'granted' : false;
+  try {
+    if (!h.queryPermission) return true;
+    if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
+    return pedir && h.requestPermission ? await h.requestPermission({ mode: 'readwrite' }) === 'granted' : false;
+  } catch (e) { CT.status = 'permissao'; return false; }   // ex.: o navegador recusa o pedido de acesso fora de um clique
 }
 // Lê o arquivo da pasta; fica com ele se for mais novo que o deste navegador.
 async function recarregarContratosDaPasta(pedir = false) {
@@ -14672,17 +14675,21 @@ async function gravarContratosNaPasta() {
   } catch (e) { CT.status = 'erro'; CT.erro = e.message || String(e); return false; }
 }
 // Toda alteração passa por aqui: relê a pasta, aplica, grava no navegador e na pasta, redesenha.
+// 16/12/2026: o aviso do topo fica atrás da janela do contrato; o resultado também aparece no rodapé da janela (CT.msg).
+const avisoCt = (texto, tipo) => { avisar(texto, tipo); CT.msg = CT.aberto ? { texto, tipo, em: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) } : null; };
 async function alterarContratos(fn, msgOk) {
-  const por = await exigirOperador(); if (!por) return null;
-  await recarregarContratosDaPasta(true);
-  let r;
-  try { r = await fn(CT.base, por); } catch (e) { avisar(e.message || String(e), 'err'); return null; }
-  CT.base.atualizadoEm = agoraISO();
-  if (!gravarLocal(CHAVES.contratos, CT.base)) avisar('Não foi possível gravar os contratos neste navegador.', 'err');
-  const naPasta = await gravarContratosNaPasta();
-  if (msgOk) avisar(msgOk + (CT.handle && !naPasta ? ' (só neste navegador: sem acesso à pasta dos contratos)' : ''), CT.handle && !naPasta ? 'warn' : 'ok');
-  atualizarPillContratos(); desenharContratos();
-  return r ?? true;
+  try {
+    const por = await exigirOperador(); if (!por) { avisoCt('Informe o nome do operador para salvar.', 'warn'); desenharContratos(); return null; }
+    await recarregarContratosDaPasta(true);
+    let r;
+    try { r = await fn(CT.base, por); } catch (e) { avisoCt(e.message || String(e), 'err'); desenharContratos(); return null; }
+    CT.base.atualizadoEm = agoraISO();
+    if (!gravarLocal(CHAVES.contratos, CT.base)) avisoCt('Não foi possível gravar os contratos neste navegador.', 'err');
+    const naPasta = await gravarContratosNaPasta();
+    if (msgOk) avisoCt(msgOk + (CT.handle && !naPasta ? ' Ficou só neste navegador: libere o acesso à pasta dos contratos (botão no topo).' : ''), CT.handle && !naPasta ? 'warn' : 'ok');
+    atualizarPillContratos(); desenharContratos();
+    return r ?? true;
+  } catch (e) { avisoCt(`Não foi possível salvar (${e.message || e}).`, 'err'); desenharContratos(); return null; }
 }
 async function escolherPastaContratos() {
   if (typeof window.showDirectoryPicker !== 'function') return avisar('Este navegador não grava em pastas. Use o Edge ou o Chrome no computador.', 'warn');
@@ -14830,7 +14837,7 @@ function htmlFormCt(ct) {
     <div class="ct-bloco"><h3>Histórico</h3><ul class="ct-hist">${[...ct.historico].reverse().map(h => `<li><b>${new Date(h.em).toLocaleDateString('pt-BR')}</b>${h.por ? ` · ${esc(h.por)}` : ''} · ${esc(h.texto)}</li>`).join('')}</ul></div></div>
   <label class="campo" style="margin-top:12px">Observações<textarea name="obs" rows="2" class="ct-obs">${esc(ct.obs)}</textarea></label>
   ${enc ? `<p class="ct-nota">Encerrado: ${esc(enc.forma)}${enc.efetiva ? `, efetivo em ${fmtD(enc.efetiva)}` : ''}.</p>` : ''}
-  <div class="acoes" style="justify-content:flex-end"><button type="button" class="sec" id="ctFechar">Fechar</button>${podeExcluirContrato(CT.base, ct.id) ? '<button type="button" class="sec" id="ctExcluir">Excluir contrato</button>' : ''}${enc ? '' : '<button type="button" class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button type="button" class="sec" id="ctAditivo">+ Aditivo</button><button type="button" id="ctSalvar">Salvar</button></div></form></dialog>`;
+  <div class="acoes" style="justify-content:flex-end">${CT.msg ? `<span class="ct-msg ${CT.msg.tipo}" role="status">${CT.msg.tipo === 'ok' ? '✓ ' : ''}${esc(CT.msg.texto)} <small>${CT.msg.em}</small></span>` : ''}<button type="button" class="sec" id="ctFechar">Fechar</button>${podeExcluirContrato(CT.base, ct.id) ? '<button type="button" class="sec" id="ctExcluir">Excluir contrato</button>' : ''}${enc ? '' : '<button type="button" class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button type="button" class="sec" id="ctAditivo">+ Aditivo</button><button type="button" id="ctSalvar">Salvar</button></div></form></dialog>`;
 }
 function htmlAditivosCt() {
   const l = [...CT.base.aditivos].sort((a, b) => _numId(b.id) - _numId(a.id)), quem = id => (prestadorDoContrato(CT.base, contratoPorId(CT.base, id)) || {}).nome || '';
@@ -14848,7 +14855,7 @@ function htmlEncerramentosCt() {
 /* ---------- Ações ---------- */
 function ligarContratos(el) {
   el.querySelectorAll('[data-ctsub]').forEach(b => b.onclick = () => { CT.sub = b.dataset.ctsub; desenharContratos(); });
-  el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; desenharContratos(); });
+  el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; CT.msg = null; desenharContratos(); });
   el.querySelectorAll('[data-ctad]').forEach(tr => tr.onclick = () => dialogoAditivo(tr.dataset.ctad));
   $('ctPasta').onclick = () => CT.handle && CT.status === 'permissao' ? recarregarContratosDaPasta(true).then(listarArquivosContratos).then(desenharContratos) : escolherPastaContratos();
   $('ctImportar').onclick = () => $('ctImpArq').click();
@@ -14869,7 +14876,7 @@ function ligarContratos(el) {
   }
   if ($('ctForm')) {
     const id = CT.aberto;
-    const fechar = () => { CT.aberto = null; desenharContratos(); };
+    const fechar = () => { CT.aberto = null; CT.msg = null; desenharContratos(); };
     $('ctFechar').onclick = fechar; $('ctX').onclick = fechar; $('ctDlg').oncancel = e => { e.preventDefault(); fechar(); };
     if (!$('ctDlg').open) $('ctDlg').showModal();
     $('ctSalvar').onclick = () => salvarFormContrato(id);

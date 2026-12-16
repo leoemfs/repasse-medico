@@ -68,6 +68,12 @@ await p.selectOption('#ctForm [name="empresa"]', { index: 2 }); await p.fill('#c
 await p.selectOption('#ctForm [name="prazoTipo"]', 'determinado'); await p.fill('#ctForm [name="prazoMeses"]', '12');
 await p.fill('#ctForm [name="p_cnpj"]', '99.999.999/0001-99'); await p.fill('#ctForm [name="p_razao"]', 'BRUNO LTDA'); await p.selectOption('#ctForm [name="ck_banco"]', 'OK');
 await p.click('#ctSalvar'); await p.waitForTimeout(400);
+ok(/CT-002 salvo/.test(await p.textContent('#ctDlg .ct-msg') || ''), 'depois de salvar, a confirmação aparece no rodapé da janela (o aviso do topo fica atrás dela)');
+// Acesso à pasta recusado pelo navegador: salva no navegador e avisa na janela, em vez de não fazer nada.
+await S(() => { const h = window.__pastaCt; h.queryPermission = async () => 'prompt'; h.requestPermission = async () => { throw new DOMException('sem gesto', 'SecurityError'); }; });
+await p.fill('#ctForm [name="regra"]', 'Tabela por classe (Anexo I)'); await p.click('#ctSalvar'); await p.waitForTimeout(400);
+ok(/Ficou só neste navegador/.test(await p.textContent('#ctDlg .ct-msg') || '') && await S(() => JSON.parse(localStorage.getItem('rm2.contratos')).contratos.find(c => c.id === 'CT-002').regra) === 'Tabela por classe (Anexo I)', 'sem acesso à pasta: salva neste navegador e avisa na janela');
+await S(() => { const h = window.__pastaCt; delete h.queryPermission; delete h.requestPermission; });
 const f1 = await S(() => { const b = JSON.parse(localStorage.getItem('rm2.contratos')), c = b.contratos.find(x => x.id === 'CT-002'), pr = b.prestadores.find(x => x.id === c.prestadorId);
   return { sit: c.situacao, mv: c.anexadoMV, emp: c.empresa, prazo: c.prazoTipo + c.prazoMeses, cnpj: pr.cnpj, banco: c.checklist.banco, hist: c.historico.map(h => h.texto).join(' | '), form: document.getElementById('ctForm').textContent }; });
 ok(f1.sit === 'Vigente' && f1.mv === 'Não anexado' && /^STA/.test(f1.emp) && f1.prazo === 'determinado12' && f1.cnpj === '99.999.999/0001-99' && f1.banco === 'OK', 'salvar grava situação, MV, empresa, prazo, dados do prestador e checklist');
@@ -139,6 +145,7 @@ ok(await S(async () => !!(await window.__pastaCt.getFileHandle('Controle de cont
 // 8) Recarregar: os dados continuam (navegador).
 await p.reload(); await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 await p.click('[data-ctsub="contratos"]');
-ok(await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.length) === 5, 'depois de recarregar, os 5 contratos continuam');
+await p.waitForSelector('#ctLista tbody tr[data-ctabrir]', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
+const nRec = await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.length); ok(nRec === 5, `depois de recarregar, os 5 contratos continuam (${nRec}; filtros: ${JSON.stringify(await S(() => document.querySelector('[data-ctf="fim"]')?.value))})`);
 ok(!erros.length, `sem erros de script (${erros.join(' | ') || 'nenhum'})`);
 await b.close();
