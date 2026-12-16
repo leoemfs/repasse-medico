@@ -100,7 +100,7 @@ ok(H2.length === 5 && H2.slice(1).every(r => String(r[0]) === '15'), `Excel úni
 
 // ---------- 2b. Configuração antiga: a regra «- HM» que nunca casava é migrada ----------
 const mig = await p.evaluate(() => { const c = { classificacao: [{ id: 'hm-sufixo', campo: 'descricao', padrao: '(^|\\s)-\\s*HM\\s*$', tipo: 'hm', ativa: true }, { id: 'hm-grupo', campo: 'grupo', padrao: 'HONORARIO', tipo: 'hm', ativa: true }], parametros: {}, unidades: [], faturistas: [], prestadores: [] };
-  window.__RM.t.migrarConfig(c); return c.classificacao.map(r => r.padrao); });
+  window.__RM.t.migrarConfig(c); return c.classificacao.filter(r => r.id !== 'ato-coleta').map(r => r.padrao); });   // 11/12/2026: a migração também inclui a regra do ato de coleta no começo
 ok(mig[0] === '^HM |(^| )HM$' && mig[1] === 'HONORARIO|HONOR MED|(^| )HM( |$)', `configuração antiga migrada: ${mig.join(' · ')}`);
 
 // ---------- 3. V3 (unidade 5): HM de USG Unimed continua pago; o de mamografia, excluído ----------
