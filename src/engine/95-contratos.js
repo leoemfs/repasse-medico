@@ -311,12 +311,29 @@ function linhaContrato(base, ct, hoje) {
     aditivos: ad.total, anexadoMV: ct.anexadoMV, encerrado: !!encerramentoDoContrato(base, ct.id) };
 }
 // filtro: {busca (nome, CRM, CNPJ, ID ou código), situacao (inclui «Vencido»), empresa (sigla ou texto), unidade (código)}
+const FILTROS_FIM_CONTRATO = {
+  vencido: { rotulo: 'Vencidos', teste: l => l.vigencia.codigo === 'vencido' },
+  vence: { rotulo: 'Vencem em até 90 dias', teste: l => l.vigencia.codigo === 'vence' || (l.vigencia.codigo === 'em-vigor' && l.vigencia.dias <= DIAS_PAINEL) },
+  indeterminado: { rotulo: 'Indeterminado', teste: l => l.vigencia.codigo === 'indeterminado' },
+  com: { rotulo: 'Com data de fim', teste: l => !!l.fim && l.fim !== 'Indeterminado' },
+  sem: { rotulo: 'Sem data', teste: l => !l.fim }
+};
 function filtrarContratos(base, filtro = {}, hoje) {
   const q = norm(filtro.busca || ''), dig = String(filtro.busca || '').replace(/\D/g, '');
   return base.contratos.map(ct => linhaContrato(base, ct, hoje)).filter(l => {
     if (filtro.situacao && l.situacao !== filtro.situacao) return false;
     if (filtro.empresa && l.empresa !== empresaCurta(filtro.empresa)) return false;
     if (filtro.unidade && !(l.ct.unidades || []).includes(String(filtro.unidade))) return false;
+    // Filtros do cabeçalho da lista (16/12/2026).
+    if (filtro.id && !norm(l.id).includes(norm(filtro.id))) return false;
+    if (filtro.prestador && !norm(l.prestador).includes(norm(filtro.prestador))) return false;
+    if (filtro.tipo && (filtro.tipo === '—' ? !!l.tipo : l.tipo !== filtro.tipo)) return false;
+    if (filtro.fim && FILTROS_FIM_CONTRATO[filtro.fim] && !FILTROS_FIM_CONTRATO[filtro.fim].teste(l)) return false;
+    if (filtro.checklist === 'completo' && l.checklistPct < 100) return false;
+    if (filtro.checklist === 'incompleto' && l.checklistPct >= 100) return false;
+    if (filtro.mv && (filtro.mv === '—' ? !!l.anexadoMV : l.anexadoMV !== filtro.mv)) return false;
+    if (filtro.aditivos === 'com' && !l.aditivos) return false;
+    if (filtro.aditivos === 'sem' && l.aditivos) return false;
     if (!q) return true;
     const p = prestadorDoContrato(base, l.ct) || {};
     if (norm(`${l.id} ${p.nome} ${p.razao || ''}`).includes(q)) return true;
