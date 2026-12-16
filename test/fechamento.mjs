@@ -84,7 +84,8 @@ await p.screenshot({ path: out + 'fechamento_usg.png' });
 
 // 6) IMG: classe fixa e blocos manuais.
 await abrirFech('img');
-ok(/Marcelo Miyazaki Yoshida/.test(await p.textContent('#fhCorpo')) && /fixo/.test(await linhaPrest('15').textContent()), 'IMG lista os prestadores do cadastro com classe fixa');
+ok(/Marcelo Miyazaki Yoshida/.test(await p.textContent('#fhCorpo')) && /fixa/.test(await linhaPrest('15').textContent()), 'IMG lista os prestadores do cadastro com classe fixa');
+ok(/pela produção: [ABCD]/.test(await linhaPrest('15').textContent()), 'classe fixa mostra também a classe calculada pela produção, para análise');
 ok(!/Gilson/i.test(await p.textContent('#fhCorpo')), 'médicos V3 saíram do IMG');
 // NF complementar (F28): Curso Cetrus com prestador do cadastro; a categoria traz a unidade 17 e R$ 1.000 por período.
 await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
@@ -118,7 +119,7 @@ await p.screenshot({ path: out + 'fechamento_img.png' });
 // 7) Produção e indicadores.
 await abrirFech('producao');
 const prod = await linhaPrest('15').textContent();
-ok(/A/.test(prod) && /fixo classe A/.test(prod), 'produção e classe: Marcelo com classe fixa A');
+ok(/A/.test(prod) && /fixo classe A · pela produção: [ABCD]/.test(prod), 'produção e classe: Marcelo com classe fixa A e a calculada ao lado');
 await abrirFech('indicadores');
 ok(/total USG/.test(await p.textContent('#fhCorpo')) && /5\.551,59/.test(await p.textContent('#fhCorpo')), 'indicadores: total de USG');
 

@@ -150,7 +150,11 @@ function classePorProducao(classes, producao) {
   for (const c of classes.cortes) if (producao > c.acima) return c.classe;
   return 'D';
 }
-const classeDoPrestador = (classes, p, producao) => p?.regras?.classeFixa ? { classe: p.regras.classeFixa, fixa: true } : { classe: classePorProducao(classes, producao || 0), fixa: false };
+// Classe fixa (cadastro) vale para o repasse; a classe pela produção é sempre calculada, para análise (16/12/2026).
+function classeDoPrestador(classes, p, producao) {
+  const calculada = classePorProducao(classes, producao || 0);
+  return p?.regras?.classeFixa ? { classe: p.regras.classeFixa, fixa: true, calculada } : { classe: calculada, fixa: false, calculada };
+}
 
 /* ---------- Convênios ---------- */
 const tipoConvenio = (cfg, nome) => (cfg.convenios || []).find(c => norm(c.nome) === norm(nome))?.tipo || '';

@@ -216,8 +216,8 @@ function montarFechamento({ rodadas, cfg, chave, decisoes, fluxoComp, fech, ante
     // Classe (IMG) e produção
     x.producaoUSG = producaoUSG.get(x.cod) || 0;
     // Classe A/B/C/D não se aplica aos médicos da V3.
-    if (x.tipo === 'curitiba') { x.classe = ''; x.classeFixa = false; }
-    else { const cl = classeDoPrestador(cfg.classes, x.p, x.producaoUSG); x.classe = cl.classe; x.classeFixa = cl.fixa; }
+    if (x.tipo === 'curitiba') { x.classe = ''; x.classeFixa = false; x.classeCalculada = ''; }
+    else { const cl = classeDoPrestador(cfg.classes, x.p, x.producaoUSG); x.classe = cl.classe; x.classeFixa = cl.fixa; x.classeCalculada = cl.calculada; }
     // Conferências de regra
     for (const { r, unidade } of x.tipo === 'curitiba' ? [] : x._rodadas || []) {
       if (x.tipo === 'usg') {
