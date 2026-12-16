@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.88</title>
+<title>Repasse Médico v3.0.0-alpha.89</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -731,13 +731,14 @@ select.ct-sit.s-pend{background-color:var(--s-pendente)}select.ct-sit.s-elab{bac
 button.ct-mv{background:var(--bg);color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;min-height:0}
 button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;border-color:transparent}button.ct-mv.nao{background:var(--warnbg);color:var(--warn);border-style:solid;border-color:transparent}
 .ct-form div.campo{font-size:12px;font-weight:600;color:var(--muted)}.ct-form [name=prazoMeses]{width:92px!important;flex:none}
+.ct-msg{margin-right:auto;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}.ct-msg.ok{background:var(--okbg);color:var(--ok)}.ct-msg.warn{background:var(--warnbg);color:var(--warn)}.ct-msg.err{background:var(--errbg,#fde8e8);color:var(--err)}.ct-msg small{font-weight:400;opacity:.8}
 
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.88 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.89 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -784,7 +785,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.88';
+const MOTOR_VERSAO = '3.0.0-alpha.89';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -14644,9 +14645,11 @@ function carregarContratosLocal() {
 }
 async function permissaoContratos(pedir = false) {
   const h = CT.handle; if (!h) return false;
-  if (!h.queryPermission) return true;
-  if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
-  return pedir && h.requestPermission ? await h.requestPermission({ mode: 'readwrite' }) === 'granted' : false;
+  try {
+    if (!h.queryPermission) return true;
+    if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return true;
+    return pedir && h.requestPermission ? await h.requestPermission({ mode: 'readwrite' }) === 'granted' : false;
+  } catch (e) { CT.status = 'permissao'; return false; }   // ex.: o navegador recusa o pedido de acesso fora de um clique
 }
 // Lê o arquivo da pasta; fica com ele se for mais novo que o deste navegador.
 async function recarregarContratosDaPasta(pedir = false) {
@@ -14672,17 +14675,21 @@ async function gravarContratosNaPasta() {
   } catch (e) { CT.status = 'erro'; CT.erro = e.message || String(e); return false; }
 }
 // Toda alteração passa por aqui: relê a pasta, aplica, grava no navegador e na pasta, redesenha.
+// 16/12/2026: o aviso do topo fica atrás da janela do contrato; o resultado também aparece no rodapé da janela (CT.msg).
+const avisoCt = (texto, tipo) => { avisar(texto, tipo); CT.msg = CT.aberto ? { texto, tipo, em: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) } : null; };
 async function alterarContratos(fn, msgOk) {
-  const por = await exigirOperador(); if (!por) return null;
-  await recarregarContratosDaPasta(true);
-  let r;
-  try { r = await fn(CT.base, por); } catch (e) { avisar(e.message || String(e), 'err'); return null; }
-  CT.base.atualizadoEm = agoraISO();
-  if (!gravarLocal(CHAVES.contratos, CT.base)) avisar('Não foi possível gravar os contratos neste navegador.', 'err');
-  const naPasta = await gravarContratosNaPasta();
-  if (msgOk) avisar(msgOk + (CT.handle && !naPasta ? ' (só neste navegador: sem acesso à pasta dos contratos)' : ''), CT.handle && !naPasta ? 'warn' : 'ok');
-  atualizarPillContratos(); desenharContratos();
-  return r ?? true;
+  try {
+    const por = await exigirOperador(); if (!por) { avisoCt('Informe o nome do operador para salvar.', 'warn'); desenharContratos(); return null; }
+    await recarregarContratosDaPasta(true);
+    let r;
+    try { r = await fn(CT.base, por); } catch (e) { avisoCt(e.message || String(e), 'err'); desenharContratos(); return null; }
+    CT.base.atualizadoEm = agoraISO();
+    if (!gravarLocal(CHAVES.contratos, CT.base)) avisoCt('Não foi possível gravar os contratos neste navegador.', 'err');
+    const naPasta = await gravarContratosNaPasta();
+    if (msgOk) avisoCt(msgOk + (CT.handle && !naPasta ? ' Ficou só neste navegador: libere o acesso à pasta dos contratos (botão no topo).' : ''), CT.handle && !naPasta ? 'warn' : 'ok');
+    atualizarPillContratos(); desenharContratos();
+    return r ?? true;
+  } catch (e) { avisoCt(`Não foi possível salvar (${e.message || e}).`, 'err'); desenharContratos(); return null; }
 }
 async function escolherPastaContratos() {
   if (typeof window.showDirectoryPicker !== 'function') return avisar('Este navegador não grava em pastas. Use o Edge ou o Chrome no computador.', 'warn');
@@ -14830,7 +14837,7 @@ function htmlFormCt(ct) {
     <div class="ct-bloco"><h3>Histórico</h3><ul class="ct-hist">${[...ct.historico].reverse().map(h => `<li><b>${new Date(h.em).toLocaleDateString('pt-BR')}</b>${h.por ? ` · ${esc(h.por)}` : ''} · ${esc(h.texto)}</li>`).join('')}</ul></div></div>
   <label class="campo" style="margin-top:12px">Observações<textarea name="obs" rows="2" class="ct-obs">${esc(ct.obs)}</textarea></label>
   ${enc ? `<p class="ct-nota">Encerrado: ${esc(enc.forma)}${enc.efetiva ? `, efetivo em ${fmtD(enc.efetiva)}` : ''}.</p>` : ''}
-  <div class="acoes" style="justify-content:flex-end"><button type="button" class="sec" id="ctFechar">Fechar</button>${podeExcluirContrato(CT.base, ct.id) ? '<button type="button" class="sec" id="ctExcluir">Excluir contrato</button>' : ''}${enc ? '' : '<button type="button" class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button type="button" class="sec" id="ctAditivo">+ Aditivo</button><button type="button" id="ctSalvar">Salvar</button></div></form></dialog>`;
+  <div class="acoes" style="justify-content:flex-end">${CT.msg ? `<span class="ct-msg ${CT.msg.tipo}" role="status">${CT.msg.tipo === 'ok' ? '✓ ' : ''}${esc(CT.msg.texto)} <small>${CT.msg.em}</small></span>` : ''}<button type="button" class="sec" id="ctFechar">Fechar</button>${podeExcluirContrato(CT.base, ct.id) ? '<button type="button" class="sec" id="ctExcluir">Excluir contrato</button>' : ''}${enc ? '' : '<button type="button" class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button type="button" class="sec" id="ctAditivo">+ Aditivo</button><button type="button" id="ctSalvar">Salvar</button></div></form></dialog>`;
 }
 function htmlAditivosCt() {
   const l = [...CT.base.aditivos].sort((a, b) => _numId(b.id) - _numId(a.id)), quem = id => (prestadorDoContrato(CT.base, contratoPorId(CT.base, id)) || {}).nome || '';
@@ -14848,7 +14855,7 @@ function htmlEncerramentosCt() {
 /* ---------- Ações ---------- */
 function ligarContratos(el) {
   el.querySelectorAll('[data-ctsub]').forEach(b => b.onclick = () => { CT.sub = b.dataset.ctsub; desenharContratos(); });
-  el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; desenharContratos(); });
+  el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; CT.msg = null; desenharContratos(); });
   el.querySelectorAll('[data-ctad]').forEach(tr => tr.onclick = () => dialogoAditivo(tr.dataset.ctad));
   $('ctPasta').onclick = () => CT.handle && CT.status === 'permissao' ? recarregarContratosDaPasta(true).then(listarArquivosContratos).then(desenharContratos) : escolherPastaContratos();
   $('ctImportar').onclick = () => $('ctImpArq').click();
@@ -14869,7 +14876,7 @@ function ligarContratos(el) {
   }
   if ($('ctForm')) {
     const id = CT.aberto;
-    const fechar = () => { CT.aberto = null; desenharContratos(); };
+    const fechar = () => { CT.aberto = null; CT.msg = null; desenharContratos(); };
     $('ctFechar').onclick = fechar; $('ctX').onclick = fechar; $('ctDlg').oncancel = e => { e.preventDefault(); fechar(); };
     if (!$('ctDlg').open) $('ctDlg').showModal();
     $('ctSalvar').onclick = () => salvarFormContrato(id);
