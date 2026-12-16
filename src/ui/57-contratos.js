@@ -197,6 +197,8 @@ function htmlFormCt(ct) {
     <label class="campo">Categoria<select name="p_categoria">${opcoesCt(CATEGORIAS_PRESTADOR, p.categoria, '—')}</select></label>
     <label class="campo">CRM<input type="text" name="p_crm" value="${esc(p.crm || '')}"></label><label class="campo">RQE<input type="text" name="p_rqe" value="${esc(p.rqe || '')}"></label>
     <label class="campo w2">E-mail para notificações<input type="email" name="p_email" value="${esc(p.email || '')}"></label>
+    <label class="campo">CPF<input type="text" name="p_cpf" value="${esc(p.cpf || '')}" placeholder="000.000.000-00"></label><label class="campo">CPF do sócio <small>(se tiver)</small><input type="text" name="p_cpfSocio" value="${esc(p.cpfSocio || '')}" placeholder="000.000.000-00"></label>
+    <label class="campo w2">Telefone / WhatsApp<input type="tel" name="p_telefone" value="${esc(p.telefone || '')}" placeholder="(43) 99999-9999"></label>
     <label class="campo w2">Razão social (emissor NF)<input type="text" name="p_razao" value="${esc(p.razao || '')}"></label><label class="campo w2">CNPJ<input type="text" name="p_cnpj" value="${esc(p.cnpj || '')}"></label></div></div>
   <div class="ct-bloco"><h3>Contrato</h3><div class="ct-form">
     <label class="campo">Tipo de contrato<select name="tipo">${opcoesCt(TIPOS_CONTRATO, ct.tipo, '—')}</select></label>
@@ -284,7 +286,7 @@ function salvarFormContrato(id) {
     avisos: v('avisos').split(',').map(Number), renovacao: v('renovacao'), obs: v('obs').trim() };
   if (f.querySelector('[name="fim"]')) campos.fim = v('fim');
   if (!f.querySelector('[name="situacao"]').disabled) campos.situacao = v('situacao');
-  const pc = Object.fromEntries(['categoria', 'crm', 'rqe', 'email', 'razao', 'cnpj'].map(k => [k, v('p_' + k)]));
+  const pc = Object.fromEntries(['categoria', 'crm', 'rqe', 'cpf', 'cpfSocio', 'telefone', 'email', 'razao', 'cnpj'].map(k => [k, v('p_' + k)]));
   const ck = Object.fromEntries(CHECKLIST_CONTRATO.filter(i => !i.auto).map(i => [i.id, v('ck_' + i.id)]));
   return alterarContratos((b, por) => {
     const ct = contratoPorId(b, id); if (!ct) throw new Error(`Contrato ${id} não encontrado.`);

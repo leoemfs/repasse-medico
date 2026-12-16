@@ -59,7 +59,7 @@ button.perigo{background:transparent;color:var(--err);border-color:var(--err)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 label.campo{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
-input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
+input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],input[type=tel],select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
 textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
 .tile{display:block;border-radius:10px;padding:10px 12px;cursor:pointer;border:2px solid transparent;color:var(--s-t);text-align:left;background:var(--s-cls);font:inherit}

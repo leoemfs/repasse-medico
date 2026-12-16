@@ -66,7 +66,7 @@ await p.click('#ctLista tr[data-ctabrir="CT-002"] td'); await p.waitForSelector(
 await p.selectOption('#ctForm [name="situacao"]', 'Vigente'); await p.selectOption('#ctForm [name="anexadoMV"]', 'Não anexado');
 await p.selectOption('#ctForm [name="empresa"]', { index: 2 }); await p.fill('#ctForm [name="inicio"]', '2026-02-01');
 await p.selectOption('#ctForm [name="prazoTipo"]', 'determinado'); await p.fill('#ctForm [name="prazoMeses"]', '12');
-await p.fill('#ctForm [name="p_cnpj"]', '99.999.999/0001-99'); await p.fill('#ctForm [name="p_razao"]', 'BRUNO LTDA'); await p.selectOption('#ctForm [name="ck_banco"]', 'OK');
+await p.fill('#ctForm [name="p_cnpj"]', '99.999.999/0001-99'); await p.fill('#ctForm [name="p_cpf"]', '123.456.789-00'); await p.fill('#ctForm [name="p_cpfSocio"]', '987.654.321-00'); await p.fill('#ctForm [name="p_telefone"]', '(43) 99999-0000'); await p.fill('#ctForm [name="p_razao"]', 'BRUNO LTDA'); await p.selectOption('#ctForm [name="ck_banco"]', 'OK');
 await p.click('#ctSalvar'); await p.waitForTimeout(400);
 ok(/CT-002 salvo/.test(await p.textContent('#ctDlg .ct-msg') || ''), 'depois de salvar, a confirmação aparece no rodapé da janela (o aviso do topo fica atrás dela)');
 // Acesso à pasta recusado pelo navegador: salva no navegador e avisa na janela, em vez de não fazer nada.
@@ -75,8 +75,8 @@ await p.fill('#ctForm [name="regra"]', 'Tabela por classe (Anexo I)'); await p.c
 ok(/Ficou só neste navegador/.test(await p.textContent('#ctDlg .ct-msg') || '') && await S(() => JSON.parse(localStorage.getItem('rm2.contratos')).contratos.find(c => c.id === 'CT-002').regra) === 'Tabela por classe (Anexo I)', 'sem acesso à pasta: salva neste navegador e avisa na janela');
 await S(() => { const h = window.__pastaCt; delete h.queryPermission; delete h.requestPermission; });
 const f1 = await S(() => { const b = JSON.parse(localStorage.getItem('rm2.contratos')), c = b.contratos.find(x => x.id === 'CT-002'), pr = b.prestadores.find(x => x.id === c.prestadorId);
-  return { sit: c.situacao, mv: c.anexadoMV, emp: c.empresa, prazo: c.prazoTipo + c.prazoMeses, cnpj: pr.cnpj, banco: c.checklist.banco, hist: c.historico.map(h => h.texto).join(' | '), form: document.getElementById('ctForm').textContent }; });
-ok(f1.sit === 'Vigente' && f1.mv === 'Não anexado' && /^STA/.test(f1.emp) && f1.prazo === 'determinado12' && f1.cnpj === '99.999.999/0001-99' && f1.banco === 'OK', 'salvar grava situação, MV, empresa, prazo, dados do prestador e checklist');
+  return { sit: c.situacao, mv: c.anexadoMV, emp: c.empresa, prazo: c.prazoTipo + c.prazoMeses, cnpj: pr.cnpj, cpf: `${pr.cpf}|${pr.cpfSocio}|${pr.telefone}`, banco: c.checklist.banco, hist: c.historico.map(h => h.texto).join(' | '), form: document.getElementById('ctForm').textContent }; });
+ok(f1.sit === 'Vigente' && f1.mv === 'Não anexado' && /^STA/.test(f1.emp) && f1.prazo === 'determinado12' && f1.cnpj === '99.999.999/0001-99' && f1.cpf === '123.456.789-00|987.654.321-00|(43) 99999-0000' && f1.banco === 'OK', 'salvar grava situação, MV, empresa, prazo, dados do prestador (com CPF, CPF do sócio e Telefone/WhatsApp) e checklist');
 ok(/Situação: Vigente/.test(f1.hist) && /Checklist: Dados bancários \(conta PJ\) → OK/.test(f1.hist) && /01\/02\/2027 \(calculado\)/.test(await p.inputValue('#ctForm input.ct-ro[readonly]:not([value*="BRUNO"]):not([value="931"])').catch(() => '')), `histórico registra as mudanças e o fim é calculado (${f1.hist.slice(0, 160)}…)`);
 await p.click('#ctAditivo'); await p.waitForSelector('#dlg[open]');
 await p.selectOption('#dlgCorpo [name="tipo"]', 'Inclusão de unidade'); await p.fill('#dlgCorpo [name="descricao"]', 'inclui 17'); await p.selectOption('#dlgCorpo [name="situacao"]', 'Assinado'); await p.fill('#dlgCorpo [name="assinatura"]', '2026-12-10');
@@ -137,8 +137,9 @@ await p.screenshot({ path: out + 'contratos_painel.png' });
 // 7) Exportar na pasta dos contratos.
 await p.click('#ctExportar'); await p.waitForSelector('#dlg[open]'); await okDlg(); await p.waitForTimeout(500);
 const ex = await S(async () => { const f = await (await window.__pastaCt.getFileHandle('Controle de contratos – 16-12-2026.xlsx')).getFile(); const z = await JSZip.loadAsync(await f.arrayBuffer());
-  const wb = await z.file('xl/workbook.xml').async('string'); return [...wb.matchAll(/<sheet\b[^>]*name="([^"]+)"/g)].map(m => m[1]).join(); });
-ok(ex === 'Resumo,Contratos,Aditivos,Pendências,Encerramentos', `planilha de controle gravada na pasta dos contratos (${ex})`);
+  const wb = await z.file('xl/workbook.xml').async('string'); const s2 = await z.file('xl/worksheets/sheet2.xml').async('string');
+  return [...wb.matchAll(/<sheet\b[^>]*name="([^"]+)"/g)].map(m => m[1]).join() + (/CPF do sócio/.test(s2) && /Telefone \/ WhatsApp/.test(s2) && /987\.654\.321-00/.test(s2) ? '+cpf' : ''); });
+ok(ex === 'Resumo,Contratos,Aditivos,Pendências,Encerramentos+cpf', `planilha de controle gravada na pasta dos contratos, com as colunas CPF, CPF do sócio e Telefone / WhatsApp (${ex})`);
 await p.click('#ctExportar'); await p.waitForSelector('#dlg[open]'); await p.uncheck('#dlgCorpo [name="resumo"]'); await okDlg(); await p.waitForTimeout(500);
 ok(await S(async () => !!(await window.__pastaCt.getFileHandle('Controle de contratos – 16-12-2026 (2).xlsx'))), 'segunda exportação no mesmo dia não substitui: « (2)»');
 
