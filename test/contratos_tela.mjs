@@ -59,10 +59,10 @@ await okDlg();
 const imp = await S(async () => { const f = await (await window.__pastaCt.getFileHandle('Controle de contratos.json')).getFile(), d = JSON.parse(await f.text());
   return { n: d.base.contratos.length, local: JSON.parse(localStorage.getItem('rm2.contratos') || 'null')?.contratos?.length, linhas: document.querySelectorAll('#ctLista tbody tr[data-ctabrir]').length, un3: d.base.contratos[2].unidades.join() }; });
 ok(imp.n === 3 && imp.local === 3 && imp.linhas === 3 && imp.un3 === '2', `3 contratos gravados na pasta («Controle de contratos.json») e no navegador; lista com 3 linhas; CT-003 na unidade 2 (${JSON.stringify(imp)})`);
-ok(/Vigente/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-001"]')) && /10\/01\/2027 · 25 dias/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-001"]')), 'CT-001: Vigente, fim 10/01/2027 · 25 dias');
+ok(await p.$eval('[data-ctsit="CT-001"]', x => x.value) === 'Vigente' && /10\/01\/2027 · 25 dias/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-001"]')), 'CT-001: Vigente, fim 10/01/2027 · 25 dias');
 
 // 4) Formulário: salvar com histórico, aditivo, arquivo e encerramento.
-await p.click('#ctLista tr[data-ctabrir="CT-002"]'); await p.waitForSelector('#ctForm');
+await p.click('#ctLista tr[data-ctabrir="CT-002"] td'); await p.waitForSelector('#ctForm');
 await p.selectOption('#ctForm [name="situacao"]', 'Vigente'); await p.selectOption('#ctForm [name="anexadoMV"]', 'Não anexado');
 await p.selectOption('#ctForm [name="empresa"]', { index: 2 }); await p.fill('#ctForm [name="inicio"]', '2026-02-01');
 await p.selectOption('#ctForm [name="prazoTipo"]', 'determinado'); await p.fill('#ctForm [name="prazoMeses"]', '12');
@@ -79,29 +79,51 @@ await p.setInputFiles('#ctAnexarArq', { name: 'Contrato assinado – CT-002.pdf'
 const arq = await S(async () => { const d = await window.__pastaCt.getDirectoryHandle('CT-002 Bruno Ficticio'); const l = []; for await (const [n] of d.entries()) l.push(n); return { l, form: document.getElementById('ctForm')?.textContent || '' }; });
 ok(arq.l.join() === 'Contrato assinado – CT-002.pdf' && /Contrato assinado – CT-002\.pdf/.test(arq.form), `arquivo gravado na subpasta «CT-002 Bruno Ficticio» e listado no formulário`);
 ok(/Aditivo 01 registrado/.test(arq.form) && /1 aditivo\(s\), último assinado em 10\/12\/2026/.test(arq.form), 'aditivo registrado aparece no histórico e no resumo do contrato');
-await p.click('#ctLista tr[data-ctabrir="CT-003"]'); await p.waitForSelector('#ctEncerrar');
+ok(await S(() => document.getElementById('ctDlg')?.open) === true, 'o contrato abre numa janela sobre a lista');
+await p.click('#ctX'); await p.waitForFunction(() => !document.getElementById('ctDlg'));
+await p.click('#ctLista tr[data-ctabrir="CT-003"] td'); await p.waitForSelector('#ctEncerrar');
 await p.click('#ctEncerrar'); await p.waitForSelector('#dlg[open]'); await p.selectOption('#dlgCorpo [name="forma"]', 'Mútuo acordo'); await p.fill('#dlgCorpo [name="efetiva"]', '2026-12-15'); await okDlg();
-ok(/Encerrado/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-003"]')) && !(await p.$('#ctEncerrar')), 'encerramento muda a situação para Encerrado');
-await p.click('[data-ctsub="encerramentos"]'); ok(/CT-003 · ANA FICTICIA.*Mútuo acordo/.test(await p.textContent('#ctCorpo')), 'aba Encerramentos lista o encerramento');
+ok(!(await p.$('[data-ctsit="CT-003"]')) && /Encerrado/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-003"]')) && !(await p.$('#ctEncerrar')), 'encerramento muda a situação para Encerrado');
+await p.click('#ctX'); await p.click('[data-ctsub="encerramentos"]'); ok(/CT-003 · ANA FICTICIA.*Mútuo acordo/.test(await p.textContent('#ctCorpo')), 'aba Encerramentos lista o encerramento');
 await p.click('[data-ctsub="aditivos"]'); ok(/AD-001.*CT-002 · BRUNO FICTICIO.*Inclusão de unidade.*Assinado/.test(await p.textContent('#ctCorpo')), 'aba Aditivos lista o aditivo');
 
 // 5) Incluir prestadores da base e novo contrato.
 await S(() => { const c = window.__RM.S.cfg; c.prestadores.push({ cod: '940', nomeMV: 'CARLA DA BASE', aliases: [], regras: { tipo: 'medico' } }, { cod: '941', nomeMV: 'DIEGO DA BASE', aliases: [], regras: { tipo: 'residente' } }); });
 await p.click('[data-ctsub="contratos"]'); await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]');
 await p.check('#dlgCorpo [name="i_940"]'); await okDlg();
-ok(/CARLA DA BASE/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-004"]')) && /Pendente de solicitação/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-004"]')), 'prestador da base incluído como «Pendente de solicitação»');
+ok(/CARLA DA BASE/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-004"]')) && await p.$eval('[data-ctsit="CT-004"]', x => x.value) === 'Pendente de solicitação', 'prestador da base incluído como «Pendente de solicitação»');
+await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]'); await p.check('#dlgCorpo [name="i_941"]'); await okDlg('dispensar');
+ok(await S(() => JSON.parse(localStorage.getItem('rm2.contratos')).dispensados.map(d => d.cod).join()) === '941', '«Não precisa de contrato» guarda o prestador como dispensado');
+await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]');
+ok(!(await p.$('#dlgCorpo [name="i_941"]')) && !!(await p.$('#dlgCorpo [name="d_941"]')), 'dispensado sai da lista e aparece em «Não precisam de contrato»');
+await p.click('#dlgCorpo summary'); await p.check('#dlgCorpo [name="d_941"]'); await okDlg('voltar');
+ok(await S(() => JSON.parse(localStorage.getItem('rm2.contratos')).dispensados.length) === 0, '«Voltar para a lista» desfaz a dispensa');
+await p.click('#ctLista tr[data-ctabrir="CT-004"] td'); await p.waitForSelector('#ctExcluir'); await p.click('#ctExcluir'); await okDlg();
+ok(!(await p.$('#ctLista tr[data-ctabrir="CT-004"]')) && !(await p.$('#ctForm')), 'contrato sem aditivo excluído com confirmação');
+ok(!(await S(() => { const t = [...document.querySelectorAll('#ctLista tr[data-ctabrir]')].map(x => x.dataset.ctabrir); return t.includes('CT-004'); })), 'CT-004 não está mais na lista');
+await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]'); await p.check('#dlgCorpo [name="i_940"]'); await okDlg();
 await p.click('#ctNovo'); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="nome"]', 'Eva Nova'); await p.selectOption('#dlgCorpo [name="tipo"]', 'Sedação'); await okDlg();
 ok(/CT-005 · EVA NOVA/.test(await p.textContent('#ctForm h2')), 'novo contrato com prestador novo abre o formulário (CT-005)');
-await p.fill('#ctBusca', 'carla'); await p.waitForTimeout(500);
+await p.click('#ctX'); await p.waitForFunction(() => !document.getElementById('ctDlg'));
+await p.fill('[data-ctf="prestador"]', 'carla'); await p.waitForTimeout(500);
 ok(await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.length) === 1, 'busca por nome filtra a lista');
-await p.fill('#ctBusca', ''); await p.waitForTimeout(400); await p.selectOption('#ctFSit', 'Encerrado');
+await p.fill('[data-ctf="prestador"]', ''); await p.waitForTimeout(400); await p.selectOption('[data-ctf="situacao"]', 'Encerrado');
 ok(await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.map(x => x.dataset.ctabrir).join()) === 'CT-003', 'filtro por situação');
-await p.selectOption('#ctFSit', '');
+await p.selectOption('[data-ctf="situacao"]', ''); await p.selectOption('[data-ctf="fim"]', 'vence');
+ok(await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.map(x => x.dataset.ctabrir).join()) === 'CT-002,CT-001', 'filtro do cabeçalho «Fim da vigência: vencem em até 90 dias»');
+await p.click('#ctLimpar');
+// Situação e «Anexado ao MV» direto na lista, sem abrir o contrato.
+await p.selectOption('[data-ctsit="CT-005"]', 'Em análise jurídica'); await p.waitForTimeout(400);
+await p.click('[data-ctmv="CT-005"]'); await p.waitForTimeout(400);
+const ln = await S(() => { const c = JSON.parse(localStorage.getItem('rm2.contratos')).contratos.find(x => x.id === 'CT-005'); return { sit: c.situacao, mv: c.anexadoMV, dlg: !!document.getElementById('ctDlg'), h: c.historico.map(h => h.texto).join(' | ') }; });
+ok(ln.sit === 'Em análise jurídica' && ln.mv === 'Anexado' && !ln.dlg && /Situação: Em análise jurídica/.test(ln.h), `situação e MV mudados na própria lista, com histórico e sem abrir o formulário (${JSON.stringify(ln)})`);
+await p.click('[data-ctmv="CT-005"]'); await p.waitForTimeout(300);
+ok(await p.textContent('[data-ctmv="CT-005"]') === 'Não anexado', 'MV alterna para «Não anexado» no segundo clique');
 
 // 6) Painel.
 await p.click('[data-ctsub="painel"]'); await p.waitForTimeout(200);
 const pn = await p.$$eval('.ct-kpis .nc-kpi b', l => l.map(x => x.textContent).join());
-ok(pn === '2,0,2,2,0,' + pn.split(',')[5] && /Próximos vencimentos/.test(await p.textContent('#ctCorpo')) && /DIEGO|Prestadores da base sem contrato/.test(await p.textContent('#ctCorpo')), `painel: pendentes 2, andamento 0, vigentes 2, vencem em 90 dias 2 (CT-001 em 25 dias, CT-002 em 47), vencidos 0 (${pn})`);
+ok(pn === '1,1,2,2,0,' + pn.split(',')[5] && /Próximos vencimentos/.test(await p.textContent('#ctCorpo')) && /DIEGO|Prestadores da base sem contrato/.test(await p.textContent('#ctCorpo')), `painel: pendentes 1, andamento 1 (CT-005 mudado na lista), vigentes 2, vencem em 90 dias 2 (CT-001 em 25 dias, CT-002 em 47), vencidos 0 (${pn})`);
 const pill = await p.textContent('#navContratos');
 ok(pill === '2', `selo do menu com os vencimentos próximos (${pill})`);
 await p.screenshot({ path: out + 'contratos_painel.png' });

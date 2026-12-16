@@ -159,24 +159,32 @@ function htmlPainelCt() {
 }
 function htmlListaCt() {
   const f = CT.filtro, l = filtrarContratos(CT.base, f, hojeCt());
-  const empresas = [...new Set(CT.base.contratos.map(c => empresaCurta(c.empresa)).filter(Boolean))];
+  const todas = CT.base.contratos.map(c => linhaContrato(CT.base, c, hojeCt()));
+  const empresas = [...new Set(todas.map(x => x.empresa).filter(Boolean))].sort(), tipos = [...new Set(todas.map(x => x.tipo).filter(Boolean))].sort();
+  const sel = (k, lista, extra = []) => `<select data-ctf="${k}" class="ct-fcab"><option value="">Todos</option>${extra.map(([v, t]) => `<option value="${esc(v)}"${f[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}${lista.map(x => `<option${f[k] === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  const txt = (k, ph) => `<input type="search" data-ctf="${k}" class="ct-fcab" value="${esc(f[k] || '')}" placeholder="${ph}">`;
+  const ativos = ['id', 'prestador', 'tipo', 'empresa', 'situacao', 'fim', 'checklist', 'aditivos', 'mv', 'busca', 'unidade'].filter(k => f[k]).length;
+  const situacoes = SITUACOES_CONTRATO.map(s => s.nome).filter(s => s !== 'Encerrado');
   return `<section class="card"><div class="ct-filtros">
-    <label class="campo">Buscar<input type="search" id="ctBusca" value="${esc(f.busca)}" placeholder="Nome, CRM, CNPJ ou ID"></label>
-    <label class="campo">Situação<select id="ctFSit">${opcoesCt([...SITUACOES_CONTRATO.map(s => s.nome), 'Vencido'], f.situacao, 'Todas')}</select></label>
-    <label class="campo">Empresa<select id="ctFEmp">${opcoesCt(empresas, f.empresa, 'Todas')}</select></label>
-    <label class="campo">Unidade<select id="ctFUn"><option value="">Todas</option>${UNIDADES_CONTRATO.map(u => `<option value="${u.cod}"${f.unidade === u.cod ? ' selected' : ''}>${esc(nomeUnidadeContrato(u.cod))}</option>`).join('')}</select></label>
-    <button class="sec" id="ctIncluir">Incluir prestadores da base</button></div>
-    <table id="ctLista"><thead><tr><th>ID</th><th>Prestador</th><th>Tipo</th><th>Empresa</th><th>Situação</th><th>Fim da vigência</th><th class="n">Checklist</th><th class="n">Aditivos</th><th>MV</th></tr></thead><tbody>
-    ${l.map(x => `<tr data-ctabrir="${x.id}" class="${CT.aberto === x.id ? 'sel' : ''}"><td>${x.id}</td><td>${esc(x.prestador)}</td><td>${esc(x.tipo || '—')}</td><td>${esc(x.empresa || '—')}</td><td>${stCt(x.situacao)}</td>
+    <label class="campo">Buscar em tudo<input type="search" data-ctf="busca" value="${esc(f.busca)}" placeholder="Nome, razão social, CRM, CNPJ, código ou ID"></label>
+    <label class="campo">Unidade<select data-ctf="unidade"><option value="">Todas</option>${UNIDADES_CONTRATO.map(u => `<option value="${u.cod}"${f.unidade === u.cod ? ' selected' : ''}>${esc(nomeUnidadeContrato(u.cod))}</option>`).join('')}</select></label>
+    <span class="acoes" style="margin:0;align-self:end">${ativos ? '<button class="sec" id="ctLimpar">Limpar filtros</button>' : ''}<button class="sec" id="ctIncluir">Incluir prestadores da base</button></span></div>
+    <table id="ctLista"><thead><tr><th>ID</th><th>Prestador</th><th>Tipo</th><th>Empresa</th><th>Situação</th><th>Fim da vigência</th><th class="n">Checklist</th><th class="n">Aditivos</th><th>Anexado ao MV</th></tr>
+    <tr class="ct-filtro-cab"><th>${txt('id', 'CT-…')}</th><th>${txt('prestador', 'Filtrar nome')}</th><th>${sel('tipo', tipos, [['—', 'Sem tipo']])}</th><th>${sel('empresa', empresas)}</th>
+      <th>${sel('situacao', [...SITUACOES_CONTRATO.map(s => s.nome), 'Vencido'])}</th><th>${sel('fim', [], Object.entries(FILTROS_FIM_CONTRATO).map(([k, v]) => [k, v.rotulo]))}</th>
+      <th>${sel('checklist', [], [['incompleto', 'Incompleto'], ['completo', '100%']])}</th><th>${sel('aditivos', [], [['com', 'Com'], ['sem', 'Sem']])}</th><th>${sel('mv', ANEXADO_MV, [['—', 'Não informado']])}</th></tr></thead><tbody>
+    ${l.map(x => `<tr data-ctabrir="${x.id}" class="${CT.aberto === x.id ? 'sel' : ''}"><td>${x.id}</td><td>${esc(x.prestador)}</td><td>${esc(x.tipo || '—')}</td><td>${esc(x.empresa || '—')}</td>
+      <td>${x.grupo === 'encerrado' ? stCt(x.situacao) : `<select class="ct-sit ${CLASSE_SIT[x.ct.situacao] || 's-elab'}" data-ctsit="${x.id}" title="Mudar a situação">${situacoes.map(sn => `<option${sn === x.ct.situacao ? ' selected' : ''}>${esc(sn)}</option>`).join('')}</select>${x.situacao === 'Vencido' ? ' <b class="ct-alerta">vencido</b>' : ''}`}</td>
       <td class="${x.vigencia.codigo === 'vencido' || (x.vigencia.codigo === 'vence' && x.vigencia.dias <= 30) ? 'ct-alerta' : x.vigencia.codigo === 'vence' ? 'ct-atencao' : ''}">${x.fim === 'Indeterminado' ? 'Indeterminado' : x.fim ? fmtD(x.fim) + (x.vigencia.dias !== null && x.vigencia.dias >= 0 && x.vigencia.codigo === 'vence' ? ` · ${x.vigencia.dias} dias` : '') : '—'}</td>
-      <td class="n">${x.checklistPct}%</td><td class="n">${x.aditivos}</td><td class="${x.anexadoMV === 'Anexado' ? 'ok-t' : x.anexadoMV ? 'pen-t' : 'na-t'}">${esc(x.anexadoMV || '—')}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Nenhum contrato com esses filtros.</td></tr>'}
-    </tbody></table><p class="ct-nota">${l.length} de ${CT.base.contratos.length} contrato(s). Clique numa linha para abrir o formulário.</p></section>`;
+      <td class="n">${x.checklistPct}%</td><td class="n">${x.aditivos}</td>
+      <td><button type="button" class="ct-mv ${x.anexadoMV === 'Anexado' ? 'sim' : x.anexadoMV ? 'nao' : ''}" data-ctmv="${x.id}" title="Clique para alternar: Anexado / Não anexado / —">${esc(x.anexadoMV || '—')}</button></td></tr>`).join('') || '<tr><td colspan="9" class="muted">Nenhum contrato com esses filtros.</td></tr>'}
+    </tbody></table><p class="ct-nota">${l.length} de ${CT.base.contratos.length} contrato(s). A situação muda direto na lista; «Anexado ao MV» alterna com um clique. Clique no resto da linha para abrir o contrato.</p></section>`;
 }
 function htmlFormCt(ct) {
   const p = prestadorDoContrato(CT.base, ct) || {}, ck = checklistDoContrato(CT.base, ct), sit = situacaoExibida(ct, hojeCt()), ad = aditivosDoContrato(CT.base, ct.id), enc = encerramentoDoContrato(CT.base, ct.id);
   const arq = CT.arquivos[ct.id], d = (n, r) => `<label class="campo">${r}<input type="date" name="${n}" value="${esc(ct[n] || '')}"></label>`;
   const fim = fimDaVigencia(ct), calc = ct.prazoTipo === 'determinado' && ct.inicio && ct.prazoMeses;
-  return `<section class="card" id="ctForm" style="margin-top:14px"><h2 style="display:flex;justify-content:space-between;align-items:center">${ct.id} · ${esc(p.nome || '')} ${stCt(sit)}</h2>
+  return `<dialog id="ctDlg" class="ct-janela"><form method="dialog" id="ctForm" onsubmit="return false"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:10px">${ct.id} · ${esc(p.nome || '')} <span>${stCt(sit)} <button type="button" class="sec ic" id="ctX" aria-label="Fechar" title="Fechar (Esc)">✕</button></span></h2>
   <div class="ct-bloco" style="border:0;margin-top:0;padding-top:0"><h3>Prestador <small class="ct-nota">vale para todos os contratos dele</small></h3><div class="ct-form">
     <label class="campo w2">Nome<input type="text" class="ct-ro" value="${esc(p.nome || '')}" readonly></label>
     <label class="campo">Código MV<input type="text" class="ct-ro" value="${esc(p.cod || '—')}" readonly></label>
@@ -205,11 +213,11 @@ function htmlFormCt(ct) {
   <div class="ct-lado"><div class="ct-bloco"><h3>Arquivos na pasta</h3>
       <p class="ct-nota" style="margin:0 0 6px">${CT.handle ? `${esc(CT.handle.name)}\\${esc(arq?.pasta || pastaDoContrato(CT.base, ct))}\\` : 'Escolha a pasta dos contratos para guardar os arquivos.'}</p>
       <ul class="ct-hist">${(arq?.arquivos || []).map(n => `<li>${esc(n)}</li>`).join('') || '<li class="muted">Nenhum arquivo.</li>'}</ul>
-      <div class="acoes"><button class="sec mini" id="ctAnexar"${CT.handle ? '' : ' disabled'}>Anexar arquivo</button><input type="file" id="ctAnexarArq" multiple hidden></div></div>
+      <div class="acoes"><button type="button" class="sec mini" id="ctAnexar"${CT.handle ? '' : ' disabled'}>Anexar arquivo</button><input type="file" id="ctAnexarArq" multiple hidden></div></div>
     <div class="ct-bloco"><h3>Histórico</h3><ul class="ct-hist">${[...ct.historico].reverse().map(h => `<li><b>${new Date(h.em).toLocaleDateString('pt-BR')}</b>${h.por ? ` · ${esc(h.por)}` : ''} · ${esc(h.texto)}</li>`).join('')}</ul></div></div>
-  <label class="campo" style="margin-top:12px">Observações<textarea name="obs" rows="2">${esc(ct.obs)}</textarea></label>
+  <label class="campo" style="margin-top:12px">Observações<textarea name="obs" rows="2" class="ct-obs">${esc(ct.obs)}</textarea></label>
   ${enc ? `<p class="ct-nota">Encerrado: ${esc(enc.forma)}${enc.efetiva ? `, efetivo em ${fmtD(enc.efetiva)}` : ''}.</p>` : ''}
-  <div class="acoes" style="justify-content:flex-end"><button class="sec" id="ctFechar">Fechar</button>${enc ? '' : '<button class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button class="sec" id="ctAditivo">+ Aditivo</button><button id="ctSalvar">Salvar</button></div></section>`;
+  <div class="acoes" style="justify-content:flex-end"><button type="button" class="sec" id="ctFechar">Fechar</button>${podeExcluirContrato(CT.base, ct.id) ? '<button type="button" class="sec" id="ctExcluir">Excluir contrato</button>' : ''}${enc ? '' : '<button type="button" class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button type="button" class="sec" id="ctAditivo">+ Aditivo</button><button type="button" id="ctSalvar">Salvar</button></div></form></dialog>`;
 }
 function htmlAditivosCt() {
   const l = [...CT.base.aditivos].sort((a, b) => _numId(b.id) - _numId(a.id)), quem = id => (prestadorDoContrato(CT.base, contratoPorId(CT.base, id)) || {}).nome || '';
@@ -227,27 +235,37 @@ function htmlEncerramentosCt() {
 /* ---------- Ações ---------- */
 function ligarContratos(el) {
   el.querySelectorAll('[data-ctsub]').forEach(b => b.onclick = () => { CT.sub = b.dataset.ctsub; desenharContratos(); });
-  el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; desenharContratos(); $('ctForm')?.scrollIntoView({ block: 'start' }); });
+  el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; desenharContratos(); });
   el.querySelectorAll('[data-ctad]').forEach(tr => tr.onclick = () => dialogoAditivo(tr.dataset.ctad));
   $('ctPasta').onclick = () => CT.handle && CT.status === 'permissao' ? recarregarContratosDaPasta(true).then(listarArquivosContratos).then(desenharContratos) : escolherPastaContratos();
   $('ctImportar').onclick = () => $('ctImpArq').click();
   $('ctImpArq').onchange = () => { const f = $('ctImpArq').files[0]; $('ctImpArq').value = ''; if (f) importarPlanilhaAntigaContratos(f); };
   $('ctExportar').onclick = exportarControleContratos;
   $('ctNovo').onclick = novoContratoDialogo;
-  if ($('ctBusca')) {
-    let t = null;
-    $('ctBusca').oninput = () => { clearTimeout(t); t = setTimeout(() => { CT.filtro.busca = $('ctBusca').value; const pos = $('ctBusca').selectionStart; desenharContratos(); $('ctBusca').focus(); $('ctBusca').setSelectionRange(pos, pos); }, 250); };
-    $('ctFSit').onchange = () => { CT.filtro.situacao = $('ctFSit').value; desenharContratos(); };
-    $('ctFEmp').onchange = () => { CT.filtro.empresa = $('ctFEmp').value; desenharContratos(); };
-    $('ctFUn').onchange = () => { CT.filtro.unidade = $('ctFUn').value; desenharContratos(); };
+  if ($('ctLista')) {
+    el.querySelectorAll('[data-ctf]').forEach(inp => {
+      const k = inp.dataset.ctf, aplicar = () => { CT.filtro[k] = inp.value; desenharContratos(); const n = $('pag-contratos').querySelector(`[data-ctf="${k}"]`); if (n && inp.tagName === 'INPUT') { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+      if (inp.tagName === 'SELECT') inp.onchange = aplicar; else { let t = null; inp.oninput = () => { clearTimeout(t); t = setTimeout(aplicar, 250); }; }
+      inp.onclick = e => e.stopPropagation();
+    });
+    if ($('ctLimpar')) $('ctLimpar').onclick = () => { CT.filtro = { busca: '', situacao: '', empresa: '', unidade: '' }; desenharContratos(); };
     $('ctIncluir').onclick = incluirDaBaseDialogo;
+    el.querySelectorAll('[data-ctsit]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = () => { const id = s.dataset.ctsit, v = s.value; alterarContratos((b, por) => alterarContrato(b, id, { situacao: v }, por, hojeCt()), `${id}: ${v}.`); }; });
+    el.querySelectorAll('[data-ctmv]').forEach(bt => bt.onclick = e => { e.stopPropagation(); const id = bt.dataset.ctmv, at = contratoPorId(CT.base, id)?.anexadoMV || '', v = at === 'Anexado' ? 'Não anexado' : at === 'Não anexado' ? '' : 'Anexado';
+      alterarContratos((b, por) => alterarContrato(b, id, { anexadoMV: v }, por, hojeCt()), `${id}: ${v || 'anexado ao MV não informado'}.`); });
   }
   if ($('ctForm')) {
     const id = CT.aberto;
-    $('ctFechar').onclick = () => { CT.aberto = null; desenharContratos(); };
+    const fechar = () => { CT.aberto = null; desenharContratos(); };
+    $('ctFechar').onclick = fechar; $('ctX').onclick = fechar; $('ctDlg').oncancel = e => { e.preventDefault(); fechar(); };
+    if (!$('ctDlg').open) $('ctDlg').showModal();
     $('ctSalvar').onclick = () => salvarFormContrato(id);
     $('ctAditivo').onclick = () => dialogoAditivo(null, id);
     if ($('ctEncerrar')) $('ctEncerrar').onclick = () => dialogoEncerramento(id);
+    if ($('ctExcluir')) $('ctExcluir').onclick = async () => {
+      if (!(await confirmar(`Excluir ${id}?`, `O contrato ${esc(id)} sai da lista e do histórico, sem volta. Use só para contrato criado por engano; para contrato que existiu, use «Registrar encerramento». Os arquivos da subpasta não são apagados.`, 'Excluir'))) return;
+      const r = await alterarContratos(b => excluirContrato(b, id), `${id} excluído.`); if (r) { CT.aberto = null; desenharContratos(); }
+    };
     $('ctAnexar').onclick = () => $('ctAnexarArq').click();
     $('ctAnexarArq').onchange = () => { const fs = [...$('ctAnexarArq').files]; $('ctAnexarArq').value = ''; if (fs.length) anexarArquivosContrato(id, fs); };
   }
@@ -287,19 +305,26 @@ async function novoContratoDialogo() {
   else if (c.nome.trim()) prest = { prestador: { cod: c.cod.trim(), nome: c.nome.trim().toUpperCase() } };
   else return avisar('Escolha o prestador ou digite o nome.', 'warn');
   const ct = await alterarContratos((b, por) => novoContrato(b, { ...prest, tipo: c.tipo, situacao: c.situacao }, por, hojeCt()), 'Contrato criado.');
-  if (ct && ct.id) { CT.sub = 'contratos'; CT.aberto = ct.id; desenharContratos(); $('ctForm')?.scrollIntoView({ block: 'start' }); }
+  if (ct && ct.id) { CT.sub = 'contratos'; CT.aberto = ct.id; desenharContratos(); }
 }
 async function incluirDaBaseDialogo() {
-  const sem = prestadoresSemContrato(CT.base, S.cfg);
-  if (!sem.length) return avisar('Todos os prestadores da base já têm contrato.', 'ok');
-  const r = await dialogo('Incluir prestadores da base', `<p class="ct-nota" style="margin-bottom:10px">Prestadores que a ferramenta já conhece e que ainda não têm contrato. Eles entram como <b>Pendente de solicitação</b>.</p>
-    <label style="display:flex;gap:6px;font-size:12.5px;margin-bottom:6px"><input type="checkbox" id="ctTodos"> Marcar todos</label>
-    <div style="max-height:360px;overflow:auto"><table><thead><tr><th></th><th>Prestador</th><th>Código MV</th><th>Categoria</th></tr></thead><tbody>
-    ${sem.map(p => `<tr><td><input type="checkbox" name="i_${esc(p.cod)}"></td><td>${esc(p.nome)}</td><td>${esc(p.cod)}</td><td>${esc(p.categoria)}</td></tr>`).join('')}</tbody></table></div>`,
-    [['', 'Cancelar', 'sec'], ['ok', 'Incluir como pendentes']]);
-  if (r.botao !== 'ok') return;
-  const cods = Object.entries(r.campos).filter(([k, v]) => k.startsWith('i_') && v).map(([k]) => k.slice(2));
+  const sem = prestadoresSemContrato(CT.base, S.cfg), disp = prestadoresSemContrato(CT.base, S.cfg, { dispensados: true });
+  if (!sem.length && !disp.length) return avisar('Todos os prestadores da base já têm contrato.', 'ok');
+  const linha = (p, pref) => `<tr><td><input type="checkbox" name="${pref}${esc(p.cod)}"></td><td>${esc(p.nome)}</td><td>${esc(p.cod)}</td><td>${esc(p.categoria)}</td></tr>`;
+  const r = await dialogo('Incluir prestadores da base', `<p class="ct-nota" style="margin-bottom:10px">Prestadores que a ferramenta já conhece e que ainda não têm contrato. Marque e escolha: <b>incluir como pendentes</b> ou <b>não precisa de contrato</b> (sai desta lista e da contagem do Painel).</p>
+    ${sem.length ? `<label style="display:flex;gap:6px;font-size:12.5px;margin-bottom:6px"><input type="checkbox" id="ctTodos"> Marcar todos</label>
+    <div style="max-height:320px;overflow:auto"><table><thead><tr><th></th><th>Prestador</th><th>Código MV</th><th>Categoria</th></tr></thead><tbody>${sem.map(p => linha(p, 'i_')).join('')}</tbody></table></div>` : '<p class="muted">Nenhum prestador da base sem contrato.</p>'}
+    ${disp.length ? `<details style="margin-top:10px"><summary>Não precisam de contrato (${disp.length}): marque para voltar à lista</summary><table><tbody>${disp.map(p => linha(p, 'd_')).join('')}</tbody></table></details>` : ''}`,
+    [['', 'Cancelar', 'sec'], ...(disp.length ? [['voltar', 'Voltar para a lista', 'sec']] : []), ...(sem.length ? [['dispensar', 'Não precisa de contrato', 'sec'], ['ok', 'Incluir como pendentes']] : [])]);
+  const marcados = pref => Object.entries(r.campos).filter(([k, v]) => k.startsWith(pref) && v).map(([k]) => k.slice(2));
+  if (r.botao === 'voltar') {
+    const cods = marcados('d_'); if (!cods.length) return avisar('Marque, em «Não precisam de contrato», quem deve voltar.', 'warn');
+    return alterarContratos(b => voltarPrestadoresDispensados(b, cods), `${cods.length} prestador(es) de volta à lista.`);
+  }
+  if (r.botao !== 'ok' && r.botao !== 'dispensar') return;
+  const cods = marcados('i_');
   if (!cods.length) return avisar('Nenhum prestador marcado.', 'warn');
+  if (r.botao === 'dispensar') return alterarContratos((b, por) => dispensarPrestadoresDaBase(b, S.cfg, cods, por), `${cods.length} prestador(es) marcado(s) como «não precisa de contrato».`);
   await alterarContratos((b, por) => incluirPrestadoresDaBase(b, S.cfg, cods, por, hojeCt()), `${cods.length} prestador(es) incluído(s) como Pendente de solicitação.`);
 }
 document.addEventListener('change', e => { if (e.target?.id === 'ctTodos') $('dlgCorpo').querySelectorAll('input[name^="i_"]').forEach(x => x.checked = e.target.checked); });

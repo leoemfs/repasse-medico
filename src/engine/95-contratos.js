@@ -63,7 +63,7 @@ const CHECKLIST_CONTRATO = [
 ];
 const DIAS_PARADO = 30, DIAS_REVISAO = 60, DIAS_PAINEL = 90;
 
-const contratosVazio = () => ({ versao: CONTRATOS_VERSAO, prestadores: [], contratos: [], aditivos: [], encerramentos: [] });
+const contratosVazio = () => ({ versao: CONTRATOS_VERSAO, prestadores: [], contratos: [], aditivos: [], encerramentos: [], dispensados: [] });
 const grupoSituacao = s => SITUACOES_CONTRATO.find(x => x.nome === s)?.grupo || '';
 const empresaCurta = e => String(e || '').split(/\s+[–-]\s+/)[0].trim();
 const nomeUnidadeContrato = cod => { const u = UNIDADES_CONTRATO.find(x => x.cod === String(cod)); return u ? `${u.cod} - ${u.nome}` : String(cod); };
@@ -258,12 +258,14 @@ const encerramentoDoContrato = (base, id) => base.encerramentos.find(e => e.cont
 /* ---------- Prestadores da base sem contrato ---------- */
 // Prestadores do cadastro da ferramenta (Bases → Prestadores) sem contrato, ou só com contratos encerrados.
 // Fora: genéricos (faturista, equipe) e os marcados «não realiza repasse».
-function prestadoresSemContrato(base, cfg) {
+// dispensados (16/12/2026): prestadores da base marcados «Não precisa de contrato» saem da lista e da contagem (opcoes.dispensados: só eles).
+function prestadoresSemContrato(base, cfg, opcoes = {}) {
+  const disp = new Set((base.dispensados || []).map(d => String(d.cod)));
   const ativos = new Set(base.contratos.filter(c => grupoSituacao(c.situacao) !== 'encerrado').map(c => prestadorDoContrato(base, c)).filter(Boolean)
     .flatMap(p => [p.cod ? 'C:' + p.cod : '', 'N:' + norm(p.nome)]).filter(Boolean));
   const genericos = new Set((cfg?.parametros?.prestadoresGenericos || [cfg?.parametros?.prestadorGenerico || '2']).map(String));
   return (cfg?.prestadores || []).filter(p => p.cod && p.nomeMV && !p.naoRealizaRepasse && !genericos.has(String(p.cod))
-    && !ativos.has('C:' + p.cod) && !ativos.has('N:' + norm(p.nomeMV)))
+    && !ativos.has('C:' + p.cod) && !ativos.has('N:' + norm(p.nomeMV)) && disp.has(String(p.cod)) === !!opcoes.dispensados)
     .map(p => ({ cod: String(p.cod), nome: p.nomeMV, categoria: p.regras?.tipo === 'residente' ? 'Residente' : 'Médico' }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
@@ -278,6 +280,29 @@ function incluirPrestadoresDaBase(base, cfg, cods, por, hoje, unidades = {}) {
   return criados;
 }
 
+// «Não precisa de contrato»: tira da lista da base (pode desfazer com voltarPrestadoresDispensados).
+function dispensarPrestadoresDaBase(base, cfg, cods, por) {
+  base.dispensados = base.dispensados || [];
+  const sem = new Map(prestadoresSemContrato(base, cfg).map(p => [p.cod, p])), feitos = [];
+  for (const cod of cods || []) { const p = sem.get(String(cod)); if (!p) continue; base.dispensados.push({ cod: p.cod, nome: p.nome, por: por || '', em: agoraISO() }); feitos.push(p.cod); }
+  return feitos;
+}
+function voltarPrestadoresDispensados(base, cods) {
+  const l = new Set((cods || []).map(String)), antes = (base.dispensados || []).length;
+  base.dispensados = (base.dispensados || []).filter(d => !l.has(String(d.cod)));
+  return antes - base.dispensados.length;
+}
+// Excluir contrato criado por engano: só sem aditivo e sem encerramento. O prestador sai junto se não tiver outro contrato.
+function excluirContrato(base, id) {
+  const ct = contratoPorId(base, id); if (!ct) throw new Error(`Contrato ${id} não encontrado.`);
+  if (base.aditivos.some(a => a.contrato === id)) throw new Error(`${id} tem aditivo: não pode ser excluído (use «Registrar encerramento»).`);
+  if (encerramentoDoContrato(base, id)) throw new Error(`${id} já foi encerrado: não pode ser excluído.`);
+  base.contratos = base.contratos.filter(c => c.id !== id);
+  if (!base.contratos.some(c => c.prestadorId === ct.prestadorId)) base.prestadores = base.prestadores.filter(p => p.id !== ct.prestadorId);
+  return ct;
+}
+const podeExcluirContrato = (base, id) => !base.aditivos.some(a => a.contrato === id) && !encerramentoDoContrato(base, id);
+
 /* ---------- Lista e filtros ---------- */
 function linhaContrato(base, ct, hoje) {
   const p = prestadorDoContrato(base, ct) || {}, vig = situacaoVigencia(ct, hoje), ck = checklistDoContrato(base, ct), ad = aditivosDoContrato(base, ct.id);
@@ -286,12 +311,29 @@ function linhaContrato(base, ct, hoje) {
     aditivos: ad.total, anexadoMV: ct.anexadoMV, encerrado: !!encerramentoDoContrato(base, ct.id) };
 }
 // filtro: {busca (nome, CRM, CNPJ, ID ou código), situacao (inclui «Vencido»), empresa (sigla ou texto), unidade (código)}
+const FILTROS_FIM_CONTRATO = {
+  vencido: { rotulo: 'Vencidos', teste: l => l.vigencia.codigo === 'vencido' },
+  vence: { rotulo: 'Vencem em até 90 dias', teste: l => l.vigencia.codigo === 'vence' || (l.vigencia.codigo === 'em-vigor' && l.vigencia.dias <= DIAS_PAINEL) },
+  indeterminado: { rotulo: 'Indeterminado', teste: l => l.vigencia.codigo === 'indeterminado' },
+  com: { rotulo: 'Com data de fim', teste: l => !!l.fim && l.fim !== 'Indeterminado' },
+  sem: { rotulo: 'Sem data', teste: l => !l.fim }
+};
 function filtrarContratos(base, filtro = {}, hoje) {
   const q = norm(filtro.busca || ''), dig = String(filtro.busca || '').replace(/\D/g, '');
   return base.contratos.map(ct => linhaContrato(base, ct, hoje)).filter(l => {
     if (filtro.situacao && l.situacao !== filtro.situacao) return false;
     if (filtro.empresa && l.empresa !== empresaCurta(filtro.empresa)) return false;
     if (filtro.unidade && !(l.ct.unidades || []).includes(String(filtro.unidade))) return false;
+    // Filtros do cabeçalho da lista (16/12/2026).
+    if (filtro.id && !norm(l.id).includes(norm(filtro.id))) return false;
+    if (filtro.prestador && !norm(l.prestador).includes(norm(filtro.prestador))) return false;
+    if (filtro.tipo && (filtro.tipo === '—' ? !!l.tipo : l.tipo !== filtro.tipo)) return false;
+    if (filtro.fim && FILTROS_FIM_CONTRATO[filtro.fim] && !FILTROS_FIM_CONTRATO[filtro.fim].teste(l)) return false;
+    if (filtro.checklist === 'completo' && l.checklistPct < 100) return false;
+    if (filtro.checklist === 'incompleto' && l.checklistPct >= 100) return false;
+    if (filtro.mv && (filtro.mv === '—' ? !!l.anexadoMV : l.anexadoMV !== filtro.mv)) return false;
+    if (filtro.aditivos === 'com' && !l.aditivos) return false;
+    if (filtro.aditivos === 'sem' && l.aditivos) return false;
     if (!q) return true;
     const p = prestadorDoContrato(base, l.ct) || {};
     if (norm(`${l.id} ${p.nome} ${p.razao || ''}`).includes(q)) return true;
