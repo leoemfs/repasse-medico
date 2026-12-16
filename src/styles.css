@@ -683,3 +683,31 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 /* «detalhes» do Power BI (11/12/2026): painel com fundo sólido abaixo da linha das abas, sem sobrepor o texto. */
 .pbi-alt .pbi-pop{position:absolute;right:0;top:calc(100% + 4px);width:min(560px,90vw);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sombra-card);padding:10px 12px;z-index:6;white-space:normal;font-size:12.5px}
 .pbi-alt .pbi-pop p{margin:0 0 6px}.pbi-alt .pbi-pop p:last-child{margin:0}
+
+/* Contratos de prestadores (16/12/2026; prévia aprovada em docs/prototipos/contratos/) */
+.ct-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ct-2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.ct-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ct-pasta{display:flex;gap:8px;align-items:center;font-size:12.5px;background:var(--infobg);color:var(--info);border-radius:8px;padding:6px 10px}
+.ct-pasta code{font-size:12px;color:var(--text)}
+.ct-filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+.ct-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.ct-form .w2{grid-column:span 2}.ct-form .w4{grid-column:span 4}
+.ct-bloco{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.ct-bloco h3{display:flex;justify-content:space-between;align-items:center}
+.ct-ro{background:var(--bg)!important;color:var(--muted)!important}
+.ct-un{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;font-weight:400;color:var(--text)}
+.ct-un label{display:flex;gap:5px;align-items:center}
+.ct-chk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;font-size:12.5px}
+.ct-chk div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}
+.ct-chk select{width:auto;padding:2px 6px;font-size:12px}
+.st.s-pend{background:var(--s-pendente)}.st.s-elab{background:var(--s-hm)}.st.s-jur{background:var(--cl-aceito)}.st.s-ass{background:var(--s-ressalva)}.st.s-vig{background:var(--s-conferido)}.st.s-enc{background:var(--s-cls)}.st.s-venc{background:var(--s-fat)}
+.ok-t{color:var(--ok);font-weight:700}.pen-t{color:var(--warn);font-weight:700}.na-t{color:var(--muted)}
+.ct-alerta{color:var(--err);font-weight:700}.ct-atencao{color:var(--warn);font-weight:700}
+.ct-hist{font-size:12.5px;margin:0;padding-left:18px;max-height:220px;overflow:auto}.ct-hist li{margin:3px 0}
+.ct-nota{font-size:12px;color:var(--muted);margin:4px 0 0}
+.ct-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ct-x{display:flex;flex-direction:column;gap:6px;font-size:13px}.ct-x label{display:flex;gap:8px;align-items:center}
+#ctLista tbody tr{cursor:pointer}#ctLista tbody tr.sel{background:var(--infobg)}
+.ct-avisos{max-height:240px;overflow:auto;font-size:12.5px;padding-left:18px}
+#pag-contratos .st{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:11.5px;color:var(--s-t);white-space:nowrap}

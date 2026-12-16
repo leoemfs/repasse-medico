@@ -58,6 +58,8 @@ node test/pwa.mjs               # v3.0: site com manifest instalável e aviso de
 node test/excel_conferencia.mjs  # v3.0: Excel da conferência sempre baixa (com ou sem pasta) e nome sem partícula forma par
 node test/exames.mjs             # v3.0: exame (USG com Doppler em uma ou duas páginas) e «Dispensar laudo»
 node test/mv_varios_repasses.mjs # v3.0: PDF do MV com mais de um repasse (complementar e manual)
+node test/contratos.mjs         # contratos de prestadores: vigência, checklist, aditivos, encerramento, painel e importação da planilha antiga
+node test/contratos_tela.mjs    # contratos: menu, pasta própria, importar, formulário, incluir da base, painel e exportação
 node test/conferencia_oficial.mjs # v3.0: classes do fechamento, abas, filtros, lote, observação, resolvido no MV, reconferência e fechamento
 node test/curitiba_real_11-2026.mjs # v3.0: regras de Curitiba com os relatórios reais de 11/2026 (dados/comp_11-2026_curitiba)
 node test/v3_curitiba.mjs        # v3.0: regras de Curitiba (HM que nunca é pago, HM Unimed com exame base, TITLE, pacote, médicos por produção)

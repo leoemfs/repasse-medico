@@ -484,3 +484,45 @@ function validarBaseContratos(b) {
     if (!b.prestadores.some(p => p.id === c.prestadorId)) erros.push(`${c.id}: prestador não encontrado`); }
   return erros;
 }
+
+/* ---------- Exportar planilha de controle ---------- */
+const ABAS_EXPORTACAO_CONTRATOS = [['resumo', 'Resumo'], ['contratos', 'Contratos'], ['aditivos', 'Aditivos'], ['pendencias', 'Pendências'], ['encerramentos', 'Encerramentos']];
+const nomeExportacaoContratos = hoje => `Controle de contratos – ${fmtData(_hojeCt(hoje)).replace(/\//g, '-')}.xlsx`;
+// Abas da planilha para criarXlsx. abas: lista de chaves de ABAS_EXPORTACAO_CONTRATOS (padrão: todas).
+function xlsxControleContratos(base, cfg, hoje, abas = ABAS_EXPORTACAO_CONTRATOS.map(a => a[0])) {
+  const h = _hojeCt(hoje), dt = iso => iso ? { v: paraData(iso), st: { fmt: 'date', al: 'center' } } : '', sheets = [];
+  const quem = id => (prestadorDoContrato(base, contratoPorId(base, id) || {}) || {}).nome || '';
+  if (abas.includes('resumo')) {
+    const pn = painelContratos(base, cfg, h), k = pn.kpis, T = { b: true, fc: '1F4E78' };
+    sheets.push({ nome: 'Resumo', congelar: false, larguras: [44, 14], linhas: [
+      [{ v: 'CONTROLE DE CONTRATOS DE PRESTADORES', st: { b: true, fc: '1F4E78' } }], [`Posição em ${fmtData(h)}`], [],
+      cabecalho(['Indicador', 'Quantidade']),
+      ['Total de contratos', pn.total], ['Pendentes de solicitação', k.pendentesSolicitacao], ['Em andamento (elaboração, jurídico, assinatura)', k.emAndamento], ['Vigentes', k.vigentes],
+      ['Vencem em até 90 dias', k.vencem90], ['Vencidos sem renovação', k.vencidos], ['Checklist de documentos (média)', { v: k.checklistPct / 100, st: { fmt: 'pct' } }],
+      ['Assinados e não anexados ao MV', pn.atencao.naoAnexadosMV], ['Parados há mais de 30 dias', pn.atencao.parados], ['Prestadores da base sem contrato', pn.atencao.semContrato], [],
+      [{ v: 'Por situação', st: T }], ...pn.porSituacao.map(x => [x.nome, x.n]), [],
+      [{ v: 'Por empresa contratante', st: T }], ...pn.porEmpresa.map(x => [x.nome, x.n]), [],
+      [{ v: 'Aditivos', st: T }], ['Em elaboração', pn.aditivos.emElaboracao], ['Em análise jurídica', pn.aditivos.emAnaliseJuridica], ['Ajustes solicitados', pn.aditivos.ajustes],
+      ['Aguardando assinatura', pn.aditivos.aguardandoAssinatura], [`Assinados em ${h.getUTCFullYear()}`, pn.aditivos.assinadosNoAno]] });
+  }
+  if (abas.includes('contratos')) {
+    const linhas = [...base.contratos].sort((a, b) => _numId(a.id) - _numId(b.id)).map(ct => {
+      const l = linhaContrato(base, ct, h), p = prestadorDoContrato(base, ct) || {};
+      return [ct.id, p.nome || '', p.cod || '', p.categoria || '', p.crm || '', p.razao || '', p.cnpj || '', ct.tipo, ct.empresa, l.situacao, ct.anexadoMV, dt(ct.solicitacao), dt(ct.assinatura), dt(ct.inicio),
+        ct.prazoTipo === 'indeterminado' ? 'Indeterminado' : ct.prazoTipo === 'determinado' ? `Determinado${ct.prazoMeses ? ` – ${ct.prazoMeses} meses` : ''}` : '', dt(fimDaVigencia(ct)), l.vigencia.texto,
+        dt(ct.revisao), l.revisao?.texto || '', ct.pagamento, textoUnidadesContrato(ct.unidades), ct.regra, { v: l.checklistPct / 100, st: { fmt: 'pct' } }, l.aditivos, ct.renovacao, ct.obs];
+    });
+    sheets.push({ nome: 'Contratos', filtro: true, congelar: 'C2', larguras: [9, 34, 9, 11, 9, 34, 20, 24, 30, 22, 12, 12, 12, 12, 20, 12, 22, 12, 22, 24, 40, 36, 10, 9, 22, 40],
+      linhas: [cabecalho(['ID', 'Prestador', 'Código MV', 'Categoria', 'CRM', 'Razão social', 'CNPJ', 'Tipo', 'Empresa contratante', 'Situação', 'Anexado ao MV', 'Solicitação', 'Assinatura', 'Início',
+        'Prazo', 'Fim da vigência', 'Situação da vigência', 'Próxima revisão', 'Alerta de revisão', 'Pagamento', 'Unidades', 'Regra de repasse', 'Checklist', 'Aditivos', 'Renovação', 'Observações']), ...linhas] });
+  }
+  if (abas.includes('aditivos')) sheets.push({ nome: 'Aditivos', filtro: true, congelar: 'A2', larguras: [9, 10, 34, 6, 26, 40, 22, 12, 12, 12, 30],
+    linhas: [cabecalho(['ID', 'Contrato', 'Prestador', 'Nº', 'Tipo de alteração', 'Descrição', 'Situação', 'Anexado ao MV', 'Assinatura', 'Início dos efeitos', 'Observações']),
+      ...[...base.aditivos].sort((a, b) => _numId(a.id) - _numId(b.id)).map(a => [a.id, a.contrato, quem(a.contrato), a.numero, a.tipo, a.descricao, a.situacao, a.anexadoMV, dt(a.assinatura), dt(a.efeitos), a.obs])] });
+  if (abas.includes('pendencias')) sheets.push({ nome: 'Pendências', filtro: true, congelar: 'A2', larguras: [10, 34, 20, 40, 12],
+    linhas: [cabecalho(['Contrato', 'Prestador', 'Tipo', 'Pendência', 'Data']), ...pendenciasDosContratos(base, h).map(x => [x.contrato, x.prestador, x.tipo, x.item, dt(x.data)])] });
+  if (abas.includes('encerramentos')) sheets.push({ nome: 'Encerramentos', filtro: true, congelar: 'A2', larguras: [10, 34, 30, 14, 12, 12, 10, 30],
+    linhas: [cabecalho(['Contrato', 'Prestador', 'Forma', 'Solicitado por', 'Comunicação', 'Efetivo', 'Acerto', 'Observações']),
+      ...base.encerramentos.map(e => [e.contrato, quem(e.contrato), e.forma, e.solicitadoPor, dt(e.comunicacao), dt(e.efetiva), e.acerto, e.obs])] });
+  return sheets;
+}

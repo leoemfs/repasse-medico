@@ -30,7 +30,7 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
-## Controle de contratos de prestadores — **APROVADA, a construir** (pedido de 16/12/2026; tamanho G, em 2 partes; prévia visual aprovada em 16/12/2026: https://claude.ai/artifact/DmHzoDQMuy29gfRkfk26qF)
+## Controle de contratos de prestadores — **IMPLEMENTADA na v3.0.0-alpha.85** (pedido de 16/12/2026; tamanho G, em 2 partes; prévia visual aprovada em 16/12/2026: https://claude.ai/artifact/DmHzoDQMuy29gfRkfk26qF)
 Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel, Contratos, Prestadores, Checklist, Aditivos, Encerramentos, Listas) por uma tela com formulários.
 - **Item próprio no menu, «Contratos»** (por enquanto isolado; no futuro vai para dentro de Prestadores em Bases e regras — construir de modo que a mudança seja só de lugar).
 - **Pasta própria dos contratos**, escolhida na tela e separada da pasta do repasse; subpasta por contrato («CT-024 Nome»).
@@ -41,7 +41,7 @@ Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel,
 - **Importar a planilha antiga** (contratos, checklist, aditivos, encerramentos).
 - Partes: (1) regras em `src/engine/` + testes; (2) tela. Guardar a prévia aprovada em `docs/prototipos/contratos/` no commit da implementação.
 - **Parte 1 feita (16/12/2026):** regras em `src/engine/95-contratos.js` (vigência e fim calculado, «Vencido», revisão, checklist de 16 itens com 3 automáticos, histórico, aditivos, encerramento, prestadores da base sem contrato, filtros, painel, subpasta «CT-024 Nome», importação da planilha antiga sem substituir contratos que já existem). Testes: `test/contratos.mjs` (fictício) e `test/contratos_planilha_real.mjs` (planilha real em `dados/`: 59 contratos, 41 prestadores, 1 aviso — CT-055 «1 - Ultramed Jacarezinho»: quando código e nome da unidade não batem, vale o nome, e o CT-055 fica na unidade 2, decisão de 16/12/2026). Sem versão nova: a versão sai com a parte 2.
-- **Parte 2 (a fazer):** tela, item «Contratos» no menu, pasta própria (arquivo da base + subpastas) e a exportação .xlsx (Resumo, Contratos, Aditivos, Pendências, Encerramentos; `pendenciasDosContratos` e `painelContratos` já dão os dados).
+- **Parte 2 feita (16/12/2026, v3.0.0-alpha.85):** tela `src/ui/57-contratos.js`, item «Contratos» no menu (com selo de vencidos + vencem em 90 dias), pasta própria escolhida na tela (arquivo «Controle de contratos.json» + subpasta «CT-024 Nome» por contrato, com «Anexar arquivo»), a base também fica no navegador e é relida da pasta antes de cada alteração; exportação «Controle de contratos – DD-MM-AAAA.xlsx» na pasta dos contratos (sem pasta, baixa; nunca substitui: « (2)»). Prévia aprovada guardada em `docs/prototipos/contratos/`. Teste: `test/contratos_tela.mjs`.
 
 ## Fechamento: exportar só a produção USG e classe — **IMPLEMENTADA na v3.0.0-alpha.83** (pedido de 15/12/2026; tamanho P; sem prévia; teste: `test/quadro_fechamento.mjs`)
 - Nova opção «Só produção USG e classe» no menu «Planilha de controle»: só a aba PRODUÇÃO USG CLASSE, no arquivo `PRODUCAO_USG_CLASSIFICACAO_MM-AAAA.xlsx`, gravado na pasta da competência. Não conta como envio no Fluxo mensal.
