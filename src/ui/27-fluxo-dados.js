@@ -29,7 +29,7 @@ function linhasClassificacao(comp) {
   return (f?.img || []).map(x => {
     const e = cl[x.cod] || {}, classe = e.classeManual || x.classe;
     const mudou = e.conferidoEm && (e.producaoConferida !== x.producaoUSG || e.classeConferida !== x.classe);
-    return { cod: x.cod, nome: x.nome, producao: x.producaoUSG, classeCalc: x.classe, fixa: x.classeFixa, classe, manual: e.classeManual || '', just: e.justificativa || '', conferido: !!e.conferidoEm && !mudou, mudou, e };
+    return { cod: x.cod, nome: x.nome, producao: x.producaoUSG, classeCalc: x.classe, fixa: x.classeFixa, calculada: x.classeCalculada, classe, manual: e.classeManual || '', just: e.justificativa || '', conferido: !!e.conferidoEm && !mudou, mudou, e };
   });
 }
 function blocoClassificacao(comp, g) {
@@ -38,7 +38,7 @@ function blocoClassificacao(comp, g) {
     <p class="small muted">Produção bruta de USG e classe vêm do Fechamento (cortes em Bases → Classes e valores IMG). Aqui você só confere; o ajuste manual exige justificativa e aparece como aviso quando difere do calculado. ${ok} de ${linhas.length} conferido(s).</p>
     <div class="acoes" style="margin:0 0 6px"><button class="sec" data-clconf="*"${linhas.length && ok < linhas.length ? '' : ' disabled'}>Conferir todos os que não têm ajuste</button><a href="#fechamento" class="small">Abrir Fechamento → Produção e classe</a></div>
     <div class="tw"><table class="tab-fx"><thead><tr><th>Prestador</th><th class="n">Produção bruta USG (R$)</th><th>Classe calculada</th><th>Ajuste manual</th><th>Conferência</th></tr></thead><tbody>${linhas.length ? linhas.map(l => `<tr data-clp="${esc(l.cod)}">
-      <td>${esc(l.cod)} · ${esc(l.nome)}</td><td class="n">${l.fixa ? '<span class="small">classe fixa</span>' : fmtBR(l.producao)}</td><td><b>${esc(l.classeCalc)}</b>${l.fixa ? ' <span class="small muted">(fixa)</span>' : ''}</td>
+      <td>${esc(l.cod)} · ${esc(l.nome)}</td><td class="n">${fmtBR(l.producao)}</td><td><b>${esc(l.classeCalc)}</b>${l.fixa ? ` <span class="small muted">(fixa)</span><small class="muted" style="display:block">pela produção: ${esc(l.calculada)}</small>` : ''}</td>
       <td><select data-clman aria-label="Ajuste manual">${opcoes([['', '— usa a calculada —'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], l.manual)}</select>${l.manual && l.manual !== l.classeCalc ? `<small class="txt-warn" style="display:block">difere do calculado (${esc(l.classeCalc)}): ${esc(l.just || 'sem justificativa')}</small>` : ''}</td>
       <td>${l.conferido ? `${stTarefa('ok')} <small class="muted">${esc(l.e.conferidoPor || '')} · ${new Date(l.e.conferidoEm).toLocaleDateString('pt-BR')}</small> <button class="sec mini" data-cldes>desfazer</button>` : `${l.mudou ? '<small class="txt-warn">valor mudou depois da conferência</small> ' : ''}<button class="sec mini" data-clconf="${esc(l.cod)}">Conferir</button>`}</td></tr>`).join('')
       : '<tr><td colspan="5" class="muted">Nenhum prestador de IMG em Bases. Marque «Recebe repasse de IMG» nas regras do prestador.</td></tr>'}</tbody></table></div>`;
