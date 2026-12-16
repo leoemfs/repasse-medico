@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.89</title>
+<title>Repasse Médico v3.0.0-alpha.90</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -67,7 +67,7 @@ button.perigo{background:transparent;color:var(--err);border-color:var(--err)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 label.campo{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
-input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
+input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],input[type=tel],select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
 textarea{min-height:90px;font-family:Consolas,monospace;font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
 .tile{display:block;border-radius:10px;padding:10px 12px;cursor:pointer;border:2px solid transparent;color:var(--s-t);text-align:left;background:var(--s-cls);font:inherit}
@@ -738,7 +738,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.89 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.90 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -785,7 +785,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.89';
+const MOTOR_VERSAO = '3.0.0-alpha.90';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -7429,6 +7429,7 @@ function garantirPrestadorContrato(base, dados) {
   let p = base.prestadores.find(x => x.id === id) || (!cod ? null : base.prestadores.find(x => !x.cod && norm(x.nome) === norm(dados.nome)));
   if (p) { if (cod && !p.cod) { const antigo = p.id; p.cod = cod; p.id = id; base.contratos.forEach(c => { if (c.prestadorId === antigo) c.prestadorId = id; }); } return p; }
   p = { id, cod, nome: String(dados.nome || '').trim(), categoria: dados.categoria || '', crm: dados.crm ? String(dados.crm) : '', rqe: dados.rqe ? String(dados.rqe) : '',
+    cpf: dados.cpf || '', cpfSocio: dados.cpfSocio || '', telefone: dados.telefone ? String(dados.telefone) : '',
     email: dados.email || '', razao: dados.razao || '', cnpj: dados.cnpj || '', obs: dados.obs || '' };
   base.prestadores.push(p);
   return p;
@@ -7520,7 +7521,7 @@ function alterarContrato(base, id, campos, por, hoje) {
 // Dados do prestador (CRM, e-mail, razão social, CNPJ…): valem para todos os contratos dele.
 function alterarPrestadorContrato(base, prestadorId, campos) {
   const p = base.prestadores.find(x => x.id === prestadorId); if (!p) throw new Error('Prestador não encontrado.');
-  for (const k of ['categoria', 'crm', 'rqe', 'email', 'razao', 'cnpj', 'obs', 'nome']) if (k in campos) p[k] = String(campos[k] ?? '').trim();
+  for (const k of ['categoria', 'crm', 'rqe', 'cpf', 'cpfSocio', 'telefone', 'email', 'razao', 'cnpj', 'obs', 'nome']) if (k in campos) p[k] = String(campos[k] ?? '').trim();
   return p;
 }
 
@@ -7680,7 +7681,7 @@ function filtrarContratos(base, filtro = {}, hoje) {
     if (!q) return true;
     const p = prestadorDoContrato(base, l.ct) || {};
     if (norm(`${l.id} ${p.nome} ${p.razao || ''}`).includes(q)) return true;
-    return dig.length >= 3 && [p.crm, p.cnpj, p.cod].some(v => String(v || '').replace(/\D/g, '').includes(dig));
+    return dig.length >= 3 && [p.crm, p.cnpj, p.cod, p.cpf, p.cpfSocio, p.telefone].some(v => String(v || '').replace(/\D/g, '').includes(dig));
   }).sort((a, b) => _numId(b.id) - _numId(a.id));
 }
 
@@ -7779,7 +7780,8 @@ function interpretarPlanilhaContratos(abas, hoje) {
   const aba = n => abas[Object.keys(abas).find(k => norm(k) === norm(n))] || null;
   const linhasDe = (nome, campos) => { const r = aba(nome); if (!r || !r.length) return null; const c = mapearColunas(r[0], campos); return r.slice(1).map(l => Object.fromEntries(Object.entries(c).map(([k, i]) => [k, i >= 0 ? l[i] : undefined]))); };
   const pr = linhasDe('PRESTADORES', { cod: ['Código interno (MV)', 'Código'], nome: ['Nome do prestador', 'Prestador'], categoria: ['Categoria'], crm: ['CRM nº', 'CRM'], rqe: ['RQE nº', 'RQE'],
-    email: ['E-mail'], razao: ['Razão social (emissor NF)', 'Razão social'], cnpj: ['CNPJ'], obs: ['Observações'] });
+    email: ['E-mail'], razao: ['Razão social (emissor NF)', 'Razão social'], cnpj: ['CNPJ'], obs: ['Observações'],
+    cpf: ['CPF', 'CPF do prestador'], cpfSocio: ['CPF do sócio', 'CPF sócio'], telefone: ['Telefone / WhatsApp', 'Telefone/WhatsApp', 'WhatsApp', 'Telefone'] });
   const ct = linhasDe('CONTRATOS', { id: ['ID do contrato'], prestador: ['Prestador'], tipo: ['Tipo de contrato'], empresa: ['Empresa contratante'], situacao: ['Status do contrato'],
     anexadoMV: ['Anexado ao MV?'], assinatura: ['Data de assinatura'], inicio: ['Início da vigência'], prazo: ['Prazo'], fim: ['Fim da vigência'], revisao: ['Próxima revisão de valores'],
     pagamento: ['Pagamento'], unidades: ['Unidades'], regra: ['Regra de repasse'], pasta: ['Local do arquivo (pasta/link)'], obs: ['Observações'], solicitacao: ['Data da solicitação', 'Solicitação'] });
@@ -7789,7 +7791,7 @@ function interpretarPlanilhaContratos(abas, hoje) {
     const nome = _semFormula(l.nome); if (!nome) continue;
     const cod = _txt(l.cod).replace(/\.0+$/, '');
     const p = garantirPrestadorContrato(base, { cod, nome, categoria: _escolha(l.categoria, CATEGORIAS_PRESTADOR) || _txt(l.categoria), crm: _txt(l.crm).replace(/\.0+$/, ''), rqe: _txt(l.rqe).replace(/\.0+$/, ''),
-      email: _txt(l.email), razao: _txt(l.razao), cnpj: _txt(l.cnpj), obs: _txt(l.obs) });
+      email: _txt(l.email), razao: _txt(l.razao), cnpj: _txt(l.cnpj), obs: _txt(l.obs), cpf: _txt(l.cpf), cpfSocio: _txt(l.cpfSocio), telefone: _txt(l.telefone).replace(/\.0+$/, '') });
     porNome.set(norm(nome), p);
   }
   for (const l of ct) {
@@ -7850,7 +7852,7 @@ function mesclarImportacaoContratos(base, imp) {
   for (const c of imp.contratos) {
     if (contratoPorId(base, c.id)) { out.existentes.push(c.id); continue; }
     const pi = prestadorDoContrato(imp, c), p = garantirPrestadorContrato(base, pi || { nome: '?' });
-    for (const k of ['categoria', 'crm', 'rqe', 'email', 'razao', 'cnpj', 'obs']) if (!p[k] && pi?.[k]) p[k] = pi[k];
+    for (const k of ['categoria', 'crm', 'rqe', 'cpf', 'cpfSocio', 'telefone', 'email', 'razao', 'cnpj', 'obs']) if (!p[k] && pi?.[k]) p[k] = pi[k];
     base.contratos.push({ ...clone(c), prestadorId: p.id }); out.novos.push(c.id);
   }
   const novos = new Set(out.novos);
@@ -7893,12 +7895,12 @@ function xlsxControleContratos(base, cfg, hoje, abas = ABAS_EXPORTACAO_CONTRATOS
   if (abas.includes('contratos')) {
     const linhas = [...base.contratos].sort((a, b) => _numId(a.id) - _numId(b.id)).map(ct => {
       const l = linhaContrato(base, ct, h), p = prestadorDoContrato(base, ct) || {};
-      return [ct.id, p.nome || '', p.cod || '', p.categoria || '', p.crm || '', p.razao || '', p.cnpj || '', ct.tipo, ct.empresa, l.situacao, ct.anexadoMV, dt(ct.solicitacao), dt(ct.assinatura), dt(ct.inicio),
+      return [ct.id, p.nome || '', p.cod || '', p.categoria || '', p.crm || '', p.cpf || '', p.cpfSocio || '', p.telefone || '', p.email || '', p.razao || '', p.cnpj || '', ct.tipo, ct.empresa, l.situacao, ct.anexadoMV, dt(ct.solicitacao), dt(ct.assinatura), dt(ct.inicio),
         ct.prazoTipo === 'indeterminado' ? 'Indeterminado' : ct.prazoTipo === 'determinado' ? `Determinado${ct.prazoMeses ? ` – ${ct.prazoMeses} meses` : ''}` : '', dt(fimDaVigencia(ct)), l.vigencia.texto,
         dt(ct.revisao), l.revisao?.texto || '', ct.pagamento, textoUnidadesContrato(ct.unidades), ct.regra, { v: l.checklistPct / 100, st: { fmt: 'pct' } }, l.aditivos, ct.renovacao, ct.obs];
     });
-    sheets.push({ nome: 'Contratos', filtro: true, congelar: 'C2', larguras: [9, 34, 9, 11, 9, 34, 20, 24, 30, 22, 12, 12, 12, 12, 20, 12, 22, 12, 22, 24, 40, 36, 10, 9, 22, 40],
-      linhas: [cabecalho(['ID', 'Prestador', 'Código MV', 'Categoria', 'CRM', 'Razão social', 'CNPJ', 'Tipo', 'Empresa contratante', 'Situação', 'Anexado ao MV', 'Solicitação', 'Assinatura', 'Início',
+    sheets.push({ nome: 'Contratos', filtro: true, congelar: 'C2', larguras: [9, 34, 9, 11, 9, 15, 15, 16, 28, 34, 20, 24, 30, 22, 12, 12, 12, 12, 20, 12, 22, 12, 22, 24, 40, 36, 10, 9, 22, 40],
+      linhas: [cabecalho(['ID', 'Prestador', 'Código MV', 'Categoria', 'CRM', 'CPF', 'CPF do sócio', 'Telefone / WhatsApp', 'E-mail', 'Razão social', 'CNPJ', 'Tipo', 'Empresa contratante', 'Situação', 'Anexado ao MV', 'Solicitação', 'Assinatura', 'Início',
         'Prazo', 'Fim da vigência', 'Situação da vigência', 'Próxima revisão', 'Alerta de revisão', 'Pagamento', 'Unidades', 'Regra de repasse', 'Checklist', 'Aditivos', 'Renovação', 'Observações']), ...linhas] });
   }
   if (abas.includes('aditivos')) sheets.push({ nome: 'Aditivos', filtro: true, congelar: 'A2', larguras: [9, 10, 34, 6, 26, 40, 22, 12, 12, 12, 30],
@@ -14811,6 +14813,8 @@ function htmlFormCt(ct) {
     <label class="campo">Categoria<select name="p_categoria">${opcoesCt(CATEGORIAS_PRESTADOR, p.categoria, '—')}</select></label>
     <label class="campo">CRM<input type="text" name="p_crm" value="${esc(p.crm || '')}"></label><label class="campo">RQE<input type="text" name="p_rqe" value="${esc(p.rqe || '')}"></label>
     <label class="campo w2">E-mail para notificações<input type="email" name="p_email" value="${esc(p.email || '')}"></label>
+    <label class="campo">CPF<input type="text" name="p_cpf" value="${esc(p.cpf || '')}" placeholder="000.000.000-00"></label><label class="campo">CPF do sócio <small>(se tiver)</small><input type="text" name="p_cpfSocio" value="${esc(p.cpfSocio || '')}" placeholder="000.000.000-00"></label>
+    <label class="campo w2">Telefone / WhatsApp<input type="tel" name="p_telefone" value="${esc(p.telefone || '')}" placeholder="(43) 99999-9999"></label>
     <label class="campo w2">Razão social (emissor NF)<input type="text" name="p_razao" value="${esc(p.razao || '')}"></label><label class="campo w2">CNPJ<input type="text" name="p_cnpj" value="${esc(p.cnpj || '')}"></label></div></div>
   <div class="ct-bloco"><h3>Contrato</h3><div class="ct-form">
     <label class="campo">Tipo de contrato<select name="tipo">${opcoesCt(TIPOS_CONTRATO, ct.tipo, '—')}</select></label>
@@ -14898,7 +14902,7 @@ function salvarFormContrato(id) {
     avisos: v('avisos').split(',').map(Number), renovacao: v('renovacao'), obs: v('obs').trim() };
   if (f.querySelector('[name="fim"]')) campos.fim = v('fim');
   if (!f.querySelector('[name="situacao"]').disabled) campos.situacao = v('situacao');
-  const pc = Object.fromEntries(['categoria', 'crm', 'rqe', 'email', 'razao', 'cnpj'].map(k => [k, v('p_' + k)]));
+  const pc = Object.fromEntries(['categoria', 'crm', 'rqe', 'cpf', 'cpfSocio', 'telefone', 'email', 'razao', 'cnpj'].map(k => [k, v('p_' + k)]));
   const ck = Object.fromEntries(CHECKLIST_CONTRATO.filter(i => !i.auto).map(i => [i.id, v('ck_' + i.id)]));
   return alterarContratos((b, por) => {
     const ct = contratoPorId(b, id); if (!ct) throw new Error(`Contrato ${id} não encontrado.`);

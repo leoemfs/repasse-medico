@@ -86,6 +86,7 @@ function garantirPrestadorContrato(base, dados) {
   let p = base.prestadores.find(x => x.id === id) || (!cod ? null : base.prestadores.find(x => !x.cod && norm(x.nome) === norm(dados.nome)));
   if (p) { if (cod && !p.cod) { const antigo = p.id; p.cod = cod; p.id = id; base.contratos.forEach(c => { if (c.prestadorId === antigo) c.prestadorId = id; }); } return p; }
   p = { id, cod, nome: String(dados.nome || '').trim(), categoria: dados.categoria || '', crm: dados.crm ? String(dados.crm) : '', rqe: dados.rqe ? String(dados.rqe) : '',
+    cpf: dados.cpf || '', cpfSocio: dados.cpfSocio || '', telefone: dados.telefone ? String(dados.telefone) : '',
     email: dados.email || '', razao: dados.razao || '', cnpj: dados.cnpj || '', obs: dados.obs || '' };
   base.prestadores.push(p);
   return p;
@@ -177,7 +178,7 @@ function alterarContrato(base, id, campos, por, hoje) {
 // Dados do prestador (CRM, e-mail, razão social, CNPJ…): valem para todos os contratos dele.
 function alterarPrestadorContrato(base, prestadorId, campos) {
   const p = base.prestadores.find(x => x.id === prestadorId); if (!p) throw new Error('Prestador não encontrado.');
-  for (const k of ['categoria', 'crm', 'rqe', 'email', 'razao', 'cnpj', 'obs', 'nome']) if (k in campos) p[k] = String(campos[k] ?? '').trim();
+  for (const k of ['categoria', 'crm', 'rqe', 'cpf', 'cpfSocio', 'telefone', 'email', 'razao', 'cnpj', 'obs', 'nome']) if (k in campos) p[k] = String(campos[k] ?? '').trim();
   return p;
 }
 
@@ -337,7 +338,7 @@ function filtrarContratos(base, filtro = {}, hoje) {
     if (!q) return true;
     const p = prestadorDoContrato(base, l.ct) || {};
     if (norm(`${l.id} ${p.nome} ${p.razao || ''}`).includes(q)) return true;
-    return dig.length >= 3 && [p.crm, p.cnpj, p.cod].some(v => String(v || '').replace(/\D/g, '').includes(dig));
+    return dig.length >= 3 && [p.crm, p.cnpj, p.cod, p.cpf, p.cpfSocio, p.telefone].some(v => String(v || '').replace(/\D/g, '').includes(dig));
   }).sort((a, b) => _numId(b.id) - _numId(a.id));
 }
 
@@ -436,7 +437,8 @@ function interpretarPlanilhaContratos(abas, hoje) {
   const aba = n => abas[Object.keys(abas).find(k => norm(k) === norm(n))] || null;
   const linhasDe = (nome, campos) => { const r = aba(nome); if (!r || !r.length) return null; const c = mapearColunas(r[0], campos); return r.slice(1).map(l => Object.fromEntries(Object.entries(c).map(([k, i]) => [k, i >= 0 ? l[i] : undefined]))); };
   const pr = linhasDe('PRESTADORES', { cod: ['Código interno (MV)', 'Código'], nome: ['Nome do prestador', 'Prestador'], categoria: ['Categoria'], crm: ['CRM nº', 'CRM'], rqe: ['RQE nº', 'RQE'],
-    email: ['E-mail'], razao: ['Razão social (emissor NF)', 'Razão social'], cnpj: ['CNPJ'], obs: ['Observações'] });
+    email: ['E-mail'], razao: ['Razão social (emissor NF)', 'Razão social'], cnpj: ['CNPJ'], obs: ['Observações'],
+    cpf: ['CPF', 'CPF do prestador'], cpfSocio: ['CPF do sócio', 'CPF sócio'], telefone: ['Telefone / WhatsApp', 'Telefone/WhatsApp', 'WhatsApp', 'Telefone'] });
   const ct = linhasDe('CONTRATOS', { id: ['ID do contrato'], prestador: ['Prestador'], tipo: ['Tipo de contrato'], empresa: ['Empresa contratante'], situacao: ['Status do contrato'],
     anexadoMV: ['Anexado ao MV?'], assinatura: ['Data de assinatura'], inicio: ['Início da vigência'], prazo: ['Prazo'], fim: ['Fim da vigência'], revisao: ['Próxima revisão de valores'],
     pagamento: ['Pagamento'], unidades: ['Unidades'], regra: ['Regra de repasse'], pasta: ['Local do arquivo (pasta/link)'], obs: ['Observações'], solicitacao: ['Data da solicitação', 'Solicitação'] });
@@ -446,7 +448,7 @@ function interpretarPlanilhaContratos(abas, hoje) {
     const nome = _semFormula(l.nome); if (!nome) continue;
     const cod = _txt(l.cod).replace(/\.0+$/, '');
     const p = garantirPrestadorContrato(base, { cod, nome, categoria: _escolha(l.categoria, CATEGORIAS_PRESTADOR) || _txt(l.categoria), crm: _txt(l.crm).replace(/\.0+$/, ''), rqe: _txt(l.rqe).replace(/\.0+$/, ''),
-      email: _txt(l.email), razao: _txt(l.razao), cnpj: _txt(l.cnpj), obs: _txt(l.obs) });
+      email: _txt(l.email), razao: _txt(l.razao), cnpj: _txt(l.cnpj), obs: _txt(l.obs), cpf: _txt(l.cpf), cpfSocio: _txt(l.cpfSocio), telefone: _txt(l.telefone).replace(/\.0+$/, '') });
     porNome.set(norm(nome), p);
   }
   for (const l of ct) {
@@ -507,7 +509,7 @@ function mesclarImportacaoContratos(base, imp) {
   for (const c of imp.contratos) {
     if (contratoPorId(base, c.id)) { out.existentes.push(c.id); continue; }
     const pi = prestadorDoContrato(imp, c), p = garantirPrestadorContrato(base, pi || { nome: '?' });
-    for (const k of ['categoria', 'crm', 'rqe', 'email', 'razao', 'cnpj', 'obs']) if (!p[k] && pi?.[k]) p[k] = pi[k];
+    for (const k of ['categoria', 'crm', 'rqe', 'cpf', 'cpfSocio', 'telefone', 'email', 'razao', 'cnpj', 'obs']) if (!p[k] && pi?.[k]) p[k] = pi[k];
     base.contratos.push({ ...clone(c), prestadorId: p.id }); out.novos.push(c.id);
   }
   const novos = new Set(out.novos);
@@ -550,12 +552,12 @@ function xlsxControleContratos(base, cfg, hoje, abas = ABAS_EXPORTACAO_CONTRATOS
   if (abas.includes('contratos')) {
     const linhas = [...base.contratos].sort((a, b) => _numId(a.id) - _numId(b.id)).map(ct => {
       const l = linhaContrato(base, ct, h), p = prestadorDoContrato(base, ct) || {};
-      return [ct.id, p.nome || '', p.cod || '', p.categoria || '', p.crm || '', p.razao || '', p.cnpj || '', ct.tipo, ct.empresa, l.situacao, ct.anexadoMV, dt(ct.solicitacao), dt(ct.assinatura), dt(ct.inicio),
+      return [ct.id, p.nome || '', p.cod || '', p.categoria || '', p.crm || '', p.cpf || '', p.cpfSocio || '', p.telefone || '', p.email || '', p.razao || '', p.cnpj || '', ct.tipo, ct.empresa, l.situacao, ct.anexadoMV, dt(ct.solicitacao), dt(ct.assinatura), dt(ct.inicio),
         ct.prazoTipo === 'indeterminado' ? 'Indeterminado' : ct.prazoTipo === 'determinado' ? `Determinado${ct.prazoMeses ? ` – ${ct.prazoMeses} meses` : ''}` : '', dt(fimDaVigencia(ct)), l.vigencia.texto,
         dt(ct.revisao), l.revisao?.texto || '', ct.pagamento, textoUnidadesContrato(ct.unidades), ct.regra, { v: l.checklistPct / 100, st: { fmt: 'pct' } }, l.aditivos, ct.renovacao, ct.obs];
     });
-    sheets.push({ nome: 'Contratos', filtro: true, congelar: 'C2', larguras: [9, 34, 9, 11, 9, 34, 20, 24, 30, 22, 12, 12, 12, 12, 20, 12, 22, 12, 22, 24, 40, 36, 10, 9, 22, 40],
-      linhas: [cabecalho(['ID', 'Prestador', 'Código MV', 'Categoria', 'CRM', 'Razão social', 'CNPJ', 'Tipo', 'Empresa contratante', 'Situação', 'Anexado ao MV', 'Solicitação', 'Assinatura', 'Início',
+    sheets.push({ nome: 'Contratos', filtro: true, congelar: 'C2', larguras: [9, 34, 9, 11, 9, 15, 15, 16, 28, 34, 20, 24, 30, 22, 12, 12, 12, 12, 20, 12, 22, 12, 22, 24, 40, 36, 10, 9, 22, 40],
+      linhas: [cabecalho(['ID', 'Prestador', 'Código MV', 'Categoria', 'CRM', 'CPF', 'CPF do sócio', 'Telefone / WhatsApp', 'E-mail', 'Razão social', 'CNPJ', 'Tipo', 'Empresa contratante', 'Situação', 'Anexado ao MV', 'Solicitação', 'Assinatura', 'Início',
         'Prazo', 'Fim da vigência', 'Situação da vigência', 'Próxima revisão', 'Alerta de revisão', 'Pagamento', 'Unidades', 'Regra de repasse', 'Checklist', 'Aditivos', 'Renovação', 'Observações']), ...linhas] });
   }
   if (abas.includes('aditivos')) sheets.push({ nome: 'Aditivos', filtro: true, congelar: 'A2', larguras: [9, 10, 34, 6, 26, 40, 22, 12, 12, 12, 30],
