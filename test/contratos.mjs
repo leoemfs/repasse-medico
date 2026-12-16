@@ -98,6 +98,27 @@ ok(P.pn.atencao.naoAnexadosMV === 1 && P.pn.atencao.semArquivo === 1 && P.pn.ate
   `atenção: 1 não anexado ao MV, 1 vigente sem arquivo, 1 parado há mais de 30 dias (${JSON.stringify(P.pn.atencao.paradosLista)})`);
 ok(P.pn.documentosQueMaisFaltam[0].n === 5 && P.pn.porEmpresa.map(x => x.nome).includes('SRA'), 'documentos que mais faltam e contratos por empresa');
 
+// 3b) «Não precisa de contrato» e excluir contrato criado por engano (16/12/2026).
+const X = await p.evaluate(hoje => {
+  const H = window.H, base = H.contratosVazio(), cfg = H.configPadrao();
+  cfg.prestadores.push({ cod: '950', nomeMV: 'ANA FICTICIA', regras: {} }, { cod: '951', nomeMV: 'BIA FICTICIA', regras: {} });
+  const sem = () => H.prestadoresSemContrato(base, cfg).map(x => x.cod).join();
+  const r = { s0: sem(), feitos: H.dispensarPrestadoresDaBase(base, cfg, ['950'], 'T').join() };
+  r.s1 = sem(); r.disp = H.prestadoresSemContrato(base, cfg, { dispensados: true }).map(x => x.cod).join(); r.semContrato = H.painelContratos(base, cfg, hoje).atencao.semContrato;
+  r.volta = H.voltarPrestadoresDispensados(base, ['950']); r.s2 = sem();
+  const [c1] = H.incluirPrestadoresDaBase(base, cfg, ['951'], 'T', hoje);
+  const c2 = H.novoContrato(base, { prestadorId: c1.prestadorId, situacao: 'Em elaboração' }, 'T', hoje);
+  H.registrarAditivo(base, { contrato: c2.id, tipo: 'Outros' }, 'T');
+  try { H.excluirContrato(base, c2.id); } catch (e) { r.errAd = e.message; }
+  H.excluirContrato(base, c1.id); r.depois1 = base.contratos.map(c => c.id).join() + '|' + base.prestadores.length;
+  const c3 = H.novoContrato(base, { prestador: { nome: 'CAIO' }, situacao: 'Vigente' }, 'T', hoje); H.registrarEncerramento(base, { contrato: c3.id, forma: 'Mútuo acordo' }, 'T', hoje);
+  try { H.excluirContrato(base, c3.id); } catch (e) { r.errEnc = e.message; }
+  return r;
+}, HOJE);
+ok(X.s0 === '950,951' && X.feitos === '950' && X.s1 === '951' && X.disp === '950' && X.semContrato === 1, `«Não precisa de contrato» tira da lista e da contagem (${JSON.stringify(X)})`);
+ok(X.volta === 1 && X.s2 === '950,951', 'dispensado pode voltar para a lista');
+ok(/tem aditivo/.test(X.errAd || '') && /já foi encerrado/.test(X.errEnc || '') && X.depois1 === 'CT-002|1', 'excluir: só contrato sem aditivo e sem encerramento; o prestador fica se tiver outro contrato');
+
 // 4) Importar a planilha antiga (formato real das abas, valores fictícios; fórmulas viram texto em cache).
 const I = await p.evaluate(async hoje => {
   const H = window.H;

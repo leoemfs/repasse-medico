@@ -90,6 +90,16 @@ await S(() => { const c = window.__RM.S.cfg; c.prestadores.push({ cod: '940', no
 await p.click('[data-ctsub="contratos"]'); await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]');
 await p.check('#dlgCorpo [name="i_940"]'); await okDlg();
 ok(/CARLA DA BASE/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-004"]')) && /Pendente de solicitação/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-004"]')), 'prestador da base incluído como «Pendente de solicitação»');
+await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]'); await p.check('#dlgCorpo [name="i_941"]'); await okDlg('dispensar');
+ok(await S(() => JSON.parse(localStorage.getItem('rm2.contratos')).dispensados.map(d => d.cod).join()) === '941', '«Não precisa de contrato» guarda o prestador como dispensado');
+await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]');
+ok(!(await p.$('#dlgCorpo [name="i_941"]')) && !!(await p.$('#dlgCorpo [name="d_941"]')), 'dispensado sai da lista e aparece em «Não precisam de contrato»');
+await p.click('#dlgCorpo summary'); await p.check('#dlgCorpo [name="d_941"]'); await okDlg('voltar');
+ok(await S(() => JSON.parse(localStorage.getItem('rm2.contratos')).dispensados.length) === 0, '«Voltar para a lista» desfaz a dispensa');
+await p.click('#ctLista tr[data-ctabrir="CT-004"]'); await p.waitForSelector('#ctExcluir'); await p.click('#ctExcluir'); await okDlg();
+ok(!(await p.$('#ctLista tr[data-ctabrir="CT-004"]')) && !(await p.$('#ctForm')), 'contrato sem aditivo excluído com confirmação');
+ok(!(await S(() => { const t = [...document.querySelectorAll('#ctLista tr[data-ctabrir]')].map(x => x.dataset.ctabrir); return t.includes('CT-004'); })), 'CT-004 não está mais na lista');
+await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]'); await p.check('#dlgCorpo [name="i_940"]'); await okDlg();
 await p.click('#ctNovo'); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="nome"]', 'Eva Nova'); await p.selectOption('#dlgCorpo [name="tipo"]', 'Sedação'); await okDlg();
 ok(/CT-005 · EVA NOVA/.test(await p.textContent('#ctForm h2')), 'novo contrato com prestador novo abre o formulário (CT-005)');
 await p.fill('#ctBusca', 'carla'); await p.waitForTimeout(500);

@@ -209,7 +209,7 @@ function htmlFormCt(ct) {
     <div class="ct-bloco"><h3>Histórico</h3><ul class="ct-hist">${[...ct.historico].reverse().map(h => `<li><b>${new Date(h.em).toLocaleDateString('pt-BR')}</b>${h.por ? ` · ${esc(h.por)}` : ''} · ${esc(h.texto)}</li>`).join('')}</ul></div></div>
   <label class="campo" style="margin-top:12px">Observações<textarea name="obs" rows="2">${esc(ct.obs)}</textarea></label>
   ${enc ? `<p class="ct-nota">Encerrado: ${esc(enc.forma)}${enc.efetiva ? `, efetivo em ${fmtD(enc.efetiva)}` : ''}.</p>` : ''}
-  <div class="acoes" style="justify-content:flex-end"><button class="sec" id="ctFechar">Fechar</button>${enc ? '' : '<button class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button class="sec" id="ctAditivo">+ Aditivo</button><button id="ctSalvar">Salvar</button></div></section>`;
+  <div class="acoes" style="justify-content:flex-end"><button class="sec" id="ctFechar">Fechar</button>${podeExcluirContrato(CT.base, ct.id) ? '<button class="sec" id="ctExcluir">Excluir contrato</button>' : ''}${enc ? '' : '<button class="perigo" id="ctEncerrar">Registrar encerramento</button>'}<button class="sec" id="ctAditivo">+ Aditivo</button><button id="ctSalvar">Salvar</button></div></section>`;
 }
 function htmlAditivosCt() {
   const l = [...CT.base.aditivos].sort((a, b) => _numId(b.id) - _numId(a.id)), quem = id => (prestadorDoContrato(CT.base, contratoPorId(CT.base, id)) || {}).nome || '';
@@ -248,6 +248,10 @@ function ligarContratos(el) {
     $('ctSalvar').onclick = () => salvarFormContrato(id);
     $('ctAditivo').onclick = () => dialogoAditivo(null, id);
     if ($('ctEncerrar')) $('ctEncerrar').onclick = () => dialogoEncerramento(id);
+    if ($('ctExcluir')) $('ctExcluir').onclick = async () => {
+      if (!(await confirmar(`Excluir ${id}?`, `O contrato ${esc(id)} sai da lista e do histórico, sem volta. Use só para contrato criado por engano; para contrato que existiu, use «Registrar encerramento». Os arquivos da subpasta não são apagados.`, 'Excluir'))) return;
+      const r = await alterarContratos(b => excluirContrato(b, id), `${id} excluído.`); if (r) { CT.aberto = null; desenharContratos(); }
+    };
     $('ctAnexar').onclick = () => $('ctAnexarArq').click();
     $('ctAnexarArq').onchange = () => { const fs = [...$('ctAnexarArq').files]; $('ctAnexarArq').value = ''; if (fs.length) anexarArquivosContrato(id, fs); };
   }
@@ -290,16 +294,23 @@ async function novoContratoDialogo() {
   if (ct && ct.id) { CT.sub = 'contratos'; CT.aberto = ct.id; desenharContratos(); $('ctForm')?.scrollIntoView({ block: 'start' }); }
 }
 async function incluirDaBaseDialogo() {
-  const sem = prestadoresSemContrato(CT.base, S.cfg);
-  if (!sem.length) return avisar('Todos os prestadores da base já têm contrato.', 'ok');
-  const r = await dialogo('Incluir prestadores da base', `<p class="ct-nota" style="margin-bottom:10px">Prestadores que a ferramenta já conhece e que ainda não têm contrato. Eles entram como <b>Pendente de solicitação</b>.</p>
-    <label style="display:flex;gap:6px;font-size:12.5px;margin-bottom:6px"><input type="checkbox" id="ctTodos"> Marcar todos</label>
-    <div style="max-height:360px;overflow:auto"><table><thead><tr><th></th><th>Prestador</th><th>Código MV</th><th>Categoria</th></tr></thead><tbody>
-    ${sem.map(p => `<tr><td><input type="checkbox" name="i_${esc(p.cod)}"></td><td>${esc(p.nome)}</td><td>${esc(p.cod)}</td><td>${esc(p.categoria)}</td></tr>`).join('')}</tbody></table></div>`,
-    [['', 'Cancelar', 'sec'], ['ok', 'Incluir como pendentes']]);
-  if (r.botao !== 'ok') return;
-  const cods = Object.entries(r.campos).filter(([k, v]) => k.startsWith('i_') && v).map(([k]) => k.slice(2));
+  const sem = prestadoresSemContrato(CT.base, S.cfg), disp = prestadoresSemContrato(CT.base, S.cfg, { dispensados: true });
+  if (!sem.length && !disp.length) return avisar('Todos os prestadores da base já têm contrato.', 'ok');
+  const linha = (p, pref) => `<tr><td><input type="checkbox" name="${pref}${esc(p.cod)}"></td><td>${esc(p.nome)}</td><td>${esc(p.cod)}</td><td>${esc(p.categoria)}</td></tr>`;
+  const r = await dialogo('Incluir prestadores da base', `<p class="ct-nota" style="margin-bottom:10px">Prestadores que a ferramenta já conhece e que ainda não têm contrato. Marque e escolha: <b>incluir como pendentes</b> ou <b>não precisa de contrato</b> (sai desta lista e da contagem do Painel).</p>
+    ${sem.length ? `<label style="display:flex;gap:6px;font-size:12.5px;margin-bottom:6px"><input type="checkbox" id="ctTodos"> Marcar todos</label>
+    <div style="max-height:320px;overflow:auto"><table><thead><tr><th></th><th>Prestador</th><th>Código MV</th><th>Categoria</th></tr></thead><tbody>${sem.map(p => linha(p, 'i_')).join('')}</tbody></table></div>` : '<p class="muted">Nenhum prestador da base sem contrato.</p>'}
+    ${disp.length ? `<details style="margin-top:10px"><summary>Não precisam de contrato (${disp.length}): marque para voltar à lista</summary><table><tbody>${disp.map(p => linha(p, 'd_')).join('')}</tbody></table></details>` : ''}`,
+    [['', 'Cancelar', 'sec'], ...(disp.length ? [['voltar', 'Voltar para a lista', 'sec']] : []), ...(sem.length ? [['dispensar', 'Não precisa de contrato', 'sec'], ['ok', 'Incluir como pendentes']] : [])]);
+  const marcados = pref => Object.entries(r.campos).filter(([k, v]) => k.startsWith(pref) && v).map(([k]) => k.slice(2));
+  if (r.botao === 'voltar') {
+    const cods = marcados('d_'); if (!cods.length) return avisar('Marque, em «Não precisam de contrato», quem deve voltar.', 'warn');
+    return alterarContratos(b => voltarPrestadoresDispensados(b, cods), `${cods.length} prestador(es) de volta à lista.`);
+  }
+  if (r.botao !== 'ok' && r.botao !== 'dispensar') return;
+  const cods = marcados('i_');
   if (!cods.length) return avisar('Nenhum prestador marcado.', 'warn');
+  if (r.botao === 'dispensar') return alterarContratos((b, por) => dispensarPrestadoresDaBase(b, S.cfg, cods, por), `${cods.length} prestador(es) marcado(s) como «não precisa de contrato».`);
   await alterarContratos((b, por) => incluirPrestadoresDaBase(b, S.cfg, cods, por, hojeCt()), `${cods.length} prestador(es) incluído(s) como Pendente de solicitação.`);
 }
 document.addEventListener('change', e => { if (e.target?.id === 'ctTodos') $('dlgCorpo').querySelectorAll('input[name^="i_"]').forEach(x => x.checked = e.target.checked); });
