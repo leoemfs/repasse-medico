@@ -40,6 +40,8 @@ Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel,
 - **Exportar planilha de controle** (.xlsx: Resumo, Contratos, Aditivos, Pendências, Encerramentos) na pasta dos contratos.
 - **Importar a planilha antiga** (contratos, checklist, aditivos, encerramentos).
 - Partes: (1) regras em `src/engine/` + testes; (2) tela. Guardar a prévia aprovada em `docs/prototipos/contratos/` no commit da implementação.
+- **Parte 1 feita (16/12/2026):** regras em `src/engine/95-contratos.js` (vigência e fim calculado, «Vencido», revisão, checklist de 16 itens com 3 automáticos, histórico, aditivos, encerramento, prestadores da base sem contrato, filtros, painel, subpasta «CT-024 Nome», importação da planilha antiga sem substituir contratos que já existem). Testes: `test/contratos.mjs` (fictício) e `test/contratos_planilha_real.mjs` (planilha real em `dados/`: 59 contratos, 41 prestadores, 1 aviso — CT-055 «1 - Ultramed Jacarezinho»). Sem versão nova: a versão sai com a parte 2.
+- **Parte 2 (a fazer):** tela, item «Contratos» no menu, pasta própria (arquivo da base + subpastas) e a exportação .xlsx (Resumo, Contratos, Aditivos, Pendências, Encerramentos; `pendenciasDosContratos` e `painelContratos` já dão os dados).
 
 ## Fechamento: exportar só a produção USG e classe — **IMPLEMENTADA na v3.0.0-alpha.83** (pedido de 15/12/2026; tamanho P; sem prévia; teste: `test/quadro_fechamento.mjs`)
 - Nova opção «Só produção USG e classe» no menu «Planilha de controle»: só a aba PRODUÇÃO USG CLASSE, no arquivo `PRODUCAO_USG_CLASSIFICACAO_MM-AAAA.xlsx`, gravado na pasta da competência. Não conta como envio no Fluxo mensal.
