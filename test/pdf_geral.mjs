@@ -50,6 +50,26 @@ ok(M.cur === 4, `em Curitiba (V3) as modalidades não se separam; só o manual f
 ok(M.rodTipo === 'img' && M.rodGrupo === 'img' && M.nMV === 2, `a rodada fica como IMG no Fechamento, com 2 linhas do MV (${M.rodTipo}/${M.nMV})`);
 ok(M.so[0] === false && M.so[1] === true && M.so[2] === 2 && M.so[3] === 3, `PDF de um grupo só: o manual entra como antes e pode ser tirado (${M.so})`);
 
+// 1b) USG/Doppler lançado no repasse de IMG (sem %: 100% do valor) → «cancelar no MV»; memória: já conferido na fase de USG?
+const C = await h.evaluate(textos => {
+  const H = window.H, i = textos.indexOf('Total do Grupo de Procedimento: 44,88 440,00');
+  const t2 = [...textos.slice(0, i + 1), 'Grupo de Procedimento: 30 - ULTRASSONOGRAFIA - OUTROS', 'Procedimento: 40901122 - USG ABDOME TOTAL - OP',
+    '123500 2551000 2215000 PACIENTE UM N CLINICO UNIMED 03/11/26 1 0 200,00 200,00', 'Total do Procedimento: 200,00 200,00', 'Total do Grupo de Procedimento: 200,00 200,00',
+    'Total do Repasse: 250,38 690,00', ...textos.slice(i + 2)].map(t => t.startsWith('Total Geral') ? 'Total Geral do Repasse: 430,38 1.110,00' : t);
+  const rel = H.interpretarMV(t2.map(texto => ({ pagina: 1, texto })), 'geral.pdf');
+  // rodada de USG anterior, aceita, com o mesmo atendimento (PACIENTE UM, 40901122)
+  const usg = H.relatorioParaConferencia(rel, 'usg'), resU = H.conferirCruzado(usg, { laudos: [] }, H.cfgPadrao(), H.eqVazia(), { tol: 7, unidadeCod: '1', medicos: null });
+  const rodU = H.registroRodada(resU, { relatorio: usg, unidadeCod: '1', arquivos: [], parametros: {} }); rodU.aceite = { por: 'T', em: rodU.em };
+  const semMem = H.relatorioParaConferencia(rel, 'img'), comMem = H.relatorioParaConferencia(rel, 'img', undefined, [rodU]);
+  const res = H.conferirCruzado(comMem, { laudos: [] }, H.cfgPadrao(), H.eqVazia(), { tol: 7, unidadeCod: '1', medicos: null });
+  const lc = res.linhas.find(x => x.r?.usgNoImg), cur = H.relatorioParaConferencia(rel, 'curitiba');
+  return { ok: rel.ok, n: semMem.regs.length, flag: semMem.regs.filter(r => r.usgNoImg).length, jaSem: semMem.regs.find(r => r.usgNoImg)?.usgNoImg.jaUSG, st: lc?.status,
+    classe: H.classeDaLinha(lc?.tipo, lc?.status, ''), motivo: lc?.motivos.join(' '), canc: comMem.cab.separacao.cancelar, rl: H.releituraFinal ? H.releituraFinal({}, res).itens.map(x => x.tipo).join() : '?', curFlag: cur.regs.filter(r => r.usgNoImg).length };
+}, TEXTOS);
+ok(C.ok && C.n === 3 && C.flag === 1 && C.st === 'usg-cancelar' && C.classe === 'excluido', `USG no repasse de IMG fica na conferência, marcado para cancelar no MV e fora do pagamento (${C.n}/${C.flag}/${C.st}/${C.classe})`);
+ok(C.jaSem === null && /já conferido na fase de USG/i.test(C.motivo) && /com aceite/.test(C.motivo) && /cancelar no MV \(não excluir\)/.test(C.motivo), `pela memória, diz se já foi conferido na fase de USG (${C.motivo})`);
+ok(C.canc.linhas === 1 && C.canc.vlRepasse === 200 && C.rl === 'cancelamento' && C.curFlag === 0, `quadro e releitura do aceite trazem o cancelamento; em Curitiba não se aplica (${JSON.stringify(C.canc)} / ${C.rl} / ${C.curFlag})`);
+
 // 2) Tela da Conferência: quadro «O que entra neste repasse» e a caixa «considerar» do manual
 const html = 'file://' + raiz + 'dist/' + fs.readdirSync(raiz + 'dist').find(f => f.startsWith('Repasse_Medico_v'));
 const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();

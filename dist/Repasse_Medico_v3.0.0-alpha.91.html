@@ -1217,16 +1217,33 @@ const grupoDoPdfGeral = x => x.grupoPasta === 'usg' ? 'usg' : 'img';
 // Grupo (usg/img) de um relatório carregado, pelo conteúdo do PDF; o PDF geral segue a regra acima.
 const tipoDoRelMV = x => resumoPdfGeral(x.rel).geral ? grupoDoPdfGeral(x) : tipoRepasseDaRodada({ descricao: x.rel.cab.descricao || '', repasse: x.rel.cab.repasse || '', linhas: x.rel.regs.map(r => ({ grupo: r.grupoNome })) });
 
+/* USG no repasse de IMG (21/12/2026): na conferência de IMG (fora da V3), a linha de USG/Doppler que está num repasse que não
+ * é o de USG foi lançada na fase errada (sem a regra de % da USG, a 100%). Fica na conferência marcada para cancelamento no MV
+ * e diz se o mesmo atendimento já foi conferido numa rodada de USG do prestador (memória das conferências). */
+const chaveSemOrdem = ch => String(ch || '').split('|').slice(0, 4).join('|');
+function marcarUSGnoIMG(rel, grupo, repUSG, rodadas) {
+  if (grupo !== 'img') return rel;
+  const alvo = r => !r.repasseManual && ehLinhaUSG(r) && !repUSG.has(r.repasse);
+  if (!rel.regs.some(alvo)) return rel;
+  const prest = String(rel.cab.prestadorCod), jaUSG = new Map();
+  for (const rd of rodadas || []) {
+    if (rd.tipo !== 'conferencia' || String(rd.prestadorCod) !== prest || tipoRepasseDaRodada({ ...rd, linhas: rd.linhas || [] }) !== 'usg') continue;
+    for (const l of rd.linhas || []) { const k = chaveSemOrdem(l.chave), a = jaUSG.get(k); if (!a || (!a.aceite && rd.aceite) || (!!a.aceite === !!rd.aceite && rd.em > a.em)) jaUSG.set(k, { em: rd.em, aceite: !!rd.aceite, rodadaId: rd.id }); }
+  }
+  return { ...rel, regs: rel.regs.map(r => alvo(r) ? { ...r, usgNoImg: { jaUSG: jaUSG.get(chaveSemOrdem(r.chave)) || null } } : r) };
+}
+
 /* Relatório só com o que entra na conferência do grupo. Devolve o próprio relatório quando não há o que separar.
  * Em Curitiba (V3) as modalidades não se separam; só vale a escolha dos manuais.
  * manuaisConsiderados: números dos repasses manuais marcados; sem escolha, vale o padrão (PDF geral: nenhum; senão: todos). */
-function relatorioParaConferencia(rel, grupo, manuaisConsiderados) {
+function relatorioParaConferencia(rel, grupo, manuaisConsiderados, rodadas) {
   const rs0 = resumoPdfGeral(rel), rs = { ...rs0, geral: rs0.geral && (grupo === 'usg' || grupo === 'img') };   // Curitiba (V3) confere tudo junto
+  rel = marcarUSGnoIMG(rel, grupo, rs0.repUSG, rodadas);
   if (!rs.geral && !rs.manuais.length) return rel;
   const marcados = new Set((manuaisConsiderados ?? (rs0.geral ? [] : rs.manuais.map(m => m.numero))).map(String));
   if (!rs.geral && rs.manuais.every(m => marcados.has(String(m.numero)))) return rel;
   const ladoUSG = r => ehLinhaUSG(r) || rs.repUSG.has(r.repasse);   // linha de USG ou do repasse de USG (com as taxas dele)
-  const fica = r => r.repasseManual ? marcados.has(String(r.repasse)) : !rs.geral || (grupo === 'usg') === ladoUSG(r);
+  const fica = r => r.repasseManual ? marcados.has(String(r.repasse)) : !rs.geral || !!r.usgNoImg || (grupo === 'usg') === ladoUSG(r);
   const regs = rel.regs.filter(fica), fora = rel.regs.filter(r => !fica(r));
   const soma = ls => r2(ls.reduce((s, r) => s + r.vlRepasse, 0)), somaT = ls => r2(ls.reduce((s, r) => s + r.vlTotal, 0));
   const repasses = (rel.cab.repasses || []).filter(x => regs.some(r => r.repasse === x.numero)), prim = repasses[0];
@@ -1235,6 +1252,7 @@ function relatorioParaConferencia(rel, grupo, manuaisConsiderados) {
     geral: rs.geral, grupo, totalPdf: r2(rel.regs.reduce((s, r) => s + r.vlRepasse, 0)), linhasPdf: rel.regs.length, repassesPdf: (rel.cab.repasses || []).map(x => x.numero),
     outroGrupo: { linhas: outroGrupo.length, vlRepasse: soma(outroGrupo), repasses: [...new Set(outroGrupo.map(r => r.repasse))] },
     manuais: rs.manuais.map(m => ({ ...m, considerado: marcados.has(String(m.numero)) })), manuaisFora: soma(manuaisFora),
+    cancelar: (ls => ({ linhas: ls.length, vlRepasse: soma(ls) }))(regs.filter(r => r.usgNoImg)),
     conferido: { linhas: regs.length, vlRepasse: soma(regs), repasses: repasses.map(x => x.numero) }
   };
   const cab = { ...rel.cab, repasses, separacao };
@@ -3715,6 +3733,8 @@ const STATUS_CONF = {
   'hm-sem-base': { nome: 'HM sem exame base', cor: 'FFEB9C', ordem: 6 },
   // 11/12/2026: lançamento manual do MV («REPASSE 25%»): entra no valor a pagar, sem laudo e sem NC.
   'repasse-manual': { nome: 'Manual: conferir coerência', cor: 'DDEBF7', ordem: 6 },
+  // 21/12/2026: USG/Doppler lançado no repasse de IMG (sem a regra de % da USG): cancelar no MV, para voltar na próxima geração.
+  'usg-cancelar': { nome: 'USG no IMG: cancelar no MV', cor: 'FFC7CE', ordem: 7 },
   'convenio-excluir': { nome: 'Convênio fora do repasse', cor: 'E4E4E4', ordem: 7 },
   'substituido-pacote': { nome: 'Substituído pelo pacote', cor: 'E4E4E4', ordem: 7 },
   'nao-procedimental': { nome: 'Item não procedimental', cor: 'E2EFDA', ordem: 7 },
@@ -3751,7 +3771,8 @@ const MARCADORES = {
   'pacote-v3': 'Pacote V3 considerado',
   'base-pacote-v3': 'Base substituída pelo pacote',
   'fora-escopo-v3': 'Modalidade que a V3 não faz',
-  'conv-excluir-v3': 'Convênio que não compõe (excluir do MV)'
+  'conv-excluir-v3': 'Convênio que não compõe (excluir do MV)',
+  'usg-cancelar': 'USG no repasse de IMG (cancelar no MV)'
 };
 
 /* Vários exames do mesmo paciente no mesmo dia (ex.: USG de abdome, transvaginal e tireoide no mesmo atendimento):
@@ -3959,6 +3980,11 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     if (r.repasseManual) {
       const m = r.repasseManual; out.status = 'repasse-manual';
       motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»${r.semLinhaNoPDF ? ', só com o total no PDF' : ''}). Sem equivalência possível: confira a coerência à mão e aceite para entrar no valor a pagar (não vira NC sozinho).`);
+      linhas.push(out); continue;
+    }
+    if (r.usgNoImg) {
+      const j = r.usgNoImg.jaUSG; marc.add('usg-cancelar'); out.status = 'usg-cancelar';
+      motivos.push(`USG/Doppler no repasse de IMG (repasse ${r.repasse}${r.pctCalculado ? ', sem % de USG: 100% do valor' : ''}): cancelar no MV (não excluir), para o procedimento voltar na próxima geração de repasse. ${j ? `Já conferido na fase de USG (rodada de ${fmtData(new Date(j.em))}${j.aceite ? ', com aceite' : ''}): o lançamento aqui está em dobro.` : 'Ainda não aparece em nenhuma conferência de USG: depois do cancelamento, ele deve vir no repasse de USG.'}`);
       linhas.push(out); continue;
     }
     if (foraV3(b)) {
@@ -4295,7 +4321,7 @@ function classeDaLinha(tipo, estado, decisao) {
   // 09/12/2026: duplicidade «Em ressalva» ainda não é NC: espera a revisão, fora do pagamento.
   if (decisao === 'ressalva') return 'pend';
   // V3: convênio que não compõe o repasse (CURSO CETRUS) — excluir do MV, sem decisão.
-  if (estado === 'convenio-excluir') return 'excluido';
+  if (estado === 'convenio-excluir' || estado === 'usg-cancelar') return 'excluido';   // 21/12/2026: USG no IMG sai e é cancelado no MV
   if (tipo === 'hm') {
     if (estado === 'conferido') return 'devido';
     // V3: HM de USG Unimed sem o exame base no relatório espera decisão (pode ser aceito); os demais HM são excluídos.
@@ -4411,8 +4437,10 @@ const FEITOS_MV = new Set(['corrigida', 'lancada', 'lancada-outro']);
  * de repasse (não está sendo pago): é tarefa do faturista, não existe exclusão. Exclusão só para linha que está no relatório
  * do MV (duplicidade, lançamento indevido…); transferência para a NC de prestador incorreto. */
 const NATUREZAS_FATURAMENTO = new Set(['nao-lancado', 'conta-aberta', 'sem-remessa', 'apos-geracao', 'sem-atendimento', 'guia-negada']);
-function releituraFinal(corr) {
+function releituraFinal(corr, res) {
   const itens = [], retro = [], faturamento = [];
+  // 21/12/2026: USG/Doppler no repasse de IMG: cancelamento no MV (o procedimento volta na próxima geração).
+  for (const x of res?.linhas || []) if (x.status === 'usg-cancelar') itens.push({ tipo: 'cancelamento', situacao: 'aguardando', linha: x });
   for (const x of corr?.ncs || []) {
     if (x.situacao === 'proxima') { retro.push(x); continue; }
     if (x.nc.natureza === 'prestador-incorreto') { itens.push({ tipo: 'transferencia', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null }); continue; }
@@ -9092,7 +9120,7 @@ const unDoRel = x => x.unidadePasta || unidadeSugeridaPeloArquivo(x.nome) || '';
 const grDoRel = x => x.grupoPasta || (ehUnidadeV3(S.cfg, unDoRel(x)) ? 'curitiba' : tipoDoRelMV(x));
 // Relatório que entra na conferência (21/12/2026): PDF geral sem o outro grupo e só com os repasses manuais marcados.
 const manuaisDoRel = x => x.manuaisConsiderados ?? (S.rodadas || []).filter(r => r.parametros?.manuais && (r.arquivos || []).some(a => a.papel === 'MV' && a.hash === x.hash)).sort((a, b) => a.em < b.em ? -1 : 1).at(-1)?.parametros.manuais;   // escolha da última rodada deste PDF
-const relDaConferencia = x => relatorioParaConferencia(x.rel, grDoRel(x), manuaisDoRel(x));
+const relDaConferencia = x => relatorioParaConferencia(x.rel, grDoRel(x), manuaisDoRel(x), S.rodadas);
 const rotGr = g => g === 'curitiba' ? 'Curitiba' : String(g || '').toUpperCase();
 function seletoresAnalise(prefixo, tolPadrao) {
   const todos = relatoriosPara(prefixo), F = FILTRO_REL[prefixo];
@@ -9297,6 +9325,7 @@ function cartaoSeparacaoPdf(ctx) {
   const td = v => `<td class="n">${v}</td>`, reps = l => esc(l.join(', ') || '—');
   const lin = [`<tr><td>Total impresso no PDF</td><td class="muted">${reps(sp.repassesPdf || [])}</td>${td(sp.linhasPdf)}${td(fmtBR(sp.totalPdf))}<td></td></tr>`];
   if (sp.geral) lin.push(`<tr><td>${sp.grupo === 'usg' ? 'Outras modalidades' : 'USG e Doppler (grupo 30 · TUSS 4090…)'}</td><td>${reps(sp.outroGrupo.repasses)}</td>${td(sp.outroGrupo.linhas)}${td('− ' + fmtBR(sp.outroGrupo.vlRepasse))}<td class="muted">Fica fora${sp.grupo === 'img' ? ' (conferido no repasse de USG)' : ' (conferido no repasse de IMG)'}</td></tr>`);
+  if (sp.cancelar?.linhas) lin.push(`<tr><td>USG e Doppler dentro do repasse de IMG</td><td></td>${td(sp.cancelar.linhas)}${td(fmtBR(sp.cancelar.vlRepasse))}<td><span class="badge err">Cancelar no MV</span> <span class="small muted">fica na conferência, fora do pagamento</span></td></tr>`);
   for (const m of sp.manuais) lin.push(`<tr><td><label><input type="checkbox" data-manual="${esc(m.numero)}"${m.considerado ? ' checked' : ''}> Repasse manual ${esc(m.numero)} «${esc(m.descricao)}»</label></td><td>${esc(m.numero)}</td>${td(m.linhas)}${td((m.considerado ? '' : '− ') + fmtBR(m.vlRepasse))}<td class="muted">${m.considerado ? 'Considerado · desmarque para tirar' : 'Fora · marque para considerar'}</td></tr>`);
   lin.push(`<tr class="cf-sep-tot"><td><b>Conferido ${sp.geral ? 'no ' + nomeG : 'nesta conferência'}</b></td><td><b>${reps(sp.conferido.repasses)}</b></td>${td('<b>' + sp.conferido.linhas + '</b>')}${td('<b>' + fmtBR(sp.conferido.vlRepasse) + '</b>')}<td></td></tr>`);
   return `<div class="card" id="cfSeparacao"><h2>O que entra neste repasse${sp.geral ? ` de ${nomeG} <span class="badge warn">PDF com USG e IMG</span>` : ''}</h2>
@@ -9962,17 +9991,17 @@ function proximoRelatorioConf() {
 function blocoReleitura(rl) {
   if (!rl.itens.length && !rl.retro.length && !rl.faturamento?.length) return '';
   const SITR = { corrigida: ['ok', 'Já saiu'], lancada: ['ok', 'Feita'], 'lancada-outro': ['ok', 'Feita'], aguardando: ['warn', 'Aguardando'], continua: ['err', 'Continua no MV'] };
-  const TIPO = { transferencia: 'Transferência', exclusao: 'Exclusão', resolvido: 'Resolvido no MV', hm: 'Exclusão de HM' };
+  const TIPO = { transferencia: 'Transferência', exclusao: 'Exclusão', cancelamento: 'Cancelamento no MV (USG no IMG)', resolvido: 'Resolvido no MV', hm: 'Exclusão de HM' };
   const lin = (x, nc) => x?.r ? `${esc(x.r.paciente)} · ${esc(fmtData(x.r.data))} · ${esc(x.r.codigo)} ${esc(x.r.procDesc || '')} · R$ ${fmtBR(x.r.vlRepasse)}` : esc(`${nc?.paciente || '—'} · ${nc?.codigo || ''} ${nc?.titulo || ''}`);
   const item = i => `<li><span class="badge ${SITR[i.situacao]?.[0] || 'warn'}">${SITR[i.situacao]?.[1] || i.situacao}</span> <b>${TIPO[i.tipo]}</b> · ${i.tipo === 'hm' ? `${i.n} HM sem regra · R$ ${fmtBR(i.valor)}` : lin(i.linha, i.nc)}${i.nc ? ` (${esc(NATUREZA_NC[i.nc.natureza]?.nome || '')})` : ''}${i.outro ? ` → ${esc(i.outro.prestadorCod)}${i.outro.prestadorNome ? ' - ' + esc(i.outro.prestadorNome) : ''}` : ''}</li>`;
   return `${rl.continua ? `<div class="aviso-mv" role="alert"><b>⚠ ${rl.continua} item(ns) indicado(s) por você continuam no relatório do MV — R$ ${fmtBR(rl.valorContinua)} ainda compõem a produção que o MV vai pagar.</b> A ferramenta já tira esses valores do fechamento.</div>` : ''}
-    ${rl.itens.length ? `<h3 style="margin:10px 0 4px">Releitura final antes do aceite</h3><p class="small muted" style="margin:0 0 6px">Abra o relatório do MV e confira se as transferências e exclusões abaixo foram feitas.</p><ul class="small rl-lista">${rl.itens.map(item).join('')}</ul>` : ''}
+    ${rl.itens.length ? `<h3 style="margin:10px 0 4px">Releitura final antes do aceite</h3><p class="small muted" style="margin:0 0 6px">Abra o relatório do MV e confira se as transferências, exclusões e cancelamentos abaixo foram feitos.</p><ul class="small rl-lista">${rl.itens.map(item).join('')}</ul>` : ''}
     ${rl.retro.length ? `<p class="small" style="margin:8px 0 2px"><b>Vão para a próxima competência (faturamento retroativo)</b> — não precisam de reimportação; já estão fora do valor deste mês:</p><ul class="small rl-lista">${rl.retro.map(x => `<li><span class="badge info">Próxima competência</span> <b>${esc(NATUREZA_NC[x.nc.natureza]?.nome || '')}</b> · ${lin(x.linha, x.nc)}</li>`).join('')}</ul>` : ''}
     ${rl.faturamento?.length ? `<p class="small" style="margin:8px 0 2px"><b>NCs com o faturamento</b> — o procedimento não está no relatório de repasse (não está sendo pago); não há o que excluir, é o faturista que resolve (fechar a conta, lançar, enviar a remessa):</p><ul class="small rl-lista">${rl.faturamento.map(x => `<li><span class="badge ${['lancada', 'lancada-outro'].includes(x.situacao) ? 'ok">Lançada' : 'info">Com o faturamento'}</span> <b>${esc(NATUREZA_NC[x.nc.natureza]?.nome || '')}</b> · ${lin(x.linha, x.nc)}</li>`).join('')}</ul>` : ''}`;
 }
 function quadroAceite(corr) {
   const r = rodadaDaConf(); if (!r) return '';
-  const rl = releituraFinal(corr); S.conf.releitura = rl;
+  const rl = releituraFinal(corr, S.conf?.ctx?.rodadaId === r.id ? S.conf.res : null); S.conf.releitura = rl;
   const chave = competenciaDaRodada(r), fechada = compFechada(chave), idx = indiceDecisoesComp(chave);
   const abertas = r.linhas.filter(l => !linhaResolvida(l)), comDecisao = abertas.filter(l => decisaoDaLinhaRodada(idx, l));
   // SOL-F41: quantas linhas desta conferência têm observação.
