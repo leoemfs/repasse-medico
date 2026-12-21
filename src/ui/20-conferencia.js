@@ -2,7 +2,7 @@
  * Conferência cruzada MV × Apolo
  * ============================================================ */
 const NIVEL_NOME = ['', 'semelhante', 'truncado', 'idêntico'];
-const FAIXA = { 1: 'validada · mesma data', 2: 'validada · data na tolerância', 3: 'não validada · mesma data', 4: 'não validada · data na tolerância', 5: 'nome semelhante', 6: 'sem equivalência · mesma data' };
+const FAIXA = { 1: 'validada · mesma data', 2: 'validada · data na tolerância', 3: 'não validada · mesma data', 4: 'não validada · data na tolerância', 5: 'nome semelhante', 6: 'sem equivalência · mesma data', 8: 'modalidade diferente · mesma data' };
 
 // Finalidade do PDF: o do prestador genérico vai para a Correção; os demais, para a Conferência.
 const finalidadePadrao = rel => ehPrestadorGenerico(S.cfg, rel.cab.prestadorCod) ? 'correcao' : 'conferencia';
