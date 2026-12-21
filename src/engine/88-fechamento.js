@@ -442,7 +442,7 @@ function xlsxFechamento(f, cfg, meta = {}) {
   for (const x of v3) {
     const n = C.length + 1, c = x.v3;
     C.push([{ v: +x.cod || x.cod, st: sit(x, E.centro) }, { v: x.nome, st: sit(x, E.texto) },
-      { v: c ? c.exames : '', st: E.centro }, valorFech(c ? c.brutoUSG : ''), valorFech(c ? c.hm.valor : ''), valorFech(c ? (c.modo === 'fixo' ? c.outrosValor : r2(c.outros.reduce((s2, o) => s2 + o.valor, 0))) : ''),
+      { v: c ? c.exames : '', st: E.centro }, valorFech(c ? c.brutoUSG : ''), valorFech(c ? c.hm.valor : ''), valorFech(c ? outrosV3(c).valor : ''),
       valorFech(c && c.modo !== 'fixo' && c.forma !== 'por-laudo' ? c.liquido : ''), { v: c && c.pct ? c.pct / 100 : '', st: c && c.pct ? E.pct : { ...E.pct, fill: undefined } },
       ...unV3.map(u => valorFech(x.unidades[u.cod] ?? '')), valorFech(x.plantao || ''),
       { v: x.total, f: `SUM(${col(c0)}${n}:${col(cPlC)}${n})`, st: E.total }, { v: x.descontos, st: E.desc }, { v: x.totalGeral, f: `${col(cToC)}${n}-${col(cDeC)}${n}`, st: E.geral }]);
