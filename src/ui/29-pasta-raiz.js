@@ -200,11 +200,12 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
       // não pode tomar o lugar da planilha do Apolo. Se a mais recente não abrir como Apolo/Power BI, tenta a seguinte.
       const pl = { apolo: [], pbi: [] };
       for (const dB of dirsPl) for await (const { h, caminho: c } of arquivosEm(dB)) {
-        if (!/\.xlsx$/i.test(h.name)) continue;
-        const f = await h.getFile(), tipo = /POWER ?BI|PBI|FATURAMENTO/.test(norm(h.name)) ? 'pbi' : 'apolo';
+        if (!/\.(xlsx|csv)$/i.test(h.name)) continue;
+        // Laudos: .csv do Cloov ou .xlsx do Apolo (vale o mais recente dos dois); .xlsx com POWER BI no nome = Power BI.
+        const f = await h.getFile(), tipo = /\.xlsx$/i.test(h.name) && /POWER ?BI|PBI|FATURAMENTO/.test(norm(h.name)) ? 'pbi' : 'apolo';
         pl[tipo].push({ f, c: dB.name + '/' + c });
       }
-      if (!pl.apolo.length && !S.apolo) r.avisos.push(`nenhuma planilha .xlsx de laudos do Apolo em ${PASTA_PLAN.nome}`);
+      if (!pl.apolo.length && !S.apolo) r.avisos.push(`nenhuma planilha de laudos (.csv do Cloov ou .xlsx do Apolo) em ${PASTA_PLAN.nome}`);
       for (const [tipo, lista] of Object.entries(pl)) {
         lista.sort((x, y) => y.f.lastModified - x.f.lastModified);
         const ignoradas = [];
@@ -216,7 +217,7 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
           if (atual()) { PR.lidos.set(k, sig); r.planilhas++; break; }
           PR.lidos.set(k, 'X' + sig); ignoradas.push(x.f.name);
         }
-        if (ignoradas.length) r.avisos.push(`${ignoradas.length} planilha(s) ignorada(s) por não serem ${tipo === 'apolo' ? 'de laudos do Apolo' : 'do Power BI'}: ${ignoradas.join(', ')}`);
+        if (ignoradas.length) r.avisos.push(`${ignoradas.length} planilha(s) ignorada(s) por não serem ${tipo === 'apolo' ? 'de laudos (Cloov ou Apolo)' : 'do Power BI'}: ${ignoradas.join(', ')}`);
       }
     } else if (dCs.length) r.avisos.push(`sem a pasta ${PASTA_PLAN.nome} em ${nomePastaMes(S.comp)}`);
     // Relatórios: pasta do mês › 05 - Relatórios de repasse MV (USG | IMG › unidade; Curitiba) | 01 - Correção de prestador.

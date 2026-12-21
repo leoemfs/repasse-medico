@@ -14,6 +14,8 @@ const CAUSAS = {
   'so-laudo': { acao: 'Pode ser correção de prestador (lançado para outro prestador, ex.: o genérico) ou NC (não lançado). Carregue o Power BI para a ferramenta separar.', titulo: () => 'Laudos sem lançamento neste relatório (Só no laudo)' },
   'sl-outro-prestador': { acao: 'Apontar a correção de prestador (fica como NC «Prestador incorreto», com o prestador lançado e o certo)', titulo: () => 'Lançados para outro prestador (Power BI): correção de prestador' },
   'sl-nc': { acao: 'Registrar NC (natureza sugerida pelo Power BI)', titulo: c => `Só no laudo — ${SITUACAO_PBI[c.sit]?.nome || c.sit}` },
+  // 21/12/2026: laudo gravado no Apolo com modalidade fora do relatório (ex.: RX como CT). Erro do Apolo, não do MV.
+  'sl-modalidade': { acao: 'Avisar a unidade para corrigir a modalidade no Apolo; a linha do MV da paciente você decide pela busca do nome (aceitar, NC ou dispensar o laudo)', titulo: () => 'Modalidade diferente: laudo gravado no Apolo com outra modalidade' },
   'sl-outro-relatorio': { acao: 'Conferir no relatório do médico do laudo; NC só se não estiver lá', titulo: () => 'Lançados no relatório do médico do laudo (outro relatório)' },
   hm: { acao: 'Excluir do MV: HM não compõe o repasse (fora da V3 nenhum HM é pago; na V3 só o de USG Unimed)', titulo: () => 'Itens HM a excluir do MV' },
   'hm-sem-base': { acao: 'Achar o exame de USG no MV (outro relatório ou lançamento errado) ou aceitar para pagamento com justificativa', titulo: () => 'HM de USG Unimed (V3) sem o exame base no relatório' },
@@ -37,6 +39,7 @@ function causasDaConferencia(res, compostas = []) {
     const m = x.marcadores, p = x.par, r = x.r, l = x.l, base = r && l ? { codigo: r.codigo, desc: r.procDesc || '', titulo: l.titulo } : {};
     if (x.status === 'so-laudo' && x.mesmoEstudoPossivel) return add(`me|${x.mesmoEstudoPossivel.regraId}|${chaveTitulo(l.titulo)}`, { tipo: 'mesmo-estudo', titulo: l.titulo, ...x.mesmoEstudoPossivel }, i);
     if (x.status === 'so-laudo') {
+      if (m.has('modalidade-divergente')) return add('sl|mod', { tipo: 'sl-modalidade' }, i);
       const sit = x.pbi?.situacao;
       if (sit === 'outro-prestador') return add('sl|op', { tipo: 'sl-outro-prestador' }, i);
       if (sit === 'outro-relatorio') return add('sl|or', { tipo: 'sl-outro-relatorio' }, i);

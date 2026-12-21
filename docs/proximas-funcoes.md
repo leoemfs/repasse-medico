@@ -47,6 +47,11 @@ Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel,
 - **Correção v3.0.0-alpha.89 (16/12/2026, P):** «Salvar» na janela do contrato parecia não fazer nada: o aviso do topo ficava atrás da janela. Agora o resultado (salvo, erro ou «ficou só neste navegador») aparece no rodapé da janela; e o acesso à pasta recusado pelo navegador não interrompe mais o salvamento (salva no navegador e avisa). Teste: `test/contratos_tela.mjs`.
 - **v3.0.0-alpha.90 (pedido de 16/12/2026, P):** no prestador, campos **CPF**, **CPF do sócio** (se tiver) e **Telefone / WhatsApp**; colunas próprias na aba Contratos da exportação (com o e-mail); a busca também acha por CPF e telefone; a importação lê essas colunas se a planilha tiver.
 
+## Conferência: nenhum laudo da paciente dispensado pela modalidade — **CORRIGIDO na v3.0.0-alpha.91** (pedido de 21/12/2026; tamanho M; sem prévia; teste: `test/modalidade_divergente.mjs`)
+- Caso real: unidade 10, Gustavo, paciente HELOISA (16/11/2026). O MV cobrou «RX ESCANOMETRIA» (radiologia: CR/DX) e o laudo da mesma paciente, data e médico («Radiografia panorâmica dos membros inferiores») estava no Apolo com modalidade **CT**. O laudo sumia: nem par, nem «Só no laudo».
+- Regra do Leonardo (21/12/2026): **nenhum laudo do prestador é dispensado**, e o motor **não força par** com dado só semelhante. Agora o laudo do médico com modalidade fora do relatório aparece como **«Só no laudo»** (marcador **«Modalidade diferente»**, com filtro, e grupo próprio na aba Decisões: «Modalidade diferente: laudo gravado no Apolo com outra modalidade» — avisar a unidade; não é tipo de NC, decisão de 21/12/2026) quando a paciente tem lançamento no relatório (nome igual ou truncado, data na tolerância). A linha do MV continua «Só no faturamento»; a busca pelo nome mostra os dois, e a pessoa decide (aceitar o pagamento, NC, etc.).
+- Laudos de outras modalidades de pacientes **sem** lançamento neste relatório continuam fora (são de outro relatório do mesmo médico, ex.: USG e RM do Gustavo).
+
 ## Fechamento: exportar só a produção USG e classe — **IMPLEMENTADA na v3.0.0-alpha.83** (pedido de 15/12/2026; tamanho P; sem prévia; teste: `test/quadro_fechamento.mjs`)
 - Nova opção «Só produção USG e classe» no menu «Planilha de controle»: só a aba PRODUÇÃO USG CLASSE, no arquivo `PRODUCAO_USG_CLASSIFICACAO_MM-AAAA.xlsx`, gravado na pasta da competência. Não conta como envio no Fluxo mensal.
 
@@ -1455,7 +1460,7 @@ Prévia aprovada em 03/11/2026. Resposta do usuário: «doppler conta no volume�
 - **Médico do laudo:** ao escolher o relatório e a unidade, a ferramenta já seleciona o médico do Apolo ligado ao prestador no cadastro (nome igual ao do cabeçalho do MV ou alias validado) e mostra o nome dele na lista, com «(do cadastro)» e de onde veio o vínculo. A escolha manual só é lembrada para o mesmo relatório e a mesma unidade. Sem vínculo e com nome parecido no Apolo, aparece «Vincular … como alias» (alias validado com o operador, RN-208).
 - **Nome do Excel** da conferência e da correção: `conferencia_medico_3_unidade_17_comp_10-2026_rodada_<id>.xlsx`. O antigo usava a data do repasse com «/», que cortava o nome. A chave da rodada é a mesma do resultado, da aba «Informações» e da nova coluna «Rodada» em Rodadas (onde fica o aceite).
 
-## SOL-F34 — Troca do Apolo pelo Cloov (laudos) — A FAZER quando houver o primeiro arquivo do Cloov
+## SOL-F34 — Troca do Apolo pelo Cloov (laudos) — IMPLEMENTADA na v3.0.0-alpha.91 (21/12/2026)
 Aviso de 03/11/2026: em alguns dias a plataforma de laudos muda do Apolo para o **Cloov**. Ainda não se sabe como será a extração dos dados.
 - **Hoje:** a ferramenta lê a planilha do Apolo pelos nomes das colunas (`30-fontes.js`, `lerApolo`), com duas grafias aceitas para cada campo.
 - **Campos que a conferência precisa** (o resto é opcional):
@@ -1476,6 +1481,14 @@ Aviso de 03/11/2026: em alguns dias a plataforma de laudos muda do Apolo para o 
   4. **Modalidade:** se o Cloov não trouxer MODALITY, deduzir pelo título ou pelo grupo, com aviso.
   5. Manter o Apolo funcionando para competências antigas e para a transição (mês com parte no Apolo e parte no Cloov: carregar os dois arquivos).
 - **Para o usuário pedir ao Cloov:** exportação em Excel/CSV com, no mínimo, os campos da tabela, um laudo por linha e o período escolhido.
+- **Implementação (21/12/2026, v3.0.0-alpha.91, pedido: «aceitar o formato antigo e o novo; a partir de fevereiro só o novo»).** Primeiro arquivo real: `relatorio-laudos.csv` (produção 11/2026).
+  - **Formato do Cloov:** CSV com «;», UTF-8 com BOM, data `dd/mm/aaaa`. Colunas: Paciente, ID Paciente, Descrição, Título do Laudo, Modalidade, Convênio, Médico, Unidade, Data do Exame. **Sem ID do laudo** (a chave das decisões usa paciente + data + título).
+  - **Nomes iguais aos do Apolo:** unidades (as 8), modalidades (US, MR, CT, MG, CR, OT, DX) e médicos vêm escritos igual; 792 dos 799 títulos do Apolo de 11/2026 existem igual no Cloov (sem o problema de acentuação do Apolo). Cadastros, aliases e equivalências continuam valendo; não foi preciso «de-para» configurável. 4 médicos aparecem só no Cloov de 11/2026.
+  - **Leitura:** `lerApolo` (`30-fontes.js`) lê .xlsx (Apolo) ou .csv (Cloov) pelo conteúdo do arquivo (`lerPlanilhaOuCsv`/`lerCsv` em `20-xlsx.js`); CSV salvo pelo Excel (Windows-1252, vírgula) também. O Início aceita `.csv,.xlsx`; a pasta 04 lê o .csv mais recente como Cloov.
+  - **Sem mistura:** o Leonardo usa sempre uma planilha só por competência (21/12/2026). A planilha carregada substitui a anterior por inteiro; carregar de novo (ex.: tirada no dia 1 e de novo no dia 25) traz laudos novos, alterados e excluídos. Pela pasta 04 vale o arquivo de laudos mais recente (.csv ou .xlsx).
+  - **Decisões mantidas na troca:** as decisões de linha («aceitar para pagamento», «dispensar laudo», observações, NCs) gravadas pela chave do laudo do Apolo (`L|ID`) ganham, ao carregar o Cloov com o Apolo aberto, a chave pelo conteúdo (`L|ID paciente|data|título`, `completarChavesLaudo` em `84-decisoes.js`). A chave das decisões novas não mudou. Decisões pela linha do MV, equivalências, aliases, unidades, rodadas e aceites não dependem da planilha. Na competência 11/2026 real: 25.683 dos 26.602 laudos do Apolo têm o mesmo laudo no Cloov.
+  - **Diferença:** o arquivo do Cloov traz também exames de outros meses (28 a 31/10 e alguns antigos, ~4%). A conferência já usa só o período do relatório do MV; «Prestadores por unidade» passa a contar só os laudos do mês da planilha (o mês com mais exames).
+  - Teste: `test/laudos_cloov.mjs` (dados fictícios).
 
 ## SOL-F11 e SOL-F15 — implementação (v2.0.0-alpha.16, 03/11/2026)
 Prévia aprovada: «pode desfazer aceite e rodar sozinha».

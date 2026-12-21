@@ -17,6 +17,7 @@ function botoesCausa(c, n) {
       return (alt ? b('alternante', 'Tornar a regra alternante (um ou outro) e conferir de novo', false) : '') + b('nc', 'Registrar NC do que falta', !alt) + b('aceitar', 'Aceitar para pagamento') + ver; }
     case 'sl-outro-prestador': return b('corrprest', 'Apontar correção de prestador', false) + b('nc', 'Registrar outra NC') + b('dispensar', 'Dispensar…') + ver;
     case 'sl-nc': return b('nc', 'Registrar NC', false) + b('corrprest', 'É correção de prestador…') + b('dispensar', 'Dispensar (não precisa de lançamento)…') + ver;
+    case 'sl-modalidade': return ver + b('dispensar', 'Dispensar (já tratei pela linha do MV)…') + b('nc', 'Registrar NC');
     case 'sl-outro-relatorio': return ver + b('dispensar', 'Dispensar (está no relatório do outro médico)…') + b('nc', 'Registrar NC') + b('corrprest', 'Apontar correção de prestador…');
     case 'mesmo-estudo': return b('mesmo-estudo', 'É o mesmo exame (incluir na regra)', false) + b('dispensar', 'Dispensar só este…') + b('nc', 'Não é → NC') + ver;
     case 'so-laudo': return b('corrprest', 'Apontar correção de prestador…') + b('nc', 'Registrar NC (não lançado)') + b('dispensar', 'Dispensar (não precisa de lançamento)…') + b('ncs', 'Candidatos a NC') + ver;
