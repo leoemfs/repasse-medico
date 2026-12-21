@@ -15,7 +15,6 @@
  * rodada de cada relatório e a base de equivalências atual.
  * ============================================================ */
 const nomeArquivo = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-const tipoDoRelatorio = rel => tipoRepasseDaRodada({ descricao: rel.cab.descricao || '', repasse: '', linhas: rel.regs.map(r => ({ grupo: r.grupoNome })) });
 // Última rodada (do tipo) deste PDF na competência: dá a unidade e os parâmetros usados.
 function ultimaRodadaDoRelatorio(x, tipo, ch) {
   return (S.rodadas || []).filter(r => r.tipo === tipo && competenciaDaRodada(r) === ch && (r.arquivos || []).some(a => a.papel === 'MV' && a.hash === x.hash))
@@ -68,7 +67,7 @@ async function exportarPastaCompetencia(ch = S.comp) {
       } else semRodada.push(`${x.nome} (correção de prestador${S.apolo ? ', sem rodada nesta competência' : ', Apolo não carregado'})`);
       continue;
     }
-    const tipo = tipoDoRelatorio(x.rel).toUpperCase(), uCad = unidadePorCod(S.cfg, un);
+    const tipo = tipoDoRelMV(x).toUpperCase(), relC = relDaConferencia(x), uCad = unidadePorCod(S.cfg, un);
     // Estrutura padronizada: 05 - Relatórios de repasse MV › USG | IMG › nome da unidade (Curitiba: pasta Curitiba).
     const pastaRel = `${pastaRelDe(ch).nome}/${uCad && ehUnidadeV3(S.cfg, un) ? 'Curitiba' : `${tipo}/${uCad ? nomePastaUnidadeRel(uCad) : `Unidade ${unRot}`}`}`;
     const nomePdf = `medico_${nomeArquivo(cab.prestadorCod)}_${nomeArquivo(cab.prestadorNome)}_repasse_${tipo.toLowerCase()}_unidade_${unRot}.pdf`;
@@ -76,8 +75,8 @@ async function exportarPastaCompetencia(ch = S.comp) {
     if (rod && S.apolo) {
       const medSel = rod.parametros?.medico || '@prest';
       const medicos = medSel === '*' ? null : medSel === '@prest' ? medicosDoPrestador(S.cfg, cab.prestadorCod) : [medSel];
-      const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: rod.unidadeCod, tol: rod.parametros?.tol ?? S.cfg.parametros.tolConferencia, medicos }), idxDec);
-      const ctx = { chaveCompetencia: ch, relatorio: x.rel, apoloNome: S.apolo.nome, unidadeCod: rod.unidadeCod, unidadeNome: `${rod.unidadeCod} - ${unidadePorCod(S.cfg, rod.unidadeCod)?.nome || ''}`,
+      const res = aplicarDecisoes(conferirCruzado(relC, S.apolo, S.cfg, S.eq, { unidadeCod: rod.unidadeCod, tol: rod.parametros?.tol ?? S.cfg.parametros.tolConferencia, medicos }), idxDec);
+      const ctx = { chaveCompetencia: ch, relatorio: relC, apoloNome: S.apolo.nome, unidadeCod: rod.unidadeCod, unidadeNome: `${rod.unidadeCod} - ${unidadePorCod(S.cfg, rod.unidadeCod)?.nome || ''}`,
         medicosNomes: medicos ? [...new Set(S.apolo.laudos.filter(l => medicos.includes(l.mn)).map(l => l.medico))].join(', ') : '', parametros: rod.parametros || {}, operador: S.operador, rodadaId: rod.id };
       add(`${pastaRel}/${nomeArquivoAnalise('conferencia', ctx)}`, await bin(xlsxConferencia(res, { ...ctx, compostas: S.eq.compostas || [], colunasExportacao: colunasExportacaoAtuais() })));
     } else semRodada.push(`${x.nome} (${tipo}${S.apolo ? ', sem conferência nesta competência' : ', Apolo não carregado'})`);

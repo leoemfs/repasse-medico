@@ -87,6 +87,7 @@ function lembrarCategoriaNF(cfg, tipo, categoria, unidade, valorUnitario) {
 
 // USG ou IMG: pela descrição do repasse; sem descrição, pelos grupos das linhas.
 function tipoRepasseDaRodada(r) {
+  if (r.grupoPdfGeral) return r.grupoPdfGeral;   // PDF geral da competência (21/12/2026): o grupo escolhido na conferência
   const t = norm(`${r.descricao || ''} ${r.repasse || ''}`);
   if (/USG|ULTRASS/.test(t)) return 'usg';
   if (/\bIMG\b|IMAGEM|RAIO|TOMO|RESSON|MAMO|DENSIT/.test(t)) return 'img';

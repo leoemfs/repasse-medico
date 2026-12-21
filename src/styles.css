@@ -724,3 +724,6 @@ button.ct-mv{background:var(--bg);color:var(--muted);border:1px dashed var(--lin
 button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;border-color:transparent}button.ct-mv.nao{background:var(--warnbg);color:var(--warn);border-style:solid;border-color:transparent}
 .ct-form div.campo{font-size:12px;font-weight:600;color:var(--muted)}.ct-form [name=prazoMeses]{width:92px!important;flex:none}
 .ct-msg{margin-right:auto;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}.ct-msg.ok{background:var(--okbg);color:var(--ok)}.ct-msg.warn{background:var(--warnbg);color:var(--warn)}.ct-msg.err{background:var(--errbg,#fde8e8);color:var(--err)}.ct-msg small{font-weight:400;opacity:.8}
+
+/* PDF geral da competência (21/12/2026): linha do total conferido */
+.tw tr.cf-sep-tot td{border-top:2px solid var(--line)}
