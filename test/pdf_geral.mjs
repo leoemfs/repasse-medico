@@ -70,6 +70,16 @@ ok(C.ok && C.n === 3 && C.flag === 1 && C.st === 'usg-cancelar' && C.classe === 
 ok(C.jaSem === null && /já conferido na fase de USG/i.test(C.motivo) && /com aceite/.test(C.motivo) && /cancelar no MV \(não excluir\)/.test(C.motivo), `pela memória, diz se já foi conferido na fase de USG (${C.motivo})`);
 ok(C.canc.linhas === 1 && C.canc.vlRepasse === 200 && C.rl === 'cancelamento' && C.curFlag === 0, `quadro e releitura do aceite trazem o cancelamento; em Curitiba não se aplica (${JSON.stringify(C.canc)} / ${C.rl} / ${C.curFlag})`);
 
+// 1c) Correção alpha.93: no relatório de IMG não aparece laudo de USG, nem da paciente que tem RX no relatório (caso real:
+// 15 laudos de USG na conferência de IMG do prestador 5); laudo de outra modalidade de IMG da mesma paciente continua.
+const D = await h.evaluate(textos => {
+  const H = window.H, rel = H.interpretarMV(textos.map(texto => ({ pagina: 1, texto })), 'geral.pdf'), img = H.relatorioParaConferencia(rel, 'img');
+  const L = (i, titulo, mod) => ({ i, linhaPlanilha: i + 2, idLaudo: String(900 + i), unidade: 'X', paciente: 'PACIENTE TRES', pn: 'PACIENTE TRES', idPac: '3', titulo, tn: titulo, descricao: '', data: new Date(Date.UTC(2026, 10, 3)), dia: Math.round(Date.UTC(2026, 10, 3) / 864e5), convenio: 'UNIMED', modalidade: mod, medico: 'DR P', mn: 'DR P' });
+  const res = H.conferirCruzado(img, { laudos: [L(0, 'USG ABDOME TOTAL', 'US'), L(1, 'TC JOELHO', 'CT')] }, H.cfgPadrao(), H.eqVazia(), { tol: 7, unidadeCod: '*', medicos: null });
+  return res.linhas.filter(x => x.status === 'so-laudo').map(x => x.l.modalidade).join();
+}, TEXTOS);
+ok(D === 'CT', `IMG: laudo de USG da paciente não aparece; o de tomografia (outra modalidade de IMG) aparece como «Só no laudo» (${D})`);
+
 // 2) Tela da Conferência: quadro «O que entra neste repasse» e a caixa «considerar» do manual
 const html = 'file://' + raiz + 'dist/' + fs.readdirSync(raiz + 'dist').find(f => f.startsWith('Repasse_Medico_v'));
 const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
