@@ -41,6 +41,7 @@ const MARCADORES = {
   'possivel-bilateral': 'Laudo já usado por linha do mesmo código',
   'hm-excluir': 'HM a excluir do MV (fora da V3)',
   'modalidade-desconhecida': 'Modalidade do grupo não mapeada',
+  'modalidade-divergente': 'Modalidade diferente',
   'laudo-sem-data': 'Laudo sem data válida',
   'composta': 'Regra composta',
   'composta-falta': 'Composição incompleta',
@@ -370,8 +371,15 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   // 4) Laudos do escopo sem lançamento no MV.
   // Relatório vazio («Sem relatório no MV», 11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
   const doGrupo = opc.filtroLaudo || (() => true);
+  // 21/12/2026 («nenhum laudo deve ser dispensado»; caso real: «Radiografia panorâmica dos membros inferiores» gravada no
+  // Apolo como CT, e o MV cobrou RX escanometria): laudo do médico com modalidade fora do relatório também entra quando a
+  // paciente tem linha de procedimento neste relatório (nome igual ou truncado, data na tolerância). Ele NÃO pareia com a
+  // linha do MV (os critérios do motor continuam os mesmos): aparece como «Só no laudo», e a busca pelo nome mostra os dois.
+  const ixMV = indiceNomes(procs, b => b.dia, b => b.pn);
+  const pacienteNoRelatorio = l => l.dia !== null && !!l.pn && ixMV.candidatos(l.pn, l.dia, tol).some(b => nivelNome(b.pn, l.pn, minTrunc) >= 2);
+  const modForaDoRelatorio = l => !(modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade));
   const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn)) && doGrupo(l)
-    && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))
+    && (!modForaDoRelatorio(l) || pacienteNoRelatorio(l))
     && (!periodo || (l.data && l.data >= periodo[0] && l.data <= periodo[1])));
   const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))) : [];
@@ -398,6 +406,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   for (const l of [...escopo, ...escopoSemData]) {
     if (usado.has(l.i)) continue;
     const marc = new Set(); if (l.dia === null) marc.add('laudo-sem-data'); if (l.idDuplo) marc.add('id-duplo');
+    if (l.dia !== null && modForaDoRelatorio(l)) { marc.add('modalidade-divergente'); linhas.push({ origem: 'Apolo', status: 'so-laudo', b: null, r: null, l, tipo: 'procedimento', marcadores: marc, motivos: ['Sem lançamento correspondente neste relatório do MV.', `Laudo de ${(NOME_MODALIDADE[l.modalidade] || l.modalidade || 'modalidade não informada').toLowerCase()}, fora das modalidades deste relatório, mas a paciente tem lançamento aqui: confira pelo nome se é o mesmo atendimento.`], cands: [] }); continue; }
     const me = mesmoEstudo(l), nome = me?.regra ? nomeComposta(me.regra) : 'regra composta';
     if (me?.via) { marc.add('mesmo-estudo'); linhas.push({ origem: 'Apolo', status: 'conferido', b: null, r: null, l, tipo: 'procedimento', marcadores: marc, motivos: [`Mesmo estudo do laudo «${me.L.titulo}» (mesmo paciente e dia), já lançado pela regra composta «${nome}»: ${me.cods.join(' + ')}${me.via === 'regra' ? ' — título incluído na regra como do mesmo estudo' : ' — equivalência validada do título'}.`], cands: [], mesmoEstudo: me.regra?.id || '' }); continue; }
     if (me) { marc.add('mesmo-estudo-possivel'); linhas.push({ origem: 'Apolo', status: 'so-laudo', b: null, r: null, l, tipo: 'procedimento', marcadores: marc, motivos: ['Sem lançamento correspondente neste relatório do MV.', `Pode ser o mesmo estudo do laudo «${me.L.titulo}» (mesmo paciente e dia), já lançado pela regra composta «${nome}»: ${me.cods.join(' + ')}.`], cands: [], mesmoEstudoPossivel: { regraId: me.regra?.id || '', nome, laudo: me.L.titulo, cods: me.cods } }); continue; }

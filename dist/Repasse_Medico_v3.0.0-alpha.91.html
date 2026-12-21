@@ -3676,6 +3676,7 @@ const MARCADORES = {
   'possivel-bilateral': 'Laudo já usado por linha do mesmo código',
   'hm-excluir': 'HM a excluir do MV (fora da V3)',
   'modalidade-desconhecida': 'Modalidade do grupo não mapeada',
+  'modalidade-divergente': 'Modalidade diferente',
   'laudo-sem-data': 'Laudo sem data válida',
   'composta': 'Regra composta',
   'composta-falta': 'Composição incompleta',
@@ -4005,8 +4006,15 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   // 4) Laudos do escopo sem lançamento no MV.
   // Relatório vazio («Sem relatório no MV», 11/12/2026): só os laudos do grupo da linha de «Prestadores por unidade».
   const doGrupo = opc.filtroLaudo || (() => true);
+  // 21/12/2026 («nenhum laudo deve ser dispensado»; caso real: «Radiografia panorâmica dos membros inferiores» gravada no
+  // Apolo como CT, e o MV cobrou RX escanometria): laudo do médico com modalidade fora do relatório também entra quando a
+  // paciente tem linha de procedimento neste relatório (nome igual ou truncado, data na tolerância). Ele NÃO pareia com a
+  // linha do MV (os critérios do motor continuam os mesmos): aparece como «Só no laudo», e a busca pelo nome mostra os dois.
+  const ixMV = indiceNomes(procs, b => b.dia, b => b.pn);
+  const pacienteNoRelatorio = l => l.dia !== null && !!l.pn && ixMV.candidatos(l.pn, l.dia, tol).some(b => nivelNome(b.pn, l.pn, minTrunc) >= 2);
+  const modForaDoRelatorio = l => !(modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade));
   const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn)) && doGrupo(l)
-    && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))
+    && (!modForaDoRelatorio(l) || pacienteNoRelatorio(l))
     && (!periodo || (l.data && l.data >= periodo[0] && l.data <= periodo[1])));
   const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))) : [];
@@ -4033,6 +4041,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   for (const l of [...escopo, ...escopoSemData]) {
     if (usado.has(l.i)) continue;
     const marc = new Set(); if (l.dia === null) marc.add('laudo-sem-data'); if (l.idDuplo) marc.add('id-duplo');
+    if (l.dia !== null && modForaDoRelatorio(l)) { marc.add('modalidade-divergente'); linhas.push({ origem: 'Apolo', status: 'so-laudo', b: null, r: null, l, tipo: 'procedimento', marcadores: marc, motivos: ['Sem lançamento correspondente neste relatório do MV.', `Laudo de ${(NOME_MODALIDADE[l.modalidade] || l.modalidade || 'modalidade não informada').toLowerCase()}, fora das modalidades deste relatório, mas a paciente tem lançamento aqui: confira pelo nome se é o mesmo atendimento.`], cands: [] }); continue; }
     const me = mesmoEstudo(l), nome = me?.regra ? nomeComposta(me.regra) : 'regra composta';
     if (me?.via) { marc.add('mesmo-estudo'); linhas.push({ origem: 'Apolo', status: 'conferido', b: null, r: null, l, tipo: 'procedimento', marcadores: marc, motivos: [`Mesmo estudo do laudo «${me.L.titulo}» (mesmo paciente e dia), já lançado pela regra composta «${nome}»: ${me.cods.join(' + ')}${me.via === 'regra' ? ' — título incluído na regra como do mesmo estudo' : ' — equivalência validada do título'}.`], cands: [], mesmoEstudo: me.regra?.id || '' }); continue; }
     if (me) { marc.add('mesmo-estudo-possivel'); linhas.push({ origem: 'Apolo', status: 'so-laudo', b: null, r: null, l, tipo: 'procedimento', marcadores: marc, motivos: ['Sem lançamento correspondente neste relatório do MV.', `Pode ser o mesmo estudo do laudo «${me.L.titulo}» (mesmo paciente e dia), já lançado pela regra composta «${nome}»: ${me.cods.join(' + ')}.`], cands: [], mesmoEstudoPossivel: { regraId: me.regra?.id || '', nome, laudo: me.L.titulo, cods: me.cods } }); continue; }
@@ -4123,6 +4132,8 @@ const CAUSAS = {
   'so-laudo': { acao: 'Pode ser correção de prestador (lançado para outro prestador, ex.: o genérico) ou NC (não lançado). Carregue o Power BI para a ferramenta separar.', titulo: () => 'Laudos sem lançamento neste relatório (Só no laudo)' },
   'sl-outro-prestador': { acao: 'Apontar a correção de prestador (fica como NC «Prestador incorreto», com o prestador lançado e o certo)', titulo: () => 'Lançados para outro prestador (Power BI): correção de prestador' },
   'sl-nc': { acao: 'Registrar NC (natureza sugerida pelo Power BI)', titulo: c => `Só no laudo — ${SITUACAO_PBI[c.sit]?.nome || c.sit}` },
+  // 21/12/2026: laudo gravado no Apolo com modalidade fora do relatório (ex.: RX como CT). Erro do Apolo, não do MV.
+  'sl-modalidade': { acao: 'Avisar a unidade para corrigir a modalidade no Apolo; a linha do MV da paciente você decide pela busca do nome (aceitar, NC ou dispensar o laudo)', titulo: () => 'Modalidade diferente: laudo gravado no Apolo com outra modalidade' },
   'sl-outro-relatorio': { acao: 'Conferir no relatório do médico do laudo; NC só se não estiver lá', titulo: () => 'Lançados no relatório do médico do laudo (outro relatório)' },
   hm: { acao: 'Excluir do MV: HM não compõe o repasse (fora da V3 nenhum HM é pago; na V3 só o de USG Unimed)', titulo: () => 'Itens HM a excluir do MV' },
   'hm-sem-base': { acao: 'Achar o exame de USG no MV (outro relatório ou lançamento errado) ou aceitar para pagamento com justificativa', titulo: () => 'HM de USG Unimed (V3) sem o exame base no relatório' },
@@ -4146,6 +4157,7 @@ function causasDaConferencia(res, compostas = []) {
     const m = x.marcadores, p = x.par, r = x.r, l = x.l, base = r && l ? { codigo: r.codigo, desc: r.procDesc || '', titulo: l.titulo } : {};
     if (x.status === 'so-laudo' && x.mesmoEstudoPossivel) return add(`me|${x.mesmoEstudoPossivel.regraId}|${chaveTitulo(l.titulo)}`, { tipo: 'mesmo-estudo', titulo: l.titulo, ...x.mesmoEstudoPossivel }, i);
     if (x.status === 'so-laudo') {
+      if (m.has('modalidade-divergente')) return add('sl|mod', { tipo: 'sl-modalidade' }, i);
       const sit = x.pbi?.situacao;
       if (sit === 'outro-prestador') return add('sl|op', { tipo: 'sl-outro-prestador' }, i);
       if (sit === 'outro-relatorio') return add('sl|or', { tipo: 'sl-outro-relatorio' }, i);
@@ -10092,6 +10104,7 @@ function botoesCausa(c, n) {
       return (alt ? b('alternante', 'Tornar a regra alternante (um ou outro) e conferir de novo', false) : '') + b('nc', 'Registrar NC do que falta', !alt) + b('aceitar', 'Aceitar para pagamento') + ver; }
     case 'sl-outro-prestador': return b('corrprest', 'Apontar correção de prestador', false) + b('nc', 'Registrar outra NC') + b('dispensar', 'Dispensar…') + ver;
     case 'sl-nc': return b('nc', 'Registrar NC', false) + b('corrprest', 'É correção de prestador…') + b('dispensar', 'Dispensar (não precisa de lançamento)…') + ver;
+    case 'sl-modalidade': return ver + b('dispensar', 'Dispensar (já tratei pela linha do MV)…') + b('nc', 'Registrar NC');
     case 'sl-outro-relatorio': return ver + b('dispensar', 'Dispensar (está no relatório do outro médico)…') + b('nc', 'Registrar NC') + b('corrprest', 'Apontar correção de prestador…');
     case 'mesmo-estudo': return b('mesmo-estudo', 'É o mesmo exame (incluir na regra)', false) + b('dispensar', 'Dispensar só este…') + b('nc', 'Não é → NC') + ver;
     case 'so-laudo': return b('corrprest', 'Apontar correção de prestador…') + b('nc', 'Registrar NC (não lançado)') + b('dispensar', 'Dispensar (não precisa de lançamento)…') + b('ncs', 'Candidatos a NC') + ver;
