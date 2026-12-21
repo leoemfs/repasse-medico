@@ -34,7 +34,7 @@ const r = await p.evaluate(async csv => {
   // Decisão «dispensar laudo» gravada com o Apolo (pela chave do ID) continua valendo com o laudo do Cloov.
   const reg = { itens: {} };
   const dAntiga = { chaves: [`L|${a.laudos[0].idLaudo}`] };   // como era gravada antes desta versão
-  const ch = H.chavesDaLinha(null, a.laudos[1]);               // decisão nova com laudo do Apolo: as duas chaves
+  const ch = H.chavesDaLinha(null, a.laudos[1]);               // decisão de laudo do Apolo: chave pelo ID
   const acrescentadas = H.completarChavesLaudo([dAntiga.chaves, ch, undefined], a.laudos);
   const idx = H.indiceDecisoes([], [{ id: 'd1', tipo: 'dispensado', chaves: dAntiga.chaves }, { id: 'd2', tipo: 'dispensado', chaves: ch }]);
   const achou = l => H.decisaoDaLinha(idx, null, l)?.id || '';
@@ -55,7 +55,7 @@ ok(r.formatoC === 'cloov' && r.formatoA === 'apolo', `formato reconhecido pelo c
 const f = r.primeiro;
 ok(r.n === 5 && f.u === 'Ultramed Cambe' && f.pac === 'ANA TESTE' && f.id === '1001' && f.t === 'TOMOGRAFIA COMPUTADORIZADA DE CRÂNIO' && f.m === 'Medico Um' && f.mod === 'CT' && f.conv === 'UNIMED' && f.data === '2026-11-03' && f.desc === 'TC CRANIO', 'Cloov: todas as colunas caem nos campos certos (acento, BOM e data dd/mm/aaaa)');
 ok(r.aspas.pac === 'CAIO; TESTE' && r.aspas.desc === 'USG "ABDOME"' && r.aspas.conv === '' && r.aspas.linha === 5 && r.semConvenio === 'SEM CONVÊNIO', 'CSV com aspas, «;» dentro do campo e convênio vazio');
-ok(r.decis.acrescentadas === 1 && r.decis.novas === 2, 'troca Apolo → Cloov: decisão antiga ganha a chave do conteúdo; decisão nova de laudo do Apolo já grava as duas');
+ok(r.decis.acrescentadas === 2 && r.decis.novas === 2, `troca Apolo → Cloov: as decisões gravadas pelo ID do laudo ganham a chave do conteúdo`);
 ok(r.decis.ana === 'd1' && r.decis.bia === 'd2' && r.decis.caio === '', `decisões gravadas com o Apolo valem para o mesmo laudo no Cloov (ana ${r.decis.ana}, bia ${r.decis.bia}), e só para ele`);
 ok(r.w, 'CSV salvo pelo Excel (Windows-1252, vírgula) também é lido');
 ok(/Apolo ou Cloov/.test(r.erroCab), 'arquivo que não é de laudos: mensagem clara');
