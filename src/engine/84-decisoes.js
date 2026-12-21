@@ -28,7 +28,23 @@ const decisaoEfetiva = (d, estado) => d && d.tipo === 'nc' && d.natureza === 'pr
 const chaveMVBase = r => `M|${r.conta}|${r.atendimento}|${r.codigo}|${isoDia(r.data)}`;
 const chaveMVDecisao = r => r ? chaveMVBase(r) + (r.ordDecisao ? `|${r.ordDecisao.i}` : '') : '';
 const chaveLaudoDecisao = l => !l ? '' : l.idLaudo ? `L|${l.idLaudo}` : `L|${l.idPac}|${isoDia(l.data)}|${chaveTitulo(l.titulo)}`;
-const chavesDaLinha = (r, l) => [chaveMVDecisao(r), chaveLaudoDecisao(l)].filter(Boolean);
+// Chave do laudo pelo conteúdo (paciente + data + título): é a única que o Cloov permite (sem ID do laudo). Laudo do Apolo
+// grava as duas, para a decisão continuar valendo se a planilha for trocada pela do Cloov (21/12/2026).
+const chaveLaudoConteudo = l => !l ? '' : `L|${l.idPac}|${isoDia(l.data)}|${chaveTitulo(l.titulo)}`;
+const chavesDaLinha = (r, l) => [...new Set([chaveMVDecisao(r), chaveLaudoDecisao(l), l?.idLaudo ? chaveLaudoConteudo(l) : ''])].filter(Boolean);
+/* Troca da planilha do Apolo pela do Cloov: nas listas de chaves gravadas (decisões, observações, NCs), a chave «L|ID do
+ * laudo» ganha ao lado a chave pelo conteúdo, tirada da planilha antiga (laudosAntigos). Só acrescenta, nunca tira.
+ * Devolve quantas chaves foram acrescentadas. */
+function completarChavesLaudo(listas, laudosAntigos) {
+  const mapa = new Map();
+  for (const l of laudosAntigos || []) if (l.idLaudo) mapa.set(`L|${l.idLaudo}`, chaveLaudoConteudo(l));
+  let n = 0;
+  for (const ch of listas || []) {
+    if (!Array.isArray(ch)) continue;
+    for (const k of [...ch]) { const c = mapa.get(k); if (c && !ch.includes(c)) { ch.push(c); n++; } }
+  }
+  return n;
+}
 // Ordem de cada linha entre as que dividem a chave base, na ordem do relatório. Refeita a cada conferência (idempotente).
 function marcarOrdemDecisao(regs) {
   const n = contar(regs || [], chaveMVBase), ord = new Map();

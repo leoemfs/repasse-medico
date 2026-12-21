@@ -46,7 +46,7 @@ function pedidosDoDia(R) {
   const conf = relatoriosPara('cf'), comRodada = new Set(R.conf.map(x => String(x.prestadorCod)));
   const semConf = conf.filter(x => !comRodada.has(String(x.rel.cab.prestadorCod))).length;
   if (!S.relatorios.length) out.push(['Carregar os relatórios do MV (PDF)', 'pasta raiz ou «Carregar manualmente»', '', '']);
-  if (!S.apolo) out.push(['Carregar a planilha de laudos do Apolo', `produção ${rotuloMes(producaoEsperada(S.comp))}`, '', '']);
+  if (!S.apolo) out.push(['Carregar a planilha de laudos (Cloov ou Apolo)', `produção ${rotuloMes(producaoEsperada(S.comp))}`, '', '']);
   if (semConf) out.push([`${semConf} relatório(s) sem conferência`, 'nesta competência', 'conferencia', 'Conferir']);
   if (R.semAceite) out.push([`${R.semAceite} relatório(s) sem aceite`, 'conferência feita, falta o aceite', 'conferencia', 'Continuar']);
   if (eqp) out.push([`${eqp} equivalência(s) TUSS pendente(s)`, 'sem validação, nada é confirmado automaticamente', 'equivalencias', 'Validar']);
@@ -98,13 +98,13 @@ function painelCompetencia() {
     <div class="card" id="iniArquivos"><h3>Arquivos do mês</h3>
       ${arq('Relatórios do MV', S.relatorios.length ? `${S.relatorios.length} PDF(s) · produção ${mvDom ? rotuloMes(mvDom.mes) : '—'}` : 'nenhum carregado', mvDom)}
       <div class="estado small" id="stMV">${r.length ? '' : '<span class="muted">Nenhum PDF carregado.</span>'}</div>
-      ${arq('Laudos do Apolo', S.apolo ? `produção ${rotuloMes(domAp?.mes)}` : 'não carregado', domAp)}
+      ${arq('Laudos (Cloov/Apolo)', S.apolo ? `produção ${rotuloMes(domAp?.mes)}` : 'não carregado', domAp)}
       <div class="estado small" id="stApolo">${a ? resumoApolo(a) + estadoGuardada('apolo', a) : S.restaurando ? '<span class="muted">Restaurando a planilha guardada…</span>' : ''}</div>
       ${arq('Power BI <span class="muted small">(opcional)</span>', S.pbi ? `${S.pbi.linhas.length.toLocaleString('pt-BR')} lançamentos · ${rotuloMes(domPb?.mes)}` : 'não carregado', domPb)}
       <div class="estado small" id="stPBI">${S.pbi ? `<span class="muted small">${esc(S.pbi.nome)}</span><div class="acoes" style="margin-top:6px"><button class="sec mini" id="btPbiBase">Atualizar base de dados com o Power BI</button></div>${estadoGuardada('pbi', S.pbi)}` : S.restaurando ? '<span class="muted">Restaurando a planilha guardada…</span>' : ''}</div>
       <details class="ini-manual"${r.length || a ? '' : ' open'}><summary>Carregar manualmente…</summary>
         <div class="dz" id="dzMV">Relatório(s) do MV (PDF)<small>um ou vários · Relatório de Repasse de Prestadores do SOULMV</small><input id="inMV" type="file" accept=".pdf,application/pdf" multiple hidden></div>
-        <div class="dz" id="dzApolo">Laudos do Apolo (.xlsx)<small>produção ${rotuloMes(esp)} · formato atual (BRANCH_NAME, TITLE…) ou antigo</small><input id="inApolo" type="file" accept=".xlsx" hidden></div>
+        <div class="dz" id="dzApolo">Laudos do Cloov (.csv) ou do Apolo (.xlsx)<small>produção ${rotuloMes(esp)} · carregar de novo substitui a anterior</small><input id="inApolo" type="file" accept=".csv,.xlsx" hidden></div>
         <div class="dz" id="dzPBI">Power BI (.xlsx)<small>opcional, só consulta</small><input id="inPBI" type="file" accept=".xlsx" hidden></div></details>
       <p class="small muted" style="margin:6px 0 0">Esperado: produção ${rotuloMes(esp)}.</p></div>
     <div class="card"><h3>Andamento</h3>
@@ -214,18 +214,31 @@ async function carregarPDFs(files, origem = null) {
   if (paginaAtual === 'inicio') RENDER.inicio();
 }
 
+// Listas de chaves de linha gravadas em todas as competências: decisões, observações e NCs.
+const registrosComChavesLaudo = () => [
+  ...Object.values(S.compReg?.itens || {}).flatMap(c => [...(c.decisoes || []), ...(c.observacoes || [])].map(d => d.chaves)),
+  ...(S.nc?.itens || []).map(nc => nc.origem?.chavesLinha)
+];
+/* Laudos do Apolo (.xlsx) ou do Cloov (.csv, a partir de 12/2026). A planilha nova sempre substitui a anterior por
+ * inteiro: carregar de novo a mesma competência traz os laudos incluídos, alterados e excluídos desde a última. */
 async function carregarApolo(f) {
-  if (!/\.xlsx$/i.test(f.name)) return avisar('Envie a planilha de laudos em .xlsx.', 'err');
+  if (!/\.(xlsx|csv)$/i.test(f.name)) return avisar('Envie a planilha de laudos: .xlsx do Apolo ou .csv do Cloov.', 'err');
   $('stApolo').innerHTML = `Lendo ${esc(f.name)}… <div class="barra"><i id="barApolo"></i></div>`;
   try {
     const bytes = await lerArquivo(f);
     const ap = await lerApolo(bytes, f.name, n => { const b = $('barApolo'); if (b) b.style.width = Math.min(95, n / 300) + '%'; });
     if (!await aceitarProducao(f.name, producaoDoArquivo(ap, () => ap.laudos.map(l => l.data)))) return RENDER.inicio();
     const nIgn = removerUnidadesIgnoradas(ap, S.cfg);   // unidades fora da rede (Configurações → parâmetros)
+    // Troca do Apolo pelo Cloov: as decisões de linha gravadas pelo ID do laudo do Apolo ganham também a chave que o
+    // Cloov tem (paciente + data + título), para continuarem valendo com a planilha nova (84-decisoes.js).
+    if (S.apolo?.laudos?.some(l => l.idLaudo) && !ap.laudos.some(l => l.idLaudo)) {
+      const n = completarChavesLaudo(registrosComChavesLaudo(), S.apolo.laudos);
+      if (n) { salvarCompReg(); salvarNC(); }
+    }
     S.apolo = ap; S.apolo.hash = hashBytes(bytes); S.apolo.tamanho = f.size; Object.defineProperty(S.apolo, 'bytes', { value: bytes, enumerable: false });
     await guardarPlanilha('apolo', S.apolo);
     const semUnidade = [...new Set(S.apolo.laudos.map(l => norm(l.unidade)))].filter(u => !S.cfg.unidades.some(x => (x.apolo || []).map(norm).includes(u)));
-    avisar(`${f.name}: ${S.apolo.laudos.length} laudos lidos.${nIgn ? ` ${nIgn} de unidades ignoradas ficaram de fora.` : ''}${semUnidade.length ? ` ${semUnidade.length} unidade(s) do Apolo sem cadastro em Bases.` : ''}`, semUnidade.length ? 'warn' : 'ok');
+    avisar(`${f.name}: ${S.apolo.laudos.length} laudos lidos (${S.apolo.formato === 'cloov' ? 'Cloov' : 'Apolo'}).${nIgn ? ` ${nIgn} de unidades ignoradas ficaram de fora.` : ''}${semUnidade.length ? ` ${semUnidade.length} unidade(s) da planilha de laudos sem cadastro em Bases.` : ''}`, semUnidade.length ? 'warn' : 'ok');
   } catch (e) { S.apolo = null; avisar(`${f.name}: ${e.message}`, 'err'); }
   RENDER.inicio();
 }
