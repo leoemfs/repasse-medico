@@ -26,7 +26,10 @@ function semRelatorioPara(prefixo) {
 // Filtro do seletor de relatórios por unidade e grupo (vários PDFs do mesmo prestador, lidos da pasta).
 const FILTRO_REL = { cf: { un: '*', gr: '*' }, co: { un: '*', gr: '*' } };
 const unDoRel = x => x.unidadePasta || unidadeSugeridaPeloArquivo(x.nome) || '';
-const grDoRel = x => x.grupoPasta || (ehUnidadeV3(S.cfg, unDoRel(x)) ? 'curitiba' : tipoRepasseDaRodada({ descricao: x.rel.cab.descricao, repasse: x.rel.cab.repasse, linhas: x.rel.regs.map(l => ({ grupo: l.grupoNome })) }));
+const grDoRel = x => x.grupoPasta || (ehUnidadeV3(S.cfg, unDoRel(x)) ? 'curitiba' : tipoDoRelMV(x));
+// Relatório que entra na conferência (21/12/2026): PDF geral sem o outro grupo e só com os repasses manuais marcados.
+const manuaisDoRel = x => x.manuaisConsiderados ?? (S.rodadas || []).filter(r => r.parametros?.manuais && (r.arquivos || []).some(a => a.papel === 'MV' && a.hash === x.hash)).sort((a, b) => a.em < b.em ? -1 : 1).at(-1)?.parametros.manuais;   // escolha da última rodada deste PDF
+const relDaConferencia = x => relatorioParaConferencia(x.rel, grDoRel(x), manuaisDoRel(x), S.rodadas);
 const rotGr = g => g === 'curitiba' ? 'Curitiba' : String(g || '').toUpperCase();
 function seletoresAnalise(prefixo, tolPadrao) {
   const todos = relatoriosPara(prefixo), F = FILTRO_REL[prefixo];
@@ -178,10 +181,11 @@ const filtroDoRelSemMV = x => x.semRelatorio ? filtroLaudosDoGrupo(S.cfg, x.semR
 // Executa e registra uma conferência (usada pelo botão e para rodar de novo após validar equivalências).
 async function rodarConferencia(x, un, tol, medSel) {
   const medicos = medSel === '*' ? null : medSel === '@prest' ? medicosDoPrestador(S.cfg, x.rel.cab.prestadorCod) : [medSel];
-  const res = aplicarDecisoes(conferirCruzado(x.rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) }), indiceDecisoesComp());
+  const rel = relDaConferencia(x);
+  const res = aplicarDecisoes(conferirCruzado(rel, S.apolo, S.cfg, S.eq, { unidadeCod: un, tol, medicos, pbi: S.pbi, filtroLaudo: filtroDoRelSemMV(x) }), indiceDecisoesComp());
   const unidade = un === '*' ? 'Todas as unidades' : `${un} - ${unidadePorCod(S.cfg, un)?.nome || ''}`;
   const medicosNomes = medicos ? [...new Set(S.apolo.laudos.filter(l => medicos.includes(l.mn)).map(l => l.medico))].join(', ') : '';
-  const ctx = { chaveCompetencia: S.comp, relId: x.id, relatorio: x.rel, apoloNome: S.apolo.nome, unidadeCod: un, unidadeNome: unidade, medicoSel: medSel, medicosNomes, parametros: { tol, medico: medSel }, operador: S.operador, cfgRevisao: S.cfg.revisao,
+  const ctx = { chaveCompetencia: S.comp, relId: x.id, relatorio: rel, apoloNome: S.apolo.nome, unidadeCod: un, unidadeNome: unidade, medicoSel: medSel, medicosNomes, parametros: { tol, medico: medSel, ...(rel.cab.separacao?.manuais.length ? { manuais: rel.cab.separacao.manuais.filter(m => m.considerado).map(m => m.numero) } : {}) }, operador: S.operador, cfgRevisao: S.cfg.revisao,
     arquivos: [{ papel: 'MV', nome: x.nome, hash: x.hash }, { papel: 'Apolo', nome: S.apolo.nome, hash: S.apolo.hash }] };
   const rodada = registroRodada(res, ctx); ctx.rodadaId = rodada.id;
   const ant = rodadaAnterior(S.rodadas, rodada);
@@ -221,6 +225,32 @@ async function rodarDeNovoAfetadas(rodadas) {
     feitas.push({ antes: r, depois: novo.rodada });
   }
   return { feitas, faltam };
+}
+
+/* PDF geral da competência (21/12/2026): quadro «O que entra neste repasse» com a conta do PDF e a escolha dos manuais. */
+function cartaoSeparacaoPdf(ctx) {
+  const sp = ctx.relatorio.cab.separacao; if (!sp) return '';
+  const nomeG = sp.grupo === 'usg' ? 'USG' : sp.grupo === 'img' ? 'IMG' : 'Curitiba';
+  const td = v => `<td class="n">${v}</td>`, reps = l => esc(l.join(', ') || '—');
+  const lin = [`<tr><td>Total impresso no PDF</td><td class="muted">${reps(sp.repassesPdf || [])}</td>${td(sp.linhasPdf)}${td(fmtBR(sp.totalPdf))}<td></td></tr>`];
+  if (sp.geral) lin.push(`<tr><td>${sp.grupo === 'usg' ? 'Outras modalidades' : 'USG e Doppler (grupo 30 · TUSS 4090…)'}</td><td>${reps(sp.outroGrupo.repasses)}</td>${td(sp.outroGrupo.linhas)}${td('− ' + fmtBR(sp.outroGrupo.vlRepasse))}<td class="muted">Fica fora${sp.grupo === 'img' ? ' (conferido no repasse de USG)' : ' (conferido no repasse de IMG)'}</td></tr>`);
+  if (sp.cancelar?.linhas) lin.push(`<tr><td>USG e Doppler dentro do repasse de IMG</td><td></td>${td(sp.cancelar.linhas)}${td(fmtBR(sp.cancelar.vlRepasse))}<td><span class="badge err">Cancelar no MV</span> <span class="small muted">fica na conferência, fora do pagamento</span></td></tr>`);
+  for (const m of sp.manuais) lin.push(`<tr><td><label><input type="checkbox" data-manual="${esc(m.numero)}"${m.considerado ? ' checked' : ''}> Repasse manual ${esc(m.numero)} «${esc(m.descricao)}»</label></td><td>${esc(m.numero)}</td>${td(m.linhas)}${td((m.considerado ? '' : '− ') + fmtBR(m.vlRepasse))}<td class="muted">${m.considerado ? 'Considerado · desmarque para tirar' : 'Fora · marque para considerar'}</td></tr>`);
+  lin.push(`<tr class="cf-sep-tot"><td><b>Conferido ${sp.geral ? 'no ' + nomeG : 'nesta conferência'}</b></td><td><b>${reps(sp.conferido.repasses)}</b></td>${td('<b>' + sp.conferido.linhas + '</b>')}${td('<b>' + fmtBR(sp.conferido.vlRepasse) + '</b>')}<td></td></tr>`);
+  return `<div class="card" id="cfSeparacao"><h2>O que entra neste repasse${sp.geral ? ` de ${nomeG} <span class="badge warn">PDF com USG e IMG</span>` : ''}</h2>
+    <p class="lead">${sp.geral ? `O PDF traz a competência inteira do prestador. Para o ${nomeG}, a ferramenta tirou as linhas de ${sp.grupo === 'usg' ? 'outras modalidades' : 'USG e Doppler (grupo 30 ou TUSS 4090…)'}.` : 'O PDF traz repasse(s) manual(is).'} Os repasses manuais só entram se você marcar «considerar».</p>
+    <div class="tw"><table><thead><tr><th>Parte do PDF</th><th>Repasses</th><th class="n">Linhas</th><th class="n">Vl Repasse</th><th>Neste repasse</th></tr></thead><tbody>${lin.join('')}</tbody></table></div>
+    ${sp.manuais.length ? '<p class="small muted">Ao marcar ou desmarcar um repasse manual, a conferência é refeita.</p>' : ''}</div>`;
+}
+function ligarSeparacaoPdf(c) {
+  c.querySelectorAll('[data-manual]').forEach(ch => ch.onchange = async () => {
+    const { ctx } = S.conf, x = S.relatorios.find(r => r.id === ctx.relId);
+    if (!x || !exigirAberta(ctx.chaveCompetencia || S.comp, 'refazer a conferência')) { ch.checked = !ch.checked; return; }
+    x.manuaisConsiderados = [...c.querySelectorAll('[data-manual]')].filter(y => y.checked).map(y => y.dataset.manual);
+    await rodarConferencia(x, ctx.unidadeCod, ctx.parametros?.tol ?? S.cfg.parametros.tolConferencia, ctx.medicoSel || '@prest');
+    desenharConferencia();
+    avisar(`Conferência refeita ${ch.checked ? 'considerando' : 'sem'} o repasse manual ${ch.dataset.manual}.`, 'ok');
+  });
 }
 
 /* SOL-F43 — A prévia de conferência é a conferência oficial: o que entra no fechamento é Devido + Aceito.
@@ -302,7 +332,7 @@ function desenharConferencia() {
   const rotData = v => fmtData(new Date(v + 'T12:00:00'));
   const etiquetas = [...fAtivos.map(([k, t]) => `<button type="button" class="cf-etq" data-tirar="${k}" title="Tirar este filtro">${t}: ${esc(k.startsWith('fData') ? rotData(S.conf[k]) : k === 'fTipoConv' ? TIPO_CONV_NC[S.conf[k]] : S.conf[k])} ✕</button>`), ...(fObsAtual() ? [`<button type="button" class="cf-etq" data-tirar="fObs">${fObsAtual() === 'com' ? 'Com' : 'Sem'} observação ✕</button>`] : []), ...(S.conf.filtroClasse ? [`<button type="button" class="cf-etq" data-tirar="filtroClasse">Classe: ${esc(CLASSES_FECH[S.conf.filtroClasse].nome)} ✕</button>`] : [])].join('');
   const secao = (k, html) => `<section class="cf-sec" data-cfsec="${k}"${aba === k ? '' : ' hidden'} role="tabpanel" aria-labelledby="cfAba-${k}">${html}</section>`;
-  c.innerHTML = `<div class="card cf-frase"><div class="cf-res-topo"><div class="cf-res-tit"><h2>${esc(ctx.relatorio.cab.prestadorCod)} - ${esc(ctx.relatorio.cab.prestadorNome)} · ${esc(ctx.unidadeNome)} <span class="muted small">rodada ${esc(ctx.rodadaId)}</span></h2>
+  c.innerHTML = `${cartaoSeparacaoPdf(ctx)}<div class="card cf-frase"><div class="cf-res-topo"><div class="cf-res-tit"><h2>${esc(ctx.relatorio.cab.prestadorCod)} - ${esc(ctx.relatorio.cab.prestadorNome)} · ${esc(ctx.unidadeNome)} <span class="muted small">rodada ${esc(ctx.rodadaId)}</span></h2>
       <div class="tot-cl pagar"><small>PARA PAGAMENTO (Devido + Aceito)</small><b>R$ ${fmtBR(T.pagar)}</b><small>de R$ ${fmtBR(T.total)} no relatório do MV</small></div></div>
       <div class="cf-cls">${ORDEM_CLASSES.map(tile).join('')}</div></div>
     <div class="cf-barra cf-barra-cl">${barra}</div>
@@ -344,6 +374,7 @@ function desenharConferencia() {
       <div class="card"><h2>Equivalências desta rodada</h2><div id="cfEq"></div></div>`)}`;
   ligarCartaoCandidatosNC(c);
   ligarPbiAlternante();
+  ligarSeparacaoPdf(c);
   c.querySelectorAll('[data-cfaba]').forEach(b => b.onclick = () => irAbaConf(b.dataset.cfaba));
   c.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { S.conf.filtroClasse = S.conf.filtroClasse === b.dataset.cl ? null : b.dataset.cl; if (S.conf.filtroClasse) S.conf.soFalta = false; desenharConferencia(); });
   c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const s = S.conf.filtroStatus; s.has(b.dataset.st) ? s.delete(b.dataset.st) : s.add(b.dataset.st); desenharConferencia(); });
@@ -869,17 +900,17 @@ function proximoRelatorioConf() {
 function blocoReleitura(rl) {
   if (!rl.itens.length && !rl.retro.length && !rl.faturamento?.length) return '';
   const SITR = { corrigida: ['ok', 'Já saiu'], lancada: ['ok', 'Feita'], 'lancada-outro': ['ok', 'Feita'], aguardando: ['warn', 'Aguardando'], continua: ['err', 'Continua no MV'] };
-  const TIPO = { transferencia: 'Transferência', exclusao: 'Exclusão', resolvido: 'Resolvido no MV', hm: 'Exclusão de HM' };
+  const TIPO = { transferencia: 'Transferência', exclusao: 'Exclusão', cancelamento: 'Cancelamento no MV (USG no IMG)', resolvido: 'Resolvido no MV', hm: 'Exclusão de HM' };
   const lin = (x, nc) => x?.r ? `${esc(x.r.paciente)} · ${esc(fmtData(x.r.data))} · ${esc(x.r.codigo)} ${esc(x.r.procDesc || '')} · R$ ${fmtBR(x.r.vlRepasse)}` : esc(`${nc?.paciente || '—'} · ${nc?.codigo || ''} ${nc?.titulo || ''}`);
   const item = i => `<li><span class="badge ${SITR[i.situacao]?.[0] || 'warn'}">${SITR[i.situacao]?.[1] || i.situacao}</span> <b>${TIPO[i.tipo]}</b> · ${i.tipo === 'hm' ? `${i.n} HM sem regra · R$ ${fmtBR(i.valor)}` : lin(i.linha, i.nc)}${i.nc ? ` (${esc(NATUREZA_NC[i.nc.natureza]?.nome || '')})` : ''}${i.outro ? ` → ${esc(i.outro.prestadorCod)}${i.outro.prestadorNome ? ' - ' + esc(i.outro.prestadorNome) : ''}` : ''}</li>`;
   return `${rl.continua ? `<div class="aviso-mv" role="alert"><b>⚠ ${rl.continua} item(ns) indicado(s) por você continuam no relatório do MV — R$ ${fmtBR(rl.valorContinua)} ainda compõem a produção que o MV vai pagar.</b> A ferramenta já tira esses valores do fechamento.</div>` : ''}
-    ${rl.itens.length ? `<h3 style="margin:10px 0 4px">Releitura final antes do aceite</h3><p class="small muted" style="margin:0 0 6px">Abra o relatório do MV e confira se as transferências e exclusões abaixo foram feitas.</p><ul class="small rl-lista">${rl.itens.map(item).join('')}</ul>` : ''}
+    ${rl.itens.length ? `<h3 style="margin:10px 0 4px">Releitura final antes do aceite</h3><p class="small muted" style="margin:0 0 6px">Abra o relatório do MV e confira se as transferências, exclusões e cancelamentos abaixo foram feitos.</p><ul class="small rl-lista">${rl.itens.map(item).join('')}</ul>` : ''}
     ${rl.retro.length ? `<p class="small" style="margin:8px 0 2px"><b>Vão para a próxima competência (faturamento retroativo)</b> — não precisam de reimportação; já estão fora do valor deste mês:</p><ul class="small rl-lista">${rl.retro.map(x => `<li><span class="badge info">Próxima competência</span> <b>${esc(NATUREZA_NC[x.nc.natureza]?.nome || '')}</b> · ${lin(x.linha, x.nc)}</li>`).join('')}</ul>` : ''}
     ${rl.faturamento?.length ? `<p class="small" style="margin:8px 0 2px"><b>NCs com o faturamento</b> — o procedimento não está no relatório de repasse (não está sendo pago); não há o que excluir, é o faturista que resolve (fechar a conta, lançar, enviar a remessa):</p><ul class="small rl-lista">${rl.faturamento.map(x => `<li><span class="badge ${['lancada', 'lancada-outro'].includes(x.situacao) ? 'ok">Lançada' : 'info">Com o faturamento'}</span> <b>${esc(NATUREZA_NC[x.nc.natureza]?.nome || '')}</b> · ${lin(x.linha, x.nc)}</li>`).join('')}</ul>` : ''}`;
 }
 function quadroAceite(corr) {
   const r = rodadaDaConf(); if (!r) return '';
-  const rl = releituraFinal(corr); S.conf.releitura = rl;
+  const rl = releituraFinal(corr, S.conf?.ctx?.rodadaId === r.id ? S.conf.res : null); S.conf.releitura = rl;
   const chave = competenciaDaRodada(r), fechada = compFechada(chave), idx = indiceDecisoesComp(chave);
   const abertas = r.linhas.filter(l => !linhaResolvida(l)), comDecisao = abertas.filter(l => decisaoDaLinhaRodada(idx, l));
   // SOL-F41: quantas linhas desta conferência têm observação.

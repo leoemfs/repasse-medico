@@ -8,7 +8,7 @@ const marcasControle = () => { const t = lerLocal(CHAVE_CONTROLE_UN) || {}; retu
 function gravarMarcasControle(m) { const t = lerLocal(CHAVE_CONTROLE_UN) || {}; t[S.comp] = m; if (!gravarLocal(CHAVE_CONTROLE_UN, t)) avisar('Não foi possível gravar a marca neste navegador.', 'err'); }
 // PDFs da sessão (para «relatório sem conferência»).
 const sessaoControle = () => S.relatorios.filter(x => (x.finalidade || finalidadePadrao(x.rel)) !== 'correcao')
-  .map(x => ({ prestadorCod: x.rel.cab.prestadorCod, unidade: x.unidadePasta || unidadeSugeridaPeloArquivo(x.nome || '') || '', tipo: x.grupoPasta && x.grupoPasta !== 'curitiba' ? x.grupoPasta :  tipoRepasseDaRodada({ descricao: x.rel.cab.descricao, repasse: x.rel.cab.repasse, linhas: x.rel.regs.map(r => ({ grupo: r.grupoNome })) }) }));
+  .map(x => ({ prestadorCod: x.rel.cab.prestadorCod, unidade: x.unidadePasta || unidadeSugeridaPeloArquivo(x.nome || '') || '', tipo: x.grupoPasta && x.grupoPasta !== 'curitiba' ? x.grupoPasta :  tipoDoRelMV(x) }));
 // Só os laudos do mês da planilha (o mês com mais exames): o arquivo do Cloov traz também exames de dias do mês
 // anterior e alguns antigos, que não são produção desta competência. Laudo sem data continua.
 const laudosDoMesDaPlanilha = ap => {

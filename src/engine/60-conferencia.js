@@ -18,6 +18,8 @@ const STATUS_CONF = {
   'hm-sem-base': { nome: 'HM sem exame base', cor: 'FFEB9C', ordem: 6 },
   // 11/12/2026: lançamento manual do MV («REPASSE 25%»): entra no valor a pagar, sem laudo e sem NC.
   'repasse-manual': { nome: 'Manual: conferir coerência', cor: 'DDEBF7', ordem: 6 },
+  // 21/12/2026: USG/Doppler lançado no repasse de IMG (sem a regra de % da USG): cancelar no MV, para voltar na próxima geração.
+  'usg-cancelar': { nome: 'USG no IMG: cancelar no MV', cor: 'FFC7CE', ordem: 7 },
   'convenio-excluir': { nome: 'Convênio fora do repasse', cor: 'E4E4E4', ordem: 7 },
   'substituido-pacote': { nome: 'Substituído pelo pacote', cor: 'E4E4E4', ordem: 7 },
   'nao-procedimental': { nome: 'Item não procedimental', cor: 'E2EFDA', ordem: 7 },
@@ -54,7 +56,8 @@ const MARCADORES = {
   'pacote-v3': 'Pacote V3 considerado',
   'base-pacote-v3': 'Base substituída pelo pacote',
   'fora-escopo-v3': 'Modalidade que a V3 não faz',
-  'conv-excluir-v3': 'Convênio que não compõe (excluir do MV)'
+  'conv-excluir-v3': 'Convênio que não compõe (excluir do MV)',
+  'usg-cancelar': 'USG no repasse de IMG (cancelar no MV)'
 };
 
 /* Vários exames do mesmo paciente no mesmo dia (ex.: USG de abdome, transvaginal e tireoide no mesmo atendimento):
@@ -262,6 +265,11 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     if (r.repasseManual) {
       const m = r.repasseManual; out.status = 'repasse-manual';
       motivos.push(`Lançamento manual do MV (repasse ${m.numero}${m.data ? ` de ${m.data}` : ''} «${m.descricao}»${r.semLinhaNoPDF ? ', só com o total no PDF' : ''}). Sem equivalência possível: confira a coerência à mão e aceite para entrar no valor a pagar (não vira NC sozinho).`);
+      linhas.push(out); continue;
+    }
+    if (r.usgNoImg) {
+      const j = r.usgNoImg.jaUSG; marc.add('usg-cancelar'); out.status = 'usg-cancelar';
+      motivos.push(`USG/Doppler no repasse de IMG (repasse ${r.repasse}${r.pctCalculado ? ', sem % de USG: 100% do valor' : ''}): cancelar no MV (não excluir), para o procedimento voltar na próxima geração de repasse. ${j ? `Já conferido na fase de USG (rodada de ${fmtData(new Date(j.em))}${j.aceite ? ', com aceite' : ''}): o lançamento aqui está em dobro.` : 'Ainda não aparece em nenhuma conferência de USG: depois do cancelamento, ele deve vir no repasse de USG.'}`);
       linhas.push(out); continue;
     }
     if (foraV3(b)) {

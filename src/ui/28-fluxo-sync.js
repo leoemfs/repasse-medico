@@ -220,7 +220,7 @@ document.addEventListener('change', e => {
   if (e.target.id !== 'cfUn' && e.target.id !== 'cfRel') return;
   document.querySelectorAll('#pag-conferencia .dv-aviso').forEach(x => x.remove());
   const un = $('cfUn')?.value, x = S.relatorios.find(r => r.id === $('cfRel')?.value); if (!un || un === '*' || !x) return;
-  const gr = ehUnidadeV3(S.cfg, un) ? 'curitiba' : tipoRepasseDaRodada({ descricao: x.rel.cab.descricao, repasse: x.rel.cab.repasse, linhas: x.rel.regs.map(r => ({ grupo: r.grupoNome })) });
+  const gr = ehUnidadeV3(S.cfg, un) ? 'curitiba' : tipoDoRelMV(x);
   $('cfUn').closest('.campo, label, div')?.insertAdjacentHTML('afterend', avisoDivisao(un, gr));
 });
 // Ao entrar no Fluxo ou trocar de competência, confere a pasta.

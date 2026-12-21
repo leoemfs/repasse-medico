@@ -35,7 +35,7 @@ function classeDaLinha(tipo, estado, decisao) {
   // 09/12/2026: duplicidade «Em ressalva» ainda não é NC: espera a revisão, fora do pagamento.
   if (decisao === 'ressalva') return 'pend';
   // V3: convênio que não compõe o repasse (CURSO CETRUS) — excluir do MV, sem decisão.
-  if (estado === 'convenio-excluir') return 'excluido';
+  if (estado === 'convenio-excluir' || estado === 'usg-cancelar') return 'excluido';   // 21/12/2026: USG no IMG sai e é cancelado no MV
   if (tipo === 'hm') {
     if (estado === 'conferido') return 'devido';
     // V3: HM de USG Unimed sem o exame base no relatório espera decisão (pode ser aceito); os demais HM são excluídos.
@@ -151,8 +151,10 @@ const FEITOS_MV = new Set(['corrigida', 'lancada', 'lancada-outro']);
  * de repasse (não está sendo pago): é tarefa do faturista, não existe exclusão. Exclusão só para linha que está no relatório
  * do MV (duplicidade, lançamento indevido…); transferência para a NC de prestador incorreto. */
 const NATUREZAS_FATURAMENTO = new Set(['nao-lancado', 'conta-aberta', 'sem-remessa', 'apos-geracao', 'sem-atendimento', 'guia-negada']);
-function releituraFinal(corr) {
+function releituraFinal(corr, res) {
   const itens = [], retro = [], faturamento = [];
+  // 21/12/2026: USG/Doppler no repasse de IMG: cancelamento no MV (o procedimento volta na próxima geração).
+  for (const x of res?.linhas || []) if (x.status === 'usg-cancelar') itens.push({ tipo: 'cancelamento', situacao: 'aguardando', linha: x });
   for (const x of corr?.ncs || []) {
     if (x.situacao === 'proxima') { retro.push(x); continue; }
     if (x.nc.natureza === 'prestador-incorreto') { itens.push({ tipo: 'transferencia', situacao: x.situacao, nc: x.nc, linha: x.linha, outro: x.outro || null }); continue; }
