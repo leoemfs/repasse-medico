@@ -41,7 +41,7 @@ const MARCADORES = {
   'possivel-bilateral': 'Laudo já usado por linha do mesmo código',
   'hm-excluir': 'HM a excluir do MV (fora da V3)',
   'modalidade-desconhecida': 'Modalidade do grupo não mapeada',
-  'modalidade-divergente': 'Laudo de modalidade fora do relatório',
+  'modalidade-divergente': 'Modalidade diferente',
   'laudo-sem-data': 'Laudo sem data válida',
   'composta': 'Regra composta',
   'composta-falta': 'Composição incompleta',

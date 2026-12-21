@@ -31,7 +31,8 @@ const R = await p.evaluate(() => {
   const res = t.conferirCruzado({ regs, cab: { prestadorCod: '5', prestadorNome: 'GUSTAVO', repasse: '1', descricao: 'IMG' } }, { laudos }, E.cfg, eq, { tol: 7, unidadeCod: '*', medicos: ['DR GUSTAVO'] });
   const linha = seq => { const x = res.linhas.find(y => y.r?.seq === seq); return { par: x.l?.paciente || null, st: x.status, marc: [...x.marcadores], diag: x.motivos.join(' | ') }; };
   const sl = res.linhas.filter(x => !x.r && x.status === 'so-laudo').map(x => ({ pac: x.l.paciente, tit: x.l.titulo, marc: [...x.marcadores] }));
-  return { a: linha(1), b: linha(2), c: linha(3), d: linha(4), sl };
+  const cz = t.causasDaConferencia(res).grupos.find(g => g.tipo === 'sl-modalidade');
+  return { a: linha(1), b: linha(2), c: linha(3), d: linha(4), sl, cz: cz ? { n: cz.linhas.length, rot: cz.rotulo } : null };
 });
 const laudoDe = pac => R.sl.find(x => x.pac === pac);
 ok(R.a.st === 'so-faturamento' && !R.a.par, `a linha do MV não é pareada à força com o laudo de outra modalidade (${R.a.st})`);
@@ -41,5 +42,6 @@ ok(!laudoDe('PAULA TERCEIRA TESTE'), 'laudo de outro médico não entra (só os 
 ok(R.d.par === 'MARIA QUARTA TESTE', `o par normal da modalidade certa continua (${R.d.st})`);
 ok(laudoDe('MARIA QUARTA TESTE')?.tit === 'TOMOGRAFIA DE CRANIO', 'o outro laudo da paciente, de outra modalidade, também aparece');
 ok(!laudoDe('JOSE SEM LANCAMENTO TESTE'), 'laudo de outra modalidade de paciente sem lançamento neste relatório fica de fora (é de outro relatório)');
+ok(R.cz && R.cz.n === 3 && /^Modalidade diferente/.test(R.cz.rot), `grupo próprio nas Decisões: «${R.cz?.rot}» com ${R.cz?.n} laudo(s)`);
 ok(!erros.length, 'sem erros' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();
