@@ -89,6 +89,49 @@ async function lerXlsx(bytes, { aba = null, onProgresso = null } = {}) {
   });
 }
 
+/* CSV (laudos do Cloov, 21/12/2026): mesmas linhas que lerXlsx devolve (arrays, com a.linha e rows.ultima).
+ * Separador «;», «,» ou tab (o mais frequente no cabeçalho); aspas com "" dentro; UTF-8 com ou sem BOM e,
+ * se não for UTF-8 válido, Windows-1252 (CSV salvo pelo Excel). Células vazias ficam undefined, como no .xlsx. */
+const ehZip = u8 => !!u8 && u8.length > 3 && u8[0] === 0x50 && u8[1] === 0x4B;   // «PK»: .xlsx é um zip
+function textoDoCsv(u8) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8).replace(/^\uFEFF/, ''); }
+  catch (e) { return new TextDecoder('windows-1252').decode(u8); }
+}
+function lerCsv(bytes, { onProgresso = null } = {}) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const txt = textoDoCsv(u8);
+  const l1 = txt.slice(0, Math.max(0, txt.search(/\r?\n/)) || txt.length);
+  const sep = [';', ',', '\t'].map(c => [c, l1.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; rows.ultima = 0; rows.aba = ''; rows.abas = []; rows.csv = true;
+  let campo = '', linha = [], aspas = false, n = 1, inicio = 1;
+  const fecharCampo = () => { const v = campo.trim(); if (v !== '') linha[linha.length] = v; else linha.length++; campo = ''; };
+  const fecharLinha = () => {
+    fecharCampo();
+    const a = []; linha.forEach((v, i) => { if (v !== undefined) a[i] = v; });
+    if (a.length) { a.linha = inicio; rows.push(a); rows.ultima = inicio; }
+    linha = []; inicio = n;
+    if (onProgresso && rows.length % 20000 === 0) onProgresso(rows.length);
+  };
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (aspas) {
+      if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else aspas = false; }
+      else { if (c === '\n') n++; campo += c; }
+    } else if (c === '"' && campo.trim() === '') { campo = ''; aspas = true; }
+    else if (c === sep) fecharCampo();
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; n++; fecharLinha(); }
+    else campo += c;
+  }
+  if (campo !== '' || linha.length) fecharLinha();
+  rows.varridas = rows.ultima;
+  return rows;
+}
+// .xlsx (zip) ou .csv, pelo conteúdo do arquivo e não pelo nome.
+async function lerPlanilhaOuCsv(bytes, opc = {}) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  return ehZip(u8) ? lerXlsx(u8, opc) : lerCsv(u8, opc);
+}
+
 // Localiza colunas pelo cabeçalho normalizado; aceita nomes alternativos.
 function mapearColunas(cabecalho, campos) {
   const cab = (cabecalho || []).map(h => norm(h || ''));
