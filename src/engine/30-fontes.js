@@ -21,21 +21,26 @@ function removerUnidadesIgnoradas(ap, cfg) {
   const n = antes - ap.laudos.length; ap.unidadesIgnoradas = (ap.unidadesIgnoradas || 0) + n; return n;
 }
 
-/* Laudos do Apolo. Aceita o formato atual (inglês) e o antigo (português).
+/* Laudos do Apolo e do Cloov (o Cloov substitui o Apolo; a partir de 02/2027 só ele). Aceita:
+ * - Apolo atual (.xlsx, inglês: BRANCH_NAME, TITLE…) e o antigo (português);
+ * - Cloov (.csv com «;», 21/12/2026): Paciente, ID Paciente, Descrição, Título do Laudo, Modalidade, Convênio, Médico,
+ *   Unidade, Data do Exame (dd/mm/aaaa). Sem ID do laudo: a chave das decisões usa paciente + data + título.
+ * Unidades, médicos, modalidades e títulos vêm escritos como no Apolo: cadastros e equivalências valem para os dois.
  * Nunca descarta laudo em silêncio: linha sem nome ou sem data entra marcada;
  * só é ignorada a linha sem nenhum dado útil, e a contagem é informada (RN-189). */
 async function lerApolo(bytes, nome, onProgresso) {
   const t0 = Date.now();
-  const rows = await lerXlsx(bytes, { onProgresso });
+  const rows = await lerPlanilhaOuCsv(bytes, { onProgresso });
   if (!rows.length) throw new Error('Planilha vazia.');
   const X = mapearColunas(rows[0], {
-    unidade: ['BRANCH_NAME', 'UNIDADE'], paciente: ['PATIENT_NAME', 'NOME DO PACIENTE'], idPac: ['PATIENT_ID', 'ID DO PACIENTE'],
-    titulo: ['TITLE', 'TITULO DO PROCEDIMENTO'], descricao: ['STUDY_DESCRIPTION', 'DESCRICAO DO PROCEDIMENTO'],
-    data: ['STUDY_DATETIME', 'DATA'], convenio: ['PATIENT_INSURANCE', 'CONVENIO'], modalidade: ['MODALITY', 'GRUPO DE PROCEDIMENTO'],
-    medico: ['NAME_MEDICO', 'NOME DO MEDICO'], idLaudo: ['ID'], acesso: ['ACCESSION_NUMBER'], status: ['STATUS'], versao: ['VERSION']
+    unidade: ['BRANCH_NAME', 'UNIDADE'], paciente: ['PATIENT_NAME', 'NOME DO PACIENTE', 'PACIENTE'], idPac: ['PATIENT_ID', 'ID DO PACIENTE', 'ID PACIENTE'],
+    titulo: ['TITLE', 'TITULO DO PROCEDIMENTO', 'TITULO DO LAUDO'], descricao: ['STUDY_DESCRIPTION', 'DESCRICAO DO PROCEDIMENTO', 'DESCRICAO'],
+    data: ['STUDY_DATETIME', 'DATA', 'DATA DO EXAME'], convenio: ['PATIENT_INSURANCE', 'CONVENIO'], modalidade: ['MODALITY', 'GRUPO DE PROCEDIMENTO', 'MODALIDADE'],
+    medico: ['NAME_MEDICO', 'NOME DO MEDICO', 'MEDICO'], idLaudo: ['ID'], acesso: ['ACCESSION_NUMBER'], status: ['STATUS'], versao: ['VERSION']
   });
   const falta = ['paciente', 'titulo', 'data'].filter(k => X[k] < 0);
-  if (falta.length) throw new Error(`Não parece a planilha de laudos do Apolo. Faltam as colunas: ${falta.join(', ')}. Cabeçalho lido: ${(rows[0] || []).filter(Boolean).join(' | ')}`);
+  if (falta.length) throw new Error(`Não parece a planilha de laudos (Apolo ou Cloov). Faltam as colunas: ${falta.join(', ')}. Cabeçalho lido: ${(rows[0] || []).filter(Boolean).join(' | ')}`);
+  const formato = rows.csv ? 'cloov' : 'apolo';
   const g = (r, k) => X[k] < 0 || r[X[k]] === undefined ? '' : r[X[k]];
   const txt = (r, k) => String(fixMojibake(g(r, k))).trim();
   const laudos = []; let ignoradas = 0, semNome = 0, semData = 0, semMedico = 0, semTitulo = 0;
@@ -57,7 +62,7 @@ async function lerApolo(bytes, nome, onProgresso) {
   const idsDuplos = new Set([...nomesPorId].filter(([, s]) => s.size > 1).map(([id]) => id));
   for (const l of laudos) l.idDuplo = idsDuplos.has(l.idPac);
   return {
-    nome, laudos, ignoradas, semNome, semData, semMedico, semTitulo, idsDuplos: idsDuplos.size,
+    nome, formato, laudos, ignoradas, semNome, semData, semMedico, semTitulo, idsDuplos: idsDuplos.size,
     ultimaLinha: rows.ultima, colunas: X, temMedico: X.medico >= 0, temUnidade: X.unidade >= 0, segundos: (Date.now() - t0) / 1000
   };
 }

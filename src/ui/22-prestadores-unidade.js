@@ -9,7 +9,13 @@ function gravarMarcasControle(m) { const t = lerLocal(CHAVE_CONTROLE_UN) || {}; 
 // PDFs da sessão (para «relatório sem conferência»).
 const sessaoControle = () => S.relatorios.filter(x => (x.finalidade || finalidadePadrao(x.rel)) !== 'correcao')
   .map(x => ({ prestadorCod: x.rel.cab.prestadorCod, unidade: x.unidadePasta || unidadeSugeridaPeloArquivo(x.nome || '') || '', tipo: x.grupoPasta && x.grupoPasta !== 'curitiba' ? x.grupoPasta :  tipoRepasseDaRodada({ descricao: x.rel.cab.descricao, repasse: x.rel.cab.repasse, linhas: x.rel.regs.map(r => ({ grupo: r.grupoNome })) }) }));
-const controleAtual = () => S.apolo ? controlePrestadoresUnidade({ laudos: S.apolo.laudos, cfg: S.cfg, rodadas: S.rodadas, chave: S.comp, sessao: sessaoControle(), marcas: marcasControle(), naoSRA: S.cfg.medicosNaoSRA || [] }) : null;
+// Só os laudos do mês da planilha (o mês com mais exames): o arquivo do Cloov traz também exames de dias do mês
+// anterior e alguns antigos, que não são produção desta competência. Laudo sem data continua.
+const laudosDoMesDaPlanilha = ap => {
+  const mes = producaoDoArquivo(ap, () => ap.laudos.map(l => l.data))?.mes;
+  return mes ? ap.laudos.filter(l => !l.data || isoDia(l.data).slice(0, 7) === mes) : ap.laudos;
+};
+const controleAtual = () => S.apolo ? controlePrestadoresUnidade({ laudos: laudosDoMesDaPlanilha(S.apolo), cfg: S.cfg, rodadas: S.rodadas, chave: S.comp, sessao: sessaoControle(), marcas: marcasControle(), naoSRA: S.cfg.medicosNaoSRA || [] }) : null;
 
 const abasConferencia = () => `<div class="subabas" role="tablist" style="margin-bottom:12px">${[['conferir', 'Conferir relatório'], ['unidades', 'Prestadores por unidade']].map(([k, t]) => `<button role="tab" class="${CU.sub === k ? 'on' : ''}" aria-selected="${CU.sub === k}" data-cusub="${k}">${t}</button>`).join('')}</div>`;
 const ligarAbasConferencia = raiz => raiz.querySelectorAll('[data-cusub]').forEach(b => b.onclick = () => { CU.sub = b.dataset.cusub; RENDER.conferencia(); });
