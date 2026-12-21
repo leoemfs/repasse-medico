@@ -264,6 +264,17 @@ function calcularV3Fixo(regra, linhas) {
   return r;
 }
 
+// Coluna «Outros» do Fechamento da V3 (21/12/2026): tudo que não é USG/Doppler nem HM — mamografia, raio-X, densitometria,
+// ressonância e pacotes —, com o descritivo de cada exame (ex.: médica que recebe só por mamografia).
+const nomeCurtoV3 = g => { const t = norm(g); return /MAMO/.test(t) ? 'Mamografia' : /DENSIT/.test(t) ? 'Densitometria' : /RESSON/.test(t) ? 'Ressonância' : /RADIOL|RAIO/.test(t) ? 'Raio-X' : /TOMO/.test(t) ? 'Tomografia' : g; };
+function outrosV3(c) {
+  const itens = c.modo === 'fixo'
+    ? c.itens.filter(i => !(i.grupo === GRUPO_USG_V3 || /ULTRASS/.test(norm(i.grupo))) && i.qtd).map(i => ({ rotulo: nomeCurtoV3(i.grupo), qtd: i.qtd, valor: r2(i.valor) }))
+    : c.outros.filter(o => o.qtd || o.valor).map(o => ({ rotulo: nomeCurtoV3(o.nome), qtd: o.qtd, valor: r2(o.valor) }));
+  if (c.pacotes?.qtd) itens.push({ rotulo: 'Pacotes', qtd: c.pacotes.qtd, valor: r2(c.pacotes.valor) });
+  return { valor: r2(itens.reduce((s, i) => s + i.valor, 0)), itens };
+}
+
 // Avisos do cálculo da V3 (aparecem no Fechamento).
 function avisosV3(c) {
   const a = [];

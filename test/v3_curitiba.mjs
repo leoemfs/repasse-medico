@@ -148,5 +148,16 @@ await p.goto(html + '#bases'); await p.waitForTimeout(400);
 const tela = await p.evaluate(() => ({ prod: !!document.getElementById('v3ProdAdd'), exc: document.getElementById('hmExc')?.value || '' }));
 ok(tela.prod, 'Bases → Médicos V3 mostra a lista dos médicos por produção');
 ok(/HONORARIO MEDICO MAMOGRAFIA/.test(tela.exc) && !/ PF/.test(tela.exc), `Bases → Modalidades e HM V3 mostra os grupos que nunca são pagos (${tela.exc})`);
+// Coluna «Outros» com descritivo (21/12/2026): médica que recebe só por mamografia, mais pacote pelo valor do MV.
+const outrosElen = await p.evaluate(() => { const { calcularV3, outrosV3 } = window.__RM.t;
+  const regra = { modo: 'fixo', grupos: [{ grupo: 'MAMOGRAFIA DIAGNOSTICA', valorLaudo: 15, excecoes: [{ convenio: 'HOSPITAL UNIVERSITARIO', valorLaudo: 10 }] }] };
+  const c = calcularV3(regra, [
+    { grupo: 'MAMOGRAFIA DIAGNOSTICA', desc: 'MAMOGRAFIA BILATERAL', convenio: 'UNIMED CURITIBA', quant: 3, vlTotal: 300, vlRepasse: 0, tipoItem: 'procedimento' },
+    { grupo: 'MAMOGRAFIA DIAGNOSTICA', desc: 'MAMOGRAFIA BILATERAL', convenio: 'HOSPITAL UNIVERSITARIO', quant: 2, vlTotal: 200, vlRepasse: 0, tipoItem: 'procedimento' },
+    { grupo: 'MAMOGRAFIA DIAGNOSTICA', desc: 'PACOTE MAMOGRAFIA', convenio: 'BRADESCO', quant: 1, vlTotal: 0, vlRepasse: 30, tipoItem: 'pacote' }]);
+  const o = outrosV3(c);
+  return { valor: o.valor, total: c.total, txt: o.itens.map(i => `${i.rotulo} ${i.qtd} ${i.valor}`).join(' | ') };
+});
+ok(outrosElen.txt.startsWith('Mamografia 5 65') && outrosElen.valor === outrosElen.total, `«Outros» da V3 mostra a mamografia e soma o total (${outrosElen.txt} · ${outrosElen.valor} de ${outrosElen.total})`);
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();
