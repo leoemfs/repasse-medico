@@ -126,7 +126,8 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   });
   // V3: linha de convênio que não compõe o repasse (CURSO CETRUS) não disputa laudo (24/11/2026).
   const foraV3 = b => unidadeV3 && convenioForaV3(b.r.convenio);
-  const procs = B.filter(b => b.tipo === 'procedimento' && !foraV3(b) && !b.r.repasseManual);
+  // USG no repasse de IMG (r.usgNoImg) vai para cancelamento: não disputa laudo nem traz a USG para as modalidades do relatório.
+  const procs = B.filter(b => b.tipo === 'procedimento' && !foraV3(b) && !b.r.repasseManual && !b.r.usgNoImg);
   const modsRelatorio = new Set(procs.flatMap(b => b.mods || []));
   const modsDesconhecidas = procs.some(b => !b.mods);
   const periodo = periodoDoRelatorio(procs.map(b => b.r));
@@ -386,8 +387,12 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   const ixMV = indiceNomes(procs, b => b.dia, b => b.pn);
   const pacienteNoRelatorio = l => l.dia !== null && !!l.pn && ixMV.candidatos(l.pn, l.dia, tol).some(b => nivelNome(b.pn, l.pn, minTrunc) >= 2);
   const modForaDoRelatorio = l => !(modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade));
+  // Correção de 21/12/2026 (alpha.93): essa exceção não atravessa USG × IMG. A USG é conferida no relatório próprio: laudo de
+  // USG não entra no relatório só das demais modalidades (nem o contrário), mesmo com a paciente nos dois. Na V3 vale tudo junto.
+  const temUS = modsRelatorio.has('US'), temOutras = [...modsRelatorio].some(m => m !== 'US');
+  const mesmoLadoUSG = l => unidadeV3 || modsDesconhecidas || (l.modalidade === 'US' ? temUS : temOutras);
   const escopo = Lun.filter(l => (!medicos || medicos.has(l.mn)) && doGrupo(l)
-    && (!modForaDoRelatorio(l) || pacienteNoRelatorio(l))
+    && (!modForaDoRelatorio(l) || (pacienteNoRelatorio(l) && mesmoLadoUSG(l)))
     && (!periodo || (l.data && l.data >= periodo[0] && l.data <= periodo[1])));
   const escopoSemData = periodo ? Lun.filter(l => l.dia === null && (!medicos || medicos.has(l.mn)) && doGrupo(l)
     && (modsDesconhecidas || !modsRelatorio.size || modsRelatorio.has(l.modalidade))) : [];
