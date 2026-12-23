@@ -321,7 +321,7 @@ function divergenciasCadastroContratos(base, cfg) {
         if (pe !== null && Math.abs(pe - pc) > 0.00005) itens.push({ codigo: 'pct', contrato: ct.id, unidade: String(un), texto: `${ct.id}: contrato diz ${_pctTxt(pc)}; Bases usa ${_pctTxt(pe)} na unidade ${un}.` });
       }
     }
-    if (itens.length) saida.push({ prestadorId: p.id, cod: p.cod, nome: p.nome, itens });
+    if (itens.length) saida.push({ prestadorId: p.id, cod: p.cod, nome: p.nome, contrato: cts[0].id, itens });
   }
   return saida.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }

@@ -168,6 +168,7 @@ const GUIA = [
       ['Escolha a pasta dos contratos', 'Na primeira vez, aponte a pasta onde fica o «Controle de contratos.json». Cada contrato ganha uma subpasta para os arquivos.'],
       ['Importe a planilha antiga', 'Use **Importar planilha antiga** (CONTROLE DE CONTRATOS DE PRESTADORES) uma vez só.'],
       ['Acompanhe o Painel', 'Contratos por situação e por empresa, e os próximos vencimentos e revisões.'],
+      ['Confira o cadastro com Bases', 'Código e nome do prestador vêm de **Bases → Prestadores**. Se algo diferir, o Painel mostra o cartão **Cadastro dos prestadores × Bases** (e a Lista, o selo «≠ Bases»): nome ou código diferente, «não realiza repasse» com contrato ativo, ou % de USG do contrato diferente do % de Bases. **Usar código e nome de Bases** corrige código e nome; o % você decide no contrato ou em Bases.'],
       ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua tela. «Exportar planilha de controle» gera o Excel.']
     ],
     subabas: [
