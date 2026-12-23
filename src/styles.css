@@ -803,3 +803,7 @@ button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var
 .bg-vazio{margin:10px 4px}.bg-pe{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 /* Item 7 (23/12/2026): situação do contrato no Fechamento */
 button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)}button.ct-fech.err,button.ct-fech.err:hover{background:var(--errbg);color:var(--err)}
+/* Item 6: cadastro dos prestadores × Bases (Contratos) */
+.ct-pill-h{margin-left:6px;vertical-align:middle}
+.ct-dif-pct{color:var(--warn)}
+.ct-selo-bases{display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:999px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
