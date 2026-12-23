@@ -10,9 +10,9 @@ RENDER.rodadas = async () => {
   // Cópias rasas com as marcas da tela (_ant, _sub): o registro gravado não leva essas marcas.
   const lista = grupos.flatMap(g => [{ ...g.ultima, _ant: g.anteriores.length, _grupo: g.grupo }, ...(RD.abertos.has(g.grupo) ? g.anteriores.map(r => ({ ...r, _sub: true })) : [])]);
   $('pag-rodadas').innerHTML = `<div class="card"><h2>Rodadas registradas</h2>
-    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
+    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano: é registrado na Conferência, na aba «Aceite do relatório», depois da releitura final. Para guardar o histórico, use Configurações › Backup e dados.</p>
     <p class="small muted">${DB.ok ? 'Guardadas neste navegador (IndexedDB).' : 'Armazenamento do navegador indisponível: as rodadas ficam só nesta sessão.'}</p>
-    <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label><button id="rdExp" class="sec">Exportar histórico (.json)</button><button id="rdLimpar" class="perigo">Apagar histórico</button></div>
+    <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label></div>
     <div id="rdTab" style="margin-top:10px"></div></div>`;
   tabela($('rdTab'), {
     linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, ordenar: false,
@@ -20,7 +20,7 @@ RENDER.rodadas = async () => {
       { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>${r._sub ? '<br><span class="small muted">anterior</span>' : r._ant ? `<br><button class="sec mini" data-rdant="${esc(r._grupo)}">${r._ant} anterior${r._ant > 1 ? 'es' : ''} ${RD.abertos.has(r._grupo) ? '▾' : '▸'}</button>` : ''}` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
       { t: 'Prestador', v: r => `${r.prestadorCod} - ${r.prestadorNome}` }, { t: 'Repasse', v: r => `${r.repasse} · ${r.descricao}` }, { t: 'Unidade', v: r => r.unidadeCod },
       { t: 'Resultado', v: r => Object.entries(r.contagens).filter(([, n]) => n).map(([k, n]) => `${(STATUS_CONF[k] || ESTADO_CORR[k])?.nome || k}: ${n}`).join(' · ') },
-      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
+      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}" title="O aceite é registrado na aba «Aceite do relatório», depois da releitura final">Abrir na conferência</button>` }
     ],
     detalhe: r => {
       const ant = r.resumida ? null : rodadaAnterior(S.rodadas, r), g = ant ? compararRodadas(ant, r) : null;
@@ -42,18 +42,12 @@ RENDER.rodadas = async () => {
       if (!await confirmar('Desfazer o aceite?', `O aceite de ${esc(r.aceite.por)} sai desta rodada e fica no histórico.`, 'Desfazer aceite')) return;
       desfazerAceiteRodada(r, op); await guardarRodada(r); avisar('Aceite desfeito.', 'ok'); RENDER.rodadas(); return;
     }
+    // Padronização de 23/12/2026: o aceite só na Conferência, onde a releitura final é obrigatória.
     const b = e.target.closest('[data-ac]'); if (!b) return;
-    const r = S.rodadas.find(x => x.id === b.dataset.ac);
-    if (!exigirAberta(competenciaDaRodada(r), 'registrar aceite')) return;
-    const op = await exigirOperador(); if (!op) return;
-    const pend = pendenciasDaRodada(r, indiceDecisoesComp(competenciaDaRodada(r))).length;
-    const d = await dialogo('Registrar aceite da rodada', `<p>${pend ? `<span class="badge warn">${pend} linha(s) ainda não conferidas/identificadas (já descontadas as NCs e as linhas consideradas no repasse)</span>` : '<span class="badge ok">Sem pendências</span>'}</p><p class="small">O aceite registra que <strong>${esc(op)}</strong> revisou o resultado. Ele não altera o MV nem os dados.</p><label class="campo">Observação${pend ? ' (obrigatória com pendências)' : ''}<input type="text" name="obs"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Registrar aceite']]);
-    if (d.botao !== 'ok') return;
-    if (pend && !d.campos.obs.trim()) return avisar('Com pendências abertas, informe uma observação para o aceite.', 'warn');
-    aceitarRodada(r, op, d.campos.obs, pend);
-    await guardarRodada(r); avisar('Aceite registrado.', 'ok'); RENDER.rodadas();
+    const r = S.rodadas.find(x => x.id === b.dataset.ac); if (!r) return;
+    if (r.tipo === 'correcao') { location.hash = 'correcao'; return; }
+    CU.sub = 'conferir'; CU.abrir = { cod: String(r.prestadorCod), unidade: r.unidadeCod === '*' ? '' : String(r.unidadeCod || '') };
+    location.hash = 'conferencia';
   });
   $('rdTodas').onchange = e => { RD.todas = e.target.checked; RENDER.rodadas(); };
-  $('rdExp').onclick = () => baixarJSON({ schema: 'repasse-medico/rodadas', versaoSchema: 1, exportadoEm: agoraISO(), rodadas: S.rodadas }, `rodadas_${carimbo()}.json`);
-  $('rdLimpar').onclick = async () => { if (await confirmar('Apagar todo o histórico de rodadas?', 'Exporte antes se precisar guardar a rastreabilidade. Esta ação não pode ser desfeita.', 'Apagar')) { await dbApagar(null); S.rodadas = []; RENDER.rodadas(); } };
 };

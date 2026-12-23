@@ -5,14 +5,14 @@
  * O que é da equipe vai com a configuração compartilhada (pasta da rede); o que é de cada pessoa fica no navegador.
  * ============================================================ */
 const CF = { sub: 'geral', colunas: null, modelo: '' };
-// v3.0.0-alpha.20 (simplificação): «Bases e regras» é só o item do menu; «Modelo do fluxo» (prazos e etapas) entra aqui.
-const ABAS_CONFIG = [['geral', 'Geral'], ['conferencia', 'Conferência'], ['pastas', 'Pastas e sincronização'], ['fluxo', 'Modelo do fluxo'], ['exportacao', 'Exportação'], ['backup', 'Backup e dados'], ['sobre', 'Sobre']];
+// v3.0.0-alpha.20 (simplificação): «Bases e regras» é só o item do menu. Desde 23/12/2026 o «Modelo do fluxo» fica só em
+// Fechamento e envio › Etapas do mês › Modelo e prazos (a aba daqui só pulava para lá; o modelo se aplica ao mês aberto).
+const ABAS_CONFIG = [['geral', 'Geral'], ['conferencia', 'Conferência'], ['pastas', 'Pastas e sincronização'], ['exportacao', 'Exportação'], ['backup', 'Backup e dados'], ['sobre', 'Sobre']];
 const abasConfiguracoes = atual => `<div class="subabas cfg-abas" role="tablist" aria-label="Categorias de configuração">${ABAS_CONFIG.map(([k, t]) => `<button role="tab" class="${atual === k ? 'on' : ''}" aria-selected="${atual === k}" data-cfsub="${k}">${t}</button>`).join('')}</div>`;
 function ligarAbasConfiguracoes(raiz) {
   raiz.querySelectorAll('[data-cfsub]').forEach(b => b.onclick = () => {
     const k = b.dataset.cfsub;
     if (k === 'bases') { if (location.hash !== '#bases') location.hash = '#bases'; return; }
-    if (k === 'fluxo') { FX.sub = 'modelo'; if (location.hash !== '#fluxo') location.hash = '#fluxo'; else RENDER.fluxo(); return; }
     CF.sub = k; if (location.hash !== '#configuracoes') location.hash = '#configuracoes'; else RENDER.configuracoes();
   });
 }
@@ -79,13 +79,7 @@ function cfgConferencia() {
   ${cartaoListaPrestadores('gen', 'Prestadores genéricos', 'Lançados antes de se saber quem lauda (ex.: TC e RMN da unidade). O relatório de qualquer um deles vai para a Correção de prestador, que identifica o médico de cada linha.', prestadoresGenericos(S.cfg), [['2', '']])}
   ${cartaoListaPrestadores('fora', 'Prestadores fora da correção', 'Procedimentos desses prestadores não podem ficar no relatório de um prestador genérico: na Correção de prestador, as linhas identificadas para eles ganham destaque vermelho e entram no resumo do topo.', listaForaCorrecao(S.cfg), PRESTADORES_FORA_CORRECAO_PADRAO)}
   <div class="card"><h2>Planilhas de entrada ${notaEscopo(true)}</h2><p class="lead">Planilha de laudos e do Power BI guardadas por competência neste navegador (já lidas, sem CPF), para não carregar de novo a cada sessão.</p>
-    ${Object.entries(TIPOS_GUARDADOS).map(([k, t]) => `<label class="small" style="display:block"><input type="checkbox" data-guardarauto="${k}"${guardarPlanilhasAtivo(k) ? ' checked' : ''}> Guardar automaticamente a ${esc(t)} quando ela for carregada</label>`).join('')}</div>
-  <div class="card"><h2>Regras e bases usadas pela conferência</h2><p class="lead">As regras de negócio ficam num lugar só e valem para os dois motores (conferência cruzada e correção de prestador).</p>
-    <dl class="kv"><dt>Equivalências TUSS</dt><dd>${S.eq.itens.filter(e => e.status === 'validada').length} validadas · ${S.eq.itens.filter(e => e.status === 'pendente').length} pendentes · ${(S.eq.compostas || []).filter(c => c.status === 'validada').length} regras compostas validadas — <a href="#equivalencias">Equivalências TUSS</a> (títulos do Apolo, base, regras compostas, o que mais destrava)</dd>
-      <dt>Unidades e nomes no Apolo</dt><dd>${S.cfg.unidades.length} unidades — <a href="#bases" data-bsub-link="unidades">Bases e regras</a></dd>
-      <dt>Prestadores, aliases e regras de repasse</dt><dd>${S.cfg.prestadores.length} prestadores · ${S.cfg.prestadores.reduce((n, p) => n + (p.aliases || []).filter(a => a.status === 'validado').length, 0)} alias(es) validado(s) — <a href="#bases">Bases e regras</a></dd>
-      <dt>Classificação do tipo de item</dt><dd>${S.cfg.classificacao.filter(r => r.ativa).length} regras ativas (HM, taxa, material…) — <a href="#bases">Bases e regras</a></dd>
-      <dt>Convênios e faturistas</dt><dd>${S.cfg.convenios.length} convênios · ${S.cfg.faturistas.length} faturistas — <a href="#bases">Bases e regras</a></dd></dl></div>`;
+    ${Object.entries(TIPOS_GUARDADOS).map(([k, t]) => `<label class="small" style="display:block"><input type="checkbox" data-guardarauto="${k}"${guardarPlanilhasAtivo(k) ? ' checked' : ''}> Guardar automaticamente a ${esc(t)} quando ela for carregada</label>`).join('')}</div>`;
 }
 function ligarConferencia() {
   document.querySelectorAll('[data-guardarauto]').forEach(ch => ch.onchange = () => {

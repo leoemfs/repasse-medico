@@ -76,12 +76,13 @@ ok(xs.cab.join('|') === 'Situação|Decisão na competência|Paciente|Data|Cód.
 ok(xs.cons === 1 && xs.nc === 1 && /ULTRAMED APUCARANA/.test(xs.unid), `decisões na planilha (considerada ${xs.cons}, NC ${xs.nc}) e unidade MV da sessão`);
 ok(xs.pend === xs.n - xs.conf - 2 - xs.np, `«O que falta decidir» = registros sem conferência e sem decisão (${xs.pend} de ${xs.n})`);
 // Aceite desconta as decisões.
+// Desde 23/12/2026 o aceite fica só na aba «Aceite do relatório»; Rodadas leva para lá.
 await p.goto(html + '#rodadas'); await p.waitForSelector('[data-ac]');
-await p.click('[data-ac]'); await p.waitForSelector('#dlg[open]');
-const txt = await p.textContent('#dlgCorpo');
+ok(/Abrir na conferência/.test(await p.textContent('[data-ac]')), 'Rodadas não registra aceite: o botão abre a conferência');
+await rodar(); await p.click('[data-cfaba="aceite"]'); await p.waitForTimeout(200);
+const txt = await p.textContent('[data-cfsec="aceite"]');
 const pendTotal = await S(() => window.__RM.S.rodadas.at(-1).linhas.filter(l => !['conferido', 'identificado'].includes(l.estado)).length);
-ok(txt.includes(`${pendTotal - 1} linha(s) ainda não conferidas`), `aceite conta ${pendTotal - 1} pendências (de ${pendTotal}, descontada a considerada)`);
-await p.click('#dlgBotoes button[value=""]');
+ok(txt.includes(`${pendTotal - 1} pendente(s)`), `aceite conta ${pendTotal - 1} pendências (de ${pendTotal}, descontada a considerada)`);
 // NC «não procede» deixa de valer como decisão.
 await S(() => { window.__RM.S.nc.itens[0].situacao = 'nao-procede'; });
 await rodar();

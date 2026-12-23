@@ -20,6 +20,14 @@ ok(await p.isVisible('.nav a[data-pag="equivalencias"] .dica'), 'dica aparece ao
 await p.screenshot({ path: out + 'menu_recolhido.png' });
 await p.click('.nav a[data-pag="bases"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Bases e regras', null, { timeout: 3000 }).catch(() => {});
 ok(await p.textContent('#titulo') === 'Bases e regras', 'ícone recolhido funciona como atalho');
+// v3.0.0-alpha.94: ao sair de uma tela e voltar, ela abre na mesma posição da rolagem.
+await p.evaluate(() => { document.getElementById('pag-bases').style.minHeight = '4000px'; window.scrollTo(0, 900); });
+await p.click('.nav a[data-pag="nc"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Não conformidades'); await p.waitForTimeout(300);
+const yNC = await p.evaluate(() => window.scrollY);
+await p.click('.nav a[data-pag="bases"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Bases e regras'); await p.waitForTimeout(300);
+const yBases = await p.evaluate(() => window.scrollY);
+ok(yNC === 0 && yBases === 900, `outra tela abre no topo; ao voltar, a tela fica onde estava (NCs ${yNC}, Bases ${yBases})`);
+await p.evaluate(() => { document.getElementById('pag-bases').style.minHeight = ''; window.scrollTo(0, 0); });
 await p.reload(); await p.waitForFunction(() => window.__RM, null, { polling: 200, timeout: 30000 });
 ok(await larg() === 64, 'escolha lembrada após recarregar');
 await p.keyboard.press('Control+b');
@@ -32,7 +40,7 @@ const m = await (await b.newContext({ viewport: { width: 700, height: 800 } })).
 m.on('pageerror', e => erros.push(e.message));
 await m.goto(html + '#inicio'); await m.waitForFunction(() => window.__RM);
 const estreita = await m.evaluate(() => ({ barra: !!document.querySelector('.barra-cel,#barraCel,#veuGaveta,.gaveta-cab'), larg: Math.round(document.querySelector('.sidebar').getBoundingClientRect().width), abas: [...document.querySelectorAll('.nav a[data-pag]')].filter(a => a.offsetParent).length }));
-ok(!estreita.barra && estreita.larg === 64 && estreita.abas === 8, `janela estreita: mesmo menu lateral, começa recolhido (só ícones), sem gaveta nem barra inferior (${JSON.stringify(estreita)})`);
+ok(!estreita.barra && estreita.larg === 64 && estreita.abas === 9, `janela estreita: mesmo menu lateral, começa recolhido (só ícones), sem gaveta nem barra inferior (${JSON.stringify(estreita)})`);
 const sobra = await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 ok(sobra, 'janela estreita: a página não rola para o lado');
 await m.click('#btnMenu');

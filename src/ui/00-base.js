@@ -119,6 +119,8 @@ function backupAntesDeSubstituir(chaveAnterior, valor) {
   gravarLocal(chaveAnterior, { em: agoraISO(), valor });
   const base = { [CHAVES.eqAnterior]: CHAVES.eqSyncBase, [CHAVES.fluxoAnterior]: CHAVES.fluxoSyncBase, [CHAVES.cfgAnterior]: CHAVES.cfgSyncBase }[chaveAnterior];
   if (base) apagarLocal(base);
+  const id = { [CHAVES.eqSyncBase]: 'eq', [CHAVES.cfgSyncBase]: 'cfg' }[base];
+  if (id && typeof SINC !== 'undefined') SINC[id]?.esquecerBase();   // a próxima sincronização regrava a base
 }
 
 // Rodadas em IndexedDB (sem nomes de pacientes); se indisponível, ficam só na memória.
@@ -253,7 +255,7 @@ function zonaArquivo(el, input, aoReceber) {
 }
 
 /* ---------- Competência no topo (vale para todas as abas) ---------- */
-const PAGINAS_GLOBAIS = new Set(['equivalencias', 'bases', 'configuracoes', 'contratos']);
+const PAGINAS_GLOBAIS = new Set(['equivalencias', 'bases', 'configuracoes', 'contratos', 'guia']);
 let paginaAtual = 'inicio';
 function salvarCompReg() { if (!gravarLocal(CHAVES.compReg, S.compReg)) avisar('Não foi possível gravar o registro de competências neste navegador.', 'err'); }   // decisões e observações vão para a pasta junto com o aceite (26/11/2026)
 function carregarCompetencia() {
@@ -305,7 +307,7 @@ function desenharSeletorCompetencia() {
 /* ---------- Navegação ---------- */
 // v3.0.0-alpha.20 (simplificação): menu com 7 itens. Correção de prestador e Rodadas ficam dentro da Conferência;
 // o Fluxo mensal (etapas e marcos) fica dentro do Fechamento e envio. As rotas antigas continuam valendo.
-const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores' };
+const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores', guia: 'Guia de uso' };
 const PAI_PAGINA = { correcao: 'conferencia', rodadas: 'conferencia', fluxo: 'fechamento' };
 const SUBNAV = {
   conferencia: [['conferencia', 'Conferência cruzada'], ['correcao', 'Correção de prestador'], ['rodadas', 'Histórico de rodadas']],
@@ -321,8 +323,13 @@ function desenharSubnav(pag) {
     : grupo.map(([k, t]) => `<a href="#${k}" class="${k === pag ? 'on' : ''}"${k === pag ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
   el.setAttribute('aria-label', grupo ? PAGINAS[pag] : '');
 }
+// Posição da rolagem de cada tela: ao sair e voltar, a tela abre onde estava (filtros e abas já ficam na memória).
+const ROLAGEM_PAG = {};
 function irPara(pag) {
   if (!PAGINAS[pag]) pag = 'inicio';
+  const anterior = paginaAtual, outra = anterior !== pag;
+  if (outra && anterior && PAGINAS[anterior]) ROLAGEM_PAG[anterior] = window.scrollY;
+  const alvoY = outra ? (ROLAGEM_PAG[pag] || 0) : 0;   // redesenho da mesma tela (troca de competência etc.) volta ao topo, como antes
   paginaAtual = pag;
   desenharSeletorCompetencia();
   for (const k of Object.keys(PAGINAS)) $('pag-' + k).hidden = k !== pag;
@@ -331,8 +338,10 @@ function irPara(pag) {
   $('titulo').textContent = PAGINAS[pag];
   desenharSubnav(pag);
   try { atualizarPillMenu(); } catch (e) { }
-  if (RENDER[pag]) RENDER[pag]();
-  window.scrollTo(0, 0);
+  const r = RENDER[pag] ? RENDER[pag]() : null;
+  window.scrollTo(0, alvoY);
+  // Tela que desenha depois (assíncrona): aplica de novo quando terminar, se ninguém rolou nem trocou de tela no meio.
+  if (alvoY && r && typeof r.then === 'function') r.then(() => { if (paginaAtual === pag && window.scrollY < alvoY - 2 && window.scrollY <= 2) window.scrollTo(0, alvoY); }, () => { });
 }
 function atualizarNavPendencias() {
   const n = S.eq ? S.eq.itens.filter(e => e.status === 'pendente').length : 0;
@@ -358,6 +367,7 @@ function iniciarMenu() {
   aplicarMenu(lerLocal(CHAVES.menu) === true || telaEstreita());
   try { window.matchMedia('(max-width: 900px)').addEventListener('change', e => { if (e.matches) aplicarMenu(true); else aplicarMenu(lerLocal(CHAVES.menu) === true); }); } catch (e) { }
   $('btnMenu').onclick = alternarMenu;
+  try { desenharFavoritos(); } catch (e) { console.warn('favoritos', e); }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); alternarMenu(); } });
 }
 

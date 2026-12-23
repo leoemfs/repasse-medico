@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.93</title>
+<title>Repasse Médico v3.0.0-alpha.99</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -646,7 +646,8 @@ tr.fora-corr>td:first-child{box-shadow:inset 4px 0 0 var(--err)}
 .nc-esteira button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}
 .nc-esteira button:hover{background:var(--bg)}.nc-esteira button.on{background:var(--infobg)}.nc-esteira button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .e-ressalva{--c:var(--warn)}.e-aberta{--c:var(--err)}.e-enviada{--c:var(--accent)}.e-tratativa{--c:var(--warn)}.e-regularizada{--c:var(--ok)}.e-nao-procede{--c:var(--muted)}
-.nc-chamadas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.nc-chamadas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:8px}   /* só os candidatos; prazos numa linha (23/12/2026) */
+.nc-linha-info{margin:0 0 12px;color:var(--muted)}.nc-linha-info b{font-weight:600}
 .nc-cham{border:1px solid var(--card-borda);border-radius:12px;background:var(--card);box-shadow:var(--sombra-card);padding:12px 14px;font-size:13px}
 .nc-cham h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .nc-filtros{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr)) minmax(220px,2fr)}.nc-filtros select,.nc-filtros input{width:100%}
@@ -736,12 +737,53 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* PDF geral da competência (21/12/2026): linha do total conferido */
 .tw tr.cf-sep-tot td{border-top:2px solid var(--line)}
 
+/* Favoritos no menu lateral (v3.0.0-alpha.96, prévia aprovada em 23/12/2026) */
+.favs{border-top:1px solid #2f4258;margin:-4px 4px 0;padding-top:10px}
+.fav-cab{display:flex;align-items:center;justify-content:space-between;padding:0 6px 4px}
+.fav-tog{background:none;border:0;color:var(--side-t);opacity:.75;font:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;cursor:pointer;padding:2px 0;min-height:0;box-shadow:none}
+.fav-tog:hover{opacity:1;background:none}
+.fav-seta{display:inline-block;transition:transform .15s}.favs.fechado .fav-seta{transform:rotate(-90deg)}.favs.fechado .fav-lista{display:none}
+.fav-add{background:#223349;border:1px solid #2f4258;color:#fff;width:24px;height:24px;min-height:0;padding:0;border-radius:6px;font-size:16px;line-height:1;cursor:pointer;box-shadow:none}
+.fav-add:hover{background:#2a5d8c}
+.fav-it{position:relative;display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;color:var(--side-t);text-decoration:none;font-size:13px}
+.fav-it:hover{background:#223349;color:#fff}
+.fav-it svg{width:16px;height:16px;flex:none;fill:#f5b942;stroke:#f5b942;stroke-width:1.5;stroke-linejoin:round}
+.fav-it .rot{display:flex;flex-direction:column;line-height:1.2;min-width:0}.fav-it .rot b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-it small{opacity:.6;font-size:11px}
+.fav-it .dica{display:none}
+.fav-vazio{margin:2px 10px 4px;font-size:12px;opacity:.7}
+.recolhido .fav-cab,.recolhido .fav-vazio{display:none}
+.recolhido .favs.fechado .fav-lista{display:block}
+.recolhido .fav-it{justify-content:center;padding:9px 0}
+.recolhido .fav-it:hover .dica,.recolhido .fav-it:focus-visible .dica{display:block;position:absolute;left:56px;top:50%;transform:translateY(-50%);background:#0d131b;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:10;pointer-events:none;white-space:nowrap}
+.fav-escolha{position:fixed;z-index:50;width:290px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:13.5px}
+.fav-esc-cab{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.fav-esc-cab small{color:var(--muted)}
+.fav-esc-lista{padding:6px 8px;overflow-y:auto}
+.fav-esc-linha{display:flex;gap:9px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer;font-weight:600}
+.fav-esc-linha:hover{background:var(--bg)}
+.fav-esc-linha.sub{padding-left:28px;font-weight:400;color:var(--muted)}
+.fav-esc-pe{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+
+/* Guia de uso (23/12/2026; prévia aprovada: docs/prototipos/guia-de-uso-v1.png) */
+.gu-grade{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.gu-indice{position:sticky;top:10px}.gu-indice input{margin-bottom:10px}
+.card .gu-grupo{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}
+.gu-lista{display:grid;gap:2px}
+.gu-item{background:none;border:0;color:var(--text);font-weight:400;text-align:left;padding:4px 6px;border-radius:6px;justify-content:flex-start}
+.gu-item:hover{background:var(--infobg);color:var(--accent);border:0}.gu-item.on{background:var(--infobg);font-weight:700;color:var(--text)}
+.gu-cab{border-left:4px solid var(--accent)}.gu-cab h2{font-size:20px;margin:4px 0}
+.gu-resumo{margin:0 0 10px;color:var(--muted)}.gu-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gu-duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gu-duas>.card{margin-bottom:14px}
+.gu-def{margin:4px 0}.gu-faq{margin:6px 0}.gu-faq summary{cursor:pointer;font-weight:600}.gu-faq p{margin:4px 0 8px;color:var(--muted)}
+.gu-cuidados{background:var(--warnbg)}.gu-cuidados p{margin:4px 0}
+@media (max-width:900px){.gu-grade,.gu-duas{grid-template-columns:1fr}.gu-indice{position:static}}
+
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.93 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.99 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -753,8 +795,10 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
       <a href="#contratos" data-pag="contratos" aria-label="Contratos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg><span class="rot">Contratos</span><span class="curto" aria-hidden="true">Contratos</span><b id="navContratos" class="pill" hidden></b><span class="dica" aria-hidden="true">Contratos</span></a>
       <h4 class="grupo-nav">Configurações</h4>
       <a href="#bases" data-pag="bases" aria-label="Bases e regras"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="rot">Bases e regras</span><span class="curto" aria-hidden="true">Bases</span><span class="dica" aria-hidden="true">Bases e regras</span></a>
-      <a href="#configuracoes" data-pag="configuracoes" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="rot">Configurações</span><span class="curto" aria-hidden="true">Ajustes</span><span class="dica" aria-hidden="true">Configurações</span></a>
+      <a href="#configuracoes" data-pag="configuracoes" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="rot">Configurações</span><span class="curto" aria-hidden="true">Ajustes</span><span class="dica" aria-hidden="true">Configurações</span></a>
+      <a href="#guia" data-pag="guia" aria-label="Guia de uso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.1"/></svg><span class="rot">Guia de uso</span><span class="curto" aria-hidden="true">Guia</span><span class="dica" aria-hidden="true">Guia de uso</span></a>
     </nav>
+    <div class="favs" id="favs" aria-label="Favoritos"></div>
     <div class="side-note"><strong>Processamento local</strong><p>PDFs e planilhas são lidos só neste navegador e não vão para a internet. O que é compartilhado fica na pasta da rede.</p></div>
   </aside>
   <main class="main">
@@ -776,6 +820,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
     <section id="pag-rodadas" class="pag" hidden></section>
     <section id="pag-configuracoes" class="pag" hidden></section>
     <section id="pag-contratos" class="pag" hidden></section>
+    <section id="pag-guia" class="pag" hidden></section>
     <footer class="rodape">Ferramenta de apoio à conferência: não altera o MV nem substitui o aceite do responsável. Os arquivos contêm dados de pacientes (LGPD).</footer>
   </main>
 </div>
@@ -788,7 +833,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.93';
+const MOTOR_VERSAO = '3.0.0-alpha.99';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -8218,6 +8263,8 @@ function backupAntesDeSubstituir(chaveAnterior, valor) {
   gravarLocal(chaveAnterior, { em: agoraISO(), valor });
   const base = { [CHAVES.eqAnterior]: CHAVES.eqSyncBase, [CHAVES.fluxoAnterior]: CHAVES.fluxoSyncBase, [CHAVES.cfgAnterior]: CHAVES.cfgSyncBase }[chaveAnterior];
   if (base) apagarLocal(base);
+  const id = { [CHAVES.eqSyncBase]: 'eq', [CHAVES.cfgSyncBase]: 'cfg' }[base];
+  if (id && typeof SINC !== 'undefined') SINC[id]?.esquecerBase();   // a próxima sincronização regrava a base
 }
 
 // Rodadas em IndexedDB (sem nomes de pacientes); se indisponível, ficam só na memória.
@@ -8352,7 +8399,7 @@ function zonaArquivo(el, input, aoReceber) {
 }
 
 /* ---------- Competência no topo (vale para todas as abas) ---------- */
-const PAGINAS_GLOBAIS = new Set(['equivalencias', 'bases', 'configuracoes', 'contratos']);
+const PAGINAS_GLOBAIS = new Set(['equivalencias', 'bases', 'configuracoes', 'contratos', 'guia']);
 let paginaAtual = 'inicio';
 function salvarCompReg() { if (!gravarLocal(CHAVES.compReg, S.compReg)) avisar('Não foi possível gravar o registro de competências neste navegador.', 'err'); }   // decisões e observações vão para a pasta junto com o aceite (26/11/2026)
 function carregarCompetencia() {
@@ -8404,7 +8451,7 @@ function desenharSeletorCompetencia() {
 /* ---------- Navegação ---------- */
 // v3.0.0-alpha.20 (simplificação): menu com 7 itens. Correção de prestador e Rodadas ficam dentro da Conferência;
 // o Fluxo mensal (etapas e marcos) fica dentro do Fechamento e envio. As rotas antigas continuam valendo.
-const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores' };
+const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores', guia: 'Guia de uso' };
 const PAI_PAGINA = { correcao: 'conferencia', rodadas: 'conferencia', fluxo: 'fechamento' };
 const SUBNAV = {
   conferencia: [['conferencia', 'Conferência cruzada'], ['correcao', 'Correção de prestador'], ['rodadas', 'Histórico de rodadas']],
@@ -8420,8 +8467,13 @@ function desenharSubnav(pag) {
     : grupo.map(([k, t]) => `<a href="#${k}" class="${k === pag ? 'on' : ''}"${k === pag ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
   el.setAttribute('aria-label', grupo ? PAGINAS[pag] : '');
 }
+// Posição da rolagem de cada tela: ao sair e voltar, a tela abre onde estava (filtros e abas já ficam na memória).
+const ROLAGEM_PAG = {};
 function irPara(pag) {
   if (!PAGINAS[pag]) pag = 'inicio';
+  const anterior = paginaAtual, outra = anterior !== pag;
+  if (outra && anterior && PAGINAS[anterior]) ROLAGEM_PAG[anterior] = window.scrollY;
+  const alvoY = outra ? (ROLAGEM_PAG[pag] || 0) : 0;   // redesenho da mesma tela (troca de competência etc.) volta ao topo, como antes
   paginaAtual = pag;
   desenharSeletorCompetencia();
   for (const k of Object.keys(PAGINAS)) $('pag-' + k).hidden = k !== pag;
@@ -8430,8 +8482,10 @@ function irPara(pag) {
   $('titulo').textContent = PAGINAS[pag];
   desenharSubnav(pag);
   try { atualizarPillMenu(); } catch (e) { }
-  if (RENDER[pag]) RENDER[pag]();
-  window.scrollTo(0, 0);
+  const r = RENDER[pag] ? RENDER[pag]() : null;
+  window.scrollTo(0, alvoY);
+  // Tela que desenha depois (assíncrona): aplica de novo quando terminar, se ninguém rolou nem trocou de tela no meio.
+  if (alvoY && r && typeof r.then === 'function') r.then(() => { if (paginaAtual === pag && window.scrollY < alvoY - 2 && window.scrollY <= 2) window.scrollTo(0, alvoY); }, () => { });
 }
 function atualizarNavPendencias() {
   const n = S.eq ? S.eq.itens.filter(e => e.status === 'pendente').length : 0;
@@ -8457,6 +8511,7 @@ function iniciarMenu() {
   aplicarMenu(lerLocal(CHAVES.menu) === true || telaEstreita());
   try { window.matchMedia('(max-width: 900px)').addEventListener('change', e => { if (e.matches) aplicarMenu(true); else aplicarMenu(lerLocal(CHAVES.menu) === true); }); } catch (e) { }
   $('btnMenu').onclick = alternarMenu;
+  try { desenharFavoritos(); } catch (e) { console.warn('favoritos', e); }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); alternarMenu(); } });
 }
 
@@ -8604,6 +8659,89 @@ async function oferecerCadastro(fonte, nome) {
     registrarConvenios(S.cfg, [[nome, r.campos.tipo]], `cadastro rápido (${S.operador || '—'})`); salvarCfg(`Convênio «${nome}» cadastrado.`, 'regras'); return true;
   }
   return false;
+}
+
+/* ---- src/ui/06-favoritos.js ---- */
+/* ---------- Favoritos no menu lateral (v3.0.0-alpha.96; prévia aprovada em 23/12/2026: docs/prototipos/favoritos-menu/) ----------
+ * Abaixo do menu, uma divisória e o grupo «Favoritos», que abre e fecha. O «+» mostra as abas e subabas para marcar;
+ * cada atalho abre direto a tela. Só tela: não mexe no motor. Os favoritos são de cada pessoa e ficam neste navegador
+ * (não entram na pasta compartilhada nem no backup). */
+const CHAVE_FAV = 'rm2.favoritos', CHAVE_FAV_ABERTO = 'rm2.favoritosAberto';
+const ICONE_FAV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
+
+const textoLimpo = a => { const c = a.cloneNode(true); c.querySelectorAll('em,.pill,b,.curto,.dica,svg').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+// Subabas de uma aba, lidas das mesmas listas que desenham as subabas na tela (assim seguem qualquer mudança nelas).
+function subabasFav(pag) {
+  if (typeof SUBNAV === 'undefined' || !SUBNAV[pag]) return [];
+  if (pag === 'fechamento' && typeof itensSubnavFechamento === 'function') {
+    try {
+      const t = document.createElement('template'); t.innerHTML = itensSubnavFechamento('');
+      const l = [...t.content.querySelectorAll('a[href]')].map(a => ({ h: a.getAttribute('href').slice(1), f: a.dataset.fsub || '', t: textoLimpo(a) }));
+      if (l.length) return l;
+    } catch (e) { }
+  }
+  return SUBNAV[pag].map(([k, t]) => ({ h: k, f: '', t }));
+}
+// Catálogo: cada aba do menu e, abaixo dela, suas subabas.
+function catalogoFav() {
+  const l = [];
+  document.querySelectorAll('#navPrincipal a[data-pag]').forEach(a => {
+    const pai = a.querySelector('.rot')?.textContent.trim() || textoLimpo(a), h = a.getAttribute('href').slice(1);
+    l.push({ id: h, h, f: '', t: pai, pai: '' });
+    for (const s of subabasFav(a.dataset.pag)) l.push({ id: s.h + (s.f ? '/' + s.f : ''), h: s.h, f: s.f, t: s.t, pai });
+  });
+  return l;
+}
+const lerFavoritos = () => { const v = lerLocal(CHAVE_FAV); return Array.isArray(v) ? v.filter(x => x && x.id && x.h) : []; };
+
+function desenharFavoritos() {
+  const el = $('favs'); if (!el) return;
+  const favs = lerFavoritos(), aberto = lerLocal(CHAVE_FAV_ABERTO) !== false;
+  el.classList.toggle('fechado', !aberto);
+  el.innerHTML = `<div class="fav-cab"><button type="button" class="fav-tog" id="favTog" aria-expanded="${aberto}" title="${aberto ? 'Recolher' : 'Mostrar'} favoritos"><span class="fav-seta" aria-hidden="true">▾</span> Favoritos</button>
+    <button type="button" class="fav-add" id="favAdd" aria-label="Escolher favoritos" title="Escolher favoritos">+</button></div>
+    <div class="fav-lista">${favs.length ? favs.map((x, i) => {
+      const nome = x.pai ? `${x.t} · ${x.pai}` : x.t;
+      return `<a href="#${esc(x.h)}" class="fav-it" data-fav="${i}" aria-label="${esc(nome)}">${ICONE_FAV}<span class="rot"><b>${esc(x.t)}</b>${x.pai ? `<small>${esc(x.pai)}</small>` : ''}</span><span class="dica" aria-hidden="true">${esc(nome)}</span></a>`;
+    }).join('') : '<p class="fav-vazio">Clique em <b>+</b> para escolher atalhos.</p>'}</div>`;
+  $('favTog').onclick = () => { gravarLocal(CHAVE_FAV_ABERTO, !aberto); desenharFavoritos(); };
+  $('favAdd').onclick = e => { e.stopPropagation(); abrirEscolhaFavoritos(); };
+}
+
+// Abre a tela do atalho; numa subaba do Fechamento, escolhe a subaba antes (como o clique na própria subaba).
+document.addEventListener('click', e => {
+  const a = e.target.closest('#favs [data-fav]'); if (!a) return;
+  const x = lerFavoritos()[+a.dataset.fav]; if (!x) return;
+  if (!x.f || typeof FH === 'undefined') return; // aba ou subaba comum: o próprio link (#...) leva à tela
+  e.preventDefault(); FH.sub = x.f; FH.fSit = null;
+  if (location.hash === '#' + x.h) { RENDER[x.h]?.(); desenharSubnav(x.h); } else location.hash = x.h;
+});
+
+function fecharEscolhaFavoritos() { $('favEscolha')?.remove(); document.removeEventListener('keydown', escFav, true); document.removeEventListener('click', foraFav, true); }
+const escFav = e => { if (e.key === 'Escape') { e.stopPropagation(); fecharEscolhaFavoritos(); $('favAdd')?.focus(); } };
+const foraFav = e => { if (!e.target.closest('#favEscolha,#favAdd')) fecharEscolhaFavoritos(); };
+function abrirEscolhaFavoritos() {
+  if ($('favEscolha')) { fecharEscolhaFavoritos(); return; }
+  const cat = catalogoFav(), marcados = new Set(lerFavoritos().map(x => x.id));
+  const pk = document.createElement('div');
+  pk.id = 'favEscolha'; pk.className = 'fav-escolha'; pk.setAttribute('role', 'dialog'); pk.setAttribute('aria-label', 'Escolher favoritos');
+  pk.innerHTML = `<div class="fav-esc-cab"><b>Escolher favoritos</b><small>Marque as abas e subabas que quer como atalho</small></div>
+    <div class="fav-esc-lista">${cat.map((x, i) => `<label class="fav-esc-linha${x.pai ? ' sub' : ''}"><input type="checkbox" data-i="${i}"${marcados.has(x.id) ? ' checked' : ''}><span>${esc(x.t)}</span></label>`).join('')}</div>
+    <div class="fav-esc-pe"><button type="button" class="sec" id="favCancelar">Cancelar</button><button type="button" id="favSalvar">Salvar</button></div>`;
+  document.body.appendChild(pk);
+  // Ao lado do «+», sem sair da janela.
+  const r = $('favAdd').getBoundingClientRect(), alt = pk.offsetHeight;
+  pk.style.left = Math.round(r.right + 12) + 'px';
+  pk.style.top = Math.round(Math.max(8, Math.min(r.top - 20, innerHeight - alt - 8))) + 'px';
+  $('favCancelar').onclick = fecharEscolhaFavoritos;
+  $('favSalvar').onclick = () => {
+    const l = [...pk.querySelectorAll('input:checked')].map(c => { const { id, h, f, t, pai } = cat[+c.dataset.i]; return { id, h, f, t, pai }; });
+    gravarLocal(CHAVE_FAV, l); gravarLocal(CHAVE_FAV_ABERTO, true);
+    fecharEscolhaFavoritos(); desenharFavoritos();
+  };
+  pk.querySelector('input')?.focus();
+  document.addEventListener('keydown', escFav, true);
+  setTimeout(() => document.addEventListener('click', foraFav, true));
 }
 
 /* ---- src/ui/08-planilhas-guardadas.js ---- */
@@ -8866,12 +9004,11 @@ function desenharListaMV() {
     return `<tr><td>${esc(x.nome)}</td><td>${esc(r.cab.prestadorCod)} - ${esc(r.cab.prestadorNome)}</td><td>${unDe(x) ? `${esc(unDe(x))} · ` : ''}${g === 'curitiba' ? 'Curitiba' : g.toUpperCase()}${x.unidadePasta ? ' <span class="muted small">(pasta)</span>' : ''}${foraDaPasta(x) ? `<div><span class="badge warn" title="O relatório é de ${tipoPdf(x).toUpperCase()}, mas está na pasta ${x.grupoPasta.toUpperCase()}">PDF de ${tipoPdf(x).toUpperCase()} na pasta ${x.grupoPasta.toUpperCase()}</span></div>` : ''}</td><td>${esc(r.cab.repasse)} · ${esc(r.cab.descricao)}${resumoPdfGeral(r).geral ? ` <span class="badge warn" title="Na conferência de ${tipoPdf(x).toUpperCase()} as linhas do outro grupo ficam fora (USG e Doppler: grupo 30 ou TUSS 4090…)">PDF geral</span>` : ''}${(r.cab.repasses || []).length > 1 ? `<div class="small muted" title="${esc(r.cab.repasses.map(x => `${x.numero}${x.data ? ' de ' + x.data : ''}${x.descricao ? ' «' + x.descricao + '»' : ''}: ${x.linhas} linha(s), R$ ${fmtBR(x.vlRepasse)}`).join('\n'))}">+ ${r.cab.repasses.length - 1} repasse(s): ${esc(r.cab.repasses.slice(1).map(x => x.numero).join(', '))}</div>` : ''}</td><td>${esc(r.cab.competencia)}</td><td>${(() => { const d = producaoDoArquivo(x, () => r.regs.map(l => l.data)); return d ? `<span class="${d.mes === producaoEsperada(S.comp) ? '' : 'txt-warn'}">${rotuloMes(d.mes)}</span>` : '—'; })()}</td>
       <td><select data-fin="${x.id}" aria-label="Finalidade">${opcoes([['conferencia', 'Conferência'], ['correcao', 'Correção de prestador']], x.finalidade || finalidadePadrao(r))}</select></td><td class="n">${r.regs.length}</td><td class="n">${fmtBR(r.totExtraido[0])}</td>
       <td>${r.ok ? '<span class="badge ok">Conferem</span>' : `<span class="badge err" title="${esc(r.avisos.join('\n'))}">${r.avisos.length} aviso(s)</span>`}${r.notas.length ? ` <span class="muted small" title="${esc(r.notas.join('\n'))}">ⓘ ${r.notas.length} nota(s)</span>` : ''}</td>
-      <td style="white-space:nowrap"><button class="sec" data-xl="${x.id}">Excel</button> <button class="perigo" data-rm="${x.id}" title="Remover da sessão">✕</button></td></tr>`;
+      <td style="white-space:nowrap"><button class="perigo" data-rm="${x.id}" title="Remover da sessão">✕</button></td></tr>`;
   }).join('')}</tbody></table></div>
   ${S.relatorios.some(x => !x.rel.ok) ? `<ul class="avisos">${S.relatorios.flatMap(x => x.rel.avisos.slice(0, 6).map(a => `<li>${esc(x.nome)}: ${esc(a)}</li>`)).join('')}</ul>` : ''}`;
   $('lmBusca').oninput = e => { LM.busca = e.target.value; clearTimeout(LM.t); LM.t = setTimeout(() => { desenharListaMV(); const i = $('lmBusca'); i.focus(); i.setSelectionRange(LM.busca.length, LM.busca.length); }, 250); };
   [['lmGrupo', 'grupo'], ['lmUn', 'unidade'], ['lmFin', 'fin'], ['lmTot', 'tot']].forEach(([id, k]) => { $(id).onchange = e => { LM[k] = e.target.value; desenharListaMV(); }; });
-  c.querySelectorAll('[data-xl]').forEach(b => b.onclick = () => { const x = S.relatorios.find(y => y.id === b.dataset.xl); baixarZip(xlsxExtracao(x.rel), `MV_extraido_${nomeSeguro(x.rel.cab.prestadorNome)}_${x.rel.cab.repasse}.xlsx`); });
   c.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.relatorios = S.relatorios.filter(y => y.id !== b.dataset.rm); RENDER.inicio(); });
   c.querySelectorAll('[data-fin]').forEach(s => s.onchange = () => { S.relatorios.find(y => y.id === s.dataset.fin).finalidade = s.value; avisar(`Relatório marcado para ${s.value === 'correcao' ? 'a Correção de prestador' : 'a Conferência'}.`, 'ok'); });
 }
@@ -9447,7 +9584,7 @@ function desenharConferencia() {
     ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : ''}</div>
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
-      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
+      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button><button class="sec" id="cfMVExtraido" title="O PDF do MV como foi lido, sem a conferência (veio do Início em 23/12/2026)">Exportar o PDF lido (Excel)</button></div></details>
       ${ctx.pbiResumo ? cartaoPbiAlternante(ctx) : ''}</div></div>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
       <div class="cf-rapido"><input type="search" id="cfBusca" aria-label="Buscar" placeholder="Buscar paciente, código, título ou médico…" value="${esc(S.conf.busca)}">
@@ -9496,6 +9633,7 @@ function desenharConferencia() {
   c.querySelectorAll('.cf-menu-itens button').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
   $('cfColPct').onchange = e => { guardarColPctConf(e.target.checked); desenharConferencia(); };
   $('cfColConv').onchange = e => { guardarColConvConf(e.target.checked); desenharConferencia(); };
+  if ($('cfMVExtraido')) $('cfMVExtraido').onclick = () => { const x = S.relatorios.find(y => y.id === S.conf?.ctx?.relId); if (!x) return avisar('O PDF deste relatório não está carregado nesta sessão.', 'warn'); baixarZip(xlsxExtracao(x.rel), `MV_extraido_${nomeSeguro(x.rel.cab.prestadorNome)}_${x.rel.cab.repasse}.xlsx`); };
   $('cfVerTodas').onclick = () => { Object.assign(S.conf, { soFalta: false, filtroLinhas: null, filtroClasse: null, aba: 'previa' }); desenharConferencia(); $('cfTab')?.scrollIntoView({ block: 'start' }); };
   if ($('cfFlLimpar')) $('cfFlLimpar').onclick = () => { S.conf.filtroLinhas = null; desenharConferencia(); };
   ligarCausas(c, CZ, res, ctx);
@@ -11233,6 +11371,155 @@ function sugestaoDaTarefa(sugs, gId, tId, atual) {
   return s && s.status && atual !== 'na' && RANK_ST[s.status] > RANK_ST[atual] ? s : null;
 }
 
+/* ---- src/ui/27s-sync-nucleo.js ---- */
+/* ============================================================
+ * Núcleo comum da sincronização pela pasta da rede (padrão único, pedido de 23/12/2026 — docs/padrao-sincronizacao.md).
+ * criarSincronizacao(spec) faz uma vez só o que antes era repetido em cada base:
+ *   gravação segura (confere a data antes, relê depois, até 3 tentativas), conferência leve pela data do arquivo,
+ *   gatilhos (ao abrir a tela, relógio, botão), estados com os mesmos nomes e textos, barra e diálogo de conflito.
+ * Cada base passa só o que é dela (a mescla continua no motor, src/engine/):
+ *   { id, rotulo, idBarra, arquivo (nome ou chave → nome), schema, porCompetencia, telas, pasta(chave, criar), local(),
+ *     dadosDoArquivo(d), validarArquivo?(d, chave), ler(chave), base(chave), mesclar(local, remoto, base) → { dados, conflitos },
+ *     aplicarEscolhas(dados, conflitos, escolhas), resumo(valor), texto(dados), aplicar(dados, ctx), paraArquivo(dados, chave),
+ *     gravarBase(chave, dados), vazio?(dados), antes?(opc), juntar?(ctx), depoisDaMescla?(dados, ctx), depois?(dados), redesenhar(),
+ *     tituloConflito(n), textoConflitoBarra(n), quemNoConflito?, textoOk, textoOff, extras? }
+ * Opcionais para as bases com jeito próprio (Fluxo e Conferências, parte 2):
+ *   estado (objeto de estado já existente), aceitaLegado (vale também na pasta antiga do Fluxo), dialogoConflito(conflitos, remoto),
+ *   barraPropria: { barra(), atualizar() } (barra com botões próprios), aoAbrirTela: false (não confere ao abrir a tela),
+ *   automatica: false (fica fora do relógio de 30 s: só pelo botão). ler, aplicar, gravarBase e os ganchos podem ser assíncronos.
+ * Estados (iguais em todas): off · ok · permissao · conflito · juntar · erro (+ «sincronizando» enquanto ocupado).
+ * ============================================================ */
+// Mesmo conteúdo, ainda que em outra ordem? Compara o texto; só quando difere, compara a forma ordenada (caminho raro).
+function formaOrdenadaSync(x) {
+  if (Array.isArray(x)) return x.map(formaOrdenadaSync).map(v => [JSON.stringify(v), v]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(p => p[1]);
+  if (x && typeof x === 'object') return Object.fromEntries(Object.keys(x).sort().map(k => [k, formaOrdenadaSync(x[k])]));
+  return x;
+}
+const mesmoConteudoSync = (a, b) => a === b || (!!a && !!b && JSON.stringify(formaOrdenadaSync(JSON.parse(a))) === JSON.stringify(formaOrdenadaSync(JSON.parse(b))));
+const SINC = {};   // id → sincronização (registro usado pelo relógio, pelo «Sincronizar tudo» e pelo agendamento)
+function criarSincronizacao(spec) {
+  const padrao = { status: 'off', erro: '', lm: 0, meta: null, ocupado: false, pendente: false, conferidoEm: 0, conflitos: 0, comp: '', baseTxt: {}, ...(spec.extras || {}) };
+  const E = spec.estado ? Object.assign(spec.estado, Object.fromEntries(Object.entries(padrao).filter(([k]) => !(k in spec.estado)))) : padrao;
+  const conectada = () => !!SY.handle && (spec.aceitaLegado || !SY.legado);
+  const arq = chave => typeof spec.arquivo === 'function' ? spec.arquivo(chave) : spec.arquivo;
+  const quando = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const chaveAtual = () => spec.porCompetencia ? S.comp : '';
+
+  async function lerArquivo(dir, chave) {
+    if (!dir) return { remoto: null, lm: 0 };
+    try {
+      const f = await (await dir.getFileHandle(arq(chave))).getFile(), d = JSON.parse(await f.text());
+      if (d.schema !== spec.schema) throw new Error(`${arq(chave)} não é ${spec.nomeArquivo}`);
+      spec.validarArquivo?.(d, chave);
+      return { remoto: d, lm: f.lastModified };
+    } catch (e) { if (e.name !== 'NotFoundError') throw e; return { remoto: null, lm: 0 }; }
+  }
+  // Grava e confere: se a outra pessoa gravou no meio (data mudou) ou o texto não confere, devolve null (mescla de novo).
+  async function gravarSeguro(dir, chave, lm, texto) {
+    const fh = await dir.getFileHandle(arq(chave), { create: true });
+    if (lm && (await fh.getFile()).lastModified !== lm) return null;
+    const w = await fh.createWritable(); await w.write(texto); await w.close();
+    const gravado = await fh.getFile(); if (await gravado.text() !== texto) return null;
+    return gravado.lastModified;
+  }
+  async function escolherConflitos(conflitos, remoto, base) {
+    const quem = remoto?.atualizadoPor || 'outra pessoa', deQuem = spec.quemNoConflito ? `A de ${esc(quem)}` : 'A da pasta';
+    const r = await dialogo(spec.tituloConflito(conflitos.length), `<p class="small">Você e ${esc(quem)} mudaram os mesmos itens${base ? ' desde a última sincronização' : ' (primeira sincronização ou backup restaurado)'}. Escolha qual versão fica em cada um; nada é trocado sem a sua escolha e o histórico das duas é guardado.</p>
+      ${conflitos.map((x, i) => `<div class="sy-conf"><b>${esc(x.rotulo)}</b><label class="small"><input type="radio" name="c${i}" value="local" checked> A minha: ${esc(spec.resumo(x.local))}</label><label class="small"><input type="radio" name="c${i}" value="remoto"> ${deQuem}: ${esc(spec.resumo(x.remoto))}</label></div>`).join('')}`,
+      [['', 'Decidir depois', 'sec'], ['ok', 'Aplicar escolhas']]);
+    return r.botao === 'ok' ? conflitos.map((x, i) => r.campos[`c${i}`] === 'remoto' ? 'remoto' : 'local') : null;
+  }
+
+  async function sincronizar({ interativo = false } = {}) {
+    if (!conectada()) { E.status = 'off'; return; }
+    if (spec.pode && !spec.pode()) return;
+    if (E.ocupado) { E.pendente = true; return; }
+    if (!(await temPermissaoPasta(interativo))) { E.status = 'permissao'; atualizarBarra(); return; }
+    if (spec.antes && (await spec.antes({ interativo })) === false) { atualizarBarra(); return; }
+    const chave = chaveAtual(); E.ocupado = true; atualizarBarra();
+    try {
+      for (let t = 0; t < 3; t++) {
+        let dir = await spec.pasta(chave, false);   // a pasta só é criada quando houver o que gravar
+        const { remoto, lm } = await lerArquivo(dir, chave);
+        const local = await spec.ler(chave), base = spec.base(chave), remDados = remoto ? spec.dadosDoArquivo(remoto) : null;
+        let { dados, conflitos } = spec.mesclar(local, remDados, base);
+        // Primeira vez com as duas bases (só quem declara «juntar»): mostra o resultado antes de juntar.
+        if (spec.juntar && !base && remoto && (await spec.juntar({ local, remoto: remDados, autor: remoto.atualizadoPor, dados, conflitos, interativo })) === false) { E.status = 'juntar'; return; }
+        if (conflitos.length) {
+          if (!interativo && !spec.telas.includes(location.hash)) { E.status = 'conflito'; E.conflitos = conflitos.length; return; }
+          const escolhas = spec.dialogoConflito ? await spec.dialogoConflito(conflitos, remoto) : await escolherConflitos(conflitos, remoto, base);
+          if (!escolhas) { E.status = 'conflito'; E.conflitos = conflitos.length; return; }
+          dados = spec.aplicarEscolhas(dados, conflitos, escolhas);
+        }
+        await spec.depoisDaMescla?.(dados, { local, remoto, chave });
+        // Cada base vira texto uma vez só por tentativa. Mesmo conteúdo em outra ordem não conta como mudança
+        // (antes, os dois navegadores regravavam a pasta a cada 30 s só porque a ordem dos itens era diferente).
+        const txt = spec.texto(dados);
+        if (!mesmoConteudoSync(txt, spec.texto(local))) {
+          await spec.aplicar(dados, { local, base, remoto, autor: remoto?.atualizadoPor || 'outra pessoa', chave });
+          if (spec.telas.includes(location.hash)) spec.redesenhar();
+        }
+        if (!(remoto && mesmoConteudoSync(spec.texto(remDados), txt)) && (remoto || !spec.vazio?.(dados))) {
+          dir = dir || await spec.pasta(chave, true);
+          const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
+          const texto = JSON.stringify({ schema: spec.schema, versaoSchema: 1, motor: MOTOR_VERSAO, ...meta, ...spec.paraArquivo(dados, chave) });
+          const novoLm = await gravarSeguro(dir, chave, lm, texto); if (novoLm === null) continue;
+          E.lm = novoLm; E.meta = meta;
+        } else { E.lm = lm; E.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : E.meta; }
+        // A base da última sincronização (no navegador) só é regravada quando mudou.
+        if (E.baseTxt[chave] !== txt) { await spec.gravarBase(chave, dados); E.baseTxt[chave] = txt; }
+        Object.assign(E, { status: 'ok', erro: '', conflitos: 0, conferidoEm: Date.now(), comp: chave });
+        spec.depois?.(dados);
+        return;
+      }
+      E.status = 'erro'; E.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
+    } catch (e) { E.status = 'erro'; E.erro = e.message || String(e); }
+    finally { E.ocupado = false; atualizarBarra(); if (E.pendente) { E.pendente = false; setTimeout(() => sincronizar(), 50); } }
+  }
+  // Conferência leve (relógio de 30 s e abrir a tela com tudo em dia): só lê a data do arquivo.
+  async function checar() {
+    if (!conectada() || E.ocupado || E.status === 'permissao') return;
+    if (spec.pode && !spec.pode()) return;
+    spec.antesDeChecar?.();
+    if (spec.porCompetencia && E.comp !== S.comp) return sincronizar();
+    try {
+      const d = await spec.pasta(chaveAtual(), false);
+      if (!d) { if (!spec.vazio?.(await spec.ler(chaveAtual()))) sincronizar(); return; }
+      const f = await (await d.getFileHandle(arq(chaveAtual()))).getFile(); if (f.lastModified !== E.lm) sincronizar();
+    } catch (e) { if (e.name === 'NotFoundError' && !spec.vazio?.(await spec.ler(chaveAtual()))) sincronizar(); }
+  }
+
+  // Barra: o mesmo componente e os mesmos textos em todas as telas.
+  function textoEstado() {
+    if (E.ocupado) return 'Sincronizando…';
+    return ({ ok: spec.textoOk, permissao: 'Acesso à pasta precisa ser liberado', erro: `Sem acesso à pasta — mudanças guardadas neste navegador (${esc(E.erro)})`,
+      conflito: spec.textoConflitoBarra(E.conflitos), juntar: 'Falta juntar a sua base com a da pasta', off: 'Conectando…', ...(spec.textosExtras || {}) })[E.status] || E.status;
+  }
+  const BOTAO = { conflito: 'Resolver', permissao: 'Liberar acesso', juntar: 'Juntar agora…' };
+  function barra() {
+    if (spec.barraPropria) return spec.barraPropria.barra();
+    if (!conectada()) return `<div class="sy-barra off" id="${spec.idBarra}"><span class="sy-dot"></span><b>${spec.rotulo} só neste navegador.</b><span class="muted">Conecte a pasta raiz do aplicativo (Configurações → Pastas e sincronização) para ${spec.textoOff}.</span></div>`;
+    const cls = E.status === 'ok' ? 'ok' : 'warn', ult = E.meta?.atualizadoEm ? ` · última mudança de <b>${esc(E.meta.atualizadoPor || '—')}</b> em ${quando(E.meta.atualizadoEm)}` : '';
+    return `<div class="sy-barra ${cls}" id="${spec.idBarra}"><span class="sy-dot"></span><b>${textoEstado()}</b> <code>${esc(SY.handle.name)}\\${esc(spec.local())}\\${arq(chaveAtual())}</code><span class="muted">${ult}</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-sync-agora="${spec.id}">${BOTAO[E.status] || 'Sincronizar agora'}</button></div>`;
+  }
+  function ligarBarra() { document.querySelectorAll(`#${spec.idBarra} [data-sync-agora]`).forEach(b => b.onclick = () => sincronizar({ interativo: true })); }
+  function atualizarBarra() { if (spec.barraPropria) return spec.barraPropria.atualizar(); const b = $(spec.idBarra); if (!b) return; b.outerHTML = barra(); ligarBarra(); }
+  // Mostra a barra no topo da página da tela (uma vez só).
+  function mostrarBarra(idPagina) { const pg = $(idPagina); if (pg && !$(spec.idBarra)) { pg.insertAdjacentHTML('afterbegin', barra()); spec.barraPropria ? spec.barraPropria.atualizar() : ligarBarra(); } }
+
+  // Ao abrir a tela da base: com tudo em dia, só confere a data; com pendência (conflito, juntar, erro), sincroniza com diálogo.
+  if (spec.aoAbrirTela !== false) window.addEventListener('hashchange', () => {
+    if (!spec.telas.includes(location.hash) || !conectada() || E.status === 'permissao') return;
+    if (E.status === 'ok' || (spec.estadosLeves || []).includes(E.status)) checar(); else sincronizar({ interativo: true });
+  });
+
+  // A base inteira vai ser trocada (backup, desfazer): a próxima sincronização regrava a base guardada no navegador.
+  const esquecerBase = () => { E.baseTxt = {}; };
+  const sinc = { id: spec.id, rotulo: spec.rotulo, estado: E, sincronizar, checar, barra, ligarBarra, atualizarBarra, mostrarBarra, esquecerBase, automatica: spec.automatica !== false };
+  SINC[spec.id] = sinc;
+  return sinc;
+}
+
 /* ---- src/ui/28-fluxo-sync.js ---- */
 /* ============================================================
  * SOL-F36 — Fluxo mensal sincronizado por arquivo numa pasta da rede (Edge/Chrome, File System Access)
@@ -11276,46 +11563,28 @@ async function escolherPastaSync() {
   catch (e) { if (e.name !== 'AbortError') avisar(`Não foi possível usar a pasta (${e.message}).`, 'err'); }
 }
 
+// Sincronização do Fluxo pelo núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. O Fluxo continua
+// valendo também na pasta antiga dele («legado») e mantém a barra com os botões próprios (trocar pasta, desconectar).
+const SINC_FLUXO = criarSincronizacao({
+  id: 'fluxo', rotulo: 'Fluxo', idBarra: 'fxSync', estado: SY, aceitaLegado: true, porCompetencia: true, telas: ['#fluxo'],
+  arquivo: arquivoSync, schema: SCHEMA_FLUXO_SYNC, nomeArquivo: 'o Fluxo desta competência',
+  pode: () => !!S.comp,
+  pasta: () => dirFluxo(), local: () => SY.legado ? '' : (SY.nomeFluxo || PASTAS_RAIZ.fluxo.nome),
+  validarArquivo: (d, chave) => { if (d.chave !== chave) throw new Error(`${arquivoSync(chave)} não é o Fluxo desta competência`); },
+  dadosDoArquivo: d => d.comp || null, ler: chave => S.fluxo.competencias[chave] || null, base: chave => (lerLocal(CHAVE_SYNC_BASE) || {})[chave] || null,
+  mesclar: (local, remoto, base) => { const r = mesclarFluxo(local, remoto, base); return { dados: r.comp, conflitos: r.conflitos }; },
+  aplicarEscolhas: aplicarEscolhasFluxo, resumo: resumoValorFluxo, texto: c => json(c), vazio: c => !c,
+  dialogoConflito: (conflitos, remoto) => resolverConflitosFluxo(conflitos, remoto),
+  tituloConflito: n => `${n} item(ns) mudados pelos dois`, textoConflitoBarra: n => `${n} item(ns) mudados pelos dois`,
+  textoOk: 'Sincronizado', textoOff: 'trabalhar junto com outra pessoa',
+  aplicar(comp, { chave }) { S.fluxo.competencias[chave] = comp; gravarFluxoLocal(); },
+  redesenhar: () => RENDER.fluxo(),
+  paraArquivo: (comp, chave) => ({ chave, comp }),
+  gravarBase(chave, comp) { if (!comp) return; const bases = lerLocal(CHAVE_SYNC_BASE) || {}; bases[chave] = comp; gravarLocal(CHAVE_SYNC_BASE, bases); },
+  barraPropria: { barra: () => barraSync(), atualizar: () => atualizarBarraSync() }
+});
 // Lê a pasta, mescla com a versão local e grava o resultado. interativo: pode abrir o diálogo de conflitos.
-async function sincronizarFluxo({ interativo = false } = {}) {
-  const chave = S.comp;
-  if (!SY.handle || !chave) return;
-  if (SY.ocupado) { SY.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SY.status = 'permissao'; atualizarBarraSync(); return; }
-  SY.ocupado = true;
-  try {
-    for (let tentativa = 0; tentativa < 3; tentativa++) {
-      const nome = arquivoSync(chave); let remoto = null, lm = 0;
-      try { const f = await (await (await dirFluxo()).getFileHandle(nome)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_FLUXO_SYNC || d.chave !== chave) throw new Error(`${nome} não é o Fluxo desta competência`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      const local = S.fluxo.competencias[chave] || null, bases = lerLocal(CHAVE_SYNC_BASE) || {};
-      let { comp, conflitos } = mesclarFluxo(local, remoto?.comp || null, bases[chave] || null);
-      if (conflitos.length) {
-        if (!interativo && location.hash !== '#fluxo') { SY.status = 'conflito'; SY.conflitos = conflitos.length; return; }
-        const escolhas = await resolverConflitosFluxo(conflitos, remoto);
-        if (!escolhas) { SY.status = 'conflito'; SY.conflitos = conflitos.length; return; }
-        comp = aplicarEscolhasFluxo(comp, conflitos, escolhas);
-      }
-      if (!comp) { SY.status = 'ok'; SY.conferidoEm = Date.now(); return; }
-      if (json(comp) !== json(local)) { S.fluxo.competencias[chave] = comp; gravarFluxoLocal(); if (location.hash === '#fluxo') RENDER.fluxo(); }
-      if (json(comp) !== json(remoto?.comp)) {
-        const fh = await (await dirFluxo()).getFileHandle(nome, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;   // alguém gravou enquanto eu mesclava: mescla de novo
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_FLUXO_SYNC, versaoSchema: 1, chave, motor: MOTOR_VERSAO, ...meta, comp });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        // v3.0: confere o que ficou gravado; se a outra pessoa gravou no mesmo instante, mescla de novo com a versão dela.
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;
-        SY.lm = gravado.lastModified; SY.meta = meta;
-      } else { SY.lm = lm; SY.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SY.meta; }
-      bases[chave] = comp; gravarLocal(CHAVE_SYNC_BASE, bases);
-      SY.status = 'ok'; SY.erro = ''; SY.conflitos = 0; SY.conferidoEm = Date.now();
-      return;
-    }
-    SY.status = 'erro'; SY.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SY.status = 'erro'; SY.erro = e.message || String(e); }
-  finally { SY.ocupado = false; atualizarBarraSync(); if (SY.pendente) { SY.pendente = false; setTimeout(() => sincronizarFluxo(), 50); } }
-}
+const sincronizarFluxo = opc => SINC_FLUXO.sincronizar(opc);
 async function resolverConflitosFluxo(conflitos, remoto) {
   const quem = remoto?.atualizadoPor || 'outra pessoa';
   const r = await dialogo(`${conflitos.length} item(ns) mudados pelos dois`, `<p class="small">Você e ${esc(quem)} mudaram os mesmos itens desde a última sincronização. Escolha qual versão fica; nas etapas, o histórico das duas é guardado.</p>
@@ -11459,8 +11728,7 @@ document.addEventListener('change', e => {
   const gr = ehUnidadeV3(S.cfg, un) ? 'curitiba' : tipoDoRelMV(x);
   $('cfUn').closest('.campo, label, div')?.insertAdjacentHTML('afterend', avisoDivisao(un, gr));
 });
-// Ao entrar no Fluxo ou trocar de competência, confere a pasta.
-window.addEventListener('hashchange', () => { if (location.hash === '#fluxo' && SY.handle && SY.status !== 'permissao') sincronizarFluxo({ interativo: true }); });
+// Ao entrar no Fluxo: o núcleo comum confere a data do arquivo (ou sincroniza com diálogo, se houver pendência).
 
 /* ---- src/ui/29-pasta-raiz.js ---- */
 /* ============================================================
@@ -11726,78 +11994,44 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
   return r;
 }
 
-/* ---------- Equivalências sincronizadas (SOL-F37) ---------- */
-const SYQ = { status: 'off', erro: '', lm: 0, meta: null, ocupado: false, pendente: false, conferidoEm: 0, conflitos: 0 };
+/* ---------- Equivalências sincronizadas (SOL-F37) — no núcleo comum desde a alpha.97 (27s-sync-nucleo.js) ---------- */
 const CHAVE_SYNC_EQ = CHAVES.eqSyncBase, ARQ_EQ = 'equivalencias.json';
-async function sincronizarEq({ interativo = false } = {}) {
-  if (!SY.handle || SY.legado) return;
-  if (SYQ.ocupado) { SYQ.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SYQ.status = 'permissao'; atualizarBarraEq(); return; }
-  SYQ.ocupado = true;
-  try {
-    for (let t = 0; t < 3; t++) {
-      const dir = await dirEq(); let remoto = null, lm = 0;
-      try { const f = await (await dir.getFileHandle(ARQ_EQ)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_EQ_SYNC) throw new Error(`${ARQ_EQ} não é a base de equivalências`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      const base = lerLocal(CHAVE_SYNC_EQ), antes = S.eq;
-      // Primeira vez com as duas bases: mostra o resultado antes de juntar (e guarda cópia da sua).
-      let { eq, conflitos } = mesclarEq(S.eq, remoto?.eq || null, base);
-      if (!base && remoto && JSON.stringify(eq.itens) !== JSON.stringify(S.eq.itens)) {
-        if (!interativo) { SYQ.status = 'juntar'; return; }
-        const c = b => `${b.itens.filter(e => e.status === 'validada').length} validadas · ${b.itens.filter(e => e.status === 'pendente').length} pendentes · ${(b.compostas || []).length} regras compostas`;
-        const r = await dialogo('Juntar a sua base de equivalências com a da pasta', `<div class="grid2"><div class="linha-ini"><b>Sua base (este navegador)</b><br><span class="small muted">${c(S.eq)}</span></div><div class="linha-ini"><b>Base da pasta${remoto.atualizadoPor ? ` (${esc(remoto.atualizadoPor)})` : ''}</b><br><span class="small muted">${c(remoto.eq)}</span></div></div>
-          <p><b>Resultado:</b> ${c(eq)}${conflitos.length ? ` · <b>${conflitos.length} divergência(s) para escolher</b>` : ''}</p><p class="small muted">Validada por um e pendente para o outro fica validada (com quem validou); o que só um tem entra. Antes de juntar, a sua base fica guardada para «Desfazer última substituição de equivalências» em Configurações.</p>`, [['', 'Agora não', 'sec'], ['ok', 'Juntar e conectar']]);
-        if (r.botao !== 'ok') { SYQ.status = 'juntar'; return; }
-        backupAntesDeSubstituir(CHAVES.eqAnterior, S.eq);
-      }
-      if (conflitos.length) {
-        if (!interativo && location.hash !== '#equivalencias') { SYQ.status = 'conflito'; SYQ.conflitos = conflitos.length; return; }
-        const r = await dialogo(`${conflitos.length} decisão(ões) diferentes nas equivalências`, `<p class="small">Você e ${esc(remoto?.atualizadoPor || 'outra pessoa')} decidiram diferente sobre os mesmos itens. Escolha qual fica; o histórico das duas é guardado.</p>
-          ${conflitos.map((x, i) => `<div class="sy-conf"><b>${esc(x.rotulo)}</b><label class="small"><input type="radio" name="c${i}" value="local" checked> A minha: ${esc(resumoValorEq(x.local))}</label><label class="small"><input type="radio" name="c${i}" value="remoto"> A da pasta: ${esc(resumoValorEq(x.remoto))}</label></div>`).join('')}`, [['', 'Decidir depois', 'sec'], ['ok', 'Aplicar escolhas']]);
-        if (r.botao !== 'ok') { SYQ.status = 'conflito'; SYQ.conflitos = conflitos.length; return; }
-        eq = aplicarEscolhasEq(eq, conflitos, conflitos.map((x, i) => r.campos[`c${i}`] === 'remoto' ? 'remoto' : 'local'));
-      }
-      aplicarCobertas(eq, S.operador, S.comp);
-      const mudouLocal = JSON.stringify(eq.itens) !== JSON.stringify(S.eq.itens) || JSON.stringify(eq.compostas || []) !== JSON.stringify(S.eq.compostas || []) || JSON.stringify(eq.somas || []) !== JSON.stringify(S.eq.somas || []);
-      if (mudouLocal) {
-        const novas = novasValidadasEq(antes, eq); S.eq = eq; gravarEqLocal();
-        if (novas.length && remoto) avisar(`${novas.length} relação(ões) validada(s) chegaram pela pasta (${remoto.atualizadoPor || 'outra pessoa'}). Rode de novo as conferências afetadas («O que mais destrava» ou a própria Conferência).`, 'ok');
-        if (location.hash === '#equivalencias') RENDER.equivalencias();
-      }
-      const remEq = remoto ? JSON.stringify([remoto.eq.itens, remoto.eq.compostas || [], remoto.eq.somas || []]) : '';
-      if (remEq !== JSON.stringify([S.eq.itens, S.eq.compostas || [], S.eq.somas || []])) {
-        const fh = await dir.getFileHandle(ARQ_EQ, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_EQ_SYNC, versaoSchema: 1, motor: MOTOR_VERSAO, ...meta, eq: S.eq });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;   // gravação simultânea: mescla de novo
-        SYQ.lm = gravado.lastModified; SYQ.meta = meta;
-      } else { SYQ.lm = lm; SYQ.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SYQ.meta; }
-      gravarLocal(CHAVE_SYNC_EQ, S.eq);
-      SYQ.status = 'ok'; SYQ.erro = ''; SYQ.conflitos = 0; SYQ.conferidoEm = Date.now();
-      sincronizarUsoEq();   // SOL-F50: resumos de uso das equivalências (arquivo próprio, sem conflito)
-      return;
-    }
-    SYQ.status = 'erro'; SYQ.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SYQ.status = 'erro'; SYQ.erro = e.message || String(e); }
-  finally { SYQ.ocupado = false; atualizarBarraEq(); if (SYQ.pendente) { SYQ.pendente = false; setTimeout(() => sincronizarEq(), 50); } }
-}
-async function checarEqPasta() {
-  if (!SY.handle || SY.legado || SYQ.ocupado || SYQ.status === 'permissao') return;
-  try { const f = await (await (await dirEq()).getFileHandle(ARQ_EQ)).getFile(); if (f.lastModified !== SYQ.lm) sincronizarEq(); } catch (e) { if (e.name === 'NotFoundError') sincronizarEq(); }
-}
+const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
+const SINC_EQ = criarSincronizacao({
+  id: 'eq', rotulo: 'Equivalências', idBarra: 'eqSync', arquivo: ARQ_EQ, schema: SCHEMA_EQ_SYNC, nomeArquivo: 'a base de equivalências',
+  telas: ['#equivalencias'],
+  pasta: (chave, criar) => dirSistema('eq', criar), local: () => localSistema('eq'),
+  dadosDoArquivo: d => d.eq, ler: () => S.eq, base: () => lerLocal(CHAVE_SYNC_EQ),
+  mesclar: (local, remoto, base) => { const r = mesclarEq(local, remoto, base); return { dados: r.eq, conflitos: r.conflitos }; },
+  aplicarEscolhas: aplicarEscolhasEq, resumo: resumoValorEq, texto: txtEq,
+  tituloConflito: n => `${n} decisão(ões) diferentes nas equivalências`, textoConflitoBarra: n => `${n} decisão(ões) diferentes para escolher`,
+  textoOk: 'Equivalências sincronizadas', textoOff: 'dividir as validações com a outra pessoa',
+  // Primeira vez com as duas bases: mostra o resultado antes de juntar (e guarda cópia da sua).
+  async juntar({ local, remoto, autor, dados, conflitos, interativo }) {
+    if (JSON.stringify(dados.itens) === JSON.stringify(local.itens)) return true;
+    if (!interativo) return false;
+    const c = b => `${b.itens.filter(e => e.status === 'validada').length} validadas · ${b.itens.filter(e => e.status === 'pendente').length} pendentes · ${(b.compostas || []).length} regras compostas`;
+    const r = await dialogo('Juntar a sua base de equivalências com a da pasta', `<div class="grid2"><div class="linha-ini"><b>Sua base (este navegador)</b><br><span class="small muted">${c(local)}</span></div><div class="linha-ini"><b>Base da pasta${autor ? ` (${esc(autor)})` : ''}</b><br><span class="small muted">${c(remoto)}</span></div></div>
+      <p><b>Resultado:</b> ${c(dados)}${conflitos.length ? ` · <b>${conflitos.length} divergência(s) para escolher</b>` : ''}</p><p class="small muted">Validada por um e pendente para o outro fica validada (com quem validou); o que só um tem entra. Antes de juntar, a sua base fica guardada para «Desfazer última substituição de equivalências» em Configurações.</p>`, [['', 'Agora não', 'sec'], ['ok', 'Juntar e conectar']]);
+    if (r.botao !== 'ok') return false;
+    backupAntesDeSubstituir(CHAVES.eqAnterior, local);
+    return true;
+  },
+  depoisDaMescla: eq => aplicarCobertas(eq, S.operador, S.comp),
+  aplicar(eq, { remoto, autor }) {
+    const novas = novasValidadasEq(S.eq, eq); S.eq = eq; gravarEqLocal();
+    if (novas.length && remoto) avisar(`${novas.length} relação(ões) validada(s) chegaram pela pasta (${autor}). Rode de novo as conferências afetadas («O que mais destrava» ou a própria Conferência).`, 'ok');
+  },
+  redesenhar: () => RENDER.equivalencias(),
+  paraArquivo: () => ({ eq: S.eq }),
+  gravarBase: () => gravarLocal(CHAVE_SYNC_EQ, S.eq),
+  depois: () => sincronizarUsoEq()   // SOL-F50: resumos de uso das equivalências (arquivo próprio, sem conflito)
+});
+const SYQ = SINC_EQ.estado;
+const sincronizarEq = opc => SINC_EQ.sincronizar(opc), checarEqPasta = () => SINC_EQ.checar();
+const barraEq = () => SINC_EQ.barra(), ligarBarraEq = () => SINC_EQ.ligarBarra(), atualizarBarraEq = () => SINC_EQ.atualizarBarra();
 // Gravação usada pela própria sincronização (não agenda outra). As da tela usam salvarEq (00-base.js).
 const gravarEqLocal = () => { if (!gravarLocal(CHAVES.eq, S.eq)) avisar('Não foi possível gravar a base de equivalências neste navegador.', 'err'); };
-function barraEq() {
-  if (!SY.handle || SY.legado) return `<div class="sy-barra off" id="eqSync"><span class="sy-dot"></span><b>Equivalências só neste navegador.</b><span class="muted">Conecte a pasta raiz do aplicativo no Início para dividir as validações com a outra pessoa.</span></div>`;
-  const ult = SYQ.meta?.atualizadoEm ? ` · última mudança de <b>${esc(SYQ.meta.atualizadoPor || '—')}</b> em ${new Date(SYQ.meta.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '';
-  const cls = SYQ.status === 'ok' ? 'ok' : 'warn', txt = { ok: SYQ.ocupado ? 'Sincronizando…' : 'Sincronizado', permissao: 'Acesso à pasta precisa ser liberado', erro: `Sem acesso à pasta — mudanças guardadas neste navegador (${esc(SYQ.erro)})`, conflito: `${SYQ.conflitos} decisão(ões) diferentes para escolher`, juntar: 'Falta juntar a sua base com a da pasta', off: 'Conectando…' }[SYQ.status] || SYQ.status;
-  return `<div class="sy-barra ${cls}" id="eqSync"><span class="sy-dot"></span><b>${txt}</b> <code>${esc(SY.handle.name)}\\${esc(localSistema('eq'))}\\${ARQ_EQ}</code><span class="muted">${ult}</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-syq="agora">${SYQ.status === 'juntar' ? 'Juntar agora…' : SYQ.status === 'conflito' ? 'Resolver' : SYQ.status === 'permissao' ? 'Liberar acesso' : 'Atualizar agora'}</button></div>`;
-}
-function atualizarBarraEq() { const b = $('eqSync'); if (!b) return; b.outerHTML = barraEq(); ligarBarraEq(); }
-function ligarBarraEq() { document.querySelectorAll('#eqSync [data-syq]').forEach(b => b.onclick = () => sincronizarEq({ interativo: true })); }
-window.addEventListener('hashchange', () => { if (location.hash === '#equivalencias' && SY.handle && !SY.legado && SYQ.status !== 'permissao') sincronizarEq({ interativo: true }); });
 
 /* ---------- Início: pasta raiz ---------- */
 const PRI = { verif: null, verifComp: '' };
@@ -11844,89 +12078,58 @@ function complementoInicioPastaRaiz() {
 
 /* ---- src/ui/29b-cfg-sync.js ---- */
 /* ============================================================
- * v3.0 — Configuração compartilhada pela pasta raiz (Configuração compartilhada/configuracao.json).
- * Mesmo modelo do Fluxo e das equivalências: mescla de três vias com a última versão sincronizada, conferência
- * do que ficou gravado e escolha explícita quando os dois mudaram o mesmo item. Preferências individuais
+ * v3.0 — Configuração compartilhada pela pasta raiz (01 - Sistema › Configurações compartilhadas › configuracao.json).
+ * No núcleo comum desde a alpha.97 (27s-sync-nucleo.js): mescla de três vias com a última versão sincronizada,
+ * conferência do que ficou gravado e escolha explícita quando os dois mudaram o mesmo item. Preferências individuais
  * (operador, tema, cor, menu) não vão para a pasta.
  * ============================================================ */
 PASTAS_RAIZ.cfg = { nome: 'Configuração compartilhada', re: /^CONFIGURACAO/ };
-const SYC = { status: 'off', erro: '', lm: 0, meta: null, ocupado: false, pendente: false, conferidoEm: 0, conflitos: 0 };
 const ARQ_CFG = 'configuracao.json';
-const dirCfg = () => dirSistema('cfg');   // 01 - Sistema › Configurações compartilhadas (ou a pasta antiga da raiz)
+const dirCfg = (criar = true) => dirSistema('cfg', criar);   // 01 - Sistema › Configurações compartilhadas (ou a pasta antiga da raiz)
 const cfgGravadaLocal = () => lerLocal(CHAVES.cfg);
 const cfgSemSalvar = () => { try { return JSON.stringify(S.cfg) !== JSON.stringify(cfgGravadaLocal()); } catch (e) { return false; } };
-
-async function sincronizarCfg({ interativo = false } = {}) {
-  if (!SY.handle || SY.legado) { SYC.status = 'off'; return; }
-  if (SYC.ocupado) { SYC.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SYC.status = 'permissao'; atualizarBarraCfg(); return; }
+const textoCfg = c => JSON.stringify({ ...c, revisao: 0, atualizadoEm: '' });
+const TELAS_CFG = ['#configuracoes', '#bases'];
+const SINC_CFG = criarSincronizacao({
+  id: 'cfg', rotulo: 'Configuração', idBarra: 'cfgSync', arquivo: ARQ_CFG, schema: SCHEMA_CFG_SYNC, nomeArquivo: 'a configuração compartilhada',
+  telas: TELAS_CFG, quemNoConflito: true, estadosLeves: ['edicao'],
+  pasta: (chave, criar) => dirCfg(criar), local: () => localSistema('cfg'),
+  validarArquivo(d) {
+    if (!d.cfg) throw new Error(`${ARQ_CFG} não é a configuração compartilhada`);
+    const erros = validarConfig(d.cfg); if (erros.length) throw new Error(`${ARQ_CFG} inválido: ${erros.slice(0, 3).join('; ')}`);
+  },
+  dadosDoArquivo: d => d.cfg, ler: () => cfgGravadaLocal() || S.cfg, base: () => lerLocal(CHAVES.cfgSyncBase),
+  mesclar: (local, remoto, base) => { const r = mesclarCfg(local, remoto, base); return { dados: r.cfg, conflitos: r.conflitos }; },
+  aplicarEscolhas: aplicarEscolhasCfg, resumo: resumoValorCfg, texto: textoCfg,
+  tituloConflito: n => `${n} item(ns) da configuração mudados pelos dois`, textoConflitoBarra: n => `${n} item(ns) da configuração mudados pelos dois para escolher`,
+  textoOk: 'Configuração sincronizada', textoOff: 'dividir unidades, prestadores, aliases e regras com a outra pessoa',
+  textosExtras: { edicao: 'Configuração com alterações não salvas (sincroniza ao salvar)' },
   // Edição em andamento nas Bases (S.cfg diferente do que está gravado): não mistura com a versão da pasta.
-  if (cfgSemSalvar()) {
-    if (!interativo) { SYC.status = 'edicao'; atualizarBarraCfg(); return; }
-    if (!await confirmar('Alterações não salvas', 'A configuração tem alterações que ainda não foram salvas. Salvar agora e sincronizar com a pasta?', 'Salvar e sincronizar')) { SYC.status = 'edicao'; atualizarBarraCfg(); return; }
+  async antes({ interativo }) {
+    if (!cfgSemSalvar()) return true;
+    if (!interativo || !await confirmar('Alterações não salvas', 'A configuração tem alterações que ainda não foram salvas. Salvar agora e sincronizar com a pasta?', 'Salvar e sincronizar')) { SYC.status = 'edicao'; return false; }
     gravarCfgLocal('Configuração salva.');
-  }
-  SYC.ocupado = true;
-  try {
-    for (let t = 0; t < 3; t++) {
-      const dir = await dirCfg(); let remoto = null, lm = 0;
-      try { const f = await (await dir.getFileHandle(ARQ_CFG)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_CFG_SYNC || !d.cfg) throw new Error(`${ARQ_CFG} não é a configuração compartilhada`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      if (remoto && validarConfig(remoto.cfg).length) throw new Error(`${ARQ_CFG} inválido: ${validarConfig(remoto.cfg).slice(0, 3).join('; ')}`);
-      const local = cfgGravadaLocal() || S.cfg, base = lerLocal(CHAVES.cfgSyncBase);
-      let { cfg, conflitos } = mesclarCfg(local, remoto?.cfg || null, base);
-      if (conflitos.length) {
-        if (!interativo && !['#configuracoes', '#bases'].includes(location.hash)) { SYC.status = 'conflito'; SYC.conflitos = conflitos.length; return; }
-        const quem = remoto?.atualizadoPor || 'outra pessoa';
-        const r = await dialogo(`${conflitos.length} item(ns) da configuração mudados pelos dois`, `<p class="small">Você e ${esc(quem)} mudaram os mesmos itens${base ? ' desde a última sincronização' : ' (primeira sincronização ou backup restaurado)'}. Escolha qual versão fica em cada um; nada é trocado sem a sua escolha.</p>
-          ${conflitos.map((x, i) => `<div class="sy-conf"><b>${esc(x.rotulo)}</b><label class="small"><input type="radio" name="c${i}" value="local" checked> A minha: ${esc(resumoValorCfg(x.local))}</label><label class="small"><input type="radio" name="c${i}" value="remoto"> A de ${esc(quem)}: ${esc(resumoValorCfg(x.remoto))}</label></div>`).join('')}`, [['', 'Decidir depois', 'sec'], ['ok', 'Aplicar escolhas']]);
-        if (r.botao !== 'ok') { SYC.status = 'conflito'; SYC.conflitos = conflitos.length; return; }
-        cfg = aplicarEscolhasCfg(cfg, conflitos, conflitos.map((x, i) => r.campos[`c${i}`] === 'remoto' ? 'remoto' : 'local'));
-      }
-      migrarConfig(cfg);
-      const erros = validarConfig(cfg); if (erros.length) throw new Error(`a mescla não passou na validação (${erros.slice(0, 3).join('; ')}); nada foi gravado`);
-      const sem = c => JSON.stringify({ ...c, revisao: 0, atualizadoEm: '' });
-      if (sem(cfg) !== sem(local)) {
-        if (!base) backupAntesDeSubstituirSemReset(CHAVES.cfgAnterior, local);
-        S.cfg = cfg; gravarLocal(CHAVES.cfg, S.cfg); aplicarPastasConfig?.(); aplicarRegrasConfig(S.cfg);
-        if (remoto) avisar(`Configuração atualizada com as mudanças de ${remoto.atualizadoPor || 'outra pessoa'} (pasta compartilhada).`, 'ok');
-        if (['#configuracoes', '#bases'].includes(location.hash)) RENDER[location.hash.slice(1)]();
-      }
-      if (!remoto || sem(remoto.cfg) !== sem(S.cfg)) {
-        const fh = await dir.getFileHandle(ARQ_CFG, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_CFG_SYNC, versaoSchema: 1, motor: MOTOR_VERSAO, ...meta, cfg: S.cfg });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;
-        SYC.lm = gravado.lastModified; SYC.meta = meta;
-      } else { SYC.lm = lm; SYC.meta = { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor }; }
-      gravarLocal(CHAVES.cfgSyncBase, S.cfg);
-      SYC.status = 'ok'; SYC.erro = ''; SYC.conflitos = 0; SYC.conferidoEm = Date.now();
-      return;
-    }
-    SYC.status = 'erro'; SYC.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SYC.status = 'erro'; SYC.erro = e.message || String(e); }
-  finally { SYC.ocupado = false; atualizarBarraCfg(); if (SYC.pendente) { SYC.pendente = false; setTimeout(() => sincronizarCfg(), 50); } }
-}
+    return true;
+  },
+  antesDeChecar() { if (SYC.status === 'edicao' && !cfgSemSalvar()) SYC.status = 'ok'; },
+  depoisDaMescla(cfg) {
+    migrarConfig(cfg);
+    const erros = validarConfig(cfg); if (erros.length) throw new Error(`a mescla não passou na validação (${erros.slice(0, 3).join('; ')}); nada foi gravado`);
+  },
+  aplicar(cfg, { local, base, remoto, autor }) {
+    if (!base) backupAntesDeSubstituirSemReset(CHAVES.cfgAnterior, local);
+    S.cfg = cfg; gravarLocal(CHAVES.cfg, S.cfg); aplicarPastasConfig?.(); aplicarRegrasConfig(S.cfg);
+    if (remoto) avisar(`Configuração atualizada com as mudanças de ${autor} (pasta compartilhada).`, 'ok');
+  },
+  redesenhar: () => RENDER[location.hash.slice(1)](),
+  paraArquivo: () => ({ cfg: S.cfg }),
+  gravarBase: () => gravarLocal(CHAVES.cfgSyncBase, S.cfg)
+});
+const SYC = SINC_CFG.estado;
+const sincronizarCfg = opc => SINC_CFG.sincronizar(opc), checarCfgPasta = () => SINC_CFG.checar();
+const barraCfg = () => SINC_CFG.barra(), ligarBarraCfg = () => SINC_CFG.ligarBarra(), atualizarBarraCfg = () => SINC_CFG.atualizarBarra();
 // Cópia de segurança sem apagar a base de sincronização (usada pela própria sincronização).
 function backupAntesDeSubstituirSemReset(chave, valor) { gravarLocal(chave, { em: agoraISO(), valor }); }
-async function checarCfgPasta() {
-  if (!SY.handle || SY.legado || SYC.ocupado || SYC.status === 'permissao') return;
-  if (SYC.status === 'edicao' && !cfgSemSalvar()) SYC.status = 'ok';
-  try { const f = await (await (await dirCfg()).getFileHandle(ARQ_CFG)).getFile(); if (f.lastModified !== SYC.lm) sincronizarCfg(); } catch (e) { if (e.name === 'NotFoundError') sincronizarCfg(); }
-}
-
-const TXT_SYNC = { ok: 'sincronizada', permissao: 'acesso precisa ser liberado', erro: 'sem acesso', conflito: 'mudanças dos dois para escolher', edicao: 'alterações não salvas (sincroniza ao salvar)', off: 'só neste navegador' };
-function barraCfg() {
-  if (!SY.handle || SY.legado) return `<div class="sy-barra off" id="cfgSync"><span class="sy-dot"></span><b>Configuração só neste navegador.</b><span class="muted">Conecte a pasta raiz (Configurações → Pastas e sincronização) para dividir unidades, prestadores, aliases e regras com a outra pessoa.</span></div>`;
-  const cls = SYC.status === 'ok' ? 'ok' : 'warn', ult = SYC.meta?.atualizadoEm ? ` · última mudança de <b>${esc(SYC.meta.atualizadoPor || '—')}</b> em ${new Date(SYC.meta.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '';
-  const txt = SYC.ocupado ? 'Sincronizando…' : SYC.status === 'erro' ? `Sem acesso à pasta — mudanças guardadas neste navegador (${esc(SYC.erro)})` : `Configuração ${TXT_SYNC[SYC.status] || SYC.status}`;
-  return `<div class="sy-barra ${cls}" id="cfgSync"><span class="sy-dot"></span><b>${txt}</b> <code>${esc(SY.handle.name)}\\${esc(localSistema('cfg'))}\\${ARQ_CFG}</code><span class="muted">${ult}</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-syc="agora">${SYC.status === 'conflito' ? 'Resolver' : SYC.status === 'permissao' ? 'Liberar acesso' : 'Atualizar agora'}</button></div>`;
-}
-function atualizarBarraCfg() { const b = $('cfgSync'); if (!b) return; b.outerHTML = barraCfg(); ligarBarraCfg(); }
-function ligarBarraCfg() { document.querySelectorAll('#cfgSync [data-syc]').forEach(b => b.onclick = () => sincronizarCfg({ interativo: true })); }
-window.addEventListener('hashchange', () => { if (['#bases', '#configuracoes'].includes(location.hash) && SY.handle && !SY.legado && SYC.status !== 'permissao') sincronizarCfg({ interativo: SYC.status === 'conflito' }); });
 
 /* ---------- Nomes das pastas: padronizados (v3.0.0-alpha.14) ----------
  * Antes os nomes das subpastas eram configuráveis (cfg.pastas). Com a estrutura padronizada, os nomes são fixos e
@@ -11972,7 +12175,10 @@ async function entregarArquivo(zipOuBlob, nome, destino = 'conf', chave = S.comp
 /* ============================================================
  * Sincronização pela pasta raiz — orquestração única (v3.0.0-alpha.11, P2 da auditoria de 16/11/2026).
  * As três bases compartilhadas têm a sua leitura/mescla/gravação no próprio arquivo:
- *   Fluxo mensal → 28-fluxo-sync.js (SY) · Equivalências → 29-pasta-raiz.js (SYQ) · Configuração → 29b-cfg-sync.js (SYC).
+ *   Fluxo mensal → 28-fluxo-sync.js (SY) · Equivalências → 29-pasta-raiz.js (SYQ) · Configuração → 29b (SYC)
+ *   · NCs → 29d (SYN) · Conferências → 29e (SYD).
+ * Desde a alpha.97 todas usam o núcleo comum (27s-sync-nucleo.js) e ficam no registro SINC: o relógio e o
+ * agendamento passam por ele. Conferências ficam fora do relógio (só pelo botão, exceção desde a alpha.62).
  * Aqui fica o que é comum às três, chamado explicitamente (antes, cada arquivo redefinia salvarCfg, salvarEq,
  * salvarFluxo e restaurarPastaSync por cima do anterior, e o resultado dependia da ordem dos arquivos):
  *   - agendarSincronizacao(tipo): toda gravação (salvarCfg, salvarEq, salvarFluxo) agenda a da sua base;
@@ -11985,7 +12191,7 @@ function podeSincronizar(tipo) {
   if (!SY.handle) return false;
   if (tipo === 'fluxo') return SY.status !== 'permissao';
   if (SY.legado) return false;
-  return ({ eq: SYQ, cfg: SYC, nc: SYN, conf: SYD }[tipo]).status !== 'permissao';
+  return SINC[tipo].estado.status !== 'permissao';
 }
 function agendarSincronizacao(tipo) {
   if (!podeSincronizar(tipo)) return;
@@ -11999,7 +12205,9 @@ async function liberarPastaSync() {
   return true;
 }
 async function definirPastaSync(handle) {
-  SY.handle = handle; SY.lm = 0; SY.meta = null; SY.legado = ehPastaLegadaFluxo(handle); SYQ.lm = 0; SYQ.status = handle ? 'ok' : 'off';
+  SY.handle = handle; SY.lm = 0; SY.meta = null; SY.legado = ehPastaLegadaFluxo(handle);
+  for (const s of Object.values(SINC)) { Object.assign(s.estado, { lm: 0, comp: '' }); s.esquecerBase(); }
+  SYQ.status = handle ? 'ok' : 'off';
   if (handle) await dbSync('gravar', handle).catch(() => {}); else await dbSync('apagar').catch(() => {});
   iniciarTimerSync();
   // Ao conectar (ou trocar) a pasta raiz, já lê os PDFs e as planilhas da competência: antes só as bases eram sincronizadas
@@ -12021,27 +12229,24 @@ async function restaurarPastaSync() {
     if (location.hash === '#inicio' || !location.hash) RENDER.inicio();
   } catch (e) { /* sem pasta guardada */ }
 }
-// A cada 30 s, com a janela visível: as três bases conferem se o arquivo da pasta mudou.
+// A cada 30 s, com a janela visível: as bases conferem se o arquivo da pasta mudou (só a data).
 function iniciarTimerSync() {
   clearInterval(SY.timer); if (!SY.handle) return;
   SY.timer = setInterval(async () => {
     if (document.visibilityState !== 'visible' || SY.ocupado || SY.status === 'permissao') return atualizarBarraSync();
-    checarEqPasta(); checarCfgPasta(); checarNCPasta();
-    try { const f = await (await (await dirFluxo()).getFileHandle(arquivoSync(S.comp))).getFile(); if (f.lastModified !== SY.lm) return sincronizarFluxo(); }
-    catch (e) { if (e.name === 'NotFoundError' && S.fluxo.competencias[S.comp]) return sincronizarFluxo(); }
+    for (const s of Object.values(SINC)) if (s.automatica) s.checar();   // todas as bases (menos Conferências): só conferem a data
     atualizarBarraSync();
   }, 30000);
 }
 
 /* ---- src/ui/29d-nc-sync.js ---- */
 /* ============================================================
- * SOL-F18 (v3.0.0-alpha.30) — Não conformidades compartilhadas pela pasta da rede.
+ * SOL-F18 (v3.0.0-alpha.30) — Não conformidades compartilhadas pela pasta da rede. No núcleo comum desde a alpha.97.
  * Arquivo da competência: «AAAA-MM - Mês › 02 - Não conformidades › nao_conformidades.json» (mescla em 87b-nc-sync.js).
  * Toda gravação das NCs (salvarNC) agenda a sincronização; o relógio de 30 s confere se a outra pessoa mudou o arquivo;
  * trocar a competência sincroniza a nova. Conflito (os dois mudaram a mesma NC) → a pessoa escolhe, com o histórico das duas.
  * As NCs têm nome de paciente: ficam só na pasta da rede (como a planilha de NCs) e seguem a retenção.
  * ============================================================ */
-const SYN = { status: 'off', erro: '', lm: 0, comp: '', meta: null, ocupado: false, pendente: false, conflitos: 0, local: '' };
 const CHAVE_SYNC_NC = 'rm2.ncSyncBase';   // {competência: partes da última versão sincronizada}
 const baseNCSync = chave => (lerLocal(CHAVE_SYNC_NC) || {})[chave] || null;
 function gravarBaseNCSync(chave, partes) { const m = lerLocal(CHAVE_SYNC_NC) || {}; m[chave] = partes; gravarLocal(CHAVE_SYNC_NC, m); }
@@ -12056,132 +12261,82 @@ async function dirNCSync(chave, criar = true) {
   const d = await subpasta(dC, PASTA_NC, criar); if (d) SYN.local = `${dC.name}\\${d.name}`;
   return d;
 }
-async function sincronizarNC({ interativo = false } = {}) {
-  if (!SY.handle || SY.legado || !S.nc) return;
-  if (SYN.ocupado) { SYN.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SYN.status = 'permissao'; atualizarBarraNC(); return; }
-  const chave = S.comp; SYN.ocupado = true; atualizarBarraNC();
-  try {
-    for (let t = 0; t < 3; t++) {
-      let dir = await dirNCSync(chave, false), remoto = null, lm = 0;   // só cria a pasta quando houver o que gravar
-      if (dir) try { const f = await (await dir.getFileHandle(ARQ_NC_SYNC)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_NC_SYNC) throw new Error(`${ARQ_NC_SYNC} não é a base de não conformidades`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      const local = partesNCSync(S.nc, chave), base = baseNCSync(chave);
-      let { partes, conflitos } = mesclarNC(local, remoto ? { itens: remoto.itens || [], dispensados: remoto.dispensados || [] } : null, base);
-      if (conflitos.length) {
-        if (!interativo && location.hash !== '#nc') { SYN.status = 'conflito'; SYN.conflitos = conflitos.length; return; }
-        const r = await dialogo(`${conflitos.length} NC(s) alteradas pelos dois`, `<p class="small">Você e ${esc(remoto?.atualizadoPor || 'outra pessoa')} alteraram as mesmas NCs desde a última sincronização. Escolha qual versão fica; o histórico das duas é guardado.</p>
-          ${conflitos.map((x, i) => `<div class="sy-conf"><b>${esc(x.rotulo)}</b><label class="small"><input type="radio" name="c${i}" value="local" checked> A minha: ${esc(resumoValorNC(x.local))}</label><label class="small"><input type="radio" name="c${i}" value="remoto"> A da pasta: ${esc(resumoValorNC(x.remoto))}</label></div>`).join('')}`,
-          [['', 'Depois', 'sec'], ['ok', 'Aplicar']]);
-        if (r.botao !== 'ok') { SYN.status = 'conflito'; SYN.conflitos = conflitos.length; return; }
-        partes = aplicarEscolhasNC(partes, conflitos, conflitos.map((x, i) => r.campos[`c${i}`] === 'remoto' ? 'remoto' : 'local'));
-      }
-      const antes = JSON.stringify(local), novas = partes.itens.filter(x => !local.itens.some(y => y.id === x.id)).length;
-      if (JSON.stringify(partes) !== antes) {
-        aplicarPartesNC(S.nc, chave, partes); S.ncDispensados = new Set((S.nc.dispensados || []).map(d => d.chave)); gravarNCLocal();
-        if (novas && remoto) avisar(`${novas} NC(s) chegaram pela pasta (${remoto.atualizadoPor || 'outra pessoa'}).`, 'ok');
-        if (location.hash === '#nc') RENDER.nc();
-      }
-      const remJ = remoto ? JSON.stringify({ itens: remoto.itens || [], dispensados: remoto.dispensados || [] }) : '';
-      if (remJ !== JSON.stringify(partes) && (remoto || partes.itens.length || partes.dispensados.length)) {
-        dir = dir || await dirNCSync(chave, true);
-        const fh = await dir.getFileHandle(ARQ_NC_SYNC, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;   // a outra pessoa gravou no meio: mescla de novo
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_NC_SYNC, versaoSchema: 1, motor: MOTOR_VERSAO, competencia: chave, ...meta, ...partes });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;
-        SYN.lm = gravado.lastModified; SYN.meta = meta;
-      } else { SYN.lm = lm; SYN.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SYN.meta; }
-      gravarBaseNCSync(chave, partes); SYN.comp = chave; SYN.status = 'ok'; SYN.erro = ''; SYN.conflitos = 0;
-      return;
-    }
-    SYN.status = 'erro'; SYN.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SYN.status = 'erro'; SYN.erro = e.message || String(e); }
-  finally { SYN.ocupado = false; atualizarBarraNC(); if (SYN.pendente) { SYN.pendente = false; setTimeout(() => sincronizarNC(), 50); } }
-}
-// Relógio: a outra pessoa mudou o arquivo da competência aberta?
-async function checarNCPasta() {
-  if (!SY.handle || SY.legado || SYN.ocupado || SYN.status === 'permissao') return;
-  if (SYN.comp !== S.comp) return sincronizarNC();
-  try { const d = await dirNCSync(S.comp, false); if (!d) return; const f = await (await d.getFileHandle(ARQ_NC_SYNC)).getFile(); if (f.lastModified !== SYN.lm) sincronizarNC(); }
-  catch (e) { if (e.name === 'NotFoundError' && partesNCSync(S.nc, S.comp).itens.length) sincronizarNC(); }
-}
-function barraNC() {
-  if (!SY.handle || SY.legado) return `<div class="sy-barra off" id="ncSync"><span class="sy-dot"></span><b>NCs só neste navegador.</b><span class="muted">Conecte a pasta raiz do aplicativo (Configurações → Pastas e sincronização) para dividir as NCs com a outra pessoa.</span></div>`;
-  const ult = SYN.meta?.atualizadoEm ? ` · última mudança de <b>${esc(SYN.meta.atualizadoPor || '—')}</b> em ${new Date(SYN.meta.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '';
-  const cls = SYN.status === 'ok' ? 'ok' : 'warn';
-  const txt = SYN.ocupado ? 'Sincronizando…' : { ok: 'NCs sincronizadas', permissao: 'Acesso à pasta precisa ser liberado', erro: `Sem acesso à pasta — NCs guardadas neste navegador (${esc(SYN.erro)})`, conflito: `${SYN.conflitos} NC(s) alteradas pelos dois para escolher`, off: 'Conectando…' }[SYN.status] || SYN.status;
-  return `<div class="sy-barra ${cls}" id="ncSync"><span class="sy-dot"></span><b>${txt}</b> <code>${esc(SY.handle.name)}\\${esc(SYN.local || `${nomePastaMes(S.comp)}\\${PASTA_NC.nome}`)}\\${ARQ_NC_SYNC}</code><span class="muted">${ult}</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-syn="agora">${SYN.status === 'conflito' ? 'Resolver' : SYN.status === 'permissao' ? 'Liberar acesso' : 'Sincronizar agora'}</button></div>`;
-}
-function atualizarBarraNC() { const b = $('ncSync'); if (!b) return; b.outerHTML = barraNC(); ligarBarraNC(); }
-function ligarBarraNC() { document.querySelectorAll('#ncSync [data-syn]').forEach(b => b.onclick = () => sincronizarNC({ interativo: true })); }
-window.addEventListener('hashchange', () => { if (location.hash === '#nc' && SY.handle && !SY.legado && SYN.status !== 'permissao') sincronizarNC({ interativo: SYN.status === 'conflito' }); });
+const SINC_NC = criarSincronizacao({
+  id: 'nc', rotulo: 'NCs', idBarra: 'ncSync', arquivo: ARQ_NC_SYNC, schema: SCHEMA_NC_SYNC, nomeArquivo: 'a base de não conformidades',
+  telas: ['#nc'], porCompetencia: true, extras: { local: '' },
+  pode: () => !!S.nc,
+  pasta: dirNCSync, local: () => SYN.local || `${nomePastaMes(S.comp)}\\${PASTA_NC.nome}`,
+  dadosDoArquivo: d => ({ itens: d.itens || [], dispensados: d.dispensados || [] }),
+  ler: chave => partesNCSync(S.nc, chave), base: baseNCSync,
+  mesclar: (local, remoto, base) => { const r = mesclarNC(local, remoto, base); return { dados: r.partes, conflitos: r.conflitos }; },
+  aplicarEscolhas: aplicarEscolhasNC, resumo: resumoValorNC, texto: p => JSON.stringify(p),
+  vazio: p => !p.itens.length && !p.dispensados.length,
+  tituloConflito: n => `${n} NC(s) alteradas pelos dois`, textoConflitoBarra: n => `${n} NC(s) alteradas pelos dois para escolher`,
+  textoOk: 'NCs sincronizadas', textoOff: 'dividir as NCs com a outra pessoa',
+  aplicar(partes, { local, remoto, autor, chave }) {
+    const novas = partes.itens.filter(x => !local.itens.some(y => y.id === x.id)).length;
+    aplicarPartesNC(S.nc, chave, partes); S.ncDispensados = new Set((S.nc.dispensados || []).map(d => d.chave)); gravarNCLocal();
+    if (novas && remoto) avisar(`${novas} NC(s) chegaram pela pasta (${autor}).`, 'ok');
+  },
+  redesenhar: () => RENDER.nc(),
+  paraArquivo: (partes, chave) => ({ competencia: chave, ...partes }),
+  gravarBase: gravarBaseNCSync
+});
+const SYN = SINC_NC.estado;
+const sincronizarNC = opc => SINC_NC.sincronizar(opc), checarNCPasta = () => SINC_NC.checar();
+const barraNC = () => SINC_NC.barra(), ligarBarraNC = () => SINC_NC.ligarBarra(), atualizarBarraNC = () => SINC_NC.atualizarBarra();
 
 /* ---- src/ui/29e-conf-sync.js ---- */
 /* ============================================================
  * Conferências compartilhadas pela pasta da rede (pedido de 26/11/2026) — mescla em 87c-conf-sync.js.
  * Decisões de linha, observações e rodadas (com o aceite) da competência vão para
- * «AAAA-MM - Mês › conferencias_compartilhadas.json». Gravar uma decisão, uma observação ou uma rodada (aceite) agenda a
- * sincronização; o relógio de 30 s confere se a outra pessoa mudou o arquivo; trocar a competência sincroniza a nova.
+ * «AAAA-MM - Mês › conferencias_compartilhadas.json». Desde a alpha.62 só sincroniza pelo botão «Sincronizar conferências».
  * Sem escolha manual: a regra de mescla resolve (a mais recente vale), e cada registro mostra quem fez.
  * ============================================================ */
-const SYD = { status: 'off', erro: '', lm: 0, comp: '', meta: null, ocupado: false, pendente: false, autores: [], local: '' };
 const CHAVE_SYNC_CONF = 'rm2.confSyncBase';   // {competência: {decisoes, observacoes}} da última versão sincronizada
 const baseConfSync = chave => { const b = (lerLocal(CHAVE_SYNC_CONF) || {})[chave]; return b ? { ...b, rodadas: [] } : null; };
 function gravarBaseConfSync(chave, partes) { const m = lerLocal(CHAVE_SYNC_CONF) || {}; m[chave] = { decisoes: partes.decisoes, observacoes: partes.observacoes }; gravarLocal(CHAVE_SYNC_CONF, m); }
 async function dirConfSync(chave, criar = true) { const d = await dirCompetencia(chave, criar); if (d) SYD.local = d.name; return d; }
-async function sincronizarConf({ interativo = false } = {}) {
-  if (!SY.handle || SY.legado || !S.compReg) return;
-  if (SYD.ocupado) { SYD.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SYD.status = 'permissao'; atualizarBarraConf(); return; }
-  const chave = S.comp; SYD.ocupado = true; atualizarBarraConf();
-  try {
-    for (let t = 0; t < 3; t++) {
-      let dir = await dirConfSync(chave, false), remoto = null, lm = 0;
-      if (dir) try { const f = await (await dir.getFileHandle(ARQ_CONF_SYNC)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_CONF_SYNC) throw new Error(`${ARQ_CONF_SYNC} não é a base de conferências`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      const todas = await dbRodadasJanela(chave, true), local = partesConfSync(S.compReg, todas, chave);   // só as rodadas da competência (índice do banco)
-      const rem = remoto ? { decisoes: remoto.decisoes || [], observacoes: remoto.observacoes || [], rodadas: remoto.rodadas || [] } : null;
-      const { partes, novas } = mesclarConf(local, rem, baseConfSync(chave));
-      // Retenção também no que vem da pasta: as repetidas apagadas aqui não voltam, e a pasta não cresce à toa.
-      const ret = reterListaRodadas(partes.rodadas, rodadasCitadas()); partes.rodadas = ret.lista; novas.rodadas = partes.rodadas.filter(r => !local.rodadas.some(x => x.id === r.id)).length;
-      for (const id of ret.apagados) if (local.rodadas.some(x => x.id === id)) { await dbApagar(id); S.rodadas = S.rodadas.filter(x => x.id !== id); }
-      // Decisões e observações → registro da competência; rodadas novas ou mudadas → banco do navegador.
-      if (JSON.stringify([partes.decisoes, partes.observacoes]) !== JSON.stringify([local.decisoes, local.observacoes])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
-      const porId = new Map(local.rodadas.map(r => [r.id, JSON.stringify(r)]));
-      for (const r of partes.rodadas) if (porId.get(r.id) !== JSON.stringify(r)) { await dbGravar(r); const i = S.rodadas.findIndex(x => x.id === r.id); if (i >= 0) S.rodadas[i] = r; else if (competenciaDaRodada(r) === S.comp) S.rodadas.push(r); }
-      const chegou = novas.decisoes + novas.observacoes + novas.rodadas;
-      if (chegou && remoto) {
-        avisar(`Chegaram pela pasta (${remoto.atualizadoPor || 'outra pessoa'}): ${[novas.decisoes && `${novas.decisoes} decisão(ões)`, novas.observacoes && `${novas.observacoes} observação(ões)`, novas.rodadas && `${novas.rodadas} rodada(s)`].filter(Boolean).join(', ')}.`, 'ok');
-        if (S.conf && S.conf.ctx?.chaveCompetencia === chave) { aplicarDecisoes(S.conf.res, indiceDecisoesComp()); if (location.hash === '#conferencia') desenharConferencia(); }
-        else if (location.hash === '#conferencia') RENDER.conferencia();
-      }
-      const remJ = rem ? JSON.stringify(rem) : '';
-      if (remJ !== JSON.stringify(partes) && (remoto || partes.decisoes.length || partes.observacoes.length || partes.rodadas.length)) {
-        dir = dir || await dirConfSync(chave, true);
-        const fh = await dir.getFileHandle(ARQ_CONF_SYNC, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;   // a outra pessoa gravou no meio: mescla de novo
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_CONF_SYNC, versaoSchema: 1, motor: MOTOR_VERSAO, competencia: chave, ...meta, ...partes });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;
-        SYD.lm = gravado.lastModified; SYD.meta = meta;
-      } else { SYD.lm = lm; SYD.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SYD.meta; }
-      gravarBaseConfSync(chave, partes); SYD.autores = resumoAutoresConf(partes);
-      SYD.comp = chave; SYD.status = 'ok'; SYD.erro = '';
-      return;
+// No núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. Exceções declaradas no padrão: só pelo botão
+// (fora do relógio e sem conferir ao abrir a tela) e sem escolha manual (a regra de mescla resolve: a mais recente vale).
+let NOVAS_CONF = { decisoes: 0, observacoes: 0, rodadas: 0 };   // o que chegou na última mescla (para o aviso)
+const SINC_CONF = criarSincronizacao({
+  id: 'conf', rotulo: 'Conferências', idBarra: 'confSync', arquivo: ARQ_CONF_SYNC, schema: SCHEMA_CONF_SYNC, nomeArquivo: 'a base de conferências',
+  porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, extras: { autores: [], local: '' },
+  pode: () => !!S.compReg,
+  pasta: dirConfSync, local: () => SYD.local || nomePastaMes(S.comp),
+  dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], rodadas: d.rodadas || [] }),
+  ler: async chave => partesConfSync(S.compReg, await dbRodadasJanela(chave, true), chave),   // só as rodadas da competência (índice do banco)
+  base: baseConfSync,
+  mesclar: (local, remoto, base) => { const r = mesclarConf(local, remoto, base); NOVAS_CONF = r.novas; return { dados: r.partes, conflitos: [] }; },
+  texto: p => JSON.stringify(p),
+  vazio: p => !p.decisoes.length && !p.observacoes.length && !p.rodadas.length,
+  // Retenção também no que vem da pasta: as repetidas apagadas aqui não voltam, e a pasta não cresce à toa.
+  async depoisDaMescla(partes, { local }) {
+    const ret = reterListaRodadas(partes.rodadas, rodadasCitadas()); partes.rodadas = ret.lista;
+    NOVAS_CONF.rodadas = partes.rodadas.filter(r => !local.rodadas.some(x => x.id === r.id)).length;
+    for (const id of ret.apagados) if (local.rodadas.some(x => x.id === id)) { await dbApagar(id); S.rodadas = S.rodadas.filter(x => x.id !== id); }
+  },
+  // Decisões e observações → registro da competência; rodadas novas ou mudadas → banco do navegador.
+  async aplicar(partes, { local, remoto, autor, chave }) {
+    if (JSON.stringify([partes.decisoes, partes.observacoes]) !== JSON.stringify([local.decisoes, local.observacoes])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
+    const porId = new Map(local.rodadas.map(r => [r.id, JSON.stringify(r)]));
+    for (const r of partes.rodadas) if (porId.get(r.id) !== JSON.stringify(r)) { await dbGravar(r); const i = S.rodadas.findIndex(x => x.id === r.id); if (i >= 0) S.rodadas[i] = r; else if (competenciaDaRodada(r) === S.comp) S.rodadas.push(r); }
+    const n = NOVAS_CONF, chegou = n.decisoes + n.observacoes + n.rodadas;
+    if (chegou && remoto) {
+      avisar(`Chegaram pela pasta (${autor}): ${[n.decisoes && `${n.decisoes} decisão(ões)`, n.observacoes && `${n.observacoes} observação(ões)`, n.rodadas && `${n.rodadas} rodada(s)`].filter(Boolean).join(', ')}.`, 'ok');
+      if (S.conf && S.conf.ctx?.chaveCompetencia === chave) { aplicarDecisoes(S.conf.res, indiceDecisoesComp()); if (location.hash === '#conferencia') desenharConferencia(); }
+      else if (location.hash === '#conferencia') RENDER.conferencia();
     }
-    SYD.status = 'erro'; SYD.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SYD.status = 'erro'; SYD.erro = e.message || String(e); }
-  finally { SYD.ocupado = false; atualizarBarraConf(); if (SYD.pendente) { SYD.pendente = false; setTimeout(() => sincronizarConf(), 50); } }
-}
-async function checarConfPasta() {
-  if (!SY.handle || SY.legado || SYD.ocupado || SYD.status === 'permissao') return;
-  if (SYD.comp !== S.comp) return sincronizarConf();
-  try { const d = await dirConfSync(S.comp, false); if (!d) return; const f = await (await d.getFileHandle(ARQ_CONF_SYNC)).getFile(); if (f.lastModified !== SYD.lm) sincronizarConf(); }
-  catch (e) { if (e.name === 'NotFoundError') sincronizarConf(); }
-}
+  },
+  redesenhar: () => {},
+  paraArquivo: (partes, chave) => ({ competencia: chave, ...partes }),
+  gravarBase: gravarBaseConfSync,
+  depois: partes => { SYD.autores = resumoAutoresConf(partes); },
+  barraPropria: { barra: () => barraConf(), atualizar: () => atualizarBarraConf() }
+});
+const SYD = SINC_CONF.estado;
+const sincronizarConf = opc => SINC_CONF.sincronizar(opc), checarConfPasta = () => SINC_CONF.checar();
 function barraConf() {
   if (!SY.handle || SY.legado) return `<div class="sy-barra off" id="confSync"><span class="sy-dot"></span><b>Conferências só neste navegador.</b><span class="muted">Conecte a pasta raiz do aplicativo para dividir decisões, observações, rodadas e aceites com a outra pessoa.</span></div>`;
   const cls = SYD.status === 'ok' ? 'ok' : 'warn';
@@ -12447,11 +12602,9 @@ function desenharNC() {
         ${temCand ? `<p class="small muted">O sistema separa; você aponta o que é NC, a natureza e o responsável.</p>${tiposCand.length ? tiposCand.map(([t, n]) => `<div class="l"><div>${esc(TIPOS_CANDIDATO_NC[t].nome)}<small>${esc(TIPOS_CANDIDATO_NC[t].dica)}${TIPOS_CANDIDATO_NC[t].natureza ? ` · sugestão: ${esc(NATUREZA_NC[TIPOS_CANDIDATO_NC[t].natureza].nome.toLowerCase())}` : ''}</small></div><button class="mini" data-rev-tipo="${t}">Revisar ${n}</button></div>`).join('') : '<p class="small txt-ok">Todos os candidatos já foram registrados ou dispensados.</p>'}`
           : '<p class="small muted">Rode uma conferência cruzada ou uma correção de prestador: o que pode ser NC aparece aqui para você revisar. Os candidatos ficam só nesta sessão.</p>'}
 </div>
-      <div class="nc-cham nc-cand"><h3>Prazos de envio (Fluxo mensal)</h3>
-        ${Object.entries(pr.grupos).map(([k, g]) => { const r = rotuloPrazo(g.data), q = ind.porPrazo[k]; return `<div class="l"><div>${esc(g.nome)}<small>${q.total} NC(s) · ${q.abertas} aberta(s)${g.status ? ` · etapa no fluxo: ${esc(STATUS_TAREFA[g.status])}` : ''}</small></div><b class="${g.status === 'ok' ? 'txt-ok' : r.cls}">${g.status === 'ok' ? fmtCurta(g.data) + ' ✓' : r.txt}</b></div>`; }).join('')}
-        ${pr.iniciada ? '' : '<p class="small muted">Competência ainda não iniciada no Fluxo mensal: datas calculadas pelo modelo.</p>'}</div>
-      <div class="nc-cham"><h3>Retenção de dados</h3>${vencendo.length ? `<p class="small txt-warn" style="margin:0">${vencendo.length} NC(s) terão nome e ID do paciente apagados em até 7 dias (retenção de ${dias} dias). Exporte antes se precisar guardar a planilha na rede.</p>` : `<p class="small muted" style="margin:0">Nome e ID do paciente são apagados ${dias} dias após o registro. Nada vence nos próximos 7 dias.</p>`}<p class="small" style="margin:6px 0 0"><a href="#" id="ncApagar">Apagar agora os dados de pacientes desta competência</a></p></div>
     </div>
+    <p class="small nc-linha-info">Prazos de envio: ${Object.entries(pr.grupos).map(([k, g]) => { const r = rotuloPrazo(g.data), q = ind.porPrazo[k]; return `<span title="${q.total} NC(s) · ${q.abertas} aberta(s)${g.status ? ` · etapa no fluxo: ${esc(STATUS_TAREFA[g.status])}` : ''}">${esc(g.nome)} <b class="${g.status === 'ok' ? 'txt-ok' : r.cls}">${g.status === 'ok' ? fmtCurta(g.data) + ' ✓' : r.txt}</b>${q.abertas ? ` (${q.abertas} aberta${q.abertas > 1 ? 's' : ''})` : ''}</span>`; }).join(' · ')}${pr.iniciada ? '' : ' <span class="muted">(calculados pelo modelo)</span>'} · <a href="#fluxo">Etapas do mês</a></p>
+    ${vencendo.length ? `<div class="aviso-fixo warn">${vencendo.length} NC(s) terão nome e ID do paciente apagados em até 7 dias (retenção de ${dias} dias). Exporte antes se precisar guardar a planilha na rede.</div>` : ''}
     <div id="ncRevisao"></div>
     <div class="card"><div class="nc-abas" role="tablist">${[['todas', 'Todas', ind.total], ...Object.entries(CATEGORIA_NC).map(([k, n]) => [k, n, ind.porCategoria[k]])].map(([k, n, q]) => `<button role="tab" class="${NCV.aba === k ? 'on' : ''}" aria-selected="${NCV.aba === k}" data-aba="${k}">${esc(n)}<em>${q}</em></button>`).join('')}</div>
       <div class="nc-filtros" id="ncFiltros"></div><div id="ncTab"></div>
@@ -12462,7 +12615,7 @@ function desenharNC() {
       <li><b>Três categorias</b>, iguais às abas da planilha manual. A exportação sai nas mesmas abas e colunas, com situação, observações e uma aba de indicadores; ela pode ser importada de volta.</li>
       <li><b>Natureza padronizada + detalhe</b> («Procedimento não lançado na conta» + «RX patela») e observações livres. Na importação, o texto original fica nas observações.</li>
       <li><b>Situação</b>: Aberta → Enviada ao Qualiex → Em tratativa → Regularizada · Não procede. A pendência não resolvida pode ir para a competência seguinte, ligada à original.</li>
-      <li><b>Privacidade</b>: tudo fica só neste navegador. Nome e ID do paciente são apagados ${dias} dias após o registro (ajuste em Configurações); natureza, unidade, responsável e situação ficam para os indicadores.</li></ul></details>`;
+      <li><b>Privacidade</b>: tudo fica só neste navegador. Nome e ID do paciente são apagados ${dias} dias após o registro (ajuste em Configurações); natureza, unidade, responsável e situação ficam para os indicadores. <a href="#" id="ncApagar">Apagar agora os dados de pacientes desta competência</a></li></ul></details>`;
 
   $('ncNova').onclick = () => editarNC(null);
   $('ncImp').onclick = () => $('ncArq').click();
@@ -12955,9 +13108,7 @@ function desenharIndicadoresFech(corpo, f) {
     <div class="nc-kpi warn"><b>${ind.variacoes.length}</b><small>variações acima de ${S.cfg.fechamento.variacaoAlerta}%</small></div><div class="nc-kpi err"><b>${ind.ncs.impactam}</b><small>NCs que impactam o pagamento</small></div><div class="nc-kpi"><b>${ind.decisoes}</b><small>linhas com decisão</small></div></div>
     <div class="grid3">${tab('USG por unidade', ind.usgPorUnidade)}${tab('USG por faixa', ind.usgPorFaixa)}${tab('Prestadores por situação', ind.porSituacao, v => v)}
       ${tab('IMG por unidade', ind.imgPorUnidade)}${tab('IMG por classe', ind.imgPorClasse)}${tab('Variação × competência anterior', ind.variacoes, v => (v > 0 ? '+' : '') + fmtBR(v) + '%')}</div>
-    ${(() => { const cob = coberturaCompetencia(S.rodadas, S.comp); return `<div class="card" id="cobFech"><h3>Cobertura automática por prestador <span class="muted small">${cob.total ? `${fmtPct(cob.pct)}% na competência · ${cob.conferidas} de ${cob.total} linhas` : 'sem rodadas de conferência'}</span></h3>
-      ${cob.porPrestador.length ? `<div class="tw"><table><thead><tr><th>Prestador</th><th class="n">Linhas</th><th class="n">Conferidas</th><th class="n">Cobertura</th><th>Maior bloqueio (título × código)</th></tr></thead><tbody>${cob.porPrestador.map(e => `<tr><td>${esc(e.cod)} - ${esc(e.nome)}</td><td class="n">${e.total}</td><td class="n">${e.conferidas}</td><td class="n"><b>${fmtPct(e.pct)}%</b></td><td>${e.maiorBloqueio ? `${esc(e.maiorBloqueio[0])} <span class="muted small">(${e.maiorBloqueio[1]} linha(s))</span>` : '<span class="muted small">—</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      <div class="acoes"><a href="#equivalencias" data-destrava class="small">Ver o que mais destrava →</a></div></div>`; })()}`;
+    <p class="small muted">Cobertura automática por prestador: em <a href="#equivalencias" data-destrava>Equivalências › O que mais destrava</a>.</p>`;
 }
 
 function ligarFech(corpo, f, mk) {
@@ -13147,10 +13298,11 @@ function desenharQuadro(corpo, f) {
     ${x.manual ? `<span class="qd-tag err">verificar: ${esc(x.manual.motivo)}</span>` : ''}${x.aguardando ? `<span class="qd-tag info">${esc(QUEM_AGUARDA.find(q => q[0] === x.aguardando.quem)?.[1] || 'Outro')}: ${esc(x.aguardando.motivo)}</span>` : ''}
     ${x.doc?.relatorio ? `<span class="qd-data">e-mail ${fmtCurta(paraData(x.doc.relatorio))}</span>` : ''}${x.doc?.nfRecebida ? `<span class="qd-data">NF ${fmtCurta(paraData(x.doc.nfRecebida))}</span>` : ''}</button>`;
   corpo.innerHTML = `<div class="card"><div class="fx-topo"><h2 style="margin:0">Quadro por prestador</h2>
-    <label class="campo" style="margin:0">Repasse<select id="qdTipo">${opcoes([['todos', 'Todos'], ['usg', 'USG'], ['img', 'IMG'], ['curitiba', 'Curitiba (V3)']], FH.qTipo)}</select></label></div>
+    <label class="campo" style="margin:0">Repasse<select id="qdTipo">${opcoes([['todos', 'Todos'], ['usg', 'USG'], ['img', 'IMG'], ['curitiba', 'Curitiba (V3)']], FH.qTipo)}</select></label><button type="button" class="sec mini" id="qdLista" title="Voltar para a tabela do repasse">Ver como lista</button></div>
     <p class="small muted">Os cartões seguem os dados: rodada, aceite, e-mail e NF (controle documental do Fluxo). Arraste um cartão para outra coluna para registrar o envio, a NF ou «Aguardando terceiros» (A conferir e Em correção seguem a conferência), ou clique nele para o menu.</p>
     <div class="quadro">${COLUNAS_QUADRO.map(([k, nome, dica]) => { const c = todos.filter(y => y.x.coluna === k); return `<section class="qd-col qd-${k}" data-col="${k}"><h3 title="${esc(dica)}">${esc(nome)} <span class="qd-n">${c.length}</span></h3>${c.map(card).join('') || '<p class="small muted">—</p>'}</section>`; }).join('')}</div></div>`;
   $('qdTipo').onchange = e => { FH.qTipo = e.target.value; desenharQuadro(corpo, f); };
+  $('qdLista').onclick = () => { FH.sub = ['usg', 'img', 'curitiba'].includes(FH.qTipo) ? FH.qTipo : 'usg'; FH.fSit = null; RENDER.fechamento(); desenharSubnav('fechamento'); };
   corpo.querySelectorAll('[data-sit]').forEach(b => b.onclick = e => { e.stopPropagation(); abrirMenuSituacao(b, f); });
   ligarArrastarQuadro(corpo, f);
 }
@@ -13211,7 +13363,7 @@ function itensSubnavFechamento(pag) {
   const ativo = k => pag === 'fechamento' && FH.sub === k;
   const vencidas = (() => { const c = S.fluxo?.competencias[S.comp]; return c ? indicadoresFluxo(c).vencidas.length : 0; })();
   return [`<a href="#fluxo" class="${pag === 'fluxo' ? 'on' : ''}">Etapas do mês${vencidas ? ` <span class="pill">${vencidas}</span>` : ''}</a>`,
-    ...[['usg', 'Repasse USG', 'pagUSG'], ['img', 'Repasse IMG', 'pagIMG'], ['curitiba', 'Repasse Curitiba (V3)', 'pagCuritiba'], ['producao', 'Produção USG e classe'], ['indicadores', 'Indicadores'], ...(FH.sub === 'quadro' ? [['quadro', 'Quadro']] : [])]
+    ...[['usg', 'Repasse USG', 'pagUSG'], ['img', 'Repasse IMG', 'pagIMG'], ['curitiba', 'Repasse Curitiba (V3)', 'pagCuritiba'], ['producao', 'Produção USG e classe'], ['indicadores', 'Resumo do mês']]   // «Quadro» não é aba: abre pelo botão «Ver como quadro» (23/12/2026)
       .map(([k, t, m]) => `<a href="#fechamento" data-fsub="${k}" class="${ativo(k) ? 'on' : ''}">${t}${m ? pg(m) : ''}</a>`)].join('');
 }
 document.addEventListener('click', e => {
@@ -13786,6 +13938,9 @@ async function desenharDestrava() {
         <tr class="detalhe"${DV.abertos.has(p.chave) ? '' : ' hidden'} data-dvdet="${esc(p.chave)}"><td colspan="9"><ul class="small" style="margin:4px 0">${p.exemplos.map(x => `<li>${esc(x.prestador)} · unidade ${esc(x.unidade)} · ${x.data ? fmtData(paraData(x.data)) : 'sem data'} · conta ${esc(x.conta || '—')} / atendimento ${esc(x.atendimento || '—')} · MV «${esc(x.desc || '')}» × laudo «${esc(p.titulo)}»</li>`).join('')}</ul></td></tr>`; }).join('')}</tbody></table></div>`
       : `<p class="muted">${ultimasRodadasConferencia(S.rodadas, S.comp).length ? 'Nenhum par travando a conferência nesta competência.' : 'Nenhuma rodada de conferência nesta competência ainda.'}</p>`}
     <p class="small muted">Par em conflito aparece, mas não entra no lote: desfaça o conflito na Base de equivalências. «Não correspondem» tira o par da lista (a linha continua pendente na conferência, para tratar como divergência). Sugestão: uma sessão de 1 a 2 horas no começo de cada competência, de cima para baixo.</p></div>`;
+  // Padronização de 23/12/2026: a cobertura por prestador saiu dos Indicadores do Fechamento e fica só aqui.
+  pg.insertAdjacentHTML('beforeend', `<div class="card" id="cobPrest"><h3>Cobertura automática por prestador <span class="muted small">${cob.total ? `${fmtPct(cob.pct)}% na competência · ${cob.conferidas} de ${cob.total} linhas` : 'sem rodadas de conferência'}</span></h3>
+    ${cob.porPrestador.length ? `<div class="tw"><table><thead><tr><th>Prestador</th><th class="n">Linhas</th><th class="n">Conferidas</th><th class="n">Cobertura</th><th>Maior bloqueio (título × código)</th></tr></thead><tbody>${cob.porPrestador.map(e => `<tr><td>${esc(e.cod)} - ${esc(e.nome)}</td><td class="n">${e.total}</td><td class="n">${e.conferidas}</td><td class="n"><b>${fmtPct(e.pct)}%</b></td><td>${e.maiorBloqueio ? `${esc(e.maiorBloqueio[0])} <span class="muted small">(${e.maiorBloqueio[1]} linha(s))</span>` : '<span class="muted small">—</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`);
   ligarAbasEq(pg);
   $('dvUn').onchange = e => { DV.unidade = e.target.value; DV.sel.clear(); desenharDestrava(); };
   pg.querySelectorAll('[data-dv]').forEach(ch => ch.onchange = () => { ch.checked ? DV.sel.add(ch.dataset.dv) : DV.sel.delete(ch.dataset.dv); desenharDestrava(); });
@@ -15261,9 +15416,9 @@ RENDER.rodadas = async () => {
   // Cópias rasas com as marcas da tela (_ant, _sub): o registro gravado não leva essas marcas.
   const lista = grupos.flatMap(g => [{ ...g.ultima, _ant: g.anteriores.length, _grupo: g.grupo }, ...(RD.abertos.has(g.grupo) ? g.anteriores.map(r => ({ ...r, _sub: true })) : [])]);
   $('pag-rodadas').innerHTML = `<div class="card"><h2>Rodadas registradas</h2>
-    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
+    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano: é registrado na Conferência, na aba «Aceite do relatório», depois da releitura final. Para guardar o histórico, use Configurações › Backup e dados.</p>
     <p class="small muted">${DB.ok ? 'Guardadas neste navegador (IndexedDB).' : 'Armazenamento do navegador indisponível: as rodadas ficam só nesta sessão.'}</p>
-    <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label><button id="rdExp" class="sec">Exportar histórico (.json)</button><button id="rdLimpar" class="perigo">Apagar histórico</button></div>
+    <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label></div>
     <div id="rdTab" style="margin-top:10px"></div></div>`;
   tabela($('rdTab'), {
     linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, ordenar: false,
@@ -15271,7 +15426,7 @@ RENDER.rodadas = async () => {
       { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>${r._sub ? '<br><span class="small muted">anterior</span>' : r._ant ? `<br><button class="sec mini" data-rdant="${esc(r._grupo)}">${r._ant} anterior${r._ant > 1 ? 'es' : ''} ${RD.abertos.has(r._grupo) ? '▾' : '▸'}</button>` : ''}` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
       { t: 'Prestador', v: r => `${r.prestadorCod} - ${r.prestadorNome}` }, { t: 'Repasse', v: r => `${r.repasse} · ${r.descricao}` }, { t: 'Unidade', v: r => r.unidadeCod },
       { t: 'Resultado', v: r => Object.entries(r.contagens).filter(([, n]) => n).map(([k, n]) => `${(STATUS_CONF[k] || ESTADO_CORR[k])?.nome || k}: ${n}`).join(' · ') },
-      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
+      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}" title="O aceite é registrado na aba «Aceite do relatório», depois da releitura final">Abrir na conferência</button>` }
     ],
     detalhe: r => {
       const ant = r.resumida ? null : rodadaAnterior(S.rodadas, r), g = ant ? compararRodadas(ant, r) : null;
@@ -15293,20 +15448,14 @@ RENDER.rodadas = async () => {
       if (!await confirmar('Desfazer o aceite?', `O aceite de ${esc(r.aceite.por)} sai desta rodada e fica no histórico.`, 'Desfazer aceite')) return;
       desfazerAceiteRodada(r, op); await guardarRodada(r); avisar('Aceite desfeito.', 'ok'); RENDER.rodadas(); return;
     }
+    // Padronização de 23/12/2026: o aceite só na Conferência, onde a releitura final é obrigatória.
     const b = e.target.closest('[data-ac]'); if (!b) return;
-    const r = S.rodadas.find(x => x.id === b.dataset.ac);
-    if (!exigirAberta(competenciaDaRodada(r), 'registrar aceite')) return;
-    const op = await exigirOperador(); if (!op) return;
-    const pend = pendenciasDaRodada(r, indiceDecisoesComp(competenciaDaRodada(r))).length;
-    const d = await dialogo('Registrar aceite da rodada', `<p>${pend ? `<span class="badge warn">${pend} linha(s) ainda não conferidas/identificadas (já descontadas as NCs e as linhas consideradas no repasse)</span>` : '<span class="badge ok">Sem pendências</span>'}</p><p class="small">O aceite registra que <strong>${esc(op)}</strong> revisou o resultado. Ele não altera o MV nem os dados.</p><label class="campo">Observação${pend ? ' (obrigatória com pendências)' : ''}<input type="text" name="obs"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Registrar aceite']]);
-    if (d.botao !== 'ok') return;
-    if (pend && !d.campos.obs.trim()) return avisar('Com pendências abertas, informe uma observação para o aceite.', 'warn');
-    aceitarRodada(r, op, d.campos.obs, pend);
-    await guardarRodada(r); avisar('Aceite registrado.', 'ok'); RENDER.rodadas();
+    const r = S.rodadas.find(x => x.id === b.dataset.ac); if (!r) return;
+    if (r.tipo === 'correcao') { location.hash = 'correcao'; return; }
+    CU.sub = 'conferir'; CU.abrir = { cod: String(r.prestadorCod), unidade: r.unidadeCod === '*' ? '' : String(r.unidadeCod || '') };
+    location.hash = 'conferencia';
   });
   $('rdTodas').onchange = e => { RD.todas = e.target.checked; RENDER.rodadas(); };
-  $('rdExp').onclick = () => baixarJSON({ schema: 'repasse-medico/rodadas', versaoSchema: 1, exportadoEm: agoraISO(), rodadas: S.rodadas }, `rodadas_${carimbo()}.json`);
-  $('rdLimpar').onclick = async () => { if (await confirmar('Apagar todo o histórico de rodadas?', 'Exporte antes se precisar guardar a rastreabilidade. Esta ação não pode ser desfeita.', 'Apagar')) { await dbApagar(null); S.rodadas = []; RENDER.rodadas(); } };
 };
 
 /* ---- src/ui/65-pasta-competencia.js ---- */
@@ -15419,14 +15568,14 @@ async function exportarPastaCompetencia(ch = S.comp) {
  * O que é da equipe vai com a configuração compartilhada (pasta da rede); o que é de cada pessoa fica no navegador.
  * ============================================================ */
 const CF = { sub: 'geral', colunas: null, modelo: '' };
-// v3.0.0-alpha.20 (simplificação): «Bases e regras» é só o item do menu; «Modelo do fluxo» (prazos e etapas) entra aqui.
-const ABAS_CONFIG = [['geral', 'Geral'], ['conferencia', 'Conferência'], ['pastas', 'Pastas e sincronização'], ['fluxo', 'Modelo do fluxo'], ['exportacao', 'Exportação'], ['backup', 'Backup e dados'], ['sobre', 'Sobre']];
+// v3.0.0-alpha.20 (simplificação): «Bases e regras» é só o item do menu. Desde 23/12/2026 o «Modelo do fluxo» fica só em
+// Fechamento e envio › Etapas do mês › Modelo e prazos (a aba daqui só pulava para lá; o modelo se aplica ao mês aberto).
+const ABAS_CONFIG = [['geral', 'Geral'], ['conferencia', 'Conferência'], ['pastas', 'Pastas e sincronização'], ['exportacao', 'Exportação'], ['backup', 'Backup e dados'], ['sobre', 'Sobre']];
 const abasConfiguracoes = atual => `<div class="subabas cfg-abas" role="tablist" aria-label="Categorias de configuração">${ABAS_CONFIG.map(([k, t]) => `<button role="tab" class="${atual === k ? 'on' : ''}" aria-selected="${atual === k}" data-cfsub="${k}">${t}</button>`).join('')}</div>`;
 function ligarAbasConfiguracoes(raiz) {
   raiz.querySelectorAll('[data-cfsub]').forEach(b => b.onclick = () => {
     const k = b.dataset.cfsub;
     if (k === 'bases') { if (location.hash !== '#bases') location.hash = '#bases'; return; }
-    if (k === 'fluxo') { FX.sub = 'modelo'; if (location.hash !== '#fluxo') location.hash = '#fluxo'; else RENDER.fluxo(); return; }
     CF.sub = k; if (location.hash !== '#configuracoes') location.hash = '#configuracoes'; else RENDER.configuracoes();
   });
 }
@@ -15493,13 +15642,7 @@ function cfgConferencia() {
   ${cartaoListaPrestadores('gen', 'Prestadores genéricos', 'Lançados antes de se saber quem lauda (ex.: TC e RMN da unidade). O relatório de qualquer um deles vai para a Correção de prestador, que identifica o médico de cada linha.', prestadoresGenericos(S.cfg), [['2', '']])}
   ${cartaoListaPrestadores('fora', 'Prestadores fora da correção', 'Procedimentos desses prestadores não podem ficar no relatório de um prestador genérico: na Correção de prestador, as linhas identificadas para eles ganham destaque vermelho e entram no resumo do topo.', listaForaCorrecao(S.cfg), PRESTADORES_FORA_CORRECAO_PADRAO)}
   <div class="card"><h2>Planilhas de entrada ${notaEscopo(true)}</h2><p class="lead">Planilha de laudos e do Power BI guardadas por competência neste navegador (já lidas, sem CPF), para não carregar de novo a cada sessão.</p>
-    ${Object.entries(TIPOS_GUARDADOS).map(([k, t]) => `<label class="small" style="display:block"><input type="checkbox" data-guardarauto="${k}"${guardarPlanilhasAtivo(k) ? ' checked' : ''}> Guardar automaticamente a ${esc(t)} quando ela for carregada</label>`).join('')}</div>
-  <div class="card"><h2>Regras e bases usadas pela conferência</h2><p class="lead">As regras de negócio ficam num lugar só e valem para os dois motores (conferência cruzada e correção de prestador).</p>
-    <dl class="kv"><dt>Equivalências TUSS</dt><dd>${S.eq.itens.filter(e => e.status === 'validada').length} validadas · ${S.eq.itens.filter(e => e.status === 'pendente').length} pendentes · ${(S.eq.compostas || []).filter(c => c.status === 'validada').length} regras compostas validadas — <a href="#equivalencias">Equivalências TUSS</a> (títulos do Apolo, base, regras compostas, o que mais destrava)</dd>
-      <dt>Unidades e nomes no Apolo</dt><dd>${S.cfg.unidades.length} unidades — <a href="#bases" data-bsub-link="unidades">Bases e regras</a></dd>
-      <dt>Prestadores, aliases e regras de repasse</dt><dd>${S.cfg.prestadores.length} prestadores · ${S.cfg.prestadores.reduce((n, p) => n + (p.aliases || []).filter(a => a.status === 'validado').length, 0)} alias(es) validado(s) — <a href="#bases">Bases e regras</a></dd>
-      <dt>Classificação do tipo de item</dt><dd>${S.cfg.classificacao.filter(r => r.ativa).length} regras ativas (HM, taxa, material…) — <a href="#bases">Bases e regras</a></dd>
-      <dt>Convênios e faturistas</dt><dd>${S.cfg.convenios.length} convênios · ${S.cfg.faturistas.length} faturistas — <a href="#bases">Bases e regras</a></dd></dl></div>`;
+    ${Object.entries(TIPOS_GUARDADOS).map(([k, t]) => `<label class="small" style="display:block"><input type="checkbox" data-guardarauto="${k}"${guardarPlanilhasAtivo(k) ? ' checked' : ''}> Guardar automaticamente a ${esc(t)} quando ela for carregada</label>`).join('')}</div>`;
 }
 function ligarConferencia() {
   document.querySelectorAll('[data-guardarauto]').forEach(ch => ch.onchange = () => {
@@ -15748,6 +15891,292 @@ function ligarListaPrestadores(id, campo, padrao) {
   card.querySelector('[data-plbusca]').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
 }
 
+/* ---- src/ui/90-guia-conteudo.js ---- */
+/* ============================================================
+ * Guia de uso: CONTEÚDO (pedido de 23/12/2026; prévia aprovada: docs/prototipos/guia-de-uso-v1.png).
+ * Este arquivo é a única fonte do texto do guia. A tela (91-guia.js) só desenha o que está aqui.
+ *
+ * REGRA (CLAUDE.md, «Guia de uso»): toda mudança que muda o que o usuário vê ou faz numa tela (aba, subaba, botão,
+ * configuração, fluxo) atualiza a seção dela aqui, no mesmo PR, e sobe GUIA_ATUALIZADO_EM. O comando /atualizar-guia
+ * faz isso. O teste test/guia.mjs falha se um item do menu ficar sem seção.
+ *
+ * Campos de cada seção: id, grupo, titulo, pag (rota que o botão abre; vazio = sem botão), resumo, tempo (opcional),
+ * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
+ * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
+ * ============================================================ */
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.98';
+const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
+const GUIA = [
+  {
+    id: 'mes-6-passos', grupo: 'comece', titulo: 'O mês em 6 passos', pag: 'inicio',
+    resumo: 'A ferramenta ajuda a **conferir o repasse médico**: cruza o relatório de repasse do **MV** (o que foi faturado) com os laudos do **Apolo/Cloov** (o que foi laudado) e mostra o que pagar, o que corrigir e o que vira não conformidade.',
+    passos: [
+      ['Escolha a competência no topo', 'Competência é o mês de trabalho: a 01/2027 paga a produção de 12/2026. Use ‹ › no topo das telas do mês.'],
+      ['Traga os arquivos do mês', 'Com a pasta raiz conectada, os PDFs do MV e as planilhas do Apolo e do Power BI chegam sozinhos. Confira em **Início › Arquivos do mês**.'],
+      ['Resolva as equivalências pendentes', 'Em **Equivalências TUSS**, valide os títulos novos do Apolo. Sem equivalência, a linha não cruza e fica pendente.'],
+      ['Confira cada relatório', 'Em **Conferência**, rode a conferência, decida as pendências (aceitar, NC ou resolvido no MV) e dê o **aceite do relatório**.'],
+      ['Registre e envie as NCs', 'Em **Não conformidades**, revise os candidatos, registre o que é NC e exporte para o Qualiex.'],
+      ['Feche e envie', 'Em **Fechamento e envio**, confira os valores de cada prestador, copie a prévia do e-mail, marque E-mail, NF recebida e NF ao Financeiro. No fim, **feche a competência** no Início.']
+    ],
+    cuidados: ['Os PDFs e planilhas são lidos só neste navegador. O que é compartilhado com a outra pessoa fica na pasta da rede.']
+  },
+  {
+    id: 'primeira-vez', grupo: 'comece', titulo: 'Primeira vez: cadastros', pag: 'configuracoes',
+    resumo: 'O que deixar pronto uma vez só, antes do primeiro mês. Depois disso, só ajustes.',
+    passos: [
+      ['Conecte a pasta raiz', 'Em **Configurações › Pastas e sincronização**, escolha a pasta «App repasse médico» na rede e permita o acesso. Use «Criar pastas da competência» para montar as pastas do mês.'],
+      ['Seu nome', 'Em **Configurações › Geral**, informe o seu nome: ele fica registrado em cada decisão, aceite e alteração.'],
+      ['Unidades', 'Em **Bases e regras › Unidades e faixas**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
+      ['Prestadores e regras', 'Em **Bases e regras › Prestadores e regras**, use «Importar regras da planilha de controle» e ajuste o que for diferente em «Regras…» de cada prestador.'],
+      ['Convênios e classes do IMG', 'Em **Bases e regras**, importe os convênios do Power BI, marque o SUS à mão e confira **Classes e valores IMG**.'],
+      ['Contratos', 'Em **Contratos**, importe a planilha antiga de controle de contratos uma vez.']
+    ]
+  },
+  {
+    id: 'menu', grupo: 'comece', titulo: 'Menu, competência e favoritos', pag: '',
+    resumo: 'Como andar pela ferramenta.',
+    passos: [
+      ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
+      ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
+      ['Favoritos', 'Abaixo das abas do menu, o grupo **Favoritos**: clique em **+** e marque as abas e subabas que você mais usa. Cada atalho abre direto a tela. Ficam só no seu navegador.'],
+      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
+    ]
+  },
+  {
+    id: 'inicio', grupo: 'mes', titulo: 'Início', pag: 'inicio',
+    resumo: 'O painel do dia: o que chegou, o que está andando e o que está parado esperando você.',
+    passos: [
+      ['Veja o dia e os marcos', 'No alto: a data, a competência e os próximos marcos (pagamentos, prazos). Clicar num marco abre as Etapas do mês.'],
+      ['Confira os arquivos do mês', 'MV, Apolo e Power BI com «ok» ou «outro mês». Sem a pasta conectada, use «Carregar manualmente…».'],
+      ['Resolva o «Pede você»', 'Lista o que está parado: relatórios sem conferência, rodadas sem aceite, equivalências pendentes, NCs abertas, descontos a conferir e etapas vencidas. Cada item tem o botão que leva até lá.'],
+      ['Feche a competência no fim do mês', 'Depois de pago e encaminhado ao Financeiro, use «Fechar a competência…» no fim da página. Com ela fechada, nada muda sem «Reabrir…» com justificativa.']
+    ],
+    subabas: [['Relatórios do mês', 'A lista de PDFs do MV da competência, com filtros e o passo em que cada um está.']]
+  },
+  {
+    id: 'conferencia', grupo: 'mes', titulo: 'Conferência', pag: 'conferencia', tempo: 'Uns 10 minutos por relatório',
+    resumo: 'Cruza o relatório do **MV** com os laudos do **Apolo/Cloov** e mostra, linha a linha, o que está certo para pagar e o que precisa de decisão.',
+    passos: [
+      ['Escolha o relatório do MV', 'Em «O que conferir», selecione o PDF. Com a pasta raiz conectada, ele já aparece na lista, com o passo em que está («passo 2 de 6»).'],
+      ['Confira a unidade, o médico e a tolerância', 'A unidade vem da pasta ou do nome do arquivo; o médico vem do cadastro do prestador. Clique em **Executar conferência**.'],
+      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela.'],
+      ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
+      ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
+      ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']
+    ],
+    subabas: [
+      ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
+      ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
+    ],
+    significados: [
+      ['Devido', '--s-conferido', 'Conferido: MV e laudo batem. Entra no pagamento.'],
+      ['Aceito', '--s-hm', 'Você aceitou para pagamento, com justificativa. Entra no pagamento.'],
+      ['Pendente', '--s-pendente', 'Falta decidir. Não entra no pagamento até a decisão.'],
+      ['Não conformidade', '--s-fat', 'NC registrada. Sai do pagamento.'],
+      ['Excluído', '--s-cls', 'Taxa, material, medicamento e HM (fora da V3). Nunca entra no repasse.']
+    ],
+    cuidados: [
+      'Se aparecer «Sem equivalência cadastrada», resolva antes em **Equivalências TUSS**: sem ela, o procedimento não cruza e a linha fica pendente.',
+      'A observação na linha é só interna: não muda a classe e não vai para o e-mail do prestador.',
+      '«Exportar Excel» fica em «Mais ações»; com um filtro ativo, aparece «Exportar só o filtrado».'
+    ]
+  },
+  {
+    id: 'equivalencias', grupo: 'mes', titulo: 'Equivalências TUSS', pag: 'equivalencias',
+    resumo: 'A tabela que liga o **título do laudo no Apolo** ao **código do procedimento no MV**. É o que permite a conferência cruzar as duas pontas. Vale para todas as competências.',
+    passos: [
+      ['Veja as pendentes', 'O número no menu mostra quantas equivalências esperam validação. Clique em «pendentes» no topo.'],
+      ['Valide ou corrija', 'Confira o par título → código. Valide, troque o código ou desative. Pode validar várias de uma vez marcando as linhas.'],
+      ['Resolva os conflitos', 'Quando um título aponta para dois códigos, escolha: **Um ou outro** (qualquer código confirma), **Juntos** (regra composta: o exame gera as duas linhas, como USG + Doppler) ou **Só um código**.'],
+      ['Comece pelo que mais destrava', 'A subaba **O que mais destrava** ordena as pendências pelo número de linhas que cada uma libera na conferência.']
+    ],
+    subabas: [
+      ['Base de equivalências', 'A lista completa, com filtros por situação e confiança, conflitos e regras compostas.'],
+      ['Títulos do Apolo', 'Um título por linha, com os códigos ligados a ele. Dá para criar uma regra composta daqui.'],
+      ['O que mais destrava', 'O que resolver primeiro e a cobertura por prestador.'],
+      ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.']
+    ],
+    cuidados: ['A base é compartilhada pela pasta da rede: o que você validar a outra pessoa também vê. Só equivalência **validada** vale na conferência.']
+  },
+  {
+    id: 'nc', grupo: 'mes', titulo: 'Não conformidades', pag: 'nc',
+    resumo: 'Registro das falhas de faturamento (procedimento não lançado, lançado errado, prestador incorreto, duplicidade) e envio ao Qualiex.',
+    passos: [
+      ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
+      ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
+      ['Acompanhe e trate em lote', 'Filtre por aba e situação. Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e os indicadores; depois, a ferramenta oferece marcar as NCs como enviadas.']
+    ],
+    subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],
+    cuidados: [
+      'NC que não se confirmou: use **Não procede** em vez de excluir. A linha volta para a classe que tinha na conferência.',
+      'Nome e atendimento do paciente são apagados depois do prazo de retenção (Configurações › Geral). Natureza, unidade e responsável ficam para os indicadores.'
+    ]
+  },
+  {
+    id: 'fechamento', grupo: 'mes', titulo: 'Fechamento e envio', pag: 'fechamento',
+    resumo: 'Calcula o repasse de cada prestador com o valor das rodadas aceitas, acompanha as etapas do mês e controla o envio (e-mail, NF e Financeiro).',
+    passos: [
+      ['Acompanhe as Etapas do mês', 'Marcos da competência e o checklist de cada repasse, com os filtros Vencidas e Vencem em 3 dias.'],
+      ['Abra o repasse', 'Repasse USG, IMG ou Curitiba (V3): cada prestador com o valor de cada unidade, BOARD, PLANTÃO, DESCONTOS e TOTAL. Preencha o que é do mês (plantão, descontos a conferir).'],
+      ['Resolva os avisos', 'O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
+      ['Envie', '«Copiar prévia» copia o texto do e-mail. Na linha do prestador, marque **E-mail**, **NF recebida** e **NF ao Financeiro** (clicar grava a data de hoje; clicar de novo desfaz).'],
+      ['Exporte', 'Planilha de controle, Indicadores e Pasta da competência ficam juntos no topo.']
+    ],
+    subabas: [
+      ['Etapas do mês', 'O checklist do mês. Links no alto: Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
+      ['Repasse USG', 'Prestadores por faixa, com plantão e descontos.'],
+      ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
+      ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],
+      ['Produção USG e classe', 'A produção de USG por unidade e a classe resultante de cada prestador do IMG.'],
+      ['Resumo do mês', 'Totais por unidade, faixa e classe; prestadores por situação; variações. (Antes se chamava «Indicadores».)']
+    ],
+    significados: [
+      ['Verificar', '--s-pendente', 'Falta aceite em alguma rodada, ou há marca manual.'],
+      ['Sem valores', '--s-cls', 'Nenhum relatório na competência.'],
+      ['A enviar', '--s-ressalva', 'Conferido com aceite, e-mail ainda não enviado.'],
+      ['Enviado', '--s-hm', 'E-mail marcado; aguardando a nota.'],
+      ['Concluído', '--s-conferido', 'NF encaminhada ao Financeiro.']
+    ],
+    cuidados: [
+      'A classe do IMG depende da produção de USG: confira e aceite todos os relatórios de USG antes de fechar o IMG.',
+      'Enquanto algum prestador estiver sem aceite, a planilha sai marcada como **PRÉVIA**.',
+      '«Ver como quadro» mostra as mesmas situações em colunas; «Ver como lista» volta.'
+    ]
+  },
+  {
+    id: 'contratos', grupo: 'mes', titulo: 'Contratos', pag: 'contratos',
+    resumo: 'Controle dos contratos dos prestadores: situação, vencimentos, reajustes, aditivos e encerramentos. Fica numa pasta própria, separada da pasta do repasse.',
+    passos: [
+      ['Escolha a pasta dos contratos', 'Na primeira vez, aponte a pasta onde fica o «Controle de contratos.json». Cada contrato ganha uma subpasta para os arquivos.'],
+      ['Importe a planilha antiga', 'Use **Importar planilha antiga** (CONTROLE DE CONTRATOS DE PRESTADORES) uma vez só.'],
+      ['Acompanhe o Painel', 'Contratos por situação e por empresa, e os próximos vencimentos e revisões.'],
+      ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua subaba. «Exportar planilha de controle» gera o Excel.']
+    ],
+    subabas: [
+      ['Painel', 'Resumo e próximos vencimentos.'],
+      ['Contratos', 'A lista com busca e filtros por situação, empresa e unidade.'],
+      ['Aditivos', 'Alterações de cada contrato.'],
+      ['Encerramentos', 'Contratos encerrados, com forma, pedido e data efetiva.']
+    ]
+  },
+  {
+    id: 'bases', grupo: 'config', titulo: 'Bases e regras', pag: 'bases',
+    resumo: 'Os cadastros que a conferência e o fechamento usam. Valem para todas as competências; cada alteração fica registrada com quem fez.',
+    subabas: [
+      ['Prestadores e regras', 'Código e nome de cada prestador (vêm do cabeçalho do PDF do MV), regras de USG, classe fixa, médicos V3, descontos e o lembrete do reajuste anual.'],
+      ['Unidades e faixas', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
+      ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
+      ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Grupo «Avançado»: quase nunca muda.'],
+      ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência.'],
+      ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],
+      ['Power BI', 'Base de consulta do faturamento. Não participa da conferência.']
+    ],
+    cuidados: ['Mudar uma base não muda rodadas antigas: cada rodada guarda a versão da base que usou. Para valer, rode a conferência de novo.']
+  },
+  {
+    id: 'configuracoes', grupo: 'config', titulo: 'Configurações', pag: 'configuracoes',
+    resumo: 'Preferências da ferramenta, pasta da rede, modelo do Excel e backup.',
+    subabas: [
+      ['Geral', 'Seu nome, aparência e os prazos (como a retenção dos dados de pacientes).'],
+      ['Conferência', 'Tolerâncias e o que a conferência considera por padrão.'],
+      ['Pastas e sincronização', 'Pasta raiz da rede, criação das pastas da competência e do ano, e a situação da sincronização com a outra pessoa.'],
+      ['Exportação', 'Colunas e modelo do Excel da conferência.'],
+      ['Backup e dados', 'Exportar e restaurar backup, e cópia do histórico de rodadas.'],
+      ['Sobre', 'Versão instalada e novidades.']
+    ],
+    cuidados: ['Faça backup com regularidade: conferências, aceites e NCs ficam neste navegador.']
+  },
+  {
+    id: 'glossario', grupo: 'consulta', titulo: 'Glossário', pag: '',
+    resumo: 'As palavras que aparecem nas telas.',
+    subabas: [
+      ['MV', 'O sistema de faturamento. Dele vem o relatório de repasse em PDF, por prestador e unidade.'],
+      ['Apolo / Cloov', 'Onde ficam os laudos. A planilha de laudos do Apolo é o outro lado da conferência.'],
+      ['Power BI', 'Planilha de consulta do faturamento: traz convênios e quem fechou a conta.'],
+      ['Competência', 'Mês de trabalho do repasse. A competência paga a produção do mês anterior.'],
+      ['Rodada', 'Cada vez que um relatório é conferido. Fica guardada, com quem fez e o resultado.'],
+      ['Aceite', 'O fim da conferência de um relatório. Só o valor da rodada aceita vai para o Fechamento.'],
+      ['Equivalência', 'O par título do laudo → código do MV.'],
+      ['Regra composta', 'Um título que exige várias linhas no MV (ex.: USG com Doppler = exame + Doppler).'],
+      ['Classe', 'Na conferência: Devido, Aceito, Pendente, NC ou Excluído. No IMG: faixa de produção A, B, C ou D.'],
+      ['HM', 'Honorário médico lançado na conta. Fora da V3, não é pago e deve sair do MV.'],
+      ['V3', 'Regra própria dos médicos de Curitiba.'],
+      ['NC', 'Não conformidade: falha de faturamento que precisa ser corrigida e informada.']
+    ]
+  },
+  {
+    id: 'perguntas', grupo: 'consulta', titulo: 'Perguntas frequentes', pag: '',
+    resumo: 'Dúvidas que costumam aparecer.',
+    perguntas: [
+      ['A linha ficou «Só no laudo». O que faço?', 'Tem laudo e não tem lançamento no MV. Se deveria ter, é NC (não lançado) ou correção de prestador. Se não precisa de lançamento (2ª página, laudo refeito), use «Dispensar laudo…».'],
+      ['Corrigi no MV e a linha continua pendente.', 'Gere o PDF de novo no MV e use «Reler o PDF da pasta e conferir de novo». A linha sai quando o PDF novo não a tiver mais.'],
+      ['O prestador está «Verificar» no Fechamento.', 'Falta o aceite de alguma rodada dele, há um desconto a conferir ou alguém marcou para verificar. O selo mostra o motivo.'],
+      ['Os arquivos não aparecem.', 'Veja em Início › Arquivos do mês se a pasta está conectada e se o acesso foi liberado (botão «Liberar acesso»). Confira se o arquivo está na pasta da competência certa.'],
+      ['A outra pessoa não vê o que eu fiz.', 'Vão para a pasta da rede o Fluxo, as NCs, as equivalências e as configurações compartilhadas. Conferências e aceites ficam no navegador de cada um.'],
+      ['Mudei uma regra e o valor não mudou.', 'Rodadas antigas guardam a base que usaram. Rode a conferência de novo para valer a regra nova.']
+    ]
+  }
+];
+
+/* ---- src/ui/91-guia.js ---- */
+/* ============================================================
+ * Guia de uso: TELA (pedido de 23/12/2026; prévia aprovada: docs/prototipos/guia-de-uso-v1.png).
+ * Índice com busca à esquerda e a seção escolhida à direita. O texto vem de GUIA (90-guia-conteudo.js).
+ * ============================================================ */
+const GU = { sec: 'mes-6-passos', busca: '' };
+const guiaTxt = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const guiaTextoSecao = s => norm([s.titulo, s.resumo, ...(s.passos || []).flat(), ...(s.subabas || []).flat(), ...(s.significados || []).map(x => x[0] + ' ' + x[2]), ...(s.cuidados || []), ...(s.perguntas || []).flat()].join(' '));
+function guiaSecoesFiltradas() {
+  const q = norm(GU.busca.trim()); if (!q) return GUIA;
+  const termos = q.split(/\s+/);
+  return GUIA.filter(s => { const t = guiaTextoSecao(s); return termos.every(x => t.includes(x)); });
+}
+function guiaIndice(lista) {
+  const ids = new Set(lista.map(s => s.id));
+  return GUIA_GRUPOS.map(([g, nome]) => {
+    const itens = GUIA.filter(s => s.grupo === g && ids.has(s.id)); if (!itens.length) return '';
+    return `<h3 class="gu-grupo">${esc(nome)}</h3><div class="gu-lista">${itens.map((s, i) => `<button type="button" class="gu-item${s.id === GU.sec ? ' on' : ''}" data-gusec="${s.id}"${s.id === GU.sec ? ' aria-current="true"' : ''}>${g === 'comece' ? `${GUIA.filter(x => x.grupo === 'comece').indexOf(s) + 1}. ` : ''}${esc(s.titulo)}</button>`).join('')}</div>`;
+  }).join('') || '<p class="small muted">Nada encontrado. Tente outra palavra.</p>';
+}
+function guiaSecao(s) {
+  const grupo = (GUIA_GRUPOS.find(g => g[0] === s.grupo) || [])[1] || '';
+  const cab = `<div class="card gu-cab"><span class="eyebrow">${esc(grupo.toUpperCase())}</span><h2>${esc(s.titulo)}</h2><p class="gu-resumo">${guiaTxt(s.resumo)}</p>
+    <div class="gu-acoes">${s.pag ? `<button type="button" data-guabrir="${s.pag}">Abrir ${esc(PAGINAS[s.pag] || s.titulo)} →</button>` : ''}${s.tempo ? `<span class="chip">${esc(s.tempo)}</span>` : ''}<span class="chip">Atualizado na v${esc(GUIA_ATUALIZADO_EM)}</span></div></div>`;
+  const passos = s.passos?.length ? `<div class="card"><h2>Passo a passo</h2><ol class="passos">${s.passos.map(([t, d]) => `<li><div><b>${guiaTxt(t)}</b><br><span class="muted">${guiaTxt(d)}</span></div></li>`).join('')}</ol></div>` : '';
+  const sub = s.subabas?.length ? `<div class="card"><h2>${s.id === 'glossario' ? 'Termos' : 'Subabas'}</h2>${s.subabas.map(([t, d]) => `<p class="gu-def"><b>${guiaTxt(t)}</b>: ${guiaTxt(d)}</p>`).join('')}</div>` : '';
+  const sig = s.significados?.length ? `<div class="card"><h2>O que significa</h2>${s.significados.map(([t, cor, d]) => `<p class="gu-def"><span class="badge" style="background:var(${cor});color:var(--s-t)">${esc(t)}</span> ${guiaTxt(d)}</p>`).join('')}</div>` : '';
+  const duas = sub && sig ? `<div class="gu-duas">${sub}${sig}</div>` : sub + sig;
+  const faq = s.perguntas?.length ? `<div class="card"><h2>Perguntas</h2>${s.perguntas.map(([p, r]) => `<details class="gu-faq"><summary>${guiaTxt(p)}</summary><p>${guiaTxt(r)}</p></details>`).join('')}</div>` : '';
+  const cui = s.cuidados?.length ? `<div class="card gu-cuidados"><h2>⚠ Cuidados</h2>${s.cuidados.map(c => `<p>${guiaTxt(c)}</p>`).join('')}</div>` : '';
+  return cab + passos + duas + faq + cui;
+}
+RENDER.guia = () => {
+  const pg = $('pag-guia');
+  const lista = guiaSecoesFiltradas();
+  if (!GUIA.some(s => s.id === GU.sec)) GU.sec = GUIA[0].id;
+  if (lista.length && !lista.some(s => s.id === GU.sec)) GU.sec = lista[0].id;
+  const atual = GUIA.find(s => s.id === GU.sec);
+  pg.innerHTML = `<div class="gu-grade"><nav class="card gu-indice" aria-label="Índice do guia">
+      <input type="search" id="guBusca" placeholder="Buscar no guia (ex.: aceite, TUSS, NF)" aria-label="Buscar no guia" value="${esc(GU.busca)}">
+      <div id="guIndice">${guiaIndice(lista)}</div></nav>
+    <div id="guSecao">${lista.length ? guiaSecao(atual) : ''}</div></div>`;
+  const ligar = () => {
+    pg.querySelectorAll('[data-gusec]').forEach(b => b.onclick = () => { GU.sec = b.dataset.gusec; $('guIndice').innerHTML = guiaIndice(guiaSecoesFiltradas()); $('guSecao').innerHTML = guiaSecao(GUIA.find(s => s.id === GU.sec)); ligar(); window.scrollTo(0, 0); });
+    pg.querySelectorAll('[data-guabrir]').forEach(b => b.onclick = () => { location.hash = b.dataset.guabrir; });
+  };
+  $('guBusca').oninput = e => {
+    GU.busca = e.target.value; const l = guiaSecoesFiltradas();
+    if (l.length && !l.some(s => s.id === GU.sec)) GU.sec = l[0].id;
+    $('guIndice').innerHTML = guiaIndice(l); $('guSecao').innerHTML = l.length ? guiaSecao(GUIA.find(s => s.id === GU.sec)) : ''; ligar();
+  };
+  ligar();
+};
+// Para test/guia.mjs: o que o teste confere contra o menu e as subabas do código.
+window.__GUIA = () => ({ GUIA, SUBNAV, SUBS_BASES, ABAS_CONFIG, abasEq, norm });
+
 /* ---- src/ui/98-atualizacao.js ---- */
 /* ============================================================
  * v3.0 — Atualização controlada (site publicado e app instalado pelo Edge).
@@ -15834,7 +16263,7 @@ function iniciarVerificacaoAtualizacao() {
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
   window.__RM = { S, irPara, t: { confirmar, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
-    sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
+    sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), syncsOcupadas: () => Object.fromEntries(Object.entries(SINC).map(([k, s]) => [k, s.estado.ocupado])), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 
 </script>

@@ -1,5 +1,7 @@
 # Próximas funções — requisitos registrados
 
+**Guia de uso implementado na v3.0.0-alpha.98** (pedido de 23/12/2026): item novo no menu com o passo a passo de cada aba, subaba e função (o mês em 6 passos, primeira vez, menu e favoritos, uma seção por tela, glossário e perguntas frequentes), com busca e botão que abre a tela. Prévia aprovada: `docs/prototipos/guia-de-uso-v1.png`. Para não ficar velho: texto só em `src/ui/90-guia-conteudo.js`, comando `/atualizar-guia`, regra no `CLAUDE.md` e teste `test/guia.mjs`, que falha se uma aba ou subaba do código ficar fora do guia.
+
 **SOL-F49 implementada na v3.0.0-alpha.23** (descontos que mudam todo mês e lembrete do reajuste anual). **SOL-F47 implementada na v3.0.0-alpha.23** (vários USG do mesmo paciente no mesmo dia: o título do laudo desempata). Detalhes nas seções da SOL-F47 e da SOL-F49.
 
 **SOL-F48 implementada na v3.0.0-alpha.22** (23/11/2026): HM fora da V3 nunca compõe o repasse e é notificado para exclusão do MV, em todos os grupos de HM. Detalhes na seção da SOL-F48.
@@ -30,14 +32,29 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Padronização, Pacote 1 (limpeza) — **v3.0.0-alpha.95** (pedido de 23/12/2026; tamanho P; sem prévia; lista completa de 22 itens: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
+Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está funcionando bem»).
+- **Aceite só na Conferência:** em «Histórico de rodadas» o botão «Registrar aceite» (que pulava a releitura final) virou «Abrir na conferência». «Apagar histórico» e «Exportar histórico (.json)» saíram; a cópia fica em Configurações › Backup e dados.
+- **Cobertura por prestador** saiu dos Indicadores do Fechamento e fica em Equivalências › O que mais destrava.
+- **NCs:** os prazos de envio viraram uma linha (com link para as Etapas do mês); o aviso de retenção só aparece quando há NC perto de ter o nome apagado; «Apagar agora» foi para «Como funciona».
+- **Configurações:** saiu a aba «Modelo do fluxo» (só pulava para Etapas do mês › Modelo e prazos, onde o modelo continua, porque se aplica ao mês aberto) e o card «Regras e bases usadas pela conferência» (só repetia números de Bases e regras).
+- **Início:** o botão «Excel» de cada relatório (PDF lido, cru) foi para Conferência › Mais ações › «Exportar o PDF lido (Excel)».
+- **Fechamento:** «Quadro» não é mais aba que aparece e some; abre por «Ver como quadro» e volta por «Ver como lista».
+- **Fechamento:** a aba «Indicadores» passou a se chamar «Resumo do mês» (o botão de exportar «Indicadores» continua; antes os dois tinham o mesmo nome).
+- **Ficaram de fora deste pacote**, por mexerem no motor: os itens 20 (rótulo da competência) e 22 (numeração do 85-fluxo-sync). Pacotes 2 e 3 aguardam decisão.
+- Testes: `nc_tela`, `quadro_fechamento`, `aceite_cobertura`, `decisoes`, `fechamento` (os três últimos precisam de `dados/`).
+
+## Aguardando aprovação — Parte 2 da padronização: excesso de informação, cadastros e design (pedido de 23/12/2026; tamanho G; prévias simples em `/mnt/project-files/previas/padronizacao/`; lista: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
+Fechamento enxuto, Início com Andamento curto, ficha única do prestador (com máscaras, campos obrigatórios e exceções do IMG em linhas) e edição de unidades/faixas/convênios em janela. Construir numa sessão nova depois da aprovação.
+
 ## ⚑ Lista de melhorias para fazer uma a uma (pedido de 23/12/2026; ordem recomendada)
 Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronização estável (hoje dá uma leve travada), integração entre módulos (NC × Conferência × Bases × Contratos), melhor uso das bases e o ícone de Configurações. Fazer **um item por vez**, na ordem abaixo, marcando aqui quando entrar.
 
 | # | Item | Tamanho | O que muda |
 |---|---|---|---|
-| 1 | **Ícone de engrenagem** em Configurações | P | Hoje o desenho (`src/index.html`, menu) parece um sol/brilho. Trocar por engrenagem e republicar a base das prévias (`app-menu.js`). |
-| 2 | **Acabar com a travada de 30 s** | M | A cada 30 s o relógio da sincronização (`iniciarTimerSync`, `src/ui/29c-sincronizacao.js`) confere Equivalências, Configuração e NCs, e as junções comparam as bases inteiras com `JSON.stringify` na tela principal (ex.: `src/ui/29-pasta-raiz.js:280-296`). Plano: medir; olhar só a data do arquivo e pular quando nada mudou; levar a junção pesada para um Web Worker. |
-| 3 | **Sincronização das conferências mais leve** | M | O plano de 26/11 (seção «PRIORIDADE» abaixo): Web Worker, mandar só a última rodada de cada relatório e as com aceite; se precisar, um arquivo por pessoa. |
+| 1 | **Ícone de engrenagem** em Configurações — **FEITO na v3.0.0-alpha.94** | P | Hoje o desenho (`src/index.html`, menu) parece um sol/brilho. Trocar por engrenagem e republicar a base das prévias (`app-menu.js`). |
+| 2 | **Acabar com a travada de 30 s** — **1ª parte na v3.0.0-alpha.94** (abrir Equivalências, Bases, Configurações e NCs só confere a data do arquivo quando está tudo em dia; a sincronização das equivalências converte a base em texto uma vez, não dez, e só regrava a base do navegador quando mudou; teste: `test/consolidacao_v3.mjs`). Se ainda travar no uso real, a 2ª parte é o Web Worker | M | A cada 30 s o relógio da sincronização (`iniciarTimerSync`, `src/ui/29c-sincronizacao.js`) confere Equivalências, Configuração e NCs, e as junções comparam as bases inteiras com `JSON.stringify` na tela principal (ex.: `src/ui/29-pasta-raiz.js:280-296`). Plano: medir; olhar só a data do arquivo e pular quando nada mudou; levar a junção pesada para um Web Worker. |
+| 3 | **Sincronização das conferências mais leve** — itens 3 e 4 viram o **padrão único de sincronização** (`docs/padrao-sincronizacao.md`, pedido de 23/12/2026; tamanho G em 3 partes, conversa própria) | M | O plano de 26/11 (seção «PRIORIDADE» abaixo): Web Worker, mandar só a última rodada de cada relatório e as com aceite; se precisar, um arquivo por pessoa.  **Partes 1 e 2 (núcleo) FEITAS na v3.0.0-alpha.97**: as cinco bases no núcleo comum. Falta: Conferências mais leves e o painel único (parte 3, com prévia). |
 | 4 | **Um lugar só para a sincronização** | M | Um indicador com as 5 bases (Fluxo, Equivalências, Configuração, NCs, Conferências): última sincronização, quem gravou, conflitos e um botão «Sincronizar tudo». |
 | 5 | **Projeto mais barato de manter** | P/M | Arquivar os itens já feitos desta lista em `docs/arquivo-proximas-funcoes.md` e dividir `src/ui/20-conferencia.js` (138 KB) em partes, sem mudar o uso. Cada sessão passa a ler menos. |
 | 6 | **Contratos × Bases: um cadastro só de prestadores** | M | Contratos tem a própria lista de prestadores (`src/engine/95-contratos.js`). Usar o cadastro de Bases e conferir o % do contrato com a faixa de repasse de Bases, com aviso quando divergir. |
@@ -46,12 +63,18 @@ Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronizaç
 | 9 | **Ficha do prestador** | G (em partes) | Clicar no nome em qualquer tela abre uma ficha: contrato e vigência, regra e % de Bases, NCs, relatórios da competência e valores dos últimos meses. |
 | 10 | **Busca geral (Ctrl+K)** | M | Digitar prestador, paciente, atendimento ou código e ir direto para a tela certa. |
 | 11 | **Contador na Conferência do menu** | P | Como já há em TUSS, NCs, Fechamento e Contratos: número de relatórios sem aceite. |
-| 12 | **Voltar para onde estava** | M | Ao sair de uma tela e voltar, manter aba, filtros e rolagem (conferir o que já é lembrado antes de construir). |
+| 12 | **Voltar para onde estava** — **FEITO na v3.0.0-alpha.94** (cada tela guarda a posição da rolagem; abas e filtros já ficavam na memória; teste: `test/menu.mjs`) | M | Ao sair de uma tela e voltar, manter aba, filtros e rolagem (conferir o que já é lembrado antes de construir). |
 | 13 | **Aba «Excluir do MV»** | M | Prévia pronta desde 26/11 (seção «Aguardando aprovação» abaixo); só falta aprovar. |
 | 14 | **Aviso do % de USG na Conferência** | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
 | 15 | **Comparação com os meses anteriores** | M | No Fechamento, valor de cada prestador × média dos últimos 3 meses, com alerta de variação grande antes de enviar. |
 | 16 | **Indicadores por pessoa** | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
 | 17 | **Revisão de design da Conferência e do Fechamento** | P (só revisão) | Com a skill UI Design Review (já instalada): lista de ajustes de hierarquia, textos e espaço; depois o Leonardo escolhe o que fazer. |
+
+## Favoritos no menu lateral — **IMPLEMENTADA na v3.0.0-alpha.96** (pedido de 23/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/favoritos-menu/previa-v1.png`; teste: `test/favoritos.mjs`)
+- Abaixo das abas, uma divisória e o grupo «Favoritos», que abre e fecha pela setinha.
+- O «+» mostra todas as abas e, abaixo de cada uma, suas subabas (Conferência e Fechamento e envio) para marcar como atalho. Cada atalho abre direto a tela (no Fechamento, já na subaba escolhida).
+- No menu recolhido, os atalhos viram estrelas com o nome ao passar o mouse.
+- Os favoritos são de cada pessoa e ficam só neste navegador (não vão para a pasta compartilhada nem para o backup). Só tela: o motor não foi alterado.
 
 ## Controle de contratos de prestadores — **IMPLEMENTADA na v3.0.0-alpha.85** (pedido de 16/12/2026; tamanho G, em 2 partes; prévia visual aprovada em 16/12/2026: https://claude.ai/artifact/DmHzoDQMuy29gfRkfk26qF)
 Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel, Contratos, Prestadores, Checklist, Aditivos, Encerramentos, Listas) por uma tela com formulários.

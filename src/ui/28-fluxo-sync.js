@@ -40,46 +40,28 @@ async function escolherPastaSync() {
   catch (e) { if (e.name !== 'AbortError') avisar(`Não foi possível usar a pasta (${e.message}).`, 'err'); }
 }
 
+// Sincronização do Fluxo pelo núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. O Fluxo continua
+// valendo também na pasta antiga dele («legado») e mantém a barra com os botões próprios (trocar pasta, desconectar).
+const SINC_FLUXO = criarSincronizacao({
+  id: 'fluxo', rotulo: 'Fluxo', idBarra: 'fxSync', estado: SY, aceitaLegado: true, porCompetencia: true, telas: ['#fluxo'],
+  arquivo: arquivoSync, schema: SCHEMA_FLUXO_SYNC, nomeArquivo: 'o Fluxo desta competência',
+  pode: () => !!S.comp,
+  pasta: () => dirFluxo(), local: () => SY.legado ? '' : (SY.nomeFluxo || PASTAS_RAIZ.fluxo.nome),
+  validarArquivo: (d, chave) => { if (d.chave !== chave) throw new Error(`${arquivoSync(chave)} não é o Fluxo desta competência`); },
+  dadosDoArquivo: d => d.comp || null, ler: chave => S.fluxo.competencias[chave] || null, base: chave => (lerLocal(CHAVE_SYNC_BASE) || {})[chave] || null,
+  mesclar: (local, remoto, base) => { const r = mesclarFluxo(local, remoto, base); return { dados: r.comp, conflitos: r.conflitos }; },
+  aplicarEscolhas: aplicarEscolhasFluxo, resumo: resumoValorFluxo, texto: c => json(c), vazio: c => !c,
+  dialogoConflito: (conflitos, remoto) => resolverConflitosFluxo(conflitos, remoto),
+  tituloConflito: n => `${n} item(ns) mudados pelos dois`, textoConflitoBarra: n => `${n} item(ns) mudados pelos dois`,
+  textoOk: 'Sincronizado', textoOff: 'trabalhar junto com outra pessoa',
+  aplicar(comp, { chave }) { S.fluxo.competencias[chave] = comp; gravarFluxoLocal(); },
+  redesenhar: () => RENDER.fluxo(),
+  paraArquivo: (comp, chave) => ({ chave, comp }),
+  gravarBase(chave, comp) { if (!comp) return; const bases = lerLocal(CHAVE_SYNC_BASE) || {}; bases[chave] = comp; gravarLocal(CHAVE_SYNC_BASE, bases); },
+  barraPropria: { barra: () => barraSync(), atualizar: () => atualizarBarraSync() }
+});
 // Lê a pasta, mescla com a versão local e grava o resultado. interativo: pode abrir o diálogo de conflitos.
-async function sincronizarFluxo({ interativo = false } = {}) {
-  const chave = S.comp;
-  if (!SY.handle || !chave) return;
-  if (SY.ocupado) { SY.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SY.status = 'permissao'; atualizarBarraSync(); return; }
-  SY.ocupado = true;
-  try {
-    for (let tentativa = 0; tentativa < 3; tentativa++) {
-      const nome = arquivoSync(chave); let remoto = null, lm = 0;
-      try { const f = await (await (await dirFluxo()).getFileHandle(nome)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_FLUXO_SYNC || d.chave !== chave) throw new Error(`${nome} não é o Fluxo desta competência`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      const local = S.fluxo.competencias[chave] || null, bases = lerLocal(CHAVE_SYNC_BASE) || {};
-      let { comp, conflitos } = mesclarFluxo(local, remoto?.comp || null, bases[chave] || null);
-      if (conflitos.length) {
-        if (!interativo && location.hash !== '#fluxo') { SY.status = 'conflito'; SY.conflitos = conflitos.length; return; }
-        const escolhas = await resolverConflitosFluxo(conflitos, remoto);
-        if (!escolhas) { SY.status = 'conflito'; SY.conflitos = conflitos.length; return; }
-        comp = aplicarEscolhasFluxo(comp, conflitos, escolhas);
-      }
-      if (!comp) { SY.status = 'ok'; SY.conferidoEm = Date.now(); return; }
-      if (json(comp) !== json(local)) { S.fluxo.competencias[chave] = comp; gravarFluxoLocal(); if (location.hash === '#fluxo') RENDER.fluxo(); }
-      if (json(comp) !== json(remoto?.comp)) {
-        const fh = await (await dirFluxo()).getFileHandle(nome, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;   // alguém gravou enquanto eu mesclava: mescla de novo
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_FLUXO_SYNC, versaoSchema: 1, chave, motor: MOTOR_VERSAO, ...meta, comp });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        // v3.0: confere o que ficou gravado; se a outra pessoa gravou no mesmo instante, mescla de novo com a versão dela.
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;
-        SY.lm = gravado.lastModified; SY.meta = meta;
-      } else { SY.lm = lm; SY.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SY.meta; }
-      bases[chave] = comp; gravarLocal(CHAVE_SYNC_BASE, bases);
-      SY.status = 'ok'; SY.erro = ''; SY.conflitos = 0; SY.conferidoEm = Date.now();
-      return;
-    }
-    SY.status = 'erro'; SY.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SY.status = 'erro'; SY.erro = e.message || String(e); }
-  finally { SY.ocupado = false; atualizarBarraSync(); if (SY.pendente) { SY.pendente = false; setTimeout(() => sincronizarFluxo(), 50); } }
-}
+const sincronizarFluxo = opc => SINC_FLUXO.sincronizar(opc);
 async function resolverConflitosFluxo(conflitos, remoto) {
   const quem = remoto?.atualizadoPor || 'outra pessoa';
   const r = await dialogo(`${conflitos.length} item(ns) mudados pelos dois`, `<p class="small">Você e ${esc(quem)} mudaram os mesmos itens desde a última sincronização. Escolha qual versão fica; nas etapas, o histórico das duas é guardado.</p>
@@ -223,5 +205,4 @@ document.addEventListener('change', e => {
   const gr = ehUnidadeV3(S.cfg, un) ? 'curitiba' : tipoDoRelMV(x);
   $('cfUn').closest('.campo, label, div')?.insertAdjacentHTML('afterend', avisoDivisao(un, gr));
 });
-// Ao entrar no Fluxo ou trocar de competência, confere a pasta.
-window.addEventListener('hashchange', () => { if (location.hash === '#fluxo' && SY.handle && SY.status !== 'permissao') sincronizarFluxo({ interativo: true }); });
+// Ao entrar no Fluxo: o núcleo comum confere a data do arquivo (ou sincroniza com diálogo, se houver pendência).
