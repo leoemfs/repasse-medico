@@ -34,18 +34,21 @@ RENDER.fechamento = async () => {
   const lista = FH.sub === 'img' ? f.img : FH.sub === 'curitiba' ? f.curitiba : f.usg;
   const cont = k => lista.filter(x => x.situacao === k).length;
   const passaSit = k => !FH.fSit || FH.fSit === k;
-  $('pag-fechamento').innerHTML = `<div class="fx-topo"><h2 class="fx-titulo">Fechamento da competência ${rotuloCompetencia(S.comp)}</h2>
-    <div class="acoes fh-exp" style="margin:0"><span class="small muted">Exportar:</span><button class="sec mini" id="fhExp" title="Planilha de controle do repasse: completa, só USG ou só IMG" aria-haspopup="menu">Planilha de controle ▾</button><button class="sec mini" id="fhInd">Indicadores</button><button class="sec mini" id="fhPasta" title="Pasta Comp_MM-AAAA (.zip) com correção de prestador, NCs, planilhas usadas, relatórios, conferências e esta planilha">Pasta da competência</button></div></div>
-    ${f.previa ? `<div class="aviso-fixo warn"><b>PRÉVIA</b> — ${f.semAceite ? `${f.semAceite} prestador(es) com rodada sem aceite` : 'nenhuma rodada de conferência nesta competência'}. A planilha sai marcada como prévia até todos terem aceite.</div>` : '<div class="aviso-fixo ok">Todos os prestadores com valores têm aceite: a exportação sai como versão final.</div>'}
-    ${['usg', 'img', 'curitiba'].includes(FH.sub) ? `<div class="nc-kpis fh-sits">${Object.keys(SITUACAO_FECH).map(k => `<button type="button" class="nc-kpi${FH.fSit === k ? ' sel' : ''}" data-fsit="${k}" title="Mostrar só «${esc(SITUACAO_FECH[k].nome)}»"><b>${cont(k)}</b><small>${chipSitFech(k)}</small></button>`).join('')}<button type="button" class="sec mini fh-quadro" data-fsub="quadro" title="As mesmas situações em colunas, como quadro">Ver como quadro</button></div>` : ''}
+  const repasse = ['usg', 'img', 'curitiba'].includes(FH.sub) || FH.sub === 'quadro';
+  const pagto = { usg: 'pagUSG', img: 'pagIMG', curitiba: 'pagCuritiba' }[FH.sub];
+  // Padrão de telas (23/12/2026): um aviso só; situação e data de pagamento numa linha; um botão principal («Exportar ▾»).
+  $('pag-fechamento').innerHTML = `<div class="fx-topo fh-topo"><div class="acoes" style="margin:0">${f.previa ? '' : '<span class="badge ok">Versão final · todos com aceite</span>'}${pagto && mk[pagto] ? `<span class="badge info fh-pagto" title="Data de pagamento (Etapas do mês)">Pagamento ${fmtData(mk[pagto])}</span>` : ''}</div>
+    <div class="acoes" style="margin:0">${repasse ? '<button type="button" class="sec fh-quadro" data-fsub="quadro" title="As mesmas situações em colunas, como quadro">Ver como quadro</button>' : ''}<button type="button" id="fhExp" title="Planilha de controle, resumo do mês ou pasta da competência" aria-haspopup="menu">Exportar ▾</button></div></div>
+    ${f.previa ? `<div class="aviso-fixo warn"><b>PRÉVIA</b> — ${f.semAceite ? `${f.semAceite} prestador(es) com rodada sem aceite` : 'nenhuma rodada de conferência nesta competência'}. A planilha sai marcada como prévia até todos terem aceite.</div>` : ''}
+    ${['usg', 'img', 'curitiba'].includes(FH.sub) ? `<div class="nc-kpis fh-sits">${Object.keys(SITUACAO_FECH).map(k => `<button type="button" class="nc-kpi${FH.fSit === k ? ' sel' : ''}" data-fsit="${k}" title="Mostrar só «${esc(SITUACAO_FECH[k].nome)}»"><b>${cont(k)}</b><small>${chipSitFech(k)}</small></button>`).join('')}</div>` : ''}
     <div id="fhCorpo"></div>
     ${avisosFechamentoControle()}`;
   $('pag-fechamento').querySelectorAll('[data-fsub]').forEach(b => b.onclick = () => { FH.sub = b.dataset.fsub; FH.fSit = null; RENDER.fechamento(); desenharSubnav('fechamento'); });
   $('pag-fechamento').querySelectorAll('[data-fsit]').forEach(b => b.onclick = () => { FH.fSit = FH.fSit === b.dataset.fsit ? null : b.dataset.fsit; RENDER.fechamento(); });
   $('fhExp').onclick = e => { e.stopPropagation(); abrirMenuExportar(e.currentTarget, f, mk); };
-  $('fhPasta').onclick = async () => { await exportarPastaCompetencia(S.comp); registrarEvidenciaEnvio(f, false); };
-  $('fhInd').onclick = () => baixarZip(xlsxIndicadoresFechamento(f, { ...indicadoresFechamento(f, S.cfg, S.nc.itens.filter(x => x.competencia === S.comp)), cobertura: coberturaCompetencia(S.rodadas, S.comp), controleUnidade: S.apolo ? avisosControleUnidade(controleAtual()).filter(a => a.tipo !== 'sem-cadastro') : [] }, { operador: S.operador }), `Indicadores_fechamento_${S.comp.slice(5)}-${S.comp.slice(0, 4)}_${carimbo()}.xlsx`);
+  FH.exportarResumo = () => baixarZip(xlsxIndicadoresFechamento(f, { ...indicadoresFechamento(f, S.cfg, S.nc.itens.filter(x => x.competencia === S.comp)), cobertura: coberturaCompetencia(S.rodadas, S.comp), controleUnidade: S.apolo ? avisosControleUnidade(controleAtual()).filter(a => a.tipo !== 'sem-cadastro') : [] }, { operador: S.operador }), `Indicadores_fechamento_${S.comp.slice(5)}-${S.comp.slice(0, 4)}_${carimbo()}.xlsx`);
   const corpo = $('fhCorpo');
+  FH.exportarPasta = async () => { await exportarPastaCompetencia(S.comp); registrarEvidenciaEnvio(f, false); };
   if (FH.sub === 'usg') desenharUSG(corpo, f, mk); else if (FH.sub === 'img') desenharIMG(corpo, f, mk, 'img'); else if (FH.sub === 'curitiba') desenharCuritiba(corpo, f, mk); else if (FH.sub === 'producao') desenharProducao(corpo, f); else if (FH.sub === 'quadro') desenharQuadro(corpo, f); else desenharIndicadoresFech(corpo, f);
   ligarEnvioFech(corpo, f);
   if (fechada) corpo.querySelectorAll('input, textarea, [data-nf-nova], [data-nf-ed], [data-nf-rm], [data-envio]').forEach(x => { x.disabled = true; });
@@ -75,9 +78,8 @@ function desenharUSG(corpo, f, mk) {
           <td class="n"><b>${fmtBR(x.totalGeral)}</b></td><td>${avisosHtml(x)}</td><td>${x.temValores ? `<button class="sec mini" data-copiar="usg|${esc(x.cod)}">Copiar prévia</button>` : ''}</td></tr>${detAvisos(x)}`).join(''); }).join('')}
     <tr class="fh-total"><td></td><td class="fh-nome">TOTAL USG</td><td></td>${un.map(u => `<td class="n">${fmtBR(f.usg.reduce((s, x) => s + (x.unidades[u.cod] || 0), 0))}</td>`).join('')}<td class="n">${fmtBR(f.usg.reduce((s, x) => s + x.board, 0))}</td><td class="n">${fmtBR(f.usg.reduce((s, x) => s + x.plantao, 0))}</td><td class="n">${fmtBR(f.usg.reduce((s, x) => s + x.total, 0))}</td><td class="n">${fmtBR(f.usg.reduce((s, x) => s + x.descontos, 0))}</td><td></td><td class="n"><b>${fmtBR(f.usg.reduce((s, x) => s + x.totalGeral, 0))}</b></td><td colspan="2"></td></tr>
     </tbody></table></div>${f.usg.length ? '' : '<p class="muted">Nenhum prestador de USG: cadastre as faixas em Bases → Prestadores e regras (ou importe a planilha de controle) e rode as conferências dos relatórios de USG.</p>'}
-    ${cartaoDescontosFech(f, 'usg')}${cartaoNF(f, 'usg')}
-    <label class="campo">Observações da planilha de USG<textarea id="fhObsUSG" rows="2">${esc(f.fech.obs.usg || '')}</textarea></label>
-    <p class="small muted">Valores por unidade = Vl Repasse do relatório da última rodada de conferência com aceite (sem aceite: última rodada, como prévia). BOARD vem do cadastro do prestador; PLANTÃO, DESCONTOS e observações são deste mês. Pagamento ${fmtData(mk.pagUSG)}.</p>`;
+    ${secaoAjustes(f, 'usg', 'fhObsUSG', 'USG')}
+    ${comoFuncionaFech(`Valores por unidade = Vl Repasse do relatório da última rodada de conferência com aceite (sem aceite: última rodada, como prévia). BOARD vem do cadastro do prestador; PLANTÃO, DESCONTOS e observações são deste mês. Pagamento ${fmtData(mk.pagUSG)}.`)}`;
   ligarFech(corpo, f, mk);
 }
 // IMG (médicos do SRA) e Curitiba (médicos V3): mesma tabela; Curitiba só com os médicos da V3.
@@ -92,9 +94,8 @@ function desenharIMG(corpo, f, mk, modo) {
   corpo.innerHTML = `
     <div class="tw fh-tab"><table>${cab}<tbody><tr class="fh-cnpj"><td colspan="3"></td><td class="fh-nome">CNPJ para a NF</td><td></td>${un.map(u => `<td>${esc(u.cnpj)}</td>`).join('')}<td>${esc(S.cfg.fechamento.cnpjPlantao)}</td><td colspan="6"></td></tr>${lista.filter(x => !FH.fSit || x.situacao === FH.fSit).map(linha).join('')}</tbody></table></div>
     ${lista.length ? '' : `<p class="muted">${v3 ? 'Nenhum médico da V3: marque «Médico V3» nas regras do prestador (Bases → Prestadores e regras).' : 'Nenhum prestador de IMG: marque «Recebe repasse de IMG» em Bases → Prestadores e regras (ou importe a planilha de controle).'}</p>`}
-    ${cartaoDescontosFech(f, modo)}${cartaoNF(f, modo)}
-    <label class="campo">Observações da planilha de ${v3 ? 'Curitiba' : 'IMG'}<textarea id="${v3 ? 'fhObsCur' : 'fhObsIMG'}" rows="2">${esc(f.fech.obs[v3 ? 'curitiba' : 'img'] || '')}</textarea></label>
-    <p class="small muted">${v3 ? '' : 'Classe pela produção bruta de USG do prestador nesta competência (ou fixa no cadastro). Os avisos conferem o valor de cada laudo do relatório contra a tabela da classe; nada é recalculado. '}Pagamento ${fmtData(v3 ? mk.pagCuritiba : mk.pagIMG)}.</p>`;
+    ${secaoAjustes(f, modo, v3 ? 'fhObsCur' : 'fhObsIMG', v3 ? 'Curitiba' : 'IMG')}
+    ${comoFuncionaFech(`${v3 ? '' : 'Classe pela produção bruta de USG do prestador nesta competência (ou fixa no cadastro). Os avisos conferem o valor de cada laudo do relatório contra a tabela da classe; nada é recalculado. '}Pagamento ${fmtData(v3 ? mk.pagCuritiba : mk.pagIMG)}.`)}`;
   ligarFech(corpo, f, mk);
 }
 
@@ -113,15 +114,14 @@ function desenharCuritiba(corpo, f, mk) {
     <td class="n">${inputAjuste('curitiba', x, 'plantao')}</td><td class="n">${fmtBR(x.total)}</td><td class="n">${inputAjuste('curitiba', x, 'descontos')}</td><td>${inputAjuste('curitiba', x, 'obs', 160)}</td>
     <td class="n"><b>${fmtBR(x.totalGeral)}</b></td><td>${avisosHtml(x)}</td>
     <td style="white-space:nowrap">${x.v3 ? `<button class="sec mini" data-memoria="${esc(x.cod)}">Memória de cálculo</button> ` : ''}${x.temValores ? `<button class="sec mini" data-copiar="curitiba|${esc(x.cod)}">${x.v3 ? 'Copiar e-mail' : 'Copiar prévia'}</button>` : ''}</td></tr>${detAvisos(x)}`;
-  corpo.innerHTML = `<p class="small muted">Só os médicos da V3 (Curitiba). A unidade ${un.filter(u => ehUnidadeV3(S.cfg, u.cod)).map(u => esc(u.cod)).join(', ') || '5'} é calculada pela regra de cada médico (Bases → Prestadores → Médicos V3): Doppler conta como USG, HM só de USG/Doppler Unimed. Sem regra, vale o valor do relatório do MV. Classe A/B/C/D não se aplica.</p>
+  corpo.innerHTML = `
     <div class="tw fh-tab"><table><thead><tr><th>Cód.</th><th class="fh-nome">Médico V3</th><th>Situação</th><th class="n">Exames USG</th><th class="n">USG (bruto)</th><th class="n">HM Unimed</th><th class="n">Outros</th><th class="n">Líquido</th><th class="n">%</th>
       ${un.map(u => `<th class="n fh-un" title="${esc(u.nome)}">${esc(u.cod)}<small>${esc(u.nome)}${ehUnidadeV3(S.cfg, u.cod) ? ' · total da NF' : ''}</small></th>`).join('')}<th class="n">PLANTÃO</th><th class="n">TOTAL</th><th class="n">DESCONTOS</th><th>Obs. do desconto</th><th class="n">TOTAL GERAL</th><th>Avisos</th><th></th></tr></thead>
       <tbody><tr class="fh-cnpj"><td></td><td class="fh-nome">CNPJ para a NF</td><td colspan="7"></td>${un.map(u => `<td>${esc(u.cnpj)}</td>`).join('')}<td>${esc(S.cfg.fechamento.cnpjPlantao)}</td><td colspan="7"></td></tr>${lista.filter(x => !FH.fSit || x.situacao === FH.fSit).map(linha).join('')}
       <tr class="fh-total"><td></td><td class="fh-nome">TOTAL CURITIBA</td><td colspan="7"></td>${un.map(u => `<td class="n">${fmtBR(lista.reduce((s2, x) => s2 + (x.unidades[u.cod] || 0), 0))}</td>`).join('')}<td class="n">${fmtBR(lista.reduce((s2, x) => s2 + x.plantao, 0))}</td><td class="n">${fmtBR(lista.reduce((s2, x) => s2 + x.total, 0))}</td><td class="n">${fmtBR(lista.reduce((s2, x) => s2 + x.descontos, 0))}</td><td></td><td class="n"><b>${fmtBR(lista.reduce((s2, x) => s2 + x.totalGeral, 0))}</b></td><td colspan="2"></td></tr></tbody></table></div>
     ${lista.length ? '' : '<p class="muted">Nenhum médico da V3: inclua em Bases → Prestadores → Médicos V3 (ou importe a planilha de controle).</p>'}
-    ${cartaoDescontosFech(f, 'curitiba')}${cartaoNF(f, 'curitiba')}
-    <label class="campo">Observações da planilha de Curitiba<textarea id="fhObsCur" rows="2">${esc(f.fech.obs.curitiba || '')}</textarea></label>
-    <p class="small muted">Pagamento ${fmtData(mk.pagCuritiba)}.</p>`;
+    ${secaoAjustes(f, 'curitiba', 'fhObsCur', 'Curitiba')}
+    ${comoFuncionaFech(`Só os médicos da V3 (Curitiba). A unidade ${un.filter(u => ehUnidadeV3(S.cfg, u.cod)).map(u => esc(u.cod)).join(', ') || '5'} é calculada pela regra de cada médico (Bases → Prestadores → Médicos V3): Doppler conta como USG, HM só de USG/Doppler Unimed. Sem regra, vale o valor do relatório do MV. Classe A/B/C/D não se aplica. Pagamento ${fmtData(mk.pagCuritiba)}.`)}`;
   ligarFech(corpo, f, mk);
   corpo.querySelectorAll('[data-memoria]').forEach(b => b.onclick = () => memoriaV3(lista.find(y => y.cod === b.dataset.memoria)));
 }
@@ -153,6 +153,21 @@ async function memoriaV3(x) {
 
 /* ---------- NF complementar (SOL-F28) ---------- */
 const NOME_TIPO_FECH = { usg: 'USG', img: 'IMG', curitiba: 'Curitiba (V3)' };
+// «Ajustes do mês» (padrão de telas, 23/12/2026): descontos, NFs complementares e observações ficam numa seção recolhida.
+// Abre sozinha quando há desconto a conferir ou alerta; depois fica como o usuário deixou.
+FH.aj = FH.aj || {};
+function secaoAjustes(f, tipo, idObs, nomeObs) {
+  const lista = listaFech(f, tipo), cods = new Set(lista.map(x => String(x.cod)));
+  const nDesc = (S.cfg.descontos || []).filter(d => d.tipo === tipo && cods.has(String(d.cod)) && parcelaDoMes(d, S.comp)).length;
+  const nNF = f.nfs.filter(n => n.tipo === tipo).length, obs = (f.fech.obs[tipo] || '').trim();
+  const alertas = (f.alertasDescontos || []).filter(a => a.tipo === tipo).length;
+  if (FH.aj[tipo] === undefined && alertas) FH.aj[tipo] = true;
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  return `<details class="card fh-ajustes" data-ajustes="${tipo}"${FH.aj[tipo] ? ' open' : ''}><summary>Ajustes do mês · ${plural(nDesc, 'desconto', 'descontos')} · ${plural(nNF, 'NF complementar', 'NFs complementares')} · ${obs ? 'com observações' : 'sem observações'}${alertas ? ` <span class="pill">${alertas}</span>` : ''}</summary>
+    ${cartaoDescontosFech(f, tipo)}${cartaoNF(f, tipo)}
+    <label class="campo">Observações da planilha de ${nomeObs}<textarea id="${idObs}" rows="2">${esc(f.fech.obs[tipo] || '')}</textarea></label></details>`;
+}
+const comoFuncionaFech = texto => `<details class="card fh-como"><summary>Como funciona</summary><p class="small muted">${texto}</p></details>`;
 function cartaoNF(f, tipo) {
   const nfs = f.nfs.filter(n => n.tipo === tipo), cats = [...new Set(nfs.map(n => n.categoria))];
   const un = c => { const u = unidadePorCod(S.cfg, c); return u ? `${u.cod}- ${u.nome}` : '—'; };
@@ -257,6 +272,7 @@ function ligarFech(corpo, f, mk) {
   });
   corpo.querySelectorAll('[data-sit]').forEach(b => b.onclick = e => { e.stopPropagation(); abrirMenuSituacao(b, f); });
   ligarDescontos(corpo, () => RENDER.fechamento());
+  corpo.querySelectorAll('details[data-ajustes]').forEach(d => d.addEventListener('toggle', () => { FH.aj[d.dataset.ajustes] = d.open; }));
   corpo.querySelectorAll('[data-nf-nova]').forEach(b => b.onclick = () => editarNF(b.dataset.nfNova));
   corpo.querySelectorAll('[data-nf-ed]').forEach(b => b.onclick = () => { const n = f.nfs.find(x => x.id === b.dataset.nfEd); if (n) editarNF(n.tipo, n.id); });
   corpo.querySelectorAll('[data-nf-rm]').forEach(b => b.onclick = async () => {
@@ -278,12 +294,16 @@ function abrirMenuExportar(btn, f, mk) {
     <button type="button" data-parte="">Completa da competência <small>USG, IMG, Curitiba e produção</small></button>
     <button type="button" data-parte="usg">Só USG</button>
     <button type="button" data-parte="img">Só IMG <small>com a aba de produção</small></button>
-    <button type="button" data-parte="producao">Só produção USG e classe</button>`;
+    <button type="button" data-parte="producao">Só produção USG e classe</button>
+    <div class="cab">Outros</div>
+    <button type="button" data-exp="resumo" id="fhInd">Resumo do mês <small>indicadores em Excel</small></button>
+    <button type="button" data-exp="pasta" id="fhPasta">Pasta da competência <small>.zip com correção de prestador, NCs, planilhas usadas, relatórios, conferências e esta planilha</small></button>`;
   document.body.appendChild(m); menuSitEm = Date.now();
   const r = btn.getBoundingClientRect(), w = 320;
   m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
   m.style.top = (r.bottom + 4 + m.offsetHeight > window.innerHeight ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + 'px';
   m.querySelectorAll('[data-parte]').forEach(b => b.onclick = async e => { e.stopPropagation(); fecharMenuSituacao(); await exportarFechamento(f, mk, b.dataset.parte); });
+  m.querySelectorAll('[data-exp]').forEach(b => b.onclick = async e => { e.stopPropagation(); fecharMenuSituacao(); await (b.dataset.exp === 'pasta' ? FH.exportarPasta() : FH.exportarResumo()); });
 }
 const nomePlanilhaControle = (parte, ch) => `${parte === 'producao' ? 'PRODUCAO_USG_CLASSIFICACAO' : `REPASSE_${parte ? parte.toUpperCase() : 'TODOS'}`}_${ch.slice(5)}-${ch.slice(0, 4)}.xlsx`;
 async function exportarFechamento(f, mk, parte = '') {

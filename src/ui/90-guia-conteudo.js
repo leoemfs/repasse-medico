@@ -130,7 +130,8 @@ const GUIA = [
       ['Abra o repasse', 'Repasse USG, IMG ou Curitiba (V3): cada prestador com o valor de cada unidade, BOARD, PLANTÃO, DESCONTOS e TOTAL. Preencha o que é do mês (plantão, descontos a conferir).'],
       ['Resolva os avisos', 'O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
       ['Envie', '«Copiar prévia» copia o texto do e-mail. Na linha do prestador, marque **E-mail**, **NF recebida** e **NF ao Financeiro** (clicar grava a data de hoje; clicar de novo desfaz).'],
-      ['Exporte', 'Planilha de controle, Indicadores e Pasta da competência ficam juntos no topo.']
+      ['Ajuste o mês', '«Ajustes do mês», embaixo da tabela, guarda descontos, NFs complementares e observações. Abre sozinho quando há desconto a conferir.'],
+      ['Exporte', '«Exportar ▾», no topo, junta a planilha de controle, o resumo do mês e a pasta da competência. A data de pagamento aparece ao lado da situação.']
     ],
     subabas: [
       ['Etapas do mês', 'O checklist do mês. Links no alto: Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],

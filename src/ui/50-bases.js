@@ -19,14 +19,15 @@ function desenharBases() {
   const branchSemUn = branches.filter(([b]) => !S.cfg.unidades.some(u => (u.apolo || []).map(norm).includes(norm(b))));
   const pctTxt = v => v === null || v === undefined || v === '' ? '' : String(r2(v * 10000) / 100);
   $('pag-bases').innerHTML = `<p class="small muted nota-global">As bases valem para todas as competências. Cada alteração fica registrada na competência em uso (${rotuloCompetencia(S.comp)}) e aparece no painel do Início.</p>
-  <div class="card" data-sub="unidades"><h2>Unidades</h2><p class="lead">A unidade escolhida na sessão filtra os laudos do Apolo pelos nomes cadastrados aqui (BRANCH_NAME). Vários nomes: separe por «|».</p>
+  <div class="card" data-sub="unidades"><div class="fx-topo"><h2 style="margin:0">Unidades</h2><button id="unAdd">+ Unidade</button></div>
+    <p class="lead">A unidade escolhida na sessão filtra os laudos do Apolo pelos nomes cadastrados aqui (BRANCH_NAME).</p>
     ${branchSemUn.length ? `<p class="badge warn">Unidades do Apolo sem cadastro: ${branchSemUn.map(([b, n]) => `${esc(b)} (${n})`).join(', ')}</p>` : ''}
-    <div class="tw"><table><thead><tr><th>Cód.</th><th>Nome</th><th>Nome(s) no Apolo</th><th>Nome no Power BI</th><th>Empresa</th><th>CNPJ para a NF</th><th>% USG médicos</th><th>% USG residentes</th><th></th></tr></thead><tbody>${S.cfg.unidades.map((u, i) => `<tr>
-      <td><input type="text" data-u="${i}" data-c="cod" value="${esc(u.cod)}" style="width:60px"></td><td><input type="text" data-u="${i}" data-c="nome" value="${esc(u.nome)}"></td>
-      <td><input type="text" data-u="${i}" data-c="apolo" value="${esc((u.apolo || []).join(' | '))}"></td><td><input type="text" data-u="${i}" data-c="pbi" value="${esc(u.pbi)}"></td>
-      <td><input type="text" data-u="${i}" data-c="empresa" value="${esc(u.empresa)}" style="width:80px"></td><td><input type="text" data-u="${i}" data-c="cnpj" value="${esc(u.cnpj || '')}" style="width:150px"></td>
-      <td><input type="number" step="0.01" data-u="${i}" data-c="pctMed" value="${pctTxt(u.pctUSG?.medico)}" style="width:70px" aria-label="% USG médicos"></td><td><input type="number" step="0.01" data-u="${i}" data-c="pctRes" value="${pctTxt(u.pctUSG?.residente)}" style="width:70px" aria-label="% USG residentes"></td><td><button class="perigo" data-urm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>
-    <div class="acoes"><button id="unSalvar">Salvar unidades</button><button id="unAdd" class="sec">+ Unidade</button><button id="unPad" class="sec">Restaurar padrão</button></div></div>
+    <div class="tw"><table class="un-lista"><thead><tr><th>Cód.</th><th>Nome</th><th>Nome(s) no Apolo</th><th>Nome no Power BI</th><th>Empresa</th><th>CNPJ para a NF</th><th class="n">% USG médicos</th><th class="n">% USG residentes</th><th></th></tr></thead><tbody>${S.cfg.unidades.map((u, i) => `<tr>
+      <td>${esc(u.cod)}</td><td><b>${esc(u.nome)}</b></td><td>${(u.apolo || []).map(esc).join('<br>') || '<span class="muted">—</span>'}</td><td>${esc(u.pbi || '') || '<span class="muted">—</span>'}</td>
+      <td>${esc(u.empresa || '') || '<span class="muted">—</span>'}</td><td style="white-space:nowrap">${esc(u.cnpj || '') || '<span class="muted">—</span>'}</td>
+      <td class="n">${pctTxt(u.pctUSG?.medico) ? pctTxt(u.pctUSG.medico) + '%' : '<span class="muted">—</span>'}</td><td class="n">${pctTxt(u.pctUSG?.residente) ? pctTxt(u.pctUSG.residente) + '%' : '<span class="muted">—</span>'}</td>
+      <td><button class="sec mini" data-un-ed="${i}">Editar</button></td></tr>`).join('')}</tbody></table></div>
+    <details class="lm-mais" style="margin-top:12px"><summary>Mais ações ▾</summary><div class="acoes" style="margin-top:8px"><button id="unPad" class="sec">Restaurar unidades padrão…</button></div></details></div>
   ${cardFaixasUSG()}${cardParametrosFechamento()}
 
   <div class="card" data-sub="prestadores"><h2>Prestadores</h2><p class="lead">O par código ↔ nome vem do cabeçalho de cada relatório do MV carregado. O médico do Apolo só é ligado a um código por nome idêntico (após normalizar caixa e acentos) ou por <strong>alias validado</strong> com responsável (RN-208).</p>
@@ -68,16 +69,10 @@ ${cardModalidadesHM()}
   const pg = $('pag-bases');
   pg.querySelectorAll('[data-sub]').forEach(c => { c.hidden = c.dataset.sub !== BS.sub; });
   pg.querySelectorAll('[data-bsub]').forEach(b => b.onclick = () => { BS.sub = b.dataset.bsub; RENDER.bases(); });
-  pg.querySelectorAll('[data-u]').forEach(inp => inp.onchange = () => {
-    const u = S.cfg.unidades[+inp.dataset.u], c = inp.dataset.c;
-    if (c === 'pctMed' || c === 'pctRes') { const v = inp.value === '' ? null : +inp.value / 100; u.pctUSG = { medico: null, residente: null, ...(u.pctUSG || {}) }; u.pctUSG[c === 'pctMed' ? 'medico' : 'residente'] = v; return; }
-    u[c] = c === 'apolo' ? inp.value.split('|').map(s => s.trim()).filter(Boolean) : inp.value.trim();
-  });
   ligarRegras(pg); ligarMedicosV3(pg); ligarDescontos(pg, () => RENDER.bases());
-  pg.querySelectorAll('[data-urm]').forEach(b => b.onclick = () => { S.cfg.unidades.splice(+b.dataset.urm, 1); RENDER.bases(); });
-  $('unAdd').onclick = () => { S.cfg.unidades.push({ cod: '', nome: '', apolo: [], pbi: '', empresa: '' }); RENDER.bases(); };
+  pg.querySelectorAll('[data-un-ed]').forEach(b => b.onclick = () => editarUnidade(+b.dataset.unEd));
+  $('unAdd').onclick = () => editarUnidade(-1);
   $('unPad').onclick = async () => { if (await confirmar('Restaurar unidades padrão?', 'A tabela de unidades volta ao padrão.')) { S.cfg.unidades = configPadrao().unidades; salvarCfg('Unidades restauradas.'); RENDER.bases(); } };
-  $('unSalvar').onclick = () => { const e = validarConfig(S.cfg); if (e.length) return avisar('Não salvo: ' + e.join('; '), 'err'); salvarCfg('Unidades salvas.'); RENDER.bases(); };
   pg.querySelectorAll('[data-nr]').forEach(ch => ch.onchange = () => { S.cfg.prestadores[+ch.dataset.nr].naoRealizaRepasse = ch.checked; salvarCfg('Prestador atualizado.'); });
   pg.querySelectorAll('[data-arm]').forEach(a => a.onclick = async ev => { ev.preventDefault(); const [i, j] = a.dataset.arm.split(':').map(Number); const p = S.cfg.prestadores[i];
     if (await confirmar('Remover alias?', `«${esc(p.aliases[j].nome)}» deixará de identificar o prestador ${esc(p.cod)}.`, 'Remover')) { p.aliases.splice(j, 1); salvarCfg('Alias removido.'); RENDER.bases(); } });
@@ -139,6 +134,41 @@ ${cardModalidadesHM()}
   if (S.pbi && $('pbiProc')) tabela($('pbiProc'), { porPagina: 100, linhas: S.pbi.procedimentos, colunas: [{ t: 'Código', v: p => p.codigo }, { t: 'Descrição', v: p => p.desc }, { t: 'Grupo', v: p => p.grupo }, { t: 'Lançamentos', n: true, v: p => p.n }] });
 };
 
+const fmtCNPJ = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 14); return d.length < 14 ? String(v || '').trim() : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5'); };
+async function editarUnidade(i) {
+  const nova = i < 0, u0 = nova ? { cod: '', nome: '', apolo: [], pbi: '', empresa: '', cnpj: '' } : S.cfg.unidades[i];
+  const pct = v => v === null || v === undefined || v === '' ? '' : String(r2(v * 10000) / 100);
+  let d = { cod: u0.cod || '', nome: u0.nome || '', apolo: (u0.apolo || []).join('\n'), pbi: u0.pbi || '', empresa: u0.empresa || '', cnpj: u0.cnpj || '', pctMed: pct(u0.pctUSG?.medico), pctRes: pct(u0.pctUSG?.residente) }, erros = {};
+  const campo = (nome, rot, html, obrig) => `<label class="campo">${rot}${obrig ? ' <span class="obrig" title="obrigatório">*</span>' : ''}${html}${erros[nome] ? `<small class="campo-erro">${esc(erros[nome])}</small>` : ''}</label>`;
+  const inp = (nome, extra = '') => `<input type="text" name="${nome}" value="${esc(d[nome])}"${erros[nome] ? ' aria-invalid="true"' : ''} ${extra}>`;
+  for (;;) {
+    const r = await dialogo(nova ? 'Nova unidade' : `Editar unidade ${u0.cod}`, `<div class="grid2">
+      ${campo('cod', 'Código', inp('cod', 'inputmode="numeric"'), true)}${campo('nome', 'Nome', inp('nome'), true)}</div>
+      ${campo('apolo', 'Nome(s) no Apolo <small class="muted">um por linha</small>', `<textarea name="apolo" rows="3">${esc(d.apolo)}</textarea>`)}
+      <div class="grid2">${campo('pbi', 'Nome no Power BI', inp('pbi'))}${campo('empresa', 'Empresa', inp('empresa'))}</div>
+      ${campo('cnpj', 'CNPJ para a NF', inp('cnpj', 'placeholder="00.000.000/0000-00" inputmode="numeric"'))}
+      <div class="grid2">${campo('pctMed', '% USG médicos', `<input type="number" step="0.01" min="0" max="100" name="pctMed" value="${esc(d.pctMed)}">`)}${campo('pctRes', '% USG residentes', `<input type="number" step="0.01" min="0" max="100" name="pctRes" value="${esc(d.pctRes)}">`)}</div>`,
+      [['', 'Cancelar', 'sec'], ...(nova ? [] : [['excluir', 'Excluir unidade…', 'perigo']]), ['ok', 'Salvar']]);
+    if (r.botao === 'excluir') {
+      if (!await confirmar(`Excluir a unidade ${u0.cod}?`, `«${esc(u0.nome)}» sai da tabela de unidades. As rodadas já gravadas não mudam.`, 'Excluir')) return;
+      S.cfg.unidades.splice(i, 1); salvarCfg(`Unidade ${u0.cod} excluída.`); RENDER.bases(); return;
+    }
+    if (r.botao !== 'ok') return;
+    d = { ...d, ...r.campos }; erros = {};
+    const cod = String(d.cod).trim(), cnpj = fmtCNPJ(d.cnpj), dig = cnpj.replace(/\D/g, '');
+    if (!cod) erros.cod = 'Informe o código.';
+    else if (S.cfg.unidades.some((u, k) => k !== i && String(u.cod) === cod)) erros.cod = `Já existe a unidade ${cod}.`;
+    if (!String(d.nome).trim()) erros.nome = 'Informe o nome.';
+    if (dig && dig.length !== 14) erros.cnpj = 'O CNPJ tem 14 números.';
+    for (const k of ['pctMed', 'pctRes']) if (d[k] !== '' && !(+d[k] >= 0 && +d[k] <= 100)) erros[k] = 'Use um número de 0 a 100.';
+    if (Object.keys(erros).length) continue;
+    const u = { ...u0, cod, nome: String(d.nome).trim(), apolo: String(d.apolo).split(/[\n|]/).map(x => x.trim()).filter(Boolean), pbi: String(d.pbi).trim(), empresa: String(d.empresa).trim(), cnpj };
+    const pm = d.pctMed === '' ? null : +d.pctMed / 100, pr = d.pctRes === '' ? null : +d.pctRes / 100;
+    if (pm !== null || pr !== null || u0.pctUSG) u.pctUSG = { ...(u0.pctUSG || {}), medico: pm, residente: pr };
+    if (nova) S.cfg.unidades.push(u); else S.cfg.unidades[i] = u;
+    salvarCfg(nova ? `Unidade ${cod} incluída.` : `Unidade ${cod} salva.`); RENDER.bases(); return;
+  }
+}
 async function adicionarAlias(i, medApolo) {
   const op = await exigirOperador(); if (!op) return;
   const p = S.cfg.prestadores[i];

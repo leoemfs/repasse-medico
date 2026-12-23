@@ -73,7 +73,7 @@ await p.click('#aviso button'); await p.waitForTimeout(300);
 ok((await coluna()).endsWith(':aceite'), '«Desfazer» no aviso volta o cartão para «Com aceite»');
 await arrastar('concluido'); await confirmaDlg(); ok((await coluna()).endsWith(':concluido'), 'arrastar até «Concluído» registra as três marcas');
 // Excel de indicadores com a aba «Quadro».
-const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhInd')]); await dl.saveAs(out + 'quadro_indicadores.xlsx');
+const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#fhInd'))]); await dl.saveAs(out + 'quadro_indicadores.xlsx');
 const q = JSON.parse(execFileSync('python3', ['-I', '-c', `import openpyxl,json,sys
 wb=openpyxl.load_workbook(sys.argv[1],read_only=True); ws=wb['Quadro']; rows=[list(r) for r in ws.iter_rows(values_only=True)]
 print(json.dumps({'cab':rows[0],'x':[r for r in rows if str(r[1])=='15']},default=str))`, out + 'quadro_indicadores.xlsx'], { encoding: 'utf8' }));
