@@ -270,6 +270,11 @@ const NOME_SIT_PCT = { 'pct-100': '100% (nenhum prestador recebe 100%)', 'pct-ac
 /* Item 14 da lista de 23/12/2026: o aviso do % de USG que o Fechamento já dava (100%, acima de 75%, abaixo de 35%,
  * diferente do contrato), num cartão no topo da Conferência, para corrigir no MV antes do aceite. Mesma regra
  * (pctUSGDaLinha, src/engine/45-regras.js) e mesma tolerância do Fechamento. «Ver as linhas» filtra a Prévia. */
+// Item 7 (23/12/2026): aviso do contrato do prestador no topo do resultado (só quando há o que avisar).
+function avisoContratoConf(ctx) {
+  const a = avisoContratoPrestador(ctx.relatorio?.cab?.prestadorCod); if (!a || a.cls === 'ok') return '';
+  return `<div class="small ct-conf ${a.cls}" style="margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--${a.cls}bg);color:var(--${a.cls})">⚠ <b>Contrato: ${esc(a.texto)}</b>${a.id ? ` (${esc(a.id)}${a.fim ? `, fim em ${fmtData(paraData(a.fim))}` : ''})` : ''} · <a href="#contratos">abrir em Contratos</a></div>`;
+}
 function cartaoPctUSGConf(ctx, res) {
   const prest = (S.cfg.prestadores || []).find(y => String(y.cod) === String(ctx.relatorio.cab.prestadorCod)), tol = S.cfg.fechamento?.toleranciaPct ?? 0.5;
   const grupos = new Map(), fora = new Set(); let esperado = null;
@@ -361,7 +366,7 @@ function desenharConferencia() {
       <div class="cf-cls">${ORDEM_CLASSES.map(tile).join('')}</div></div>
     <div class="cf-barra cf-barra-cl">${barra}</div>
     <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''}${nRetro ? ` <b style="color:var(--warn)">${nRetro} procedimento(s) de ${esc(ret.mes)} (mês anterior) para conferir com as NCs: veja «NCs e correções no MV».</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
-    ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : cartaoPctUSGConf(ctx, res)}</div>
+    ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : cartaoPctUSGConf(ctx, res)}${avisoContratoConf(ctx)}</div>
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button><button class="sec" id="cfMVExtraido" title="O PDF do MV como foi lido, sem a conferência (veio do Início em 23/12/2026)">Exportar o PDF lido (Excel)</button></div></details>

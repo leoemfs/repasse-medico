@@ -353,14 +353,20 @@ function ncsFech(x) {
   const abertas = l.filter(y => !['regularizada', 'nao-procede', 'cancelada'].includes(y.situacao)).length;
   return `<button type="button" class="fh-avisos-bt" data-ncs-prest="${esc(x.cod)}" title="Ver as NCs deste prestador na competência">${l.length} NC(s)${abertas ? ` · ${abertas} aberta(s)` : ''}</button>`;
 }
+// Item 7 (23/12/2026): situação do contrato do prestador; clicar abre a tela Contratos.
+function contratoFech(x) {
+  const a = avisoContratoPrestador(x.cod); if (!a) return '';
+  return `<button type="button" class="fh-avisos-bt ct-fech ${a.cls}" data-ct-fech="${esc(x.cod)}" title="Contrato${a.id ? ` ${esc(a.id)}` : ''}: ${esc(a.texto)} · abrir em Contratos">${a.cls === 'ok' ? '✓ ' : '⚠ '}${esc(a.texto)}</button>`;
+}
 function envioFech(modo, x) {
-  const ncs = ncsFech(x);
+  const ncs = contratoFech(x) + ncsFech(x);
   if (!x.temValores && !x.doc) return ncs;
   const d = x.doc || {};
   return `<div class="fh-envio">${Object.entries(ROT_ENVIO).map(([k, t]) => `<button type="button" class="fh-env${d[k] ? ' on' : ''}" data-envio="${esc(modo)}|${esc(x.cod)}|${k}" title="${d[k] ? `${esc(t)} em ${fmtData(paraData(d[k]))} · clique para desfazer` : `Marcar ${esc(t)} (grava a data de hoje)`}" aria-pressed="${!!d[k]}">${d[k] ? '✓' : '○'} ${t}${d[k] ? ` <small>${fmtCurta(paraData(d[k]))}</small>` : ''}</button>`).join('')}</div>${ncs}`;
 }
 function ligarEnvioFech(el, f) {
   el.querySelectorAll('[data-ncs-prest]').forEach(b => b.onclick = e => { e.stopPropagation(); abrirNCsDoPrestador(b.dataset.ncsPrest); });
+  el.querySelectorAll('[data-ct-fech]').forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = 'contratos'; });
   el.querySelectorAll('[data-envio]').forEach(b => b.onclick = async e => {
     e.stopPropagation();
     if (compFechada()) return avisar('Competência fechada: somente leitura.', 'warn');

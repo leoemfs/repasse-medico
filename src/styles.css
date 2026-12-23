@@ -800,3 +800,5 @@ button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var
 .bg-item{padding:7px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-item:hover,.bg-item.on{background:var(--infobg)}
 .bg-vazio{margin:10px 4px}.bg-pe{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+/* Item 7 (23/12/2026): situação do contrato no Fechamento */
+button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)}button.ct-fech.err,button.ct-fech.err:hover{background:var(--errbg);color:var(--err)}
