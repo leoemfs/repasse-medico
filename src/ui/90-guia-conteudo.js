@@ -33,7 +33,7 @@ const GUIA = [
       ['Conecte a pasta raiz', 'Em **Configurações › Pastas e sincronização**, escolha a pasta «App repasse médico» na rede e permita o acesso. Use «Criar pastas da competência» para montar as pastas do mês.'],
       ['Seu nome', 'Em **Configurações › Geral**, informe o seu nome: ele fica registrado em cada decisão, aceite e alteração.'],
       ['Unidades', 'Em **Bases e regras › Unidades**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
-      ['Prestadores e regras', 'Em **Bases e regras › Prestadores e regras**, use «Importar regras da planilha de controle» e ajuste o que for diferente em «Regras…» de cada prestador.'],
+      ['Prestadores e regras', 'Em **Bases e regras › Prestadores e regras**, use «Importar regras da planilha de controle» e ajuste o que for diferente em «Abrir ficha» de cada prestador: abas Identificação, Repasse, Contrato e Marcações, com um «Salvar ficha» só.'],
       ['Convênios e classes do IMG', 'Em **Bases e regras**, importe os convênios do Power BI, marque o SUS à mão e confira **Classes e valores IMG**.'],
       ['Contratos', 'Em **Contratos**, importe a planilha antiga de controle de contratos uma vez.']
     ]

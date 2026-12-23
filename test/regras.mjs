@@ -40,7 +40,7 @@ ok(/Repasse médicos geral · BOARD R\$ 2\.000,00 · IMG/.test(await p.textConte
 // 3) Exceção da Melanie: mamografia fixa R$ 18.
 const iMel = await S(() => window.__RM.S.cfg.prestadores.findIndex(p => p.cod === '10264'));
 await p.click(`[data-regras="${iMel}"]`); await p.waitForSelector('#dlg[open]');
-await p.fill('#dlgCorpo textarea[name=excecoes]', 'MAMO=18'); await okDlg();
+await p.click('#dlgCorpo [data-ficha-aba="repasse"]'); await p.click('#fichaExcAdd'); await p.selectOption('#dlgCorpo [name^="exc_exame_"]', 'MAMO'); await p.fill('#dlgCorpo [name^="exc_valor_"]', '18'); await okDlg();   // exceções em linhas (alpha.105)
 ok(await S(() => JSON.stringify(window.__RM.S.cfg.prestadores.find(p => p.cod === '10264').regras.excecoesIMG)) === '[{"exame":"MAMO","valor":18}]', 'exceção de valor no IMG gravada (Melanie: mamografia R$ 18)');
 
 // 4) Classes e valores.
@@ -67,8 +67,8 @@ ok(await S(() => window.__RM.S.compReg.itens['2026-10'].alteracoes.some(a => a.t
 await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await sub('prestadores'); await p.screenshot({ path: out + 'regras_prestadores.png' });
 await sub('classes'); await p.screenshot({ path: out + 'regras_classes.png', fullPage: true });
 // 7) Atalho «+ Cadastrar» nos médicos do Apolo sem vínculo; caixas de IMG/V3 nas regras.
-await sub('prestadores'); await p.click('[data-regras]'); await p.waitForSelector('#dlg[open]');
-ok((await p.$$('#dlgCorpo .opcoes-check label')).length === 2 && /Laudos de imagem pagos pela classe/.test(await p.textContent('#dlgCorpo .opcoes-check')), 'regras: «Recebe repasse de IMG» e «Médico V3» em cartões com explicação');
+await sub('prestadores'); await p.click('[data-regras]'); await p.waitForSelector('#dlg[open]'); await p.click('#dlgCorpo [data-ficha-aba="marcas"]');
+ok((await p.$$('#dlgCorpo .opcoes-check label')).length === 5 && /Laudos de imagem pagos pela classe/.test(await p.textContent('#dlgCorpo .opcoes-check')), 'ficha › Marcações: IMG, V3, genérico, fora da correção e não realiza repasse, com explicação');
 await p.screenshot({ path: out + 'regras_dialogo.png' });
 await p.click('#dlgBotoes button[value=""]'); await p.waitForFunction(() => !document.getElementById('dlg').open);
 await p.goto(html + '#inicio'); await p.setInputFiles('#inApolo', d('apolo_09-2026.xlsx')); await p.waitForFunction(() => !!window.__RM.S.apolo, null, { timeout: 60000 });
