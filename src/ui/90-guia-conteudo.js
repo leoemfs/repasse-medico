@@ -74,6 +74,7 @@ const GUIA = [
     ],
     subabas: [
       ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Produção por pessoa', 'O que cada pessoa fez na competência: relatórios aceitos (e a parte de cada um), linhas decididas por tipo, NCs registradas, observações e rodadas, com a comparação com os dois meses anteriores. Conta só o que foi feito a partir de 26/11/2026; para ver o da outra pessoa, sincronize as conferências.'],
       ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
       ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']

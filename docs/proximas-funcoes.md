@@ -78,7 +78,7 @@ Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronizaç
 | 13 | **Aba «Excluir do MV»** | M | Prévia pronta desde 26/11 (seção «Aguardando aprovação» abaixo); só falta aprovar. |
 | 14 | **Aviso do % de USG na Conferência** — **FEITO na v3.0.0-alpha.106** (prévia aprovada em 23/12/2026: `docs/prototipos/melhorias-23-12-v1.png`; teste: `test/pct_usg.mjs`) | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
 | 15 | **Comparação com os meses anteriores** — **FEITO na v3.0.0-alpha.106** (seção em Fechamento › Resumo do mês; teste: `test/comparacao_meses.mjs`) | M | No Fechamento, valor de cada prestador × média dos últimos 3 meses, com alerta de variação grande antes de enviar. |
-| 16 | **Indicadores por pessoa** | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
+| 16 | **Indicadores por pessoa** — **FEITO na v3.0.0-alpha.106** (tela «Produção por pessoa» na área Conferência, conforme o padrão de telas; teste: `test/producao_pessoa.mjs`) | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
 | 17 | **Revisão de design da Conferência e do Fechamento** | P (só revisão) | Com a skill UI Design Review (já instalada): lista de ajustes de hierarquia, textos e espaço; depois o Leonardo escolhe o que fazer. |
 
 ## Favoritos no menu lateral — **IMPLEMENTADA na v3.0.0-alpha.96** (pedido de 23/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/favoritos-menu/previa-v1.png`; teste: `test/favoritos.mjs`)

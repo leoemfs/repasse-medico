@@ -9,7 +9,7 @@ const CHAVE_ABAS_TOPO = 'rm2.abasTopo', CHAVE_MENU_AREAS = 'rm2.menuAreas', MAX_
 
 // Subaba de cada rota: como escolher (aplicar) e como saber qual está aberta (ler). A tela é «rota» ou «rota/subaba».
 const SUB_ROTA = {
-  conferencia: { ler: () => CU.sub === 'unidades' ? 'unidades' : '', aplicar: s => { CU.sub = s === 'unidades' ? 'unidades' : 'conferir'; } },
+  conferencia: { ler: () => ['unidades', 'pessoas'].includes(CU.sub) ? CU.sub : '', aplicar: s => { CU.sub = ['unidades', 'pessoas'].includes(s) ? s : 'conferir'; } },
   // Regras compostas é tela própria (parte 2): por dentro, é a Base de equivalências na vista das regras.
   equivalencias: { ler: () => (FE.sub || 'base') === 'base' ? (FE.vb === 'reg' ? 'compostas' : 'base') : FE.sub,
     aplicar: s => { if (s === 'compostas') { FE.sub = 'base'; FE.vb = 'reg'; } else { FE.sub = s || 'base'; if (FE.sub === 'base') FE.vb = 'rel'; } FE.sel?.clear?.(); } },
@@ -20,7 +20,7 @@ const SUB_ROTA = {
 // Nome de cada tela (o mesmo do menu e da aba no topo).
 const TELAS = {
   inicio: 'Início',
-  conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas',
+  conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas', 'conferencia/pessoas': 'Produção por pessoa',
   'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
   nc: 'Não conformidades',
   fluxo: 'Etapas do mês', 'fechamento/usg': 'Repasse USG', 'fechamento/img': 'Repasse IMG', 'fechamento/curitiba': 'Repasse Curitiba (V3)', 'fechamento/producao': 'Produção USG e classe', 'fechamento/indicadores': 'Resumo do mês', 'fechamento/quadro': 'Quadro do fechamento',
@@ -31,7 +31,7 @@ const TELAS = {
 };
 // Telas de cada área, na ordem do menu. Área com uma tela só (Início, NCs, Configurações, Guia) abre a tela direto.
 const AREAS_MENU = {
-  conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas'],
+  conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas', 'conferencia/pessoas'],
   equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso'],
   fechamento: ['fluxo', 'fechamento/usg', 'fechamento/img', 'fechamento/curitiba', 'fechamento/producao', 'fechamento/indicadores'],
   contratos: ['contratos', 'contratos/aditivos', 'contratos/encerramentos'],

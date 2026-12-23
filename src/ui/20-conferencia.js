@@ -114,7 +114,7 @@ function cartaoOutraCompetencia(x, nome) {
 }
 
 // Subaba «Prestadores por unidade» e as abas do topo (22-prestadores-unidade.js) entram aqui, explicitamente (P2).
-RENDER.conferencia = () => { if (CU.sub === 'unidades') return desenharControleUnidade(); desenharPaginaConferencia(); complementoConferenciaUnidades(); };
+RENDER.conferencia = () => { if (CU.sub === 'unidades') return desenharControleUnidade(); if (CU.sub === 'pessoas') return desenharProducaoPessoas(); desenharPaginaConferencia(); complementoConferenciaUnidades(); };
 function desenharPaginaConferencia() {
   const p = $('pag-conferencia');
   if (!S.relatorios.length || !S.apolo) { p.innerHTML = faltamArquivos('cf'); return; }
@@ -1138,4 +1138,29 @@ function desenharRoteiroRelatorios() {
   const bu = $('rrBusca'); if (bu) bu.oninput = () => { RR.q = bu.value; const pos = bu.selectionStart; desenharRoteiroRelatorios(); const n = $('rrBusca'); n.focus(); n.setSelectionRange(pos, pos); };
   alvo.querySelectorAll('[data-rotrel]').forEach(t => t.onclick = () => { $('cfRel').value = t.dataset.rotrel; $('cfRel').dispatchEvent(new Event('change')); });
   const linhaSel = alvo.querySelector('tr.sel'), rolar = alvo.querySelector('.rr-rolar'); if (linhaSel && rolar) rolar.scrollTop = Math.max(0, linhaSel.offsetTop - 60);
+}
+
+/* ---------- Produção por pessoa (item 16 da lista de 23/12/2026; prévia aprovada: docs/prototipos/melhorias-23-12-v1.png) ----------
+ * Tela da área Conferência: o que cada pessoa fez na competência e nas duas anteriores (o que já é guardado com autor). */
+async function desenharProducaoPessoas() {
+  const pg = $('pag-conferencia'); if (!pg) return;
+  pg.innerHTML = '<div class="card"><p class="muted">Lendo as rodadas…</p></div>';
+  const comps = [S.comp, competenciaVizinha(S.comp, -1), competenciaVizinha(S.comp, -2)], res = [];
+  for (const ch of comps) {
+    const rods = await dbRodadasJanela(ch, true);
+    res.push({ ch, ...producaoPorPessoa(partesConfSync(S.compReg, rods, ch), (S.nc?.itens || []).filter(x => x.competencia === ch)) });
+  }
+  if (CU.sub !== 'pessoas' || location.hash !== '#conferencia') return;
+  const [atual, ...ant] = res, NOMES = { considerar: 'aceitar para pagamento', resolvido: 'resolvido no MV', dispensado: 'dispensar laudo' };
+  const cartao = a => `<div class="card" style="margin:0"><h3>${esc(a.quem)}${a.quem === S.operador ? ' <span class="badge ok">você</span>' : ''}</h3><dl class="kv small">
+    <div><dt>Relatórios aceitos</dt><dd><b>${a.aceites}</b>${atual.totais.aceites ? ` (${a.parteAceites}%)` : ''}</dd></div>
+    <div><dt>Linhas decididas</dt><dd><b>${a.decisoes}</b>${Object.keys(a.porTipo).length ? ` <span class="muted">${Object.entries(a.porTipo).map(([k, n]) => `${esc(NOMES[k] || TIPOS_DECISAO[k] || k)} ${n}`).join(' · ')}</span>` : ''}</dd></div>
+    <div><dt>NCs registradas</dt><dd><b>${a.ncs}</b></dd></div><div><dt>Observações</dt><dd><b>${a.observacoes}</b></dd></div><div><dt>Rodadas importadas</dt><dd><b>${a.rodadas}</b></dd></div></dl></div>`;
+  const quem = [...new Set(res.flatMap(r => r.pessoas.map(a => a.quem)))];
+  const linha = r => `<tr><td>${esc(rotuloCompetencia(r.ch))}</td>${quem.map(q => { const a = r.pessoas.find(x => x.quem === q); return `<td class="n">${a ? `${a.aceites} · ${a.decisoes}` : '—'}</td>`; }).join('')}</tr>`;
+  pg.innerHTML = `<div class="card"><h2>Competência ${esc(rotuloCompetencia(S.comp))}</h2>
+    ${atual.pessoas.length ? `<div class="grid2">${atual.pessoas.map(cartao).join('')}</div>` : '<p class="muted">Nada registrado com autor nesta competência.</p>'}</div>
+    <div class="card"><h3>Comparação com os meses anteriores</h3><p class="small muted" style="margin:0 0 8px">Relatórios aceitos · linhas decididas, por pessoa.</p>
+    <div class="tw" style="max-height:none"><table><thead><tr><th>Competência</th>${quem.map(q => `<th class="n">${esc(q)}</th>`).join('')}</tr></thead><tbody>${res.map(linha).join('')}</tbody></table></div></div>
+    <details class="card small"><summary><b>Como funciona</b></summary><p>Conta o que fica guardado com o nome de quem fez: decisões e observações da Conferência, rodadas importadas, aceites (por relatório, o da última rodada) e NCs registradas. Só existe a partir de 26/11/2026; antes disso, o que foi feito ficou só no navegador de cada um. Para ver o da outra pessoa, use «Sincronizar conferências».</p></details>`;
 }

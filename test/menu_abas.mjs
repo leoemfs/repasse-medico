@@ -20,7 +20,7 @@ ok(!(await p.$('[data-fechar-aba="inicio"]')), 'Início não tem ×');
 ok(await p.evaluate(() => document.querySelectorAll('.nav a[data-pag]').length) === 9, 'o menu continua com as mesmas 9 áreas e itens');
 ok(!(await subsVisiveis('conferencia')).length, 'áreas começam fechadas (▸)');
 await p.click('.nav a[data-pag="conferencia"]');
-ok((await subsVisiveis('conferencia')).join() === 'Conferência cruzada,Correção de prestador,Prestadores por unidade,Histórico de rodadas', 'clicar na área mostra as telas: ' + (await subsVisiveis('conferencia')).join(' | '));
+ok((await subsVisiveis('conferencia')).join() === 'Conferência cruzada,Correção de prestador,Prestadores por unidade,Histórico de rodadas,Produção por pessoa', 'clicar na área mostra as telas: ' + (await subsVisiveis('conferencia')).join(' | '));
 ok(await p.textContent('#titulo') === 'Início' && await p.getAttribute('.nav a[data-pag="conferencia"]', 'aria-expanded') === 'true', 'a área só abre (▾), não troca de tela');
 await p.click('.nav a[data-pag="conferencia"]');
 ok(!(await subsVisiveis('conferencia')).length, 'clicar de novo fecha a área');

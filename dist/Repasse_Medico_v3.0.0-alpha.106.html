@@ -6248,6 +6248,21 @@ function resumoAutoresConf(partes) {
   return [...m].map(([quem, n]) => ({ quem, ...n }));
 }
 
+/* Item 16 da lista de 23/12/2026 — produção de cada pessoa na competência, com o que já é guardado com autor
+ * (desde 26/11/2026): decisões por linha (por tipo), observações, rodadas importadas, relatórios aceitos e NCs
+ * registradas. Por relatório, conta o aceite da última rodada. Só leitura. */
+function producaoPorPessoa(partes, ncs = []) {
+  const m = new Map(), pega = quem => { const k = String(quem || '').trim() || '—'; return m.get(k) || m.set(k, { quem: k, decisoes: 0, porTipo: {}, observacoes: 0, rodadas: 0, aceites: 0, ncs: 0 }).get(k); };
+  for (const d of partes?.decisoes || []) { const a = pega(d.por); a.decisoes++; a.porTipo[d.tipo || 'outro'] = (a.porTipo[d.tipo || 'outro'] || 0) + 1; }
+  for (const o of partes?.observacoes || []) pega(o.por).observacoes++;
+  for (const r of partes?.rodadas || []) pega(r.operador).rodadas++;
+  for (const g of gruposDeRodadas(partes?.rodadas || [])) if (g.ultima.aceite) pega(g.ultima.aceite.por).aceites++;
+  for (const n of ncs) pega(n.criadaPor).ncs++;
+  const l = [...m.values()], tot = k => l.reduce((s, a) => s + a[k], 0), T = { decisoes: tot('decisoes'), aceites: tot('aceites'), ncs: tot('ncs'), observacoes: tot('observacoes'), rodadas: tot('rodadas') };
+  for (const a of l) a.parteAceites = T.aceites ? Math.round(a.aceites / T.aceites * 100) : 0;
+  return { pessoas: l.sort((a, b) => b.aceites - a.aceites || b.decisoes - a.decisoes || a.quem.localeCompare(b.quem)), totais: T };
+}
+
 /* ---- src/engine/88-fechamento.js ---- */
 /* ============================================================
  * Fechamento do repasse (SOL-F7)
@@ -8897,7 +8912,7 @@ const CHAVE_ABAS_TOPO = 'rm2.abasTopo', CHAVE_MENU_AREAS = 'rm2.menuAreas', MAX_
 
 // Subaba de cada rota: como escolher (aplicar) e como saber qual está aberta (ler). A tela é «rota» ou «rota/subaba».
 const SUB_ROTA = {
-  conferencia: { ler: () => CU.sub === 'unidades' ? 'unidades' : '', aplicar: s => { CU.sub = s === 'unidades' ? 'unidades' : 'conferir'; } },
+  conferencia: { ler: () => ['unidades', 'pessoas'].includes(CU.sub) ? CU.sub : '', aplicar: s => { CU.sub = ['unidades', 'pessoas'].includes(s) ? s : 'conferir'; } },
   // Regras compostas é tela própria (parte 2): por dentro, é a Base de equivalências na vista das regras.
   equivalencias: { ler: () => (FE.sub || 'base') === 'base' ? (FE.vb === 'reg' ? 'compostas' : 'base') : FE.sub,
     aplicar: s => { if (s === 'compostas') { FE.sub = 'base'; FE.vb = 'reg'; } else { FE.sub = s || 'base'; if (FE.sub === 'base') FE.vb = 'rel'; } FE.sel?.clear?.(); } },
@@ -8908,7 +8923,7 @@ const SUB_ROTA = {
 // Nome de cada tela (o mesmo do menu e da aba no topo).
 const TELAS = {
   inicio: 'Início',
-  conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas',
+  conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas', 'conferencia/pessoas': 'Produção por pessoa',
   'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
   nc: 'Não conformidades',
   fluxo: 'Etapas do mês', 'fechamento/usg': 'Repasse USG', 'fechamento/img': 'Repasse IMG', 'fechamento/curitiba': 'Repasse Curitiba (V3)', 'fechamento/producao': 'Produção USG e classe', 'fechamento/indicadores': 'Resumo do mês', 'fechamento/quadro': 'Quadro do fechamento',
@@ -8919,7 +8934,7 @@ const TELAS = {
 };
 // Telas de cada área, na ordem do menu. Área com uma tela só (Início, NCs, Configurações, Guia) abre a tela direto.
 const AREAS_MENU = {
-  conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas'],
+  conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas', 'conferencia/pessoas'],
   equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso'],
   fechamento: ['fluxo', 'fechamento/usg', 'fechamento/img', 'fechamento/curitiba', 'fechamento/producao', 'fechamento/indicadores'],
   contratos: ['contratos', 'contratos/aditivos', 'contratos/encerramentos'],
@@ -9660,7 +9675,7 @@ function cartaoOutraCompetencia(x, nome) {
 }
 
 // Subaba «Prestadores por unidade» e as abas do topo (22-prestadores-unidade.js) entram aqui, explicitamente (P2).
-RENDER.conferencia = () => { if (CU.sub === 'unidades') return desenharControleUnidade(); desenharPaginaConferencia(); complementoConferenciaUnidades(); };
+RENDER.conferencia = () => { if (CU.sub === 'unidades') return desenharControleUnidade(); if (CU.sub === 'pessoas') return desenharProducaoPessoas(); desenharPaginaConferencia(); complementoConferenciaUnidades(); };
 function desenharPaginaConferencia() {
   const p = $('pag-conferencia');
   if (!S.relatorios.length || !S.apolo) { p.innerHTML = faltamArquivos('cf'); return; }
@@ -10684,6 +10699,31 @@ function desenharRoteiroRelatorios() {
   const bu = $('rrBusca'); if (bu) bu.oninput = () => { RR.q = bu.value; const pos = bu.selectionStart; desenharRoteiroRelatorios(); const n = $('rrBusca'); n.focus(); n.setSelectionRange(pos, pos); };
   alvo.querySelectorAll('[data-rotrel]').forEach(t => t.onclick = () => { $('cfRel').value = t.dataset.rotrel; $('cfRel').dispatchEvent(new Event('change')); });
   const linhaSel = alvo.querySelector('tr.sel'), rolar = alvo.querySelector('.rr-rolar'); if (linhaSel && rolar) rolar.scrollTop = Math.max(0, linhaSel.offsetTop - 60);
+}
+
+/* ---------- Produção por pessoa (item 16 da lista de 23/12/2026; prévia aprovada: docs/prototipos/melhorias-23-12-v1.png) ----------
+ * Tela da área Conferência: o que cada pessoa fez na competência e nas duas anteriores (o que já é guardado com autor). */
+async function desenharProducaoPessoas() {
+  const pg = $('pag-conferencia'); if (!pg) return;
+  pg.innerHTML = '<div class="card"><p class="muted">Lendo as rodadas…</p></div>';
+  const comps = [S.comp, competenciaVizinha(S.comp, -1), competenciaVizinha(S.comp, -2)], res = [];
+  for (const ch of comps) {
+    const rods = await dbRodadasJanela(ch, true);
+    res.push({ ch, ...producaoPorPessoa(partesConfSync(S.compReg, rods, ch), (S.nc?.itens || []).filter(x => x.competencia === ch)) });
+  }
+  if (CU.sub !== 'pessoas' || location.hash !== '#conferencia') return;
+  const [atual, ...ant] = res, NOMES = { considerar: 'aceitar para pagamento', resolvido: 'resolvido no MV', dispensado: 'dispensar laudo' };
+  const cartao = a => `<div class="card" style="margin:0"><h3>${esc(a.quem)}${a.quem === S.operador ? ' <span class="badge ok">você</span>' : ''}</h3><dl class="kv small">
+    <div><dt>Relatórios aceitos</dt><dd><b>${a.aceites}</b>${atual.totais.aceites ? ` (${a.parteAceites}%)` : ''}</dd></div>
+    <div><dt>Linhas decididas</dt><dd><b>${a.decisoes}</b>${Object.keys(a.porTipo).length ? ` <span class="muted">${Object.entries(a.porTipo).map(([k, n]) => `${esc(NOMES[k] || TIPOS_DECISAO[k] || k)} ${n}`).join(' · ')}</span>` : ''}</dd></div>
+    <div><dt>NCs registradas</dt><dd><b>${a.ncs}</b></dd></div><div><dt>Observações</dt><dd><b>${a.observacoes}</b></dd></div><div><dt>Rodadas importadas</dt><dd><b>${a.rodadas}</b></dd></div></dl></div>`;
+  const quem = [...new Set(res.flatMap(r => r.pessoas.map(a => a.quem)))];
+  const linha = r => `<tr><td>${esc(rotuloCompetencia(r.ch))}</td>${quem.map(q => { const a = r.pessoas.find(x => x.quem === q); return `<td class="n">${a ? `${a.aceites} · ${a.decisoes}` : '—'}</td>`; }).join('')}</tr>`;
+  pg.innerHTML = `<div class="card"><h2>Competência ${esc(rotuloCompetencia(S.comp))}</h2>
+    ${atual.pessoas.length ? `<div class="grid2">${atual.pessoas.map(cartao).join('')}</div>` : '<p class="muted">Nada registrado com autor nesta competência.</p>'}</div>
+    <div class="card"><h3>Comparação com os meses anteriores</h3><p class="small muted" style="margin:0 0 8px">Relatórios aceitos · linhas decididas, por pessoa.</p>
+    <div class="tw" style="max-height:none"><table><thead><tr><th>Competência</th>${quem.map(q => `<th class="n">${esc(q)}</th>`).join('')}</tr></thead><tbody>${res.map(linha).join('')}</tbody></table></div></div>
+    <details class="card small"><summary><b>Como funciona</b></summary><p>Conta o que fica guardado com o nome de quem fez: decisões e observações da Conferência, rodadas importadas, aceites (por relatório, o da última rodada) e NCs registradas. Só existe a partir de 26/11/2026; antes disso, o que foi feito ficou só no navegador de cada um. Para ver o da outra pessoa, use «Sincronizar conferências».</p></details>`;
 }
 
 /* ---- src/ui/21-causas.js ---- */
@@ -16411,6 +16451,7 @@ const GUIA = [
     ],
     subabas: [
       ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Produção por pessoa', 'O que cada pessoa fez na competência: relatórios aceitos (e a parte de cada um), linhas decididas por tipo, NCs registradas, observações e rodadas, com a comparação com os dois meses anteriores. Conta só o que foi feito a partir de 26/11/2026; para ver o da outra pessoa, sincronize as conferências.'],
       ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
       ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
@@ -16713,7 +16754,7 @@ function iniciarVerificacaoAtualizacao() {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
-  window.__RM = { S, irPara, t: { confirmar, resultadosBuscaGeral, comparacaoMesesAnteriores, secaoComparacaoMeses, prestadorDaNC, ncsDoPrestador, alertaNCRepetida, abrirNCsDoPrestador, ncsFech, cartaoPctUSGConf, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
+  window.__RM = { S, irPara, t: { confirmar, producaoPorPessoa, resultadosBuscaGeral, comparacaoMesesAnteriores, secaoComparacaoMeses, prestadorDaNC, ncsDoPrestador, alertaNCRepetida, abrirNCsDoPrestador, ncsFech, cartaoPctUSGConf, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
     sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), syncsOcupadas: () => Object.fromEntries(Object.entries(SINC).map(([k, s]) => [k, s.estado.ocupado])), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 
