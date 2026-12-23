@@ -115,6 +115,7 @@ const GUIA = [
       ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
       ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
       ['Acompanhe e trate em lote', 'Filtre por aba e situação. Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Volte à linha da Conferência', 'Clique na NC para abrir: **Abrir na Conferência** leva ao relatório do prestador com a tabela filtrada pela paciente. Se o mesmo prestador já tem NC da mesma natureza no mês, aparece o aviso «🔁 N NCs de …». No Fechamento, o botão «N NC(s)» na linha do prestador abre esta tela filtrada por ele.'],
       ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e os indicadores; depois, a ferramenta oferece marcar as NCs como enviadas.']
     ],
     subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],

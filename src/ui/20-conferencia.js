@@ -195,6 +195,9 @@ async function rodarConferencia(x, un, tol, medSel) {
   const antes = S.conf && S.conf.ctx?.relId === x.id && S.conf.ctx?.unidadeCod === un ? S.conf : null;
   S.conf = { res, ctx, rodada, comparacao: ant ? { ant, grupos: compararRodadas(ant, rodada) } : null, filtroStatus: new Set(), filtroMarc: new Set(), busca: '',
     ...(antes ? { aba: antes.aba, umaMais: antes.umaMais, soFalta: antes.soFalta } : {}) };
+  // Item 8 (23/12/2026): veio de «Abrir na Conferência» numa NC → a tabela abre filtrada pela paciente da NC.
+  const pend = S.confBuscaPendente; S.confBuscaPendente = null;
+  if (pend && String(ctx.relatorio?.cab?.prestadorCod) === pend.cod && pend.busca) Object.assign(S.conf, { busca: pend.busca, aba: 'previa', soFalta: false });
   ctx.fonteNC = `conf|${x.id}|${un}`;
   // Conciliação com o Power BI (SOL-F9): explica os «Só no laudo» e sugere natureza e responsável.
   let cands = candidatosDaConferencia(res, ctx, S.cfg);

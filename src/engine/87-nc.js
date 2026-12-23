@@ -408,3 +408,17 @@ function indicadoresNC(itens) {
   r.porMedico = ranking(nc => nc.medico);
   return r;
 }
+
+/* Item 8 da lista de 23/12/2026 — NC ligada à Conferência e ao Fechamento.
+ * De qual prestador (e unidade) é a NC: pela rodada de origem (NC vinda da conferência) ou pelo «cód - nome» do
+ * relatório de origem. NC manual ou importada sem essa origem não tem prestador (devolve null). Não muda nenhuma regra. */
+function prestadorDaNC(nc, rodadas = []) {
+  const o = nc?.origem || {};
+  const rod = o.rodadaId ? rodadas.find(r => r.id === o.rodadaId) : null;
+  if (rod?.prestadorCod) return { cod: String(rod.prestadorCod), unidade: rod.unidadeCod && rod.unidadeCod !== '*' ? String(rod.unidadeCod) : String(nc.unidadeCod || ''), rodadaId: rod.id };
+  const m = /^\s*(\d+)\s*-/.exec(o.relatorio || '');
+  return m ? { cod: m[1], unidade: String(nc.unidadeCod || ''), rodadaId: o.rodadaId || '' } : null;
+}
+// NCs da competência de um prestador (todas as situações), na ordem em que foram criadas.
+const ncsDoPrestador = (itens, chave, cod, rodadas = []) => (itens || []).filter(x => x.competencia === chave && prestadorDaNC(x, rodadas)?.cod === String(cod))
+  .sort((a, b) => String(a.criadaEm || '').localeCompare(String(b.criadaEm || '')));

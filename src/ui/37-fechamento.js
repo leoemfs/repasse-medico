@@ -330,12 +330,21 @@ const GRUPO_DOC = { usg: 'usg', img: 'img', curitiba: 'curitiba' };
 /* v3.0.0-alpha.20 (simplificação): e-mail, NF recebida e NF ao Financeiro marcados na própria linha do prestador.
  * Grava no controle documental das Etapas do mês (o mesmo de antes); clicar de novo desfaz. */
 const ROT_ENVIO = { relatorio: 'E-mail', nfRecebida: 'NF recebida', nfFinanceiro: 'NF ao Financeiro' };
+// Item 8 (23/12/2026): NCs da competência do prestador, com atalho para a tela de NCs filtrada por ele.
+function ncsFech(x) {
+  let l = []; try { l = ncsDoPrestador(S.nc?.itens, S.comp, x.cod, S.rodadas); } catch (e) { }
+  if (!l.length) return '';
+  const abertas = l.filter(y => !['regularizada', 'nao-procede', 'cancelada'].includes(y.situacao)).length;
+  return `<button type="button" class="fh-avisos-bt" data-ncs-prest="${esc(x.cod)}" title="Ver as NCs deste prestador na competência">${l.length} NC(s)${abertas ? ` · ${abertas} aberta(s)` : ''}</button>`;
+}
 function envioFech(modo, x) {
-  if (!x.temValores && !x.doc) return '';
+  const ncs = ncsFech(x);
+  if (!x.temValores && !x.doc) return ncs;
   const d = x.doc || {};
-  return `<div class="fh-envio">${Object.entries(ROT_ENVIO).map(([k, t]) => `<button type="button" class="fh-env${d[k] ? ' on' : ''}" data-envio="${esc(modo)}|${esc(x.cod)}|${k}" title="${d[k] ? `${esc(t)} em ${fmtData(paraData(d[k]))} · clique para desfazer` : `Marcar ${esc(t)} (grava a data de hoje)`}" aria-pressed="${!!d[k]}">${d[k] ? '✓' : '○'} ${t}${d[k] ? ` <small>${fmtCurta(paraData(d[k]))}</small>` : ''}</button>`).join('')}</div>`;
+  return `<div class="fh-envio">${Object.entries(ROT_ENVIO).map(([k, t]) => `<button type="button" class="fh-env${d[k] ? ' on' : ''}" data-envio="${esc(modo)}|${esc(x.cod)}|${k}" title="${d[k] ? `${esc(t)} em ${fmtData(paraData(d[k]))} · clique para desfazer` : `Marcar ${esc(t)} (grava a data de hoje)`}" aria-pressed="${!!d[k]}">${d[k] ? '✓' : '○'} ${t}${d[k] ? ` <small>${fmtCurta(paraData(d[k]))}</small>` : ''}</button>`).join('')}</div>${ncs}`;
 }
 function ligarEnvioFech(el, f) {
+  el.querySelectorAll('[data-ncs-prest]').forEach(b => b.onclick = e => { e.stopPropagation(); abrirNCsDoPrestador(b.dataset.ncsPrest); });
   el.querySelectorAll('[data-envio]').forEach(b => b.onclick = async e => {
     e.stopPropagation();
     if (compFechada()) return avisar('Competência fechada: somente leitura.', 'warn');
