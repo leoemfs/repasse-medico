@@ -54,10 +54,11 @@ const GUIA = [
     passos: [
       ['Veja o dia e os marcos', 'No alto: a data, a competência e os próximos marcos (pagamentos, prazos). Clicar num marco abre as Etapas do mês.'],
       ['Confira os arquivos do mês', 'MV, Apolo e Power BI com «ok» ou «outro mês». Sem a pasta conectada, use «Carregar manualmente…».'],
+      ['Veja o andamento', '«Andamento» resume o mês em 4 linhas: etapas, conferências, NCs e cobertura automática. O detalhe de cada etapa fica nas Etapas do mês.'],
       ['Resolva o «Pede você»', 'Lista o que está parado: relatórios sem conferência, rodadas sem aceite, equivalências pendentes, NCs abertas, descontos a conferir e etapas vencidas. Cada item tem o botão que leva até lá.'],
       ['Feche a competência no fim do mês', 'Depois de pago e encaminhado ao Financeiro, use «Fechar a competência…» no fim da página. Com ela fechada, nada muda sem «Reabrir…» com justificativa.']
     ],
-    subabas: [['Relatórios do mês', 'A lista de PDFs do MV da competência, com filtros e o passo em que cada um está.']]
+    subabas: [['Relatórios do mês', 'A lista de PDFs do MV da competência, com a busca à vista e os outros filtros (grupo, unidade, finalidade e totais) em «Filtros ▾».']]
   },
   {
     id: 'conferencia', grupo: 'mes', titulo: 'Conferência', pag: 'conferencia', tempo: 'Uns 10 minutos por relatório',
@@ -130,7 +131,8 @@ const GUIA = [
       ['Abra o repasse', 'Repasse USG, IMG ou Curitiba (V3): cada prestador com o valor de cada unidade, BOARD, PLANTÃO, DESCONTOS e TOTAL. Preencha o que é do mês (plantão, descontos a conferir).'],
       ['Resolva os avisos', 'O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
       ['Envie', '«Copiar prévia» copia o texto do e-mail. Na linha do prestador, marque **E-mail**, **NF recebida** e **NF ao Financeiro** (clicar grava a data de hoje; clicar de novo desfaz).'],
-      ['Exporte', 'Planilha de controle, Indicadores e Pasta da competência ficam juntos no topo.']
+      ['Ajuste o mês', '«Ajustes do mês», embaixo da tabela, guarda descontos, NFs complementares e observações. Abre sozinho quando há desconto a conferir.'],
+      ['Exporte', '«Exportar ▾», no topo, junta a planilha de controle, o resumo do mês e a pasta da competência. A data de pagamento aparece ao lado da situação.']
     ],
     subabas: [
       ['Etapas do mês', 'O checklist do mês. Links no alto: Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
@@ -173,7 +175,7 @@ const GUIA = [
     resumo: 'Os cadastros que a conferência e o fechamento usam. Valem para todas as competências; cada alteração fica registrada com quem fez.',
     subabas: [
       ['Prestadores e regras', 'Código e nome de cada prestador (vêm do cabeçalho do PDF do MV), regras de USG, classe fixa, médicos V3, descontos e o lembrete do reajuste anual.'],
-      ['Unidades', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Unidades', 'Lista das unidades. «Editar» ou «+ Unidade» abre uma janela com nome no Apolo (um por linha), CNPJ e % de USG, e um «Salvar» só; «Excluir unidade…» fica na janela, com confirmação. Embaixo, os parâmetros do fechamento.'],
       ['Faixas de USG', 'As faixas de repasse de USG (unidade, residente ou fixo) que cada prestador usa.'],
       ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
       ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],

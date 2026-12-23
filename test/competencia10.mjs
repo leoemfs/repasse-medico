@@ -167,7 +167,7 @@ await p.goto(html + '#fechamento'); await p.waitForSelector('#fhExp');
 const [dlF] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#menuSit [data-parte=""]'))]); await dlF.saveAs(out + 'comp10_fechamento.xlsx');
 ok(fs.statSync(out + 'comp10_fechamento.xlsx').size > 5000, `planilha da competência exportada (${dlF.suggestedFilename()})`);
 // Pasta da competência (.zip) no padrão de rede.
-const [dlP] = await Promise.all([p.waitForEvent('download', { timeout: 600000 }), p.click('#fhPasta')]); await dlP.saveAs(out + 'comp10_pasta.zip');
+const [dlP] = await Promise.all([p.waitForEvent('download', { timeout: 600000 }), p.click('#fhExp').then(() => p.click('#fhPasta'))]); await dlP.saveAs(out + 'comp10_pasta.zip');
 const estrutura = execFileSync('python3', ['-I', '-c', 'import zipfile,sys,json; print(json.dumps(sorted(zipfile.ZipFile(sys.argv[1]).namelist())))', out + 'comp10_pasta.zip']).toString();
 R.pasta = JSON.parse(estrutura);
 for (const c of R.pasta) info('  ' + c);

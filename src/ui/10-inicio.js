@@ -92,7 +92,6 @@ function painelCompetencia() {
   const domAp = S.apolo ? producaoDoArquivo(S.apolo, () => S.apolo.laudos.map(l => l.data)) : null;
   const domPb = S.pbi ? producaoDoArquivo(S.pbi, () => S.pbi.linhas.map(l => l.data)) : null;
   const pct = R.indFx && R.indFx.total ? Math.round(R.indFx.ok / R.indFx.total * 100) : 0;
-  const grupos = R.fx ? R.fx.modelo.grupos.filter(g => R.indFx.porGrupo[g.id]?.total && g.id !== 'prep') : [];
   const pedidos = pedidosDoDia(R);
   return `<div class="grid3 painel-comp ini-grid">
     <div class="card" id="iniArquivos"><h3>Arquivos do mês</h3>
@@ -108,14 +107,12 @@ function painelCompetencia() {
         <div class="dz" id="dzPBI">Power BI (.xlsx)<small>opcional, só consulta</small><input id="inPBI" type="file" accept=".xlsx" hidden></div></details>
       <p class="small muted" style="margin:6px 0 0">Esperado: produção ${rotuloMes(esp)}.</p></div>
     <div class="card"><h3>Andamento</h3>
-      ${grupos.length ? grupos.map(g => { const pg = R.indFx.porGrupo[g.id]; return `<div class="l"><div>${esc(g.nome.replace(/^Repasse (de )?/, ''))}<small>${pg.ok} de ${pg.total} etapas${pg.vencidas ? ` · <span class="txt-err">${pg.vencidas} vencida(s)</span>` : ''}</small></div><span class="v">${Math.round(pg.ok / pg.total * 100)}%</span></div><div class="barra"><i style="width:${Math.round(pg.ok / pg.total * 100)}%"></i></div>`; }).join('') : `<div class="l"><div>Etapas do mês<small>checklist não iniciado · <a href="#fluxo">iniciar</a></small></div><span class="v">—</span></div>`}
+      ${R.indFx ? `<div class="l" id="iniEtapas"><div>Etapas do mês<small>${R.indFx.ok} de ${R.indFx.total}${R.indFx.vencidas.length ? ` · <span class="txt-err">${R.indFx.vencidas.length} vencida(s)</span>` : ''} · <a href="#fluxo">ver etapas</a></small></div><span class="v">${pct}%</span></div><div class="barra"><i style="width:${pct}%"></i></div>` : ''}
       <div class="l"><div>Conferências<small>${new Set(R.conf.map(r => r.prestadorCod)).size} prestador(es) · ${R.semAceite} sem aceite</small></div><span class="v">${R.conf.length}</span></div>
       <div class="l"><div>Não conformidades<small>${R.indNC.porSituacao.aberta} abertas · ${R.indNC.porSituacao.enviada + R.indNC.porSituacao.tratativa} enviadas ao Qualiex</small></div><span class="v">${R.ncs.length}</span></div>
       ${(() => { const h = historicoCobertura(S.rodadas, ch, 4), cob = coberturaCompetencia(S.rodadas, ch), ant = h[h.length - 2], d = cob.total && ant?.total ? Math.round((cob.pct - ant.pct) * 10) / 10 : null, f = v => fmtPct(v);
         return `<div class="l" id="cobInicio"><div>Cobertura automática<small>${cob.total ? `${cob.conferidas} de ${cob.total} linhas conferidas sem decisão manual${d !== null ? ` · ${d >= 0 ? '+' : ''}${f(d)} p.p. vs ${rotuloCompetencia(ant.chave)}` : ''}` : 'sem rodadas de conferência'} · <a href="#equivalencias" data-destrava>o que mais destrava</a></small></div><span class="v">${cob.total ? f(cob.pct) + '%' : '—'}</span></div>
-        ${cob.total ? `<div class="barra"><i style="width:${cob.pct}%"></i></div>` : ''}
-        <div class="hist-cob" title="Cobertura das últimas competências">${h.map(x => `<div><span style="height:${Math.max(2, Math.round(x.pct * 0.4))}px"${x.chave === ch ? ' class="atual"' : ''}></span>${x.total ? f(x.pct) + '%' : '—'}<small>${rotuloCompetencia(x.chave)}</small></div>`).join('')}</div>`; })()}
-      ${R.indFx ? `<p class="small muted" style="margin:6px 0 0">${R.indFx.ok} de ${R.indFx.total} etapas do mês concluídas (${pct}%).</p>` : ''}</div>
+`; })()}</div>
     <div class="card"><h3>Pede você</h3>
       ${pedidos.length ? `<ul class="ini-pede">${pedidos.map(([t, sub, ir, bt, fsub]) => `<li><span><b>${t}</b><small>${sub}</small></span>${ir ? `<button class="sec mini" data-ir="${ir}"${fsub ? ` data-fsub="${fsub}"` : ''}>${bt}</button>` : ''}</li>`).join('')}</ul>` : '<p class="txt-ok">Nada esperando por você agora ✓</p>'}</div>
   </div>`;
@@ -165,12 +162,14 @@ function desenharListaMV() {
     && (LM.grupo === '*' || grupoDe(x) === LM.grupo) && (LM.unidade === '*' || (LM.unidade === '-' ? !unDe(x) : unDe(x) === LM.unidade))
     && (LM.fin === '*' || (x.finalidade || finalidadePadrao(x.rel)) === LM.fin) && (LM.tot === '*' || (LM.tot === 'ok' ? x.rel.ok : LM.tot === 'av' ? !x.rel.ok : foraDaPasta(x))));
   const nFora = S.relatorios.filter(foraDaPasta).length;
+  const nFiltros = ['grupo', 'unidade', 'fin', 'tot'].filter(k => LM[k] !== '*').length;
   c.innerHTML = `<div class="filtros lm-filtros">
       <label class="campo">Buscar<input type="search" id="lmBusca" value="${esc(LM.busca)}" placeholder="prestador, código, arquivo ou repasse"></label>
+      <details class="lm-mais" id="lmFiltros"${LM.filtrosAbertos || nFiltros ? ' open' : ''}><summary class="sec">Filtros ▾${nFiltros ? ` <span class="pill">${nFiltros}</span>` : ''}</summary><div class="filtros">
       <label class="campo">Grupo<select id="lmGrupo">${opcoes([['*', 'Todos'], ['usg', 'USG'], ['img', 'IMG'], ['curitiba', 'Curitiba']], LM.grupo)}</select></label>
       <label class="campo">Unidade<select id="lmUn">${opcoes([['*', 'Todas'], ...uns.map(u => [u, `${u} - ${unidadePorCod(S.cfg, u)?.nome || ''}`]), ['-', 'Sem unidade']], LM.unidade)}</select></label>
       <label class="campo">Finalidade<select id="lmFin">${opcoes([['*', 'Todas'], ['conferencia', 'Conferência'], ['correcao', 'Correção de prestador']], LM.fin)}</select></label>
-      <label class="campo">Totais do PDF<select id="lmTot">${opcoes([['*', 'Todos'], ['ok', 'Conferem'], ['av', 'Com avisos'], ['pasta', `Grupo diferente da pasta (${nFora})`]], LM.tot)}</select></label></div>
+      <label class="campo">Totais do PDF<select id="lmTot">${opcoes([['*', 'Todos'], ['ok', 'Conferem'], ['av', 'Com avisos'], ['pasta', `Grupo diferente da pasta (${nFora})`]], LM.tot)}</select></label></div></details></div>
     <p class="small muted">${vis.length} de ${S.relatorios.length} relatório(s).${nFora ? ` <span class="badge warn">${nFora} PDF(s) com grupo diferente da pasta</span> — confira se o relatório certo está na pasta.` : ''}</p>
     <div class="tw lm-tab"><table><thead><tr><th>Arquivo</th><th>Prestador</th><th>Unidade · grupo</th><th>Repasse</th><th>Competência</th><th>Produção</th><th>Finalidade</th><th class="n">Linhas</th><th class="n">Vl Repasse</th><th>Totais do PDF</th><th></th></tr></thead><tbody>${vis.map(x => {
     const r = x.rel, g = grupoDe(x);
@@ -181,6 +180,7 @@ function desenharListaMV() {
   }).join('')}</tbody></table></div>
   ${S.relatorios.some(x => !x.rel.ok) ? `<ul class="avisos">${S.relatorios.flatMap(x => x.rel.avisos.slice(0, 6).map(a => `<li>${esc(x.nome)}: ${esc(a)}</li>`)).join('')}</ul>` : ''}`;
   $('lmBusca').oninput = e => { LM.busca = e.target.value; clearTimeout(LM.t); LM.t = setTimeout(() => { desenharListaMV(); const i = $('lmBusca'); i.focus(); i.setSelectionRange(LM.busca.length, LM.busca.length); }, 250); };
+  $('lmFiltros').addEventListener('toggle', e => { LM.filtrosAbertos = e.target.open; });
   [['lmGrupo', 'grupo'], ['lmUn', 'unidade'], ['lmFin', 'fin'], ['lmTot', 'tot']].forEach(([id, k]) => { $(id).onchange = e => { LM[k] = e.target.value; desenharListaMV(); }; });
   c.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.relatorios = S.relatorios.filter(y => y.id !== b.dataset.rm); RENDER.inicio(); });
   c.querySelectorAll('[data-fin]').forEach(s => s.onchange = () => { S.relatorios.find(y => y.id === s.dataset.fin).finalidade = s.value; avisar(`Relatório marcado para ${s.value === 'correcao' ? 'a Correção de prestador' : 'a Conferência'}.`, 'ok'); });

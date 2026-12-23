@@ -23,9 +23,11 @@ const un = await S(() => window.__RM.S.cfg.unidades.map(u => `${u.cod}:${u.cnpj.
 ok(un.includes('1:0001-33:0.44') && un.includes('10:0005-67:0.44') && un.includes('17:0007-29:0.42') && un.includes('5:0001-03:-'), `unidades com CNPJ e % de USG (${un})`);
 ok((await p.$$('#pag-bases .card:not([hidden])')).length === 2, 'tela «Unidades»: unidades e parâmetros do fechamento');
 await sub('faixas'); ok((await p.$$('#pag-bases .card:not([hidden])')).length === 1 && /Faixas de repasse de USG/.test(await p.textContent('#pag-bases .card:not([hidden])')), 'tela «Faixas de USG» (v3.0.0-alpha.100)'); await sub('unidades');
-await p.fill('[data-u="0"][data-c="pctMed"]', '45'); await p.dispatchEvent('[data-u="0"][data-c="pctMed"]', 'change'); await p.click('#unSalvar'); await p.waitForTimeout(150);
+// Desde 23/12/2026 a lista é só leitura: «Editar» abre a janela com um «Salvar» só.
+const editarUn = async v => { await p.click('[data-un-ed="0"]'); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="pctMed"]', v); await okDlg(); };
+await editarUn('45');
 ok(await S(() => window.__RM.S.cfg.unidades[0].pctUSG.medico) === 0.45, '% de USG da unidade editável');
-await p.fill('[data-u="0"][data-c="pctMed"]', '44'); await p.dispatchEvent('[data-u="0"][data-c="pctMed"]', 'change'); await p.click('#unSalvar'); await p.waitForTimeout(150);
+await editarUn('44');
 
 // 2) Importar regras da planilha de controle.
 await sub('prestadores');

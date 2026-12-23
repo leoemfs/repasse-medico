@@ -87,12 +87,14 @@ ok(/Prestador: 15 - /.test(clip) && /1- ULTRAMED APUCARANA \(HPA\) \(CNPJ 10\.30
 await p.screenshot({ path: out + 'fechamento_usg.png' });
 
 // 6) IMG: classe fixa e blocos manuais.
+// «Ajustes do mês» (descontos, NFs e observações) é seção recolhida desde 23/12/2026.
+const abrirAjustes = t => p.evaluate(t => { const d = document.querySelector(`details[data-ajustes="${t}"]`); if (d) d.open = true; }, t);
 await abrirFech('img');
 ok(/Marcelo Miyazaki Yoshida/.test(await p.textContent('#fhCorpo')) && /fixa/.test(await linhaPrest('15').textContent()), 'IMG lista os prestadores do cadastro com classe fixa');
 ok(/pela produção: [ABCD]/.test(await linhaPrest('15').textContent()), 'classe fixa mostra também a classe calculada pela produção, para análise');
 ok(!/Gilson/i.test(await p.textContent('#fhCorpo')), 'médicos V3 saíram do IMG');
 // NF complementar (F28): Curso Cetrus com prestador do cadastro; a categoria traz a unidade 17 e R$ 1.000 por período.
-await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
+await abrirAjustes('img'); await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
 await p.fill('#dlgCorpo [name="prestador"]', 'henrique pini'); await p.waitForSelector('#dlgCorpo .busca-lista:not([hidden])'); await p.press('#dlgCorpo [name="prestador"]', 'Enter');
 await p.fill('#dlgCorpo [name="categoria"]', 'Curso Cetrus'); await p.dispatchEvent('#dlgCorpo [name="categoria"]', 'change');
 await p.fill('#dlgCorpo [name="quantidade"]', '4');
@@ -103,13 +105,13 @@ const nf = await S(() => window.__RM.S.compReg.itens['2026-10'].fechamento.nfs[0
 ok(nf && nf.valor === 4000 && nf.tipo === 'img' && nf.unidade === '17' && /Henrique/i.test(nf.nome), 'NF complementar gravada: 4 × R$ 1.000 = R$ 4.000, unidade 17');
 ok(/Curso Cetrus/.test(await p.textContent('.nf-cartao')) && /4\.000,00/.test(await p.textContent('.nf-cartao')), 'cartão mostra a NF com uma coluna por categoria');
 // Sem unidade/CNPJ não grava.
-await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
+await abrirAjustes('img'); await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
 await p.fill('#dlgCorpo [name="cod"]', '5'); await p.fill('#dlgCorpo [name="categoria"]', 'Reajuste nova'); await p.fill('#dlgCorpo [name="valor"]', '300');
 await p.click('#dlgBotoes button[value=ok]'); await p.waitForTimeout(300);
 ok(/unidade\/CNPJ/.test(await p.textContent('#aviso')) && await S(() => window.__RM.S.compReg.itens['2026-10'].fechamento.nfs.length) === 1, 'CNPJ de emissão obrigatório');
 // Segunda categoria (Laudos PET-CT) para conferir a exportação por categoria.
 await p.click('#dlgBotoes button[value=""]').catch(() => {}); await p.waitForTimeout(150);
-await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
+await abrirAjustes('img'); await p.click('[data-nf-nova="img"]'); await p.waitForSelector('#dlg[open]');
 await p.fill('#dlgCorpo [name="cod"]', '5'); await p.fill('#dlgCorpo [name="prestador"]', 'GUSTAVO ANDRADE DE MARGALHO'); await p.fill('#dlgCorpo [name="categoria"]', 'Laudos PET-CT');
 await p.selectOption('#dlgCorpo [name="unidade"]', '17'); await p.fill('#dlgCorpo [name="valor"]', '1500');
 await p.click('#dlgBotoes button[value=ok]'); await p.waitForTimeout(300);
@@ -155,7 +157,7 @@ hen=[[v for v in r if v not in (None,'')] for r in rows if 10175 in r]
 print(json.dumps({'tit':tit,'hen':hen}))`, arq]).toString());
 ok(nfx.tit.length === 2 && nfx.tit.some(t => /^NF COMPLEMENTAR — CURSO CETRUS — 17- /.test(t)) && nfx.tit.some(t => /^NF COMPLEMENTAR — LAUDOS PET-CT — 17- /.test(t)), `NF complementar exportada em um bloco por categoria (${nfx.tit.join(' | ')})`);
 ok(nfx.hen.at(-1)?.[0] === 10175 && nfx.hen.at(-1)?.[2] === 4 && nfx.hen.at(-1)?.[3] === 1000 && /^=E\d+\*F\d+$/.test(nfx.hen.at(-1)?.[4]), `Curso Cetrus: quantidade 4 × R$ 1.000 com fórmula (${JSON.stringify(nfx.hen.at(-1))})`);
-const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('#fhInd')]);
+const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#fhInd'))]);
 ok(/^Indicadores_fechamento_10-2026/.test(dl2.suggestedFilename()), 'indicadores exportados à parte');
 // Evidência no Fluxo (não conclui a etapa).
 const ev = await S(() => { const t = window.__RM.S.fluxo.competencias['2026-10'].grupos.usg.tarefas.envio; return [t.evidencias?.length, t.status].join(); });
