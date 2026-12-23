@@ -477,7 +477,7 @@ function itensSubnavFechamento(pag) {
   const ativo = k => pag === 'fechamento' && FH.sub === k;
   const vencidas = (() => { const c = S.fluxo?.competencias[S.comp]; return c ? indicadoresFluxo(c).vencidas.length : 0; })();
   return [`<a href="#fluxo" class="${pag === 'fluxo' ? 'on' : ''}">Etapas do mês${vencidas ? ` <span class="pill">${vencidas}</span>` : ''}</a>`,
-    ...[['usg', 'Repasse USG', 'pagUSG'], ['img', 'Repasse IMG', 'pagIMG'], ['curitiba', 'Repasse Curitiba (V3)', 'pagCuritiba'], ['producao', 'Produção USG e classe'], ['indicadores', 'Indicadores']]   // «Quadro» não é aba: abre pelo botão «Ver como quadro» (23/12/2026)
+    ...[['usg', 'Repasse USG', 'pagUSG'], ['img', 'Repasse IMG', 'pagIMG'], ['curitiba', 'Repasse Curitiba (V3)', 'pagCuritiba'], ['producao', 'Produção USG e classe'], ['indicadores', 'Resumo do mês']]   // «Quadro» não é aba: abre pelo botão «Ver como quadro» (23/12/2026)
       .map(([k, t, m]) => `<a href="#fechamento" data-fsub="${k}" class="${ativo(k) ? 'on' : ''}">${t}${m ? pg(m) : ''}</a>`)].join('');
 }
 document.addEventListener('click', e => {

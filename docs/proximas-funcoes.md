@@ -38,8 +38,12 @@ Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está func
 - **Configurações:** saiu a aba «Modelo do fluxo» (só pulava para Etapas do mês › Modelo e prazos, onde o modelo continua, porque se aplica ao mês aberto) e o card «Regras e bases usadas pela conferência» (só repetia números de Bases e regras).
 - **Início:** o botão «Excel» de cada relatório (PDF lido, cru) foi para Conferência › Mais ações › «Exportar o PDF lido (Excel)».
 - **Fechamento:** «Quadro» não é mais aba que aparece e some; abre por «Ver como quadro» e volta por «Ver como lista».
+- **Fechamento:** a aba «Indicadores» passou a se chamar «Resumo do mês» (o botão de exportar «Indicadores» continua; antes os dois tinham o mesmo nome).
 - **Ficaram de fora deste pacote**, por mexerem no motor: os itens 20 (rótulo da competência) e 22 (numeração do 85-fluxo-sync). Pacotes 2 e 3 aguardam decisão.
 - Testes: `nc_tela`, `quadro_fechamento`, `aceite_cobertura`, `decisoes`, `fechamento` (os três últimos precisam de `dados/`).
+
+## Aguardando aprovação — Parte 2 da padronização: excesso de informação, cadastros e design (pedido de 23/12/2026; tamanho G; prévias simples em `/mnt/project-files/previas/padronizacao/`; lista: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
+Fechamento enxuto, Início com Andamento curto, ficha única do prestador (com máscaras, campos obrigatórios e exceções do IMG em linhas) e edição de unidades/faixas/convênios em janela. Construir numa sessão nova depois da aprovação.
 
 ## ⚑ Lista de melhorias para fazer uma a uma (pedido de 23/12/2026; ordem recomendada)
 Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronização estável (hoje dá uma leve travada), integração entre módulos (NC × Conferência × Bases × Contratos), melhor uso das bases e o ícone de Configurações. Fazer **um item por vez**, na ordem abaixo, marcando aqui quando entrar.
