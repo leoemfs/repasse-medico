@@ -1,0 +1,228 @@
+/* ============================================================
+ * Guia de uso: CONTEÚDO (pedido de 23/12/2026; prévia aprovada: docs/prototipos/guia-de-uso-v1.png).
+ * Este arquivo é a única fonte do texto do guia. A tela (91-guia.js) só desenha o que está aqui.
+ *
+ * REGRA (CLAUDE.md, «Guia de uso»): toda mudança que muda o que o usuário vê ou faz numa tela (aba, subaba, botão,
+ * configuração, fluxo) atualiza a seção dela aqui, no mesmo PR, e sobe GUIA_ATUALIZADO_EM. O comando /atualizar-guia
+ * faz isso. O teste test/guia.mjs falha se um item do menu ficar sem seção.
+ *
+ * Campos de cada seção: id, grupo, titulo, pag (rota que o botão abre; vazio = sem botão), resumo, tempo (opcional),
+ * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
+ * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
+ * ============================================================ */
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.98';
+const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
+const GUIA = [
+  {
+    id: 'mes-6-passos', grupo: 'comece', titulo: 'O mês em 6 passos', pag: 'inicio',
+    resumo: 'A ferramenta ajuda a **conferir o repasse médico**: cruza o relatório de repasse do **MV** (o que foi faturado) com os laudos do **Apolo/Cloov** (o que foi laudado) e mostra o que pagar, o que corrigir e o que vira não conformidade.',
+    passos: [
+      ['Escolha a competência no topo', 'Competência é o mês de trabalho: a 01/2027 paga a produção de 12/2026. Use ‹ › no topo das telas do mês.'],
+      ['Traga os arquivos do mês', 'Com a pasta raiz conectada, os PDFs do MV e as planilhas do Apolo e do Power BI chegam sozinhos. Confira em **Início › Arquivos do mês**.'],
+      ['Resolva as equivalências pendentes', 'Em **Equivalências TUSS**, valide os títulos novos do Apolo. Sem equivalência, a linha não cruza e fica pendente.'],
+      ['Confira cada relatório', 'Em **Conferência**, rode a conferência, decida as pendências (aceitar, NC ou resolvido no MV) e dê o **aceite do relatório**.'],
+      ['Registre e envie as NCs', 'Em **Não conformidades**, revise os candidatos, registre o que é NC e exporte para o Qualiex.'],
+      ['Feche e envie', 'Em **Fechamento e envio**, confira os valores de cada prestador, copie a prévia do e-mail, marque E-mail, NF recebida e NF ao Financeiro. No fim, **feche a competência** no Início.']
+    ],
+    cuidados: ['Os PDFs e planilhas são lidos só neste navegador. O que é compartilhado com a outra pessoa fica na pasta da rede.']
+  },
+  {
+    id: 'primeira-vez', grupo: 'comece', titulo: 'Primeira vez: cadastros', pag: 'configuracoes',
+    resumo: 'O que deixar pronto uma vez só, antes do primeiro mês. Depois disso, só ajustes.',
+    passos: [
+      ['Conecte a pasta raiz', 'Em **Configurações › Pastas e sincronização**, escolha a pasta «App repasse médico» na rede e permita o acesso. Use «Criar pastas da competência» para montar as pastas do mês.'],
+      ['Seu nome', 'Em **Configurações › Geral**, informe o seu nome: ele fica registrado em cada decisão, aceite e alteração.'],
+      ['Unidades', 'Em **Bases e regras › Unidades e faixas**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
+      ['Prestadores e regras', 'Em **Bases e regras › Prestadores e regras**, use «Importar regras da planilha de controle» e ajuste o que for diferente em «Regras…» de cada prestador.'],
+      ['Convênios e classes do IMG', 'Em **Bases e regras**, importe os convênios do Power BI, marque o SUS à mão e confira **Classes e valores IMG**.'],
+      ['Contratos', 'Em **Contratos**, importe a planilha antiga de controle de contratos uma vez.']
+    ]
+  },
+  {
+    id: 'menu', grupo: 'comece', titulo: 'Menu, competência e favoritos', pag: '',
+    resumo: 'Como andar pela ferramenta.',
+    passos: [
+      ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
+      ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
+      ['Favoritos', 'Abaixo das abas do menu, o grupo **Favoritos**: clique em **+** e marque as abas e subabas que você mais usa. Cada atalho abre direto a tela. Ficam só no seu navegador.'],
+      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
+    ]
+  },
+  {
+    id: 'inicio', grupo: 'mes', titulo: 'Início', pag: 'inicio',
+    resumo: 'O painel do dia: o que chegou, o que está andando e o que está parado esperando você.',
+    passos: [
+      ['Veja o dia e os marcos', 'No alto: a data, a competência e os próximos marcos (pagamentos, prazos). Clicar num marco abre as Etapas do mês.'],
+      ['Confira os arquivos do mês', 'MV, Apolo e Power BI com «ok» ou «outro mês». Sem a pasta conectada, use «Carregar manualmente…».'],
+      ['Resolva o «Pede você»', 'Lista o que está parado: relatórios sem conferência, rodadas sem aceite, equivalências pendentes, NCs abertas, descontos a conferir e etapas vencidas. Cada item tem o botão que leva até lá.'],
+      ['Feche a competência no fim do mês', 'Depois de pago e encaminhado ao Financeiro, use «Fechar a competência…» no fim da página. Com ela fechada, nada muda sem «Reabrir…» com justificativa.']
+    ],
+    subabas: [['Relatórios do mês', 'A lista de PDFs do MV da competência, com filtros e o passo em que cada um está.']]
+  },
+  {
+    id: 'conferencia', grupo: 'mes', titulo: 'Conferência', pag: 'conferencia', tempo: 'Uns 10 minutos por relatório',
+    resumo: 'Cruza o relatório do **MV** com os laudos do **Apolo/Cloov** e mostra, linha a linha, o que está certo para pagar e o que precisa de decisão.',
+    passos: [
+      ['Escolha o relatório do MV', 'Em «O que conferir», selecione o PDF. Com a pasta raiz conectada, ele já aparece na lista, com o passo em que está («passo 2 de 6»).'],
+      ['Confira a unidade, o médico e a tolerância', 'A unidade vem da pasta ou do nome do arquivo; o médico vem do cadastro do prestador. Clique em **Executar conferência**.'],
+      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela.'],
+      ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
+      ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
+      ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']
+    ],
+    subabas: [
+      ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
+      ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
+    ],
+    significados: [
+      ['Devido', '--s-conferido', 'Conferido: MV e laudo batem. Entra no pagamento.'],
+      ['Aceito', '--s-hm', 'Você aceitou para pagamento, com justificativa. Entra no pagamento.'],
+      ['Pendente', '--s-pendente', 'Falta decidir. Não entra no pagamento até a decisão.'],
+      ['Não conformidade', '--s-fat', 'NC registrada. Sai do pagamento.'],
+      ['Excluído', '--s-cls', 'Taxa, material, medicamento e HM (fora da V3). Nunca entra no repasse.']
+    ],
+    cuidados: [
+      'Se aparecer «Sem equivalência cadastrada», resolva antes em **Equivalências TUSS**: sem ela, o procedimento não cruza e a linha fica pendente.',
+      'A observação na linha é só interna: não muda a classe e não vai para o e-mail do prestador.',
+      '«Exportar Excel» fica em «Mais ações»; com um filtro ativo, aparece «Exportar só o filtrado».'
+    ]
+  },
+  {
+    id: 'equivalencias', grupo: 'mes', titulo: 'Equivalências TUSS', pag: 'equivalencias',
+    resumo: 'A tabela que liga o **título do laudo no Apolo** ao **código do procedimento no MV**. É o que permite a conferência cruzar as duas pontas. Vale para todas as competências.',
+    passos: [
+      ['Veja as pendentes', 'O número no menu mostra quantas equivalências esperam validação. Clique em «pendentes» no topo.'],
+      ['Valide ou corrija', 'Confira o par título → código. Valide, troque o código ou desative. Pode validar várias de uma vez marcando as linhas.'],
+      ['Resolva os conflitos', 'Quando um título aponta para dois códigos, escolha: **Um ou outro** (qualquer código confirma), **Juntos** (regra composta: o exame gera as duas linhas, como USG + Doppler) ou **Só um código**.'],
+      ['Comece pelo que mais destrava', 'A subaba **O que mais destrava** ordena as pendências pelo número de linhas que cada uma libera na conferência.']
+    ],
+    subabas: [
+      ['Base de equivalências', 'A lista completa, com filtros por situação e confiança, conflitos e regras compostas.'],
+      ['Títulos do Apolo', 'Um título por linha, com os códigos ligados a ele. Dá para criar uma regra composta daqui.'],
+      ['O que mais destrava', 'O que resolver primeiro e a cobertura por prestador.'],
+      ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.']
+    ],
+    cuidados: ['A base é compartilhada pela pasta da rede: o que você validar a outra pessoa também vê. Só equivalência **validada** vale na conferência.']
+  },
+  {
+    id: 'nc', grupo: 'mes', titulo: 'Não conformidades', pag: 'nc',
+    resumo: 'Registro das falhas de faturamento (procedimento não lançado, lançado errado, prestador incorreto, duplicidade) e envio ao Qualiex.',
+    passos: [
+      ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
+      ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
+      ['Acompanhe e trate em lote', 'Filtre por aba e situação. Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e os indicadores; depois, a ferramenta oferece marcar as NCs como enviadas.']
+    ],
+    subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],
+    cuidados: [
+      'NC que não se confirmou: use **Não procede** em vez de excluir. A linha volta para a classe que tinha na conferência.',
+      'Nome e atendimento do paciente são apagados depois do prazo de retenção (Configurações › Geral). Natureza, unidade e responsável ficam para os indicadores.'
+    ]
+  },
+  {
+    id: 'fechamento', grupo: 'mes', titulo: 'Fechamento e envio', pag: 'fechamento',
+    resumo: 'Calcula o repasse de cada prestador com o valor das rodadas aceitas, acompanha as etapas do mês e controla o envio (e-mail, NF e Financeiro).',
+    passos: [
+      ['Acompanhe as Etapas do mês', 'Marcos da competência e o checklist de cada repasse, com os filtros Vencidas e Vencem em 3 dias.'],
+      ['Abra o repasse', 'Repasse USG, IMG ou Curitiba (V3): cada prestador com o valor de cada unidade, BOARD, PLANTÃO, DESCONTOS e TOTAL. Preencha o que é do mês (plantão, descontos a conferir).'],
+      ['Resolva os avisos', 'O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
+      ['Envie', '«Copiar prévia» copia o texto do e-mail. Na linha do prestador, marque **E-mail**, **NF recebida** e **NF ao Financeiro** (clicar grava a data de hoje; clicar de novo desfaz).'],
+      ['Exporte', 'Planilha de controle, Indicadores e Pasta da competência ficam juntos no topo.']
+    ],
+    subabas: [
+      ['Etapas do mês', 'O checklist do mês. Links no alto: Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
+      ['Repasse USG', 'Prestadores por faixa, com plantão e descontos.'],
+      ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
+      ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],
+      ['Produção USG e classe', 'A produção de USG por unidade e a classe resultante de cada prestador do IMG.'],
+      ['Indicadores', 'Totais por unidade, faixa e classe; prestadores por situação; variações.']
+    ],
+    significados: [
+      ['Verificar', '--s-pendente', 'Falta aceite em alguma rodada, ou há marca manual.'],
+      ['Sem valores', '--s-cls', 'Nenhum relatório na competência.'],
+      ['A enviar', '--s-ressalva', 'Conferido com aceite, e-mail ainda não enviado.'],
+      ['Enviado', '--s-hm', 'E-mail marcado; aguardando a nota.'],
+      ['Concluído', '--s-conferido', 'NF encaminhada ao Financeiro.']
+    ],
+    cuidados: [
+      'A classe do IMG depende da produção de USG: confira e aceite todos os relatórios de USG antes de fechar o IMG.',
+      'Enquanto algum prestador estiver sem aceite, a planilha sai marcada como **PRÉVIA**.',
+      '«Ver como quadro» mostra as mesmas situações em colunas; «Ver como lista» volta.'
+    ]
+  },
+  {
+    id: 'contratos', grupo: 'mes', titulo: 'Contratos', pag: 'contratos',
+    resumo: 'Controle dos contratos dos prestadores: situação, vencimentos, reajustes, aditivos e encerramentos. Fica numa pasta própria, separada da pasta do repasse.',
+    passos: [
+      ['Escolha a pasta dos contratos', 'Na primeira vez, aponte a pasta onde fica o «Controle de contratos.json». Cada contrato ganha uma subpasta para os arquivos.'],
+      ['Importe a planilha antiga', 'Use **Importar planilha antiga** (CONTROLE DE CONTRATOS DE PRESTADORES) uma vez só.'],
+      ['Acompanhe o Painel', 'Contratos por situação e por empresa, e os próximos vencimentos e revisões.'],
+      ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua subaba. «Exportar planilha de controle» gera o Excel.']
+    ],
+    subabas: [
+      ['Painel', 'Resumo e próximos vencimentos.'],
+      ['Contratos', 'A lista com busca e filtros por situação, empresa e unidade.'],
+      ['Aditivos', 'Alterações de cada contrato.'],
+      ['Encerramentos', 'Contratos encerrados, com forma, pedido e data efetiva.']
+    ]
+  },
+  {
+    id: 'bases', grupo: 'config', titulo: 'Bases e regras', pag: 'bases',
+    resumo: 'Os cadastros que a conferência e o fechamento usam. Valem para todas as competências; cada alteração fica registrada com quem fez.',
+    subabas: [
+      ['Prestadores e regras', 'Código e nome de cada prestador (vêm do cabeçalho do PDF do MV), regras de USG, classe fixa, médicos V3, descontos e o lembrete do reajuste anual.'],
+      ['Unidades e faixas', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
+      ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
+      ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Grupo «Avançado»: quase nunca muda.'],
+      ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência.'],
+      ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],
+      ['Power BI', 'Base de consulta do faturamento. Não participa da conferência.']
+    ],
+    cuidados: ['Mudar uma base não muda rodadas antigas: cada rodada guarda a versão da base que usou. Para valer, rode a conferência de novo.']
+  },
+  {
+    id: 'configuracoes', grupo: 'config', titulo: 'Configurações', pag: 'configuracoes',
+    resumo: 'Preferências da ferramenta, pasta da rede, modelo do Excel e backup.',
+    subabas: [
+      ['Geral', 'Seu nome, aparência e os prazos (como a retenção dos dados de pacientes).'],
+      ['Conferência', 'Tolerâncias e o que a conferência considera por padrão.'],
+      ['Pastas e sincronização', 'Pasta raiz da rede, criação das pastas da competência e do ano, e a situação da sincronização com a outra pessoa.'],
+      ['Exportação', 'Colunas e modelo do Excel da conferência.'],
+      ['Backup e dados', 'Exportar e restaurar backup, e cópia do histórico de rodadas.'],
+      ['Sobre', 'Versão instalada e novidades.']
+    ],
+    cuidados: ['Faça backup com regularidade: conferências, aceites e NCs ficam neste navegador.']
+  },
+  {
+    id: 'glossario', grupo: 'consulta', titulo: 'Glossário', pag: '',
+    resumo: 'As palavras que aparecem nas telas.',
+    subabas: [
+      ['MV', 'O sistema de faturamento. Dele vem o relatório de repasse em PDF, por prestador e unidade.'],
+      ['Apolo / Cloov', 'Onde ficam os laudos. A planilha de laudos do Apolo é o outro lado da conferência.'],
+      ['Power BI', 'Planilha de consulta do faturamento: traz convênios e quem fechou a conta.'],
+      ['Competência', 'Mês de trabalho do repasse. A competência paga a produção do mês anterior.'],
+      ['Rodada', 'Cada vez que um relatório é conferido. Fica guardada, com quem fez e o resultado.'],
+      ['Aceite', 'O fim da conferência de um relatório. Só o valor da rodada aceita vai para o Fechamento.'],
+      ['Equivalência', 'O par título do laudo → código do MV.'],
+      ['Regra composta', 'Um título que exige várias linhas no MV (ex.: USG com Doppler = exame + Doppler).'],
+      ['Classe', 'Na conferência: Devido, Aceito, Pendente, NC ou Excluído. No IMG: faixa de produção A, B, C ou D.'],
+      ['HM', 'Honorário médico lançado na conta. Fora da V3, não é pago e deve sair do MV.'],
+      ['V3', 'Regra própria dos médicos de Curitiba.'],
+      ['NC', 'Não conformidade: falha de faturamento que precisa ser corrigida e informada.']
+    ]
+  },
+  {
+    id: 'perguntas', grupo: 'consulta', titulo: 'Perguntas frequentes', pag: '',
+    resumo: 'Dúvidas que costumam aparecer.',
+    perguntas: [
+      ['A linha ficou «Só no laudo». O que faço?', 'Tem laudo e não tem lançamento no MV. Se deveria ter, é NC (não lançado) ou correção de prestador. Se não precisa de lançamento (2ª página, laudo refeito), use «Dispensar laudo…».'],
+      ['Corrigi no MV e a linha continua pendente.', 'Gere o PDF de novo no MV e use «Reler o PDF da pasta e conferir de novo». A linha sai quando o PDF novo não a tiver mais.'],
+      ['O prestador está «Verificar» no Fechamento.', 'Falta o aceite de alguma rodada dele, há um desconto a conferir ou alguém marcou para verificar. O selo mostra o motivo.'],
+      ['Os arquivos não aparecem.', 'Veja em Início › Arquivos do mês se a pasta está conectada e se o acesso foi liberado (botão «Liberar acesso»). Confira se o arquivo está na pasta da competência certa.'],
+      ['A outra pessoa não vê o que eu fiz.', 'Vão para a pasta da rede o Fluxo, as NCs, as equivalências e as configurações compartilhadas. Conferências e aceites ficam no navegador de cada um.'],
+      ['Mudei uma regra e o valor não mudou.', 'Rodadas antigas guardam a base que usaram. Rode a conferência de novo para valer a regra nova.']
+    ]
+  }
+];

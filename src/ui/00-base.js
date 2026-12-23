@@ -255,7 +255,7 @@ function zonaArquivo(el, input, aoReceber) {
 }
 
 /* ---------- Competência no topo (vale para todas as abas) ---------- */
-const PAGINAS_GLOBAIS = new Set(['equivalencias', 'bases', 'configuracoes', 'contratos']);
+const PAGINAS_GLOBAIS = new Set(['equivalencias', 'bases', 'configuracoes', 'contratos', 'guia']);
 let paginaAtual = 'inicio';
 function salvarCompReg() { if (!gravarLocal(CHAVES.compReg, S.compReg)) avisar('Não foi possível gravar o registro de competências neste navegador.', 'err'); }   // decisões e observações vão para a pasta junto com o aceite (26/11/2026)
 function carregarCompetencia() {
@@ -307,7 +307,7 @@ function desenharSeletorCompetencia() {
 /* ---------- Navegação ---------- */
 // v3.0.0-alpha.20 (simplificação): menu com 7 itens. Correção de prestador e Rodadas ficam dentro da Conferência;
 // o Fluxo mensal (etapas e marcos) fica dentro do Fechamento e envio. As rotas antigas continuam valendo.
-const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores' };
+const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores', guia: 'Guia de uso' };
 const PAI_PAGINA = { correcao: 'conferencia', rodadas: 'conferencia', fluxo: 'fechamento' };
 const SUBNAV = {
   conferencia: [['conferencia', 'Conferência cruzada'], ['correcao', 'Correção de prestador'], ['rodadas', 'Histórico de rodadas']],

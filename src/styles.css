@@ -755,3 +755,17 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .fav-esc-linha:hover{background:var(--bg)}
 .fav-esc-linha.sub{padding-left:28px;font-weight:400;color:var(--muted)}
 .fav-esc-pe{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+
+/* Guia de uso (23/12/2026; prévia aprovada: docs/prototipos/guia-de-uso-v1.png) */
+.gu-grade{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.gu-indice{position:sticky;top:10px}.gu-indice input{margin-bottom:10px}
+.card .gu-grupo{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}
+.gu-lista{display:grid;gap:2px}
+.gu-item{background:none;border:0;color:var(--text);font-weight:400;text-align:left;padding:4px 6px;border-radius:6px;justify-content:flex-start}
+.gu-item:hover{background:var(--infobg);color:var(--accent);border:0}.gu-item.on{background:var(--infobg);font-weight:700;color:var(--text)}
+.gu-cab{border-left:4px solid var(--accent)}.gu-cab h2{font-size:20px;margin:4px 0}
+.gu-resumo{margin:0 0 10px;color:var(--muted)}.gu-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gu-duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gu-duas>.card{margin-bottom:14px}
+.gu-def{margin:4px 0}.gu-faq{margin:6px 0}.gu-faq summary{cursor:pointer;font-weight:600}.gu-faq p{margin:4px 0 8px;color:var(--muted)}
+.gu-cuidados{background:var(--warnbg)}.gu-cuidados p{margin:4px 0}
+@media (max-width:900px){.gu-grade,.gu-duas{grid-template-columns:1fr}.gu-indice{position:static}}

@@ -52,10 +52,11 @@ Antes de construir, diga em uma linha o tamanho e o que ele vai custar.
   - tarefa terminada com PR mesclado → «Dica: digite **/encerrar-sessao** para conferir se esta sessão pode ser excluída.»
   - conversa longa, assunto novo ou item G → «Dica: digite **/nova-sessao** + o assunto para eu montar a mensagem da próxima sessão.»
   - não repetir a dica na mesma resposta nem em respostas seguidas sobre o mesmo ponto.
-- Comandos deste repositório: **`/nova-sessao`** (mensagem pronta para abrir a próxima sessão) e **`/encerrar-sessao`** (confere se a sessão pode ser excluída).
+- Comandos deste repositório: **`/nova-sessao`** (mensagem pronta para abrir a próxima sessão), **`/encerrar-sessao`** (confere se a sessão pode ser excluída) e **`/atualizar-guia`** (leva ao Guia de uso o que mudou nas telas).
 
 ## Regras do projeto
 - Pedidos de «só registre / documente» não mexem no código: vão para `docs/proximas-funcoes.md`.
 - Regras de negócio só em `src/engine/`; testes e publicação conforme o README.
+- **Guia de uso (23/12/2026):** toda mudança que muda o que o usuário vê ou faz (aba, subaba, botão, configuração, passo do mês) atualiza o guia **no mesmo PR**, com o comando **`/atualizar-guia`**. O texto fica só em `src/ui/90-guia-conteudo.js`; o teste `guia` falha se uma aba ou subaba ficar fora dele.
 - Git: PR para `main`. PR **só de documentação** (`docs/`, `README.md`, `CLAUDE.md`, `.claude/`) pode ser mesclado pelo Claude depois de juntar a `main`. PR com código: o Claude mescla e publica quando o Leonardo pedir («pode publicar», «junte tudo»).
 - Antes de abrir o PR: `git fetch origin main` e `git merge origin/main`; se outra sessão publicou a mesma versão, renumerar para a próxima.

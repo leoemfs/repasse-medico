@@ -40,7 +40,7 @@ const m = await (await b.newContext({ viewport: { width: 700, height: 800 } })).
 m.on('pageerror', e => erros.push(e.message));
 await m.goto(html + '#inicio'); await m.waitForFunction(() => window.__RM);
 const estreita = await m.evaluate(() => ({ barra: !!document.querySelector('.barra-cel,#barraCel,#veuGaveta,.gaveta-cab'), larg: Math.round(document.querySelector('.sidebar').getBoundingClientRect().width), abas: [...document.querySelectorAll('.nav a[data-pag]')].filter(a => a.offsetParent).length }));
-ok(!estreita.barra && estreita.larg === 64 && estreita.abas === 8, `janela estreita: mesmo menu lateral, começa recolhido (só ícones), sem gaveta nem barra inferior (${JSON.stringify(estreita)})`);
+ok(!estreita.barra && estreita.larg === 64 && estreita.abas === 9, `janela estreita: mesmo menu lateral, começa recolhido (só ícones), sem gaveta nem barra inferior (${JSON.stringify(estreita)})`);
 const sobra = await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 ok(sobra, 'janela estreita: a página não rola para o lado');
 await m.click('#btnMenu');
