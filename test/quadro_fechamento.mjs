@@ -31,7 +31,8 @@ await p.evaluate(() => {
 });
 await p.waitForSelector('#cfRodar'); await p.selectOption('#cfUn', '17').catch(() => {}); await p.click('#cfRodar'); await p.waitForSelector('#cfAbas', { timeout: 15000 }); await p.waitForTimeout(200);
 const coluna = () => p.evaluate(() => { const f = window.__RM.t.fechamentoAtual(); for (const t of ['usg', 'img', 'curitiba']) { const x = (f[t] || []).find(y => y.cod === '15'); if (x) return `${t}:${x.coluna}`; } return '-'; });
-const abrirQuadro = async () => { await p.evaluate(() => window.__RM.irPara('fechamento')); await p.waitForSelector('[data-fsub="quadro"]'); await p.click('[data-fsub="quadro"]'); await p.waitForSelector('.quadro'); };
+// Desde 23/12/2026 o Quadro não é aba: abre pelo botão «Ver como quadro» e, aberto, continua aberto ao voltar.
+const abrirQuadro = async () => { await p.evaluate(() => window.__RM.irPara('fechamento')); await p.waitForSelector('#fhCorpo'); await p.waitForTimeout(150); if (await p.$('.quadro')) return; await p.click('[data-fsub="quadro"]'); await p.waitForSelector('.quadro'); };
 const menu = async ac => { await p.click('.qd-card[data-sit$="|15"]'); await p.waitForSelector('#menuSit'); await p.click(`#menuSit [data-ac="${ac}"]`); await p.waitForTimeout(300); };
 const naColuna = k => p.evaluate(k => !!document.querySelector(`.qd-col[data-col="${k}"] .qd-card[data-sit$="|15"]`), k);
 const c1 = await coluna(); const tipo = c1.split(':')[0];
@@ -85,6 +86,12 @@ ok(pc.abas.length === 4 && /^REPASSE_TODOS_\d\d-\d{4}\.xlsx$/.test(pc.nome), `pl
 ok(pu.abas.length === 1 && /^REPASSE USG/.test(pu.abas[0]) && /^REPASSE_USG_\d\d-\d{4}\.xlsx$/.test(pu.nome), `só USG: só a aba de USG (${pu.abas.join(', ')} · ${pu.nome})`);
 ok(pi.abas.length === 2 && /^REPASSE IMG/.test(pi.abas[0]) && /^PRODUÇÃO USG CLASSE/.test(pi.abas[1]) && /^REPASSE_IMG_\d\d-\d{4}\.xlsx$/.test(pi.nome), `só IMG: IMG e produção (${pi.abas.join(', ')} · ${pi.nome})`);
 ok(pp.abas.length === 1 && /^PRODUÇÃO USG CLASSE/.test(pp.abas[0]) && /^PRODUCAO_USG_CLASSIFICACAO_\d\d-\d{4}\.xlsx$/.test(pp.nome), `só produção USG e classe: só a aba de produção (${pp.abas.join(', ')} · ${pp.nome})`);
+// Quadro sem aba própria; «Ver como lista» volta para a tabela (23/12/2026).
+await abrirQuadro();
+ok(!(await p.$('#subnav [data-fsub="quadro"]')), 'o Quadro não aparece como aba na barra do Fechamento');
+await p.click('#qdLista'); await p.waitForTimeout(200);
+ok(!(await p.$('.quadro')) && !!(await p.$('#subnav [data-fsub].on')), '«Ver como lista» volta para a tabela, com a aba marcada');
+await abrirQuadro();
 // Abrir conferência a partir do cartão.
 await menu('abrir'); await p.waitForFunction(() => location.hash === '#conferencia', null, { timeout: 5000 }).catch(() => {});
 ok(await p.evaluate(() => location.hash) === '#conferencia', '«Abrir conferência» leva à Conferência do prestador');

@@ -71,9 +71,11 @@ await p.click('#dvValidar'); await p.waitForSelector('#dlg[open]'); await okDlg(
 const depois = await S(() => ({ n: window.__RM.S.rodadas.length, cov: window.__RM.t.coberturaCompetencia(window.__RM.S.rodadas, window.__RM.S.comp), val: window.__RM.S.eq.itens.filter(e => e.status === 'validada' && e.responsavel === 'Teste Aceite').length }));
 ok(depois.val === 2, 'as 2 equivalências ficam validadas com o responsável');
 ok(depois.n > antes && depois.cov.conferidas > covAntes, `rodou de novo as conferências afetadas: ${depois.n - antes} rodada(s), conferidas ${covAntes} → ${depois.cov.conferidas}`);
-// Fechamento → Indicadores: cobertura por prestador.
-await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click('[data-fsub="indicadores"]'); await p.waitForSelector('#cobFech');
-ok(/Cobertura automática por prestador/.test(await p.textContent('#cobFech')) && /15 - /.test(await p.textContent('#cobFech')), 'Fechamento → Indicadores: cobertura por prestador e maior bloqueio');
-await p.locator('#cobFech').screenshot({ path: out + 'cobertura_fechamento.png' });
+// Cobertura por prestador: só em «O que mais destrava» (saiu dos Indicadores do Fechamento em 23/12/2026).
+await p.waitForSelector('#cobPrest');
+ok(/Cobertura automática por prestador/.test(await p.textContent('#cobPrest')) && /15 - /.test(await p.textContent('#cobPrest')), '«O que mais destrava»: cobertura por prestador e maior bloqueio');
+await p.locator('#cobPrest').screenshot({ path: out + 'cobertura_prestador.png' });
+await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click('[data-fsub="indicadores"]'); await p.waitForTimeout(300);
+ok(!(await p.$('#cobFech')), 'Fechamento → Indicadores não repete a tabela de cobertura');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();
