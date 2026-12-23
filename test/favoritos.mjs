@@ -42,6 +42,7 @@ ok(!(await p.isVisible('#favs .fav-it')) && await p.evaluate(() => document.quer
 await p.click('#favTog');
 await p.click('#btnMenu');
 ok(await p.isVisible('#favs .fav-it') && !(await p.isVisible('#favAdd')), 'menu recolhido: atalhos viram ícones, sem o «+»');
+ok(!(await p.isVisible('#favs .fav-it .rot')), 'menu recolhido: nome e área do favorito ficam escondidos (não vazam da barra)');
 await p.hover('#favs .fav-it >> nth=2');
 ok(await p.isVisible('#favs .fav-it >> nth=2 >> .dica'), 'menu recolhido: dica com o nome ao passar o mouse');
 await p.screenshot({ path: out + 'favoritos_recolhido.png' });
