@@ -3855,7 +3855,12 @@ const MARCADORES = {
  * quando a equivalência não decide (sem cadastro, pendente), o título do laudo desempata pela descrição do MV.
  * O laudo escolhido precisa ter afinidade de pelo menos AF_MIN e ficar AF_MARGEM acima de cada alternativa;
  * senão a linha continua «Mais de um laudo plausível» para a pessoa decidir. */
-const AF_MIN = 0.4, AF_MARGEM = 0.25;
+const AF_MIN = 0.4, AF_MARGEM = 0.25, AF_CRUZ = 0.8;
+// Título que nomeia uma modalidade que a linha do MV não tem (ex.: «TC JOELHO» × «RX JOELHO»): é outro exame (23/12/2026).
+const outraModNoTitulo = (r, titulo) => {
+  const mv = new Set(tokensEq(`${r.procDesc || ''} ${r.grupoNome || ''}`).filter(t => MODALIDADE_EQ.has(t)));
+  return tokensEq(titulo).some(t => MODALIDADE_EQ.has(t) && !mv.has(t));
+};
 const pct = v => `${Math.round(v * 100)}%`;
 
 /* Descrição do estudo do Apolo (STUDY_DESCRIPTION) como segunda evidência do código (v3.0.0-alpha.64, decisão de
@@ -3946,8 +3951,8 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     for (const l of [...viaNome, ...viaAt]) {
       // 23/12/2026 (caso real: MV «RX ESCANOMETRIA-OP» × laudo «ESCANOMETRIA» gravado no Apolo com outra modalidade): laudo de
       // modalidade fora do grupo da linha também pode ser o par, mas só com evidência forte — mesma paciente (nome igual ou
-      // truncado), mesma data, médico do relatório, sem atravessar USG × IMG, e título com equivalência validada ou parecido
-      // com a descrição do MV. Ele só disputa a linha depois de todos os laudos da modalidade certa, e o par sai com ressalva.
+      // truncado), mesma data, médico do relatório, sem atravessar USG × IMG, e título com equivalência validada ou quase todo
+      // contido na descrição do MV. Ele só disputa a linha depois de todos os laudos da modalidade certa, e o par sai com ressalva.
       let cruz = false;
       if (b.mods && !b.mods.includes(l.modalidade)) {
         if (!(l.dia === b.dia && l.modalidade !== 'US' && b.mods.some(m => m !== 'US') && (!medicos || medicos.has(l.mn)))) continue;
@@ -3981,7 +3986,8 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       // A afinidade só desempata onde a equivalência não decide (faixas 3, 4, 5 e 7). Com equivalência validada, quem
       // decide é a base; e o título de uma regra composta descreve vários procedimentos, não dá para comparar com um só.
       const af = afinidadeTitulo(b.r.procDesc, l.titulo), afd = tier >= 3 && tier !== 6 && !proc.composta ? af : 0;
-      if (cruz && !(nm >= 2 && (proc.estado === 'validada' || af >= AF_MIN))) continue;
+      // Título quase todo contido na descrição do MV (≥ 80%) e sem nomear outra modalidade («TC JOELHO» × «RX JOELHO» não pareia).
+      if (cruz && !(nm >= 2 && (proc.estado === 'validada' || (af >= AF_CRUZ && !outraModNoTitulo(b.r, l.titulo))))) continue;
       // Laudo de OUTRO médico só vira par se o exame for compatível (26/11/2026): equivalência validada, pendente ou em
       // conflito, ou, sem cadastro, título parecido com a descrição do MV. Exame de outra região (ex.: crânio × abdome
       // superior) ou título validado para outro código não pareia: a linha fica «Só no faturamento» — pode ser NC ou laudo
