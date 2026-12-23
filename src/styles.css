@@ -292,7 +292,8 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .lm-filtros{margin-bottom:4px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}.lm-filtros>.campo{flex:1 1 340px;margin:0}
 .lm-mais{flex:none}.lm-mais[open]{flex-basis:100%;order:2}.lm-mais>summary{list-style:none;cursor:pointer;display:inline-block;border:1px solid var(--accent);color:var(--accent);background:var(--card);border-radius:8px;padding:8px 14px;font-weight:600;font-size:13px}
 .lm-mais>summary::-webkit-details-marker{display:none}.lm-mais .filtros{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
-.fh-topo{margin-bottom:10px}.obrig{color:var(--err)}.campo-erro{display:block;color:var(--err);font-size:12px;margin-top:3px}[aria-invalid="true"]{border-color:var(--err)}.un-lista td{vertical-align:top}.fh-ajustes>summary,.fh-como>summary{margin:0}.fh-ajustes[open]>summary{margin-bottom:10px}.fh-ajustes .card{box-shadow:none}.lm-tab{max-height:560px;overflow:auto}
+.fh-topo{margin-bottom:10px}.obrig{color:var(--err)}.campo-erro{display:block;color:var(--err);font-size:12px;margin-top:3px}[aria-invalid="true"]{border-color:var(--err)}.un-lista td{vertical-align:top}
+.ficha-topo{margin-bottom:6px}.ficha-abas{margin:4px 0 12px}.ficha-sub{margin:12px 0 4px}.ficha-exc{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end;margin-bottom:6px}.ficha-exc .campo{margin:0}.ficha-painel[hidden]{display:none}.fh-ajustes>summary,.fh-como>summary{margin:0}.fh-ajustes[open]>summary{margin-bottom:10px}.fh-ajustes .card{box-shadow:none}.lm-tab{max-height:560px;overflow:auto}
 .cf-fil{margin-bottom:6px}.cf-fil .campo{min-width:180px}
 /* SOL-F40 — Conferência por causa */
 .cf-barra{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0}
