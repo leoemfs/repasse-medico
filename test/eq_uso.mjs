@@ -75,8 +75,8 @@ ok(U.cmp.linhas === 2 && U.cmp.sit === 'em-uso' && U.cmp.comps['2026-11'] === 2,
 ok(U.imp.comUso === 1 && U.imp.linhasTotal === 4 && U.imp.linhasComp === 1 && U.imp.relatoriosComp === 1, `impacto de tirar mamas + tireoide: 1 com uso, 4 linhas no total, 1 em 11/2026 (${JSON.stringify(U.imp)})`);
 
 // 4) Tela: subaba «Uso nas conferências».
-await p.goto(html + '#rodadas'); await p.goto(html + '#equivalencias'); await p.waitForSelector('[data-esub="uso"]');
-await p.click('[data-esub="uso"]'); await p.waitForSelector('#cardUsoEq');
+await p.goto(html + '#rodadas'); await p.goto(html + '#equivalencias'); await p.waitForFunction(() => window.__RM);
+await p.evaluate(() => window.__RM.irPara('equivalencias/uso')); await p.waitForSelector('#cardUsoEq');
 const cab = (await p.textContent('#cardUsoEq .nc-kpis')).replace(/\s+/g, ' ');
 ok(/1em uso/.test(cab) && /1paradas/.test(cab) && /1nunca usadas/.test(cab) && /1linhas confirmadas em 11\/2026/.test(cab), `resumo: ${cab.trim()}`);
 const linhas = await p.$$eval('#usoTab tbody tr', trs => trs.map(tr => tr.textContent.replace(/\s+/g, ' ')));
@@ -119,7 +119,7 @@ const lin2 = await p.$$eval('#usoTab tbody tr', trs => trs.map(tr => tr.textCont
 ok(lin2.some(l => /40901114.*Pendente hoje.*4/.test(l)), 'continua na lista (com o uso guardado) como «Pendente hoje», sem caixa de seleção');
 
 // 7) Base de equivalências: coluna «Uso nas conferências» e impacto ao desativar pela lista.
-await p.click('[data-esub="base"]'); await p.waitForSelector('[data-eqst="validada"]'); await p.click('[data-eqst="validada"]'); await p.waitForTimeout(150);
+await p.evaluate(() => window.__RM.irPara('equivalencias/base')); await p.waitForSelector('[data-eqst="validada"]'); await p.click('[data-eqst="validada"]'); await p.waitForTimeout(150);
 const bl = await p.$$eval('#eqTab tbody tr', trs => trs.map(tr => tr.textContent.replace(/\s+/g, ' ')));
 ok(bl.some(l => /40901300.*2 linha\(s\) · últ\. 07\/2026/.test(l)) && bl.some(l => /40901122.*nunca usada/.test(l)), `coluna «Uso nas conferências» na lista (${bl.map(l => l.slice(-40)).join(' | ')})`);
 await p.check(`#eqTab input[data-id="${ids.tv}"]`); await p.click('#eqDes'); await p.waitForSelector('#dlg[open]');
@@ -163,7 +163,7 @@ const P = await p.evaluate(async () => {
 });
 ok(/01 - Sistema\/Equivalências TUSS\/uso_equivalencias\.json$/.test(P.cam || '') && P.chegou, `pasta da rede: resumo gravado em «${P.cam}» e o do outro computador chegou`);
 // 10) Grupo IMG: nenhuma relação de imagem nestes dados.
-await p.click('[data-esub="uso"]'); await p.waitForSelector('#usoGr'); await p.selectOption('#usoGr', 'img'); await p.waitForTimeout(150);
+await p.evaluate(() => window.__RM.irPara('equivalencias/uso')); await p.waitForSelector('#usoGr'); await p.selectOption('#usoGr', 'img'); await p.waitForTimeout(150);
 ok(/Nada neste filtro/.test(await p.textContent('#usoTab')), 'filtro de grupo IMG: só relações de imagem (nenhuma aqui)');
 
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));

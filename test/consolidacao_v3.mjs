@@ -156,7 +156,7 @@ await ana.evaluate(() => {
   S.eq.catalogoTUSS = [{ codigo: '40901173', desc: 'US - TIREOIDE', grupo: 'ULTRASSONOGRAFIA' }, { codigo: '40901114', desc: 'US - MAMAS', grupo: 'ULTRASSONOGRAFIA' }, { codigo: '41001109', desc: 'TC - TORAX', grupo: 'TOMOGRAFIA' }];
 });
 await ana.evaluate(() => window.__RM.irPara('equivalencias'));
-await ana.click('[data-esub="titulos"]'); await ana.waitForSelector('#ttPainel');
+await ana.evaluate(() => window.__RM.irPara('equivalencias/titulos')); await ana.waitForSelector('#ttPainel');
 const linhas = await ana.$$eval('[data-tt]', trs => trs.map(t => t.textContent.replace(/\s+/g, ' ').trim()));
 ok(linhas.length === 2 && /TIREOIDE.*12/.test(linhas[0]) && /DAS MAMAS.*5/.test(linhas[1]), `lista só os títulos distintos a resolver, os mais frequentes primeiro, com a contagem (USG MAMAS já validado fica fora) (${linhas.join(' | ')})`);
 const sug = await ana.$$eval('#ttPainel [data-ttcod]', cs => cs.map(c => c.dataset.ttcod));

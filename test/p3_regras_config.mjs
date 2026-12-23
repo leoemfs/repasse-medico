@@ -20,7 +20,7 @@ const hm = () => p.evaluate(() => { const t = window.__RM.t; return [t.hmV3Devid
 ok(await mods() === 'ULTRASSONOGRAFIA:US DOPPLER COLORIDO:US TOMOGRAFIA COMPUTADORIZADA:CT RADIOLOGIA:CR/DX HEMODINAMICA:-', `modalidades padrão (${await mods()})`);
 ok(await hm() === 'true true false false', `HM da V3 padrão: USG/Doppler Unimed devido; outro convênio ou procedimento não (${await hm()})`);
 // Tela: Bases e regras → Modalidades e HM V3.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub="modalidades"]'); await p.click('[data-bsub="modalidades"]'); await p.waitForSelector('#cardModHM:not([hidden])');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/modalidades')); await p.waitForSelector('#cardModHM:not([hidden])');
 await p.click('#mgAdd'); await p.waitForTimeout(150);
 const n = await p.$$eval('#cardModHM [data-mg][data-c="padrao"]', e => e.length);
 await p.fill(`#cardModHM [data-mg="${n - 1}"][data-c="padrao"]`, 'HEMODINAMICA|ANGIOGRAFIA'); await p.fill(`#cardModHM [data-mg="${n - 1}"][data-c="modalidades"]`, 'xa');
@@ -42,7 +42,7 @@ await p.screenshot({ path: out + 'p3_modalidades.png' });
 await p.reload(); await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 ok((await mods()).endsWith('HEMODINAMICA:XA') && await hm() === 'true true true false', 'depois de recarregar, as regras configuradas continuam valendo');
 // Restaurar padrão.
-await p.goto(html + '#bases'); await p.click('[data-bsub="modalidades"]'); await p.waitForSelector('#cardModHM:not([hidden])');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/modalidades')); await p.waitForSelector('#cardModHM:not([hidden])');
 await p.click('#mhPad'); await okDlg();
 ok(await mods() === 'ULTRASSONOGRAFIA:US DOPPLER COLORIDO:US TOMOGRAFIA COMPUTADORIZADA:CT RADIOLOGIA:CR/DX HEMODINAMICA:-' && await hm() === 'true true false false', '«Restaurar padrão» volta ao comportamento de sempre');
 // Texto de privacidade atualizado.

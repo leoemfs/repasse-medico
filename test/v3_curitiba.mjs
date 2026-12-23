@@ -124,7 +124,7 @@ ok(prod.outros === '777', `médico fora da lista e sem regra V3 continua em «n�
 
 // 6) Exceção por convênio na regra da V3 (prévia aprovada em 23/11/2026): incluir, tirar e salvar pela tela.
 await p.evaluate(() => { const { S } = window.__RM; S.cfg.prestadores.push({ cod: '9003', nomeMV: 'MEDICA EXEMPLO MAMOGRAFIA', aliases: [], regras: { tipo: 'medico', v3: true, v3regra: { modo: 'fixo', grupos: [{ grupo: 'MAMOGRAFIA DIAGNOSTICA', valorLaudo: 15, excecoes: [{ convenio: 'HOSPITAL EXEMPLO', valorLaudo: 10 }] }] } } }); });
-await p.goto(html + '#inicio'); await p.goto(html + '#bases'); await p.waitForTimeout(400); await p.click('[data-bsub="prestadores"]').catch(() => {}); await p.waitForTimeout(300);
+await p.goto(html + '#inicio'); await p.goto(html + '#bases'); await p.waitForTimeout(400); await p.evaluate(() => window.__RM.irPara('bases/prestadores')).catch(() => {}); await p.waitForTimeout(300);
 const iP = await p.evaluate(() => window.__RM.S.cfg.prestadores.findIndex(x => x.cod === '9003'));
 const abrirRegra = async () => { await p.click(`[data-v3regra="${iP}"]`); await p.waitForSelector('#dlg[open]'); };
 await abrirRegra();

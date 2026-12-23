@@ -40,7 +40,7 @@ def tab(ws, codcol):
 print(json.dumps({'usg':tab(wb[[n for n in wb.sheetnames if n.startswith('REPASSE USG')][0]],0),'img':tab(wb[[n for n in wb.sheetnames if n.startswith('REPASSE IMG')][0]],2)}))`, d('repasse_10-2026_controle.xlsx')]).toString());
 
 // 1) Bases: regras da planilha de controle; equivalências da planilha de análise.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 await p.goto(html + '#equivalencias'); await p.waitForSelector('#eqArqX', { state: 'attached' }); await p.setInputFiles('#eqArqX', d('equivalencias_tuss.xlsx'));
 await p.waitForFunction(() => window.__RM.S.eq.itens.length > 900, null, { timeout: 60000 }); if (await p.isVisible('#dlg[open]')) await okDlg();
@@ -124,7 +124,7 @@ marca('correcoes');
 ok(R.correcoes.length === 2 && R.correcoes.every(c => c.linhas > 0), `correção de prestador rodada nas unidades 10 e 17 (identificados: ${R.correcoes.map(c => c.porEstado.identificado || 0).join(' e ')}; sem equivalência validada, nenhum prestador é confirmado — RN-206)`);
 
 // 5) Fechamento: valores por prestador × unidade contra a planilha de controle.
-await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]');
+await p.goto(html + '#fechamento'); await p.waitForFunction(() => window.__RM);
 const f = await S(() => { const f = window.__RM.t.fechamentoAtual(); const m = l => l.filter(x => x.temValores).map(x => ({ cod: x.cod, nome: x.nome, unidades: x.unidades, situacao: x.situacao, classe: x.classe, avisos: x.avisos.length,
   v3: x.v3 ? { modo: x.v3.modo || 'percentual', total: x.v3.total, exames: x.v3.exames, brutoUSG: x.v3.brutoUSG, hm: x.v3.hm.valor, liquido: x.v3.liquido, pct: x.v3.pct, hmExcluir: x.v3.hmExcluir.qtd, semRegra: [...x.v3.semRegra.keys()], valorMV: x.v3.valorMV } : null })); return { usg: m(f.usg), img: m(f.img), curitiba: m(f.curitiba), previa: f.previa }; });
 R.fechamento = f;
@@ -152,7 +152,7 @@ info(`V3 Dra. Elen (8016): ${elen ? `sem regra cadastrada → valor do MV ${JSON
 // 7) Cobertura, «O que mais destrava» e NCs.
 R.cobertura = await S(() => { const c = window.__RM.t.coberturaCompetencia(window.__RM.S.rodadas, window.__RM.S.comp); return { pct: c.pct, conferidas: c.conferidas, total: c.total, porPrestador: c.porPrestador.map(e => ({ cod: e.cod, pct: e.pct, total: e.total, maiorBloqueio: e.maiorBloqueio })) }; });
 info(`Cobertura automática da competência: ${R.cobertura.pct}% (${R.cobertura.conferidas} de ${R.cobertura.total} linhas)`);
-await p.goto(html + '#equivalencias'); await p.waitForSelector('[data-esub]'); await p.click('[data-esub="destrava"]'); await p.waitForSelector('#cardDestrava');
+await p.goto(html + '#equivalencias'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('equivalencias/destrava')); await p.waitForSelector('#cardDestrava');
 R.cobertura.destrava = await p.$$eval('.dv-tab tbody tr:not(.detalhe)', trs => trs.slice(0, 15).map(tr => [...tr.cells].slice(1, 8).map(c => c.textContent.trim()).join(' | ')));
 R.cobertura.paresTravando = (await p.$$('[data-dv]')).length;
 info(`Pares título × código travando a conferência: ${R.cobertura.paresTravando}. Os que mais destravam: ${R.cobertura.destrava.slice(0, 5).map(x => x.split(' | ').slice(0, 3).join(' × ')).join(' ; ')}`);
@@ -177,11 +177,11 @@ ok(dlP.suggestedFilename() === 'Comp_10-2026.zip' && tem(/^Comp_10-2026\/Correç
   && tem(/^Comp_10-2026\/Relatórios para conferência\/USG\/Unidade 17\/medico_3_RAFAEL_OGASAWARA_FERREIRA_repasse_usg_unidade_17\.pdf$/) && tem(/^Comp_10-2026\/Relatórios para conferência\/IMG\/Unidade 1\//)
   && tem(/^Comp_10-2026\/Conferência cruzada\/USG\/Unidade 17\/conferencia_medico_7_unidade_17_comp_10-2026_rodada_/) && R.pasta.filter(c => /Conferência cruzada\/.*\.xlsx$/.test(c)).length === 13,
   `pasta Comp_10-2026.zip no padrão (${R.pasta.length} arquivos; ${R.pasta.filter(c => /Conferência cruzada\/.*\.xlsx$/.test(c)).length} conferências)`);
-for (const sub of ['usg', 'img', 'curitiba']) { await p.click(`[data-fsub="${sub}"]`); await p.waitForTimeout(300); await p.screenshot({ path: out + `comp10_fechamento_${sub}.png` }); }
+for (const sub of ['usg', 'img', 'curitiba']) { await p.evaluate(s => window.__RM.irPara('fechamento/' + s), sub); await p.waitForTimeout(300); await p.screenshot({ path: out + `comp10_fechamento_${sub}.png` }); }
 // 9) Simulação (--simular): validar os 40 pares que mais destravam, como o usuário faria em «O que mais
 // destrava», e medir o efeito na cobertura e na correção de prestador. Não reflete validação real.
 if (process.argv.includes('--simular')) {
-  await p.goto(html + '#equivalencias'); await p.waitForSelector('[data-esub]'); await p.click('[data-esub="destrava"]'); await p.waitForSelector('#cardDestrava');
+  await p.goto(html + '#equivalencias'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('equivalencias/destrava')); await p.waitForSelector('#cardDestrava');
   await S(() => { const ids = [...document.querySelectorAll('[data-dv]:not([disabled])')].slice(0, 40).map(x => x.dataset.dv); });
   const alvo = await p.$$eval('[data-dv]:not([disabled])', l => l.slice(0, 40).map(x => x.dataset.dv));
   for (const k of alvo) { await p.check(`[data-dv="${k.replace(/"/g, '\\"')}"]`).catch(() => {}); await p.waitForTimeout(30); }

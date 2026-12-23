@@ -783,3 +783,5 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .aba-topo:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 .aba-topo .aba-fechar{background:none;border:0;padding:0 2px;margin:0;min-height:0;height:auto;font:inherit;font-size:14px;line-height:1;color:inherit;opacity:.7;cursor:pointer;box-shadow:none}
 .aba-topo .aba-fechar:hover{opacity:1;background:none;border:0}
+.nav-sub-grupo{margin:6px 10px 2px 42px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-t);opacity:.55;font-weight:700}
+.fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}

@@ -14,7 +14,7 @@ await p.addInitScript(() => localStorage.setItem('rm2.operador', JSON.stringify(
 await p.goto(html + '#inicio');
 await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 const okDlg = async () => { await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value=ok]'); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(250); };
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 const pdfs = fs.readdirSync(pasta).filter(f => f.endsWith('.pdf') && !/CORRECAO/.test(f)).sort();
 await p.goto(html + '#inicio'); await p.setInputFiles('#inMV', pdfs.map(f => pasta + f)); await p.waitForFunction(n => window.__RM.S.relatorios.length === n, pdfs.length, { timeout: 300000 });

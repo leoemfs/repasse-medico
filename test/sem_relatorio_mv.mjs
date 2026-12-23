@@ -36,7 +36,7 @@ ok(M.img.sl.length === 1 && M.img.sl[0] === 'RX TORAX PA', `IMG: só o laudo de 
 ok(M.usg.id.startsWith('semrel|2026-12|17|usg|794'), `relatório vazio identificado como «sem relatório» (${M.usg.id})`);
 
 // 2) Tela: botão na linha «Gerar no MV», janela com os laudos, «Abrir na conferência» registra a rodada.
-await p.goto(html + '#conferencia'); await p.waitForSelector('[data-cusub="unidades"]'); await p.click('[data-cusub="unidades"]');
+await p.goto(html + '#conferencia'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('conferencia/unidades'));
 await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
 if (await p.$('[data-cugr="usg"]')) await p.click('[data-cugr="usg"]');
 await p.waitForSelector('[data-cusemmv*="794"]');
@@ -58,14 +58,14 @@ ok(R.conf === 2, 'a conferência abre com os 2 laudos para decidir');
 
 // 3) Depois de recarregar a página, «Abrir conferência» recria o relatório vazio.
 await p.evaluate(() => { const E = window.__RM.S; E.relatorios = []; E.conf = null; });
-await p.click('[data-cusub="unidades"]'); await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
+await p.evaluate(() => window.__RM.irPara('conferencia/unidades')); await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
 if (await p.$('[data-cugr="usg"]')) await p.click('[data-cugr="usg"]');
 await p.click('[data-cuabrir*="794"]'); await p.waitForTimeout(500);
 const sel = await p.evaluate(() => ({ n: window.__RM.S.relatorios.filter(x => x.id.startsWith('semrel|')).length, v: document.getElementById('cfRel')?.value || '' }));
 ok(sel.n === 1 && sel.v.startsWith('semrel|'), `«Abrir conferência» recria e seleciona o relatório vazio (${sel.v})`);
 
 // 4) «Registrar NC(s)…»: roda a conferência e abre o registro de NC, que pede confirmação.
-await p.click('[data-cusub="unidades"]'); await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
+await p.evaluate(() => window.__RM.irPara('conferencia/unidades')); await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
 if (await p.$('[data-cugr="usg"]')) await p.click('[data-cugr="usg"]');
 const nNC0 = await p.evaluate(() => window.__RM.S.nc.itens.length);
 await p.click('[data-cusemmv*="|2"]'); await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value="nc"]');

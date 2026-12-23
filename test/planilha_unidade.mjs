@@ -117,7 +117,7 @@ ok(X['Informações'].some(r => r[0] === 'Grupo' && r[1] === 'IMG') && X['Inform
 ok(await p.evaluate(() => window.__RM.S.rodadas.filter(r => r.tipo === 'conferencia').length) === nRodAntes, `gerar o Excel único não grava rodada nova (${nRodAntes})`);
 
 // ---------- 3. Na aba «Prestadores por unidade», o mesmo botão ----------
-await p.click('[data-cusub="unidades"]'); await p.waitForTimeout(200);
+await p.evaluate(() => window.__RM.irPara('conferencia/unidades')); await p.waitForTimeout(200);
 await p.click('[data-cuun="17"]'); await p.waitForTimeout(150);
 if (await p.isVisible('[data-cugr="img"]')) { await p.click('[data-cugr="img"]'); await p.waitForTimeout(150); }
 ok(await p.isVisible('[data-cuunica]') && /2 relatório/.test(await p.textContent('[data-cuunica]')), `Prestadores por unidade › unidade 17 · IMG: «${await p.textContent('[data-cuunica]')}»`);

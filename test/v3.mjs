@@ -69,7 +69,7 @@ ok(fx.total === 3765 && fx.exames === 100 && fx.hm === 330 && fx.exc === 1 && fx
 ok(/USG \(inclui Doppler\): 100 laudo\(s\) × R\$ 33,00 = R\$ 3\.300,00\nHonorários USG UNIMED: 10 × R\$ 33,00 = R\$ 330,00\nRESSONANCIA MAGNETICA: 3 laudo\(s\) × R\$ 45,00 = R\$ 135,00/.test(fx.texto) && /Total para emissão da nota fiscal: R\$ 3\.765,00$/.test(fx.texto), 'texto do e-mail no modo de valor fixo');
 
 // 2) Bases → Prestadores → Médicos V3.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 const v3 = await S(() => window.__RM.S.cfg.prestadores.filter(x => x.regras?.v3).map(x => [x.cod, x.nomeMV]));
 ok(v3.length >= 1 && await p.isVisible('#cardV3') && (await p.$$('#cardV3 tbody tr')).length === v3.length, `cartão «Médicos V3» com os ${v3.length} médico(s) da planilha (${v3.map(x => x[1]).join(', ')})`);
@@ -111,7 +111,7 @@ await S(async ([cod, nome, L]) => {
   await t.dbGravar({ id: 'rodV3', tipo: 'conferencia', em: new Date().toISOString(), operador: 'Teste', unidadeCod: '5', prestadorCod: cod, prestadorNome: nome, repasse: 'REPASSE USG', descricao: 'REPASSE USG V3', chaveCompetencia: E.comp, competencia: '', contagens: {},
     linhas: L.map((l, i) => ({ chave: 'k' + i, estado: 'conferido', medico: '', codigo: String(i), kd: 'M|' + i, kl: '', decisao: '', ...l })), aceite: { por: 'Teste', em: new Date().toISOString() } });
 }, [codV3, nomeV3, LINHAS_IAN]);
-await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click('[data-fsub="curitiba"]'); await p.waitForTimeout(300);
+await p.goto(html + '#fechamento'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('fechamento/curitiba')); await p.waitForTimeout(300);
 const linha = p.locator(`#fhCorpo tr:has(td:text-is("${codV3}"))`).first();
 const txt = await linha.textContent();
 ok(/1\.539/.test(txt) && /93\.838,16/.test(txt) && /21\.907,88/.test(txt) && /105\.155,28/.test(txt) && /70%/.test(txt) && /73\.608,69/.test(txt), 'linha do médico: exames, bruto, HM, líquido, 70% e total da NF 73.608,69');
@@ -126,11 +126,11 @@ ok(await p.evaluate(() => navigator.clipboard.readText()) === EMAIL_IAN, '«Copi
 // Ajuste do mês na V3 (desconto) entra no total geral.
 await linha.locator('[data-aj$="|descontos"]').fill('608.69'); await linha.locator('[data-aj$="|descontos"]').dispatchEvent('change'); await p.waitForTimeout(300);
 ok(/73\.000,00/.test(await p.locator(`#fhCorpo tr:has(td:text-is("${codV3}"))`).first().textContent()), 'desconto do mês: total geral 73.000,00');
-await p.click('[data-fsub="img"]'); await p.waitForTimeout(200);
+await p.evaluate(() => window.__RM.irPara('fechamento/img')); await p.waitForTimeout(200);
 ok(!(await p.textContent('#fhCorpo')).includes(nomeV3), 'médico V3 não aparece no IMG');
 
 // 4) Exportação: aba REPASSE CURITIBA com o cálculo e a memória.
-await p.click('[data-fsub="curitiba"]'); await p.waitForTimeout(200);
+await p.evaluate(() => window.__RM.irPara('fechamento/curitiba')); await p.waitForTimeout(200);
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fhExp').then(() => p.click('#menuSit [data-parte=""]'))]);
 const arq = out + 'v3_fechamento.xlsx'; await dl.saveAs(arq);
 const py = `import openpyxl,sys,json

@@ -3,13 +3,16 @@
  * Regras em docs/padrao-de-telas.md: a área (item do menu com ▸/▾) só agrupa telas; a tela (subitem) abre como aba no
  * topo, como num navegador (× fecha; Início fica fixo; no máximo 8; a mais antiga fecha sozinha).
  * Só tela: usa as rotas (#conferencia, #fechamento…) e as subabas que já existem; não mexe no motor.
- * Parte 2 (depois): as subabas que são de outro objeto viram telas próprias (Regras compostas, Faixas de USG…). */
+ * Parte 2 (mesma versão): as subabas viraram telas próprias (Regras compostas, Faixas de USG, Aditivos…); as barras de
+ * subabas repetidas saíram das telas, e o título mostra o nome da tela. */
 const CHAVE_ABAS_TOPO = 'rm2.abasTopo', CHAVE_MENU_AREAS = 'rm2.menuAreas', MAX_ABAS_TOPO = 8;
 
 // Subaba de cada rota: como escolher (aplicar) e como saber qual está aberta (ler). A tela é «rota» ou «rota/subaba».
 const SUB_ROTA = {
   conferencia: { ler: () => CU.sub === 'unidades' ? 'unidades' : '', aplicar: s => { CU.sub = s === 'unidades' ? 'unidades' : 'conferir'; } },
-  equivalencias: { ler: () => FE.sub || 'base', aplicar: s => { FE.sub = s || 'base'; } },
+  // Regras compostas é tela própria (parte 2): por dentro, é a Base de equivalências na vista das regras.
+  equivalencias: { ler: () => (FE.sub || 'base') === 'base' ? (FE.vb === 'reg' ? 'compostas' : 'base') : FE.sub,
+    aplicar: s => { if (s === 'compostas') { FE.sub = 'base'; FE.vb = 'reg'; } else { FE.sub = s || 'base'; if (FE.sub === 'base') FE.vb = 'rel'; } FE.sel?.clear?.(); } },
   fechamento: { ler: () => FH.sub || 'usg', aplicar: s => { FH.sub = s || 'usg'; FH.fSit = null; } },
   contratos: { ler: () => ['aditivos', 'encerramentos'].includes(CT.sub) ? CT.sub : '', aplicar: s => { if (s) CT.sub = s; else if (!['painel', 'contratos'].includes(CT.sub)) CT.sub = 'painel'; } },
   bases: { ler: () => BS.sub || 'unidades', aplicar: s => { BS.sub = s || 'unidades'; } }
@@ -18,22 +21,24 @@ const SUB_ROTA = {
 const TELAS = {
   inicio: 'Início',
   conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas',
-  'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
+  'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
   nc: 'Não conformidades',
   fluxo: 'Etapas do mês', 'fechamento/usg': 'Repasse USG', 'fechamento/img': 'Repasse IMG', 'fechamento/curitiba': 'Repasse Curitiba (V3)', 'fechamento/producao': 'Produção USG e classe', 'fechamento/indicadores': 'Resumo do mês', 'fechamento/quadro': 'Quadro do fechamento',
   contratos: 'Contratos', 'contratos/aditivos': 'Aditivos', 'contratos/encerramentos': 'Encerramentos',
-  'bases/prestadores': 'Prestadores e regras', 'bases/unidades': 'Unidades e faixas', 'bases/convenios': 'Convênios', 'bases/faturistas': 'Faturistas',
+  'bases/prestadores': 'Prestadores e regras', 'bases/unidades': 'Unidades', 'bases/faixas': 'Faixas de USG', 'bases/convenios': 'Convênios', 'bases/faturistas': 'Faturistas',
   'bases/classes': 'Classes e valores IMG', 'bases/itens': 'Tipo de item', 'bases/modalidades': 'Modalidades e HM V3', 'bases/pbi': 'Power BI',
   configuracoes: 'Configurações', guia: 'Guia de uso'
 };
 // Telas de cada área, na ordem do menu. Área com uma tela só (Início, NCs, Configurações, Guia) abre a tela direto.
 const AREAS_MENU = {
   conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas'],
-  equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/destrava', 'equivalencias/uso'],
+  equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso'],
   fechamento: ['fluxo', 'fechamento/usg', 'fechamento/img', 'fechamento/curitiba', 'fechamento/producao', 'fechamento/indicadores'],
   contratos: ['contratos', 'contratos/aditivos', 'contratos/encerramentos'],
-  bases: ['bases/prestadores', 'bases/unidades', 'bases/convenios', 'bases/faturistas']
+  bases: ['bases/prestadores', 'bases/unidades', 'bases/faixas', 'bases/convenios', 'bases/faturistas', 'bases/classes', 'bases/itens', 'bases/modalidades', 'bases/pbi']
 };
+// Telas de uso raro: no menu, abaixo de um rótulo «Avançado».
+const TELAS_AVANCADAS = new Set(['bases/classes', 'bases/itens', 'bases/modalidades', 'bases/pbi']);
 const rotaDaTela = k => String(k || '').split('/')[0];
 const areaDaTela = k => { const r = rotaDaTela(k); return (typeof PAI_PAGINA !== 'undefined' && PAI_PAGINA[r]) || r; };
 // Tela aberta agora, lida da rota e da subaba escolhida.
@@ -70,6 +75,7 @@ function sincronizarAbasTopo() {
   if (!$('abasTopo')) return;
   const k = telaAtual(), antes = AT.ultima, abrindo = AT.abrindo;
   AT.abrindo = false;
+  mostrarTituloTela(k);
   if (k === antes) return;
   if (!AT.abertas.includes(k)) {
     const iAntes = AT.abertas.indexOf(antes);
@@ -84,6 +90,12 @@ function sincronizarAbasTopo() {
   const area = areaDaTela(k);
   if (AREAS_MENU[area] && !areasAbertas().has(area)) { const s = areasAbertas(); s.add(area); gravarLocal(CHAVE_MENU_AREAS, [...s]); }
   desenharAbasTopo(); marcarMenuAreas();
+}
+// Título = nome da tela; acima dele, o nome da área (parte 2, como na prévia).
+function mostrarTituloTela(k) {
+  const t = $('titulo'); if (t && t.textContent !== TELAS[k]) t.textContent = TELAS[k];
+  const area = areaDaTela(k), a = AREAS_MENU[area] && document.querySelector(`#navPrincipal a[data-pag="${area}"] .rot`);
+  const eb = document.querySelector('.topo .eyebrow'); if (eb) eb.textContent = a ? a.textContent.trim().toUpperCase() : 'CONTROLE OPERACIONAL';
 }
 function desenharAbasTopo() {
   const el = $('abasTopo'); if (!el) return;
@@ -100,7 +112,7 @@ function montarMenuAreas() {
     const area = a.dataset.pag, telas = AREAS_MENU[area]; if (!telas || a.dataset.area) return;
     a.dataset.area = area; a.classList.add('nav-area');
     a.insertAdjacentHTML('beforeend', '<span class="nav-seta" aria-hidden="true">▸</span>');
-    a.insertAdjacentHTML('afterend', `<div class="nav-subs" data-subs="${area}" role="group" aria-label="${esc(a.querySelector('.rot')?.textContent || area)}">${telas.map(k => `<a href="#${esc(rotaDaTela(k))}" class="nav-sub" data-tela="${esc(k)}"><span class="rot">${esc(TELAS[k])}</span></a>`).join('')}</div>`);
+    a.insertAdjacentHTML('afterend', `<div class="nav-subs" data-subs="${area}" role="group" aria-label="${esc(a.querySelector('.rot')?.textContent || area)}">${telas.map(k => `${k === 'bases/classes' ? '<span class="nav-sub-grupo">Avançado</span>' : ''}<a href="#${esc(rotaDaTela(k))}" class="nav-sub" data-tela="${esc(k)}"><span class="rot">${esc(TELAS[k])}</span></a>`).join('')}</div>`);
   });
   marcarMenuAreas();
 }

@@ -23,8 +23,8 @@ const MAMAS = '40901114', DOP = '40901386', ART = '40901220', ORG = '40901203', 
 
 // 1) Cadastro pela tela, em 4 perguntas: USG mamas + Doppler ×2 (UNIMED ×1), dois títulos.
 // v3.0.0-alpha.36: Base → «Regras compostas» e «+ Nova»; a regra abre na própria linha.
-const regras = async () => { await p.waitForSelector('[data-eqvb="reg"]'); await p.click('[data-eqvb="reg"]'); await p.waitForSelector('#cardCompostas'); };
-const relacoes = async () => { await p.waitForSelector('[data-eqvb="rel"]'); await p.click('[data-eqvb="rel"]'); await p.waitForSelector('#eqBusca'); };
+const regras = async () => { await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('equivalencias/compostas')); await p.waitForSelector('#cardCompostas'); };
+const relacoes = async () => { await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('equivalencias/base')); await p.waitForSelector('#eqBusca'); };
 const abrirRegra = async nome => { const tr = p.locator(`#cardCompostas tbody tr:has(td > b:text-is("${nome}"))`).first(); if (!(await tr.evaluate(e => e.classList.contains('sel')))) await tr.click(); await p.waitForSelector('#cardCompostas tr.detalhe'); };
 await regras(); await p.click('#eqNova'); await p.waitForSelector('#dlg[open] #cpPassos');
 const escolher = async (nome, valor) => { await p.fill(`#dlgCorpo [name="${nome}"]`, valor); await p.waitForTimeout(150); await p.press(`#dlgCorpo [name="${nome}"]`, 'Enter'); await p.waitForTimeout(200); };
@@ -116,7 +116,7 @@ const fus = await p.evaluate(() => { const { S: E, t } = window.__RM, e = E.cfg.
 ok(fus.padrao && fus.un1.esperado === 220 && fus.un17.esperado === 210 && /44% da unidade 1/.test(fus.un1.explicacao), `fusão de imagem: % da unidade — unidade 1 (44%) R$ ${fus.un1.esperado}, unidade 17 (42%) R$ ${fus.un17.esperado} (${fus.un1.explicacao})`);
 ok(/unidade 5 sem percentual/.test(fus.un5.motivo || ''), `unidade sem percentual cadastrado vira aviso (${fus.un5.motivo})`);
 ok(fus.fixo.esperado === 150 && /30% do valor faturado/.test(fus.fixo.explicacao), `% fixo continua possível: 30% de R$ 500,00 = ${fus.fixo.esperado}`);
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="classes"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/classes'));
 ok(await p.isVisible('[data-eqv][data-c="pct"]') && await p.$eval('tr:has([value="Fusão de imagem"]) [data-c="pctUnidade"]', i => i.checked), 'Bases → Classes: colunas «Ou % do valor faturado» e «Ou % da unidade» (fusão marcada)');
 
 // 4) Lista: as regras aparecem com composição e exceções.

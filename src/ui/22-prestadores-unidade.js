@@ -17,7 +17,8 @@ const laudosDoMesDaPlanilha = ap => {
 };
 const controleAtual = () => S.apolo ? controlePrestadoresUnidade({ laudos: laudosDoMesDaPlanilha(S.apolo), cfg: S.cfg, rodadas: S.rodadas, chave: S.comp, sessao: sessaoControle(), marcas: marcasControle(), naoSRA: S.cfg.medicosNaoSRA || [] }) : null;
 
-const abasConferencia = () => `<div class="subabas" role="tablist" style="margin-bottom:12px">${[['conferir', 'Conferir relatório'], ['unidades', 'Prestadores por unidade']].map(([k, t]) => `<button role="tab" class="${CU.sub === k ? 'on' : ''}" aria-selected="${CU.sub === k}" data-cusub="${k}">${t}</button>`).join('')}</div>`;
+// v3.0.0-alpha.100: «Conferência cruzada» e «Prestadores por unidade» são telas do menu; a barra repetida saiu.
+const abasConferencia = () => '';
 const ligarAbasConferencia = raiz => raiz.querySelectorAll('[data-cusub]').forEach(b => b.onclick = () => { CU.sub = b.dataset.cusub; RENDER.conferencia(); });
 
 // Chamado por RENDER.conferencia (20-conferencia.js): abas do topo e o «Abrir conferência» vindo daqui.

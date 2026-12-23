@@ -32,7 +32,7 @@ const GUIA = [
     passos: [
       ['Conecte a pasta raiz', 'Em **Configurações › Pastas e sincronização**, escolha a pasta «App repasse médico» na rede e permita o acesso. Use «Criar pastas da competência» para montar as pastas do mês.'],
       ['Seu nome', 'Em **Configurações › Geral**, informe o seu nome: ele fica registrado em cada decisão, aceite e alteração.'],
-      ['Unidades', 'Em **Bases e regras › Unidades e faixas**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
+      ['Unidades', 'Em **Bases e regras › Unidades**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
       ['Prestadores e regras', 'Em **Bases e regras › Prestadores e regras**, use «Importar regras da planilha de controle» e ajuste o que for diferente em «Regras…» de cada prestador.'],
       ['Convênios e classes do IMG', 'Em **Bases e regras**, importe os convênios do Power BI, marque o SUS à mão e confira **Classes e valores IMG**.'],
       ['Contratos', 'Em **Contratos**, importe a planilha antiga de controle de contratos uma vez.']
@@ -44,7 +44,7 @@ const GUIA = [
     passos: [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
       ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
-      ['Favoritos', 'Abaixo das abas do menu, o grupo **Favoritos**: clique em **+** e marque as abas e subabas que você mais usa. Cada atalho abre direto a tela. Ficam só no seu navegador.'],
+      ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
@@ -72,6 +72,7 @@ const GUIA = [
     ],
     subabas: [
       ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
       ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
     ],
@@ -95,10 +96,11 @@ const GUIA = [
       ['Veja as pendentes', 'O número no menu mostra quantas equivalências esperam validação. Clique em «pendentes» no topo.'],
       ['Valide ou corrija', 'Confira o par título → código. Valide, troque o código ou desative. Pode validar várias de uma vez marcando as linhas.'],
       ['Resolva os conflitos', 'Quando um título aponta para dois códigos, escolha: **Um ou outro** (qualquer código confirma), **Juntos** (regra composta: o exame gera as duas linhas, como USG + Doppler) ou **Só um código**.'],
-      ['Comece pelo que mais destrava', 'A subaba **O que mais destrava** ordena as pendências pelo número de linhas que cada uma libera na conferência.']
+      ['Comece pelo que mais destrava', 'A tela **O que mais destrava** ordena as pendências pelo número de linhas que cada uma libera na conferência.']
     ],
     subabas: [
-      ['Base de equivalências', 'A lista completa, com filtros por situação e confiança, conflitos e regras compostas.'],
+      ['Base de equivalências', 'A lista completa das relações, com filtros por situação e confiança e os conflitos.'],
+      ['Regras compostas', 'Títulos que valem por um código ou outro, ou por vários juntos (ex.: exame base e Doppler), e as somas.'],
       ['Títulos do Apolo', 'Um título por linha, com os códigos ligados a ele. Dá para criar uma regra composta daqui.'],
       ['O que mais destrava', 'O que resolver primeiro e a cobertura por prestador.'],
       ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.']
@@ -158,11 +160,10 @@ const GUIA = [
       ['Escolha a pasta dos contratos', 'Na primeira vez, aponte a pasta onde fica o «Controle de contratos.json». Cada contrato ganha uma subpasta para os arquivos.'],
       ['Importe a planilha antiga', 'Use **Importar planilha antiga** (CONTROLE DE CONTRATOS DE PRESTADORES) uma vez só.'],
       ['Acompanhe o Painel', 'Contratos por situação e por empresa, e os próximos vencimentos e revisões.'],
-      ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua subaba. «Exportar planilha de controle» gera o Excel.']
+      ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua tela. «Exportar planilha de controle» gera o Excel.']
     ],
     subabas: [
-      ['Painel', 'Resumo e próximos vencimentos.'],
-      ['Contratos', 'A lista com busca e filtros por situação, empresa e unidade.'],
+      ['Contratos', 'Duas abas: **Painel** (resumo e próximos vencimentos) e **Lista** (busca e filtros por situação, empresa e unidade).'],
       ['Aditivos', 'Alterações de cada contrato.'],
       ['Encerramentos', 'Contratos encerrados, com forma, pedido e data efetiva.']
     ]
@@ -172,10 +173,11 @@ const GUIA = [
     resumo: 'Os cadastros que a conferência e o fechamento usam. Valem para todas as competências; cada alteração fica registrada com quem fez.',
     subabas: [
       ['Prestadores e regras', 'Código e nome de cada prestador (vêm do cabeçalho do PDF do MV), regras de USG, classe fixa, médicos V3, descontos e o lembrete do reajuste anual.'],
-      ['Unidades e faixas', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Unidades', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Faixas de USG', 'As faixas de repasse de USG (unidade, residente ou fixo) que cada prestador usa.'],
       ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
       ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
-      ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Grupo «Avançado»: quase nunca muda.'],
+      ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Fica no menu abaixo de «Avançado»: quase nunca muda.'],
       ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência.'],
       ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],
       ['Power BI', 'Base de consulta do faturamento. Não participa da conferência.']

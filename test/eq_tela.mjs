@@ -40,7 +40,7 @@ const det = await p.textContent('#eqTab tr.detalhe');
 ok(/Validar/.test(det) && /Desativar/.test(det) && /Histórico/.test(det), 'clicar na linha abre, logo abaixo, os dados e as ações da relação');
 await p.click('#eqTab tr.detalhe [data-equm="validada"]'); await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value="ok"]'); await p.waitForTimeout(300);
 ok(await p.evaluate(() => window.__RM.S.eq.itens.find(e => e.id === 'c').status) === 'validada', '«Validar» na própria linha valida só aquela relação');
-await p.click('[data-eqvb="reg"]'); await p.waitForSelector('#cardCompostas');
+await p.evaluate(() => window.__RM.irPara('equivalencias/compostas')); await p.waitForSelector('#cardCompostas');
 ok(!(await p.isVisible('#eqTab')) && /Nenhuma regra composta/.test(await p.textContent('#cardCompostas')), '«Regras compostas» troca a lista (relações e regras não ficam empilhadas)');
 await p.click('#eqNova'); await p.waitForSelector('#dlg[open] #cpPassos');
 ok(true, '«+ Nova» com «Regras compostas» aberto abre o cadastro da regra em 4 perguntas');

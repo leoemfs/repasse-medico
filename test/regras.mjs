@@ -16,12 +16,13 @@ await p.goto(html + '#bases');
 await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 const S = expr => p.evaluate(expr);
 const okDlg = async () => { await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value=ok]'); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(200); };
-const sub = async k => { await p.click(`[data-bsub="${k}"]`); await p.waitForTimeout(150); };
+const sub = async k => { await p.evaluate(s => window.__RM.irPara('bases/' + s), k); await p.waitForTimeout(150); };
 
 // 1) Unidades: CNPJ e % de USG padrão; sub-abas.
 const un = await S(() => window.__RM.S.cfg.unidades.map(u => `${u.cod}:${u.cnpj.slice(-7)}:${u.pctUSG?.medico ?? '-'}`).join(' '));
 ok(un.includes('1:0001-33:0.44') && un.includes('10:0005-67:0.44') && un.includes('17:0007-29:0.42') && un.includes('5:0001-03:-'), `unidades com CNPJ e % de USG (${un})`);
-ok((await p.$$('#pag-bases .card:not([hidden])')).length === 3, 'sub-aba «Unidades e faixas»: unidades, faixas de USG e parâmetros');
+ok((await p.$$('#pag-bases .card:not([hidden])')).length === 2, 'tela «Unidades»: unidades e parâmetros do fechamento');
+await sub('faixas'); ok((await p.$$('#pag-bases .card:not([hidden])')).length === 1 && /Faixas de repasse de USG/.test(await p.textContent('#pag-bases .card:not([hidden])')), 'tela «Faixas de USG» (v3.0.0-alpha.100)'); await sub('unidades');
 await p.fill('[data-u="0"][data-c="pctMed"]', '45'); await p.dispatchEvent('[data-u="0"][data-c="pctMed"]', 'change'); await p.click('#unSalvar'); await p.waitForTimeout(150);
 ok(await S(() => window.__RM.S.cfg.unidades[0].pctUSG.medico) === 0.45, '% de USG da unidade editável');
 await p.fill('[data-u="0"][data-c="pctMed"]', '44'); await p.dispatchEvent('[data-u="0"][data-c="pctMed"]', 'change'); await p.click('#unSalvar'); await p.waitForTimeout(150);
@@ -47,21 +48,21 @@ ok((await p.$$('[data-eqv][data-c="nome"]')).length === 9, '9 procedimentos equi
 
 // 5) Convênios: do Power BI (Convênio/Particular) e SUS à mão.
 await p.goto(html + '#inicio'); await p.setInputFiles('#inPBI', d('powerbi_completo_raw.xlsx')); await p.waitForFunction(() => !!window.__RM.S.pbi, null, { timeout: 120000 });
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await sub('convenios');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await sub('convenios');
 await p.click('#cvPbi'); await p.waitForTimeout(300);
 const cv = await S(() => ({ n: window.__RM.S.cfg.convenios.length, sem: window.__RM.S.cfg.convenios.filter(c => !c.tipo).length, part: window.__RM.S.cfg.convenios.filter(c => c.tipo === 'PARTICULAR').length }));
 ok(cv.n === 220 && cv.sem === 0 && cv.part > 0, `220 convênios do Power BI com tipo (${JSON.stringify(cv)})`);
 await p.fill('#cvBusca', 'UNIMED'); await p.waitForTimeout(200);
 const nome = await p.getAttribute('#cvTab select[data-cv]', 'data-cv');
 await p.selectOption('#cvTab select[data-cv]', 'SUS'); await p.waitForTimeout(150);
-await p.goto(html + '#inicio'); await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await sub('convenios'); await p.click('#cvPbi'); await p.waitForTimeout(300);
+await p.goto(html + '#inicio'); await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await sub('convenios'); await p.click('#cvPbi'); await p.waitForTimeout(300);
 ok(await p.evaluate(n => window.__RM.S.cfg.convenios.find(c => c.nome === n).tipo, nome) === 'SUS', `tipo marcado à mão (${nome} → SUS) não é trocado ao reimportar`);
 
 // 6) Persistência e registro na competência.
 await p.reload(); await p.waitForFunction(() => window.__RM && document.getElementById('stInit').textContent.includes('Pronto') && !!window.__RM.S.compReg?.itens?.['2026-10'], null, { polling: 200, timeout: 30000 });
 ok(await S(() => window.__RM.S.cfg.prestadores.length === 36 && window.__RM.S.cfg.convenios.length === 220), 'regras gravadas após recarregar');
 ok(await S(() => window.__RM.S.compReg.itens['2026-10'].alteracoes.some(a => a.tipo === 'prestadores') && window.__RM.S.compReg.itens['2026-10'].alteracoes.some(a => a.tipo === 'regras')), 'alterações registradas na competência 10/2026');
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await sub('prestadores'); await p.screenshot({ path: out + 'regras_prestadores.png' });
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await sub('prestadores'); await p.screenshot({ path: out + 'regras_prestadores.png' });
 await sub('classes'); await p.screenshot({ path: out + 'regras_classes.png', fullPage: true });
 // 7) Atalho «+ Cadastrar» nos médicos do Apolo sem vínculo; caixas de IMG/V3 nas regras.
 await sub('prestadores'); await p.click('[data-regras]'); await p.waitForSelector('#dlg[open]');
@@ -69,7 +70,7 @@ ok((await p.$$('#dlgCorpo .opcoes-check label')).length === 2 && /Laudos de imag
 await p.screenshot({ path: out + 'regras_dialogo.png' });
 await p.click('#dlgBotoes button[value=""]'); await p.waitForFunction(() => !document.getElementById('dlg').open);
 await p.goto(html + '#inicio'); await p.setInputFiles('#inApolo', d('apolo_09-2026.xlsx')); await p.waitForFunction(() => !!window.__RM.S.apolo, null, { timeout: 60000 });
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await sub('prestadores');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await sub('prestadores');
 await p.click('#semVinc summary');
 const nSem = (await p.$$('[data-cadapolo]')).length;
 ok(nSem > 0, `cada médico do Apolo sem vínculo tem «+ Cadastrar» (${nSem})`);

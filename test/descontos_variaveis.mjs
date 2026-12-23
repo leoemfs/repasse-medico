@@ -47,7 +47,7 @@ const l0 = await linha();
 ok(l0 && l0.sit === 'conferido', `com aceite e sem desconto: «Conferido · a enviar» (${l0?.tipo} · ${l0?.sit})`);
 
 // Cadastro pela tela: «Muda todo mês» mostra «Onde conferir» no lugar do valor.
-await p.evaluate(() => window.__RM.irPara('bases')); await p.waitForSelector('[data-bsub="prestadores"]'); await p.click('[data-bsub="prestadores"]');
+await p.evaluate(() => window.__RM.irPara('bases')); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.click('#cardDesc [data-desc-novo]'); await p.waitForSelector('#dlg[open]');
 // O estado inicial (fixo/variável) é ligado num setTimeout depois de abrir: espera ele, em vez de ler cedo demais.
 await p.waitForFunction(() => document.getElementById('dcOnde')?.hidden === true, null, { timeout: 3000 }).catch(() => {});

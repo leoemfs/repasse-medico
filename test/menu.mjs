@@ -18,13 +18,13 @@ ok(await p.getAttribute('#btnMenu', 'aria-expanded') === 'false', 'aria-expanded
 await p.hover('.nav a[data-pag="equivalencias"]');
 ok(await p.isVisible('.nav a[data-pag="equivalencias"] .dica'), 'dica aparece ao passar o mouse');
 await p.screenshot({ path: out + 'menu_recolhido.png' });
-await p.click('.nav a[data-pag="bases"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Bases e regras', null, { timeout: 3000 }).catch(() => {});
-ok(await p.textContent('#titulo') === 'Bases e regras', 'ícone recolhido funciona como atalho');
+await p.click('.nav a[data-pag="bases"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Prestadores e regras', null, { timeout: 3000 }).catch(() => {});
+ok(await p.textContent('#titulo') === 'Prestadores e regras', 'ícone recolhido funciona como atalho');
 // v3.0.0-alpha.94: ao sair de uma tela e voltar, ela abre na mesma posição da rolagem.
 await p.evaluate(() => { document.getElementById('pag-bases').style.minHeight = '4000px'; window.scrollTo(0, 900); });
 await p.click('.nav a[data-pag="nc"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Não conformidades'); await p.waitForTimeout(300);
 const yNC = await p.evaluate(() => window.scrollY);
-await p.click('.nav a[data-pag="bases"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Bases e regras'); await p.waitForTimeout(300);
+await p.click('.nav a[data-pag="bases"]'); await p.waitForFunction(() => document.getElementById('titulo').textContent === 'Prestadores e regras'); await p.waitForTimeout(300);
 const yBases = await p.evaluate(() => window.scrollY);
 ok(yNC === 0 && yBases === 900, `outra tela abre no topo; ao voltar, a tela fica onde estava (NCs ${yNC}, Bases ${yBases})`);
 await p.evaluate(() => { document.getElementById('pag-bases').style.minHeight = ''; window.scrollTo(0, 0); });

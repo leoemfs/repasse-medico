@@ -314,8 +314,11 @@ const SUBNAV = {
   fechamento: [['fluxo', 'Etapas do mês'], ['fechamento', 'Repasses e envio']]
 };
 const RENDER = {};
+// v3.0.0-alpha.100 (menu como no MV, parte 2): as telas da Conferência e do Fechamento ficam no menu e nas abas do topo;
+// a barra de subabas repetida saiu. A função fica para quem ainda a chama.
 function desenharSubnav(pag) {
   const el = $('subnav'); if (!el) return;
+  if (typeof TELAS !== 'undefined') { el.hidden = true; el.innerHTML = ''; return; }
   const grupo = SUBNAV[PAI_PAGINA[pag] || pag];
   el.hidden = !grupo;
   el.classList.toggle('modo-abas', (PAI_PAGINA[pag] || pag) === 'fechamento');
@@ -327,7 +330,7 @@ function desenharSubnav(pag) {
 const ROLAGEM_PAG = {};
 function irPara(pag) {
   // «rota/subaba» (ex.: #fechamento/usg) abre a tela já na subaba (menu em áreas, v3.0.0-alpha.100).
-  if (String(pag).includes('/') && typeof SUB_ROTA !== 'undefined') { const [r, sub] = String(pag).split('/'); if (SUB_ROTA[r] && typeof TELAS !== 'undefined' && TELAS[pag]) SUB_ROTA[r].aplicar(sub); pag = r; }
+  if (String(pag).includes('/') && typeof SUB_ROTA !== 'undefined') { const [r, sub] = String(pag).split('/'); if (SUB_ROTA[r]) SUB_ROTA[r].aplicar(sub); pag = r; }
   if (!PAGINAS[pag]) pag = 'inicio';
   const anterior = paginaAtual, outra = anterior !== pag;
   if (outra && anterior && PAGINAS[anterior]) ROLAGEM_PAG[anterior] = window.scrollY;
