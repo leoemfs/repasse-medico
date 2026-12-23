@@ -365,7 +365,7 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .cf-abas-linha .pbi-resumo.pbi-linha{margin:0;flex:0 1 auto;min-width:120px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .cf-abas-linha .pbi-det,.cf-abas-linha .pbi-det>summary{display:inline}
 /* A faixa «Conferências sincronizadas» fica ao lado de «Conferência cruzada · Correção · Histórico». */
-@media (min-width:1400px){#pag-conferencia>#confSync{float:right;width:calc(100% - 560px);margin:-50px 0 8px 16px}#pag-conferencia>#confSync~*:not(.subabas){clear:both}}
+/* a barra de sincronização da Conferência fica abaixo das abas, como nas outras telas (antes subia ao lado das abas e as cobria com várias telas abertas) */
 .cf-abas button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;padding:8px 10px;white-space:nowrap;font-weight:600}
 .cf-abas button:hover{color:var(--text);background:transparent}
 .cf-abas button.on{color:var(--accent);border-bottom-color:var(--accent)}
