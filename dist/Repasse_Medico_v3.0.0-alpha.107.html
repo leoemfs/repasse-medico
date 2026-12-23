@@ -8205,7 +8205,7 @@ const colunasExportacaoAtuais = () => modeloExportacao(S.cfg, idModeloExportacao
  * fluxo, NCs e as cópias «anterior» e de sincronização somam rápido). Toda gravação vai também para o IndexedDB
  * («repasse-medico-kv»); se o localStorage recusar, o valor antigo sai dele e fica só um marcador, e a leitura
  * passa a vir do IndexedDB. Os valores do IndexedDB são carregados na memória antes da primeira leitura. */
-const KV = { db: null, cache: new Map(), erros: 0, ultimoErro: '', persistente: null, estimativa: null };
+const KV = { aberto: false, db: null, cache: new Map(), erros: 0, ultimoErro: '', persistente: null, estimativa: null };
 const MARCA_KV = '{"__kv":1}';
 function abrirKV() {
   return new Promise(res => {
@@ -8223,6 +8223,7 @@ function abrirKV() {
       };
     } catch (e) { res(false); }
   }).then(ok => {
+    KV.aberto = true;   // a partir daqui as leituras já enxergam a cópia do IndexedDB
     // Pede ao navegador para não apagar os dados sozinho (Edge concede para app instalado ou site muito usado).
     try { navigator.storage?.persist?.().then(p => { KV.persistente = p; }).catch(() => {}); navigator.storage?.estimate?.().then(e => { KV.estimativa = e; }).catch(() => {}); } catch (e) { }
     return ok;
@@ -15277,6 +15278,9 @@ function dbPastaContratos(modo, valor) {
 }
 function carregarContratosLocal() {
   if (CT.base) return;
+  // 23/12/2026: sem o IndexedDB aberto, a leitura pode não achar a cópia de lá (o navegador às vezes perde o localStorage
+  // ao recarregar) e a base vazia ficaria guardada na memória, pronta para ser gravada por cima da verdadeira.
+  if (!KV.aberto) throw new Error('Contratos lidos antes de o armazenamento abrir.');
   const b = lerLocal(CHAVES.contratos);
   CT.base = b && !validarBaseContratos(b).length ? b : contratosVazio();
 }
@@ -15646,8 +15650,7 @@ async function exportarControleContratos() {
     avisar(`«${nome}» gravada na pasta dos contratos.`, 'ok');
   } catch (e) { await baixarZip(zip, nome); avisar(`Não deu para gravar na pasta (${e.message}); o arquivo foi baixado.`, 'warn'); }
 }
-// Selo do menu ao abrir a ferramenta.
-setTimeout(() => { try { atualizarPillContratos(); } catch (e) { } }, 0);
+// O selo do menu é atualizado pela inicialização (99-inicializacao.js), depois de o IndexedDB abrir (23/12/2026).
 
 /* ---- src/ui/58-ficha-prestador.js ---- */
 /* ---------- Ficha do prestador (v3.0.0-alpha.105; item 25 da padronização e 9 da lista de melhorias) ----------
@@ -16654,6 +16657,7 @@ function iniciarVerificacaoAtualizacao() {
   S.operador = lerLocal(CHAVES.operador) || '';
   carregarCompetencia(); carregarFluxo(); carregarNC();
   iniciarMenu(); mostrarOperador(); atualizarNavPendencias(); atualizarNavFluxo(); atualizarNavNC();
+  try { atualizarPillContratos(); } catch (e) { }   // selo de contratos vencidos (antes rodava antes de o IndexedDB abrir)
   $('operadorTopo').onclick = () => { S.operador = ''; exigirOperador(); };
   $('operadorTopo').style.cursor = 'pointer'; $('operadorTopo').title = 'Clique para trocar o operador';
   S.usoEq = lerLocal(CHAVES.usoEq) || usoEqVazio();

@@ -148,5 +148,12 @@ await p.reload(); await p.waitForFunction(() => document.getElementById('stInit'
 await p.click('[data-ctsub="contratos"]');
 await p.waitForSelector('#ctLista tbody tr[data-ctabrir]', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
 const nRec = await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.length); ok(nRec === 5, `depois de recarregar, os 5 contratos continuam (${nRec}; filtros: ${JSON.stringify(await S(() => document.querySelector('[data-ctf="fim"]')?.value))})`);
+// 9) 23/12/2026: o navegador às vezes perde o localStorage ao recarregar (máquina sobrecarregada) e a cópia do
+// IndexedDB tem de valer. Antes, o selo do menu lia os contratos antes de o IndexedDB abrir e a tela ficava vazia.
+await S(() => localStorage.removeItem('rm2.contratos'));
+await p.reload(); await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
+await p.click('[data-ctsub="contratos"]');
+await p.waitForSelector('#ctLista tbody tr[data-ctabrir]', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
+const nKV = await p.$$eval('#ctLista tbody tr[data-ctabrir]', t => t.length); ok(nKV === 5, `sem o localStorage, os 5 contratos voltam da cópia do IndexedDB (${nKV})`);
 ok(!erros.length, `sem erros de script (${erros.join(' | ') || 'nenhum'})`);
 await b.close();
