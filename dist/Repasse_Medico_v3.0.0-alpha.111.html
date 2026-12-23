@@ -4013,7 +4013,12 @@ const MARCADORES = {
  * quando a equivalência não decide (sem cadastro, pendente), o título do laudo desempata pela descrição do MV.
  * O laudo escolhido precisa ter afinidade de pelo menos AF_MIN e ficar AF_MARGEM acima de cada alternativa;
  * senão a linha continua «Mais de um laudo plausível» para a pessoa decidir. */
-const AF_MIN = 0.4, AF_MARGEM = 0.25;
+const AF_MIN = 0.4, AF_MARGEM = 0.25, AF_CRUZ = 0.8;
+// Título que nomeia uma modalidade que a linha do MV não tem (ex.: «TC JOELHO» × «RX JOELHO»): é outro exame (23/12/2026).
+const outraModNoTitulo = (r, titulo) => {
+  const mv = new Set(tokensEq(`${r.procDesc || ''} ${r.grupoNome || ''}`).filter(t => MODALIDADE_EQ.has(t)));
+  return tokensEq(titulo).some(t => MODALIDADE_EQ.has(t) && !mv.has(t));
+};
 const pct = v => `${Math.round(v * 100)}%`;
 
 /* Descrição do estudo do Apolo (STUDY_DESCRIPTION) como segunda evidência do código (v3.0.0-alpha.64, decisão de
@@ -4102,7 +4107,15 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     const viaNome = ixNome.candidatos(b.pn, b.dia, tol), vistos = new Set(viaNome.map(l => l.i));
     const viaAt = at && at.pn && at.dia === b.dia ? ixNome.candidatos(at.pn, b.dia, 0).filter(l => !vistos.has(l.i)) : [];
     for (const l of [...viaNome, ...viaAt]) {
-      if (b.mods && !b.mods.includes(l.modalidade)) continue;
+      // 23/12/2026 (caso real: MV «RX ESCANOMETRIA-OP» × laudo «ESCANOMETRIA» gravado no Apolo com outra modalidade): laudo de
+      // modalidade fora do grupo da linha também pode ser o par, mas só com evidência forte — mesma paciente (nome igual ou
+      // truncado), mesma data, médico do relatório, sem atravessar USG × IMG, e título com equivalência validada ou quase todo
+      // contido na descrição do MV. Ele só disputa a linha depois de todos os laudos da modalidade certa, e o par sai com ressalva.
+      let cruz = false;
+      if (b.mods && !b.mods.includes(l.modalidade)) {
+        if (!(l.dia === b.dia && l.modalidade !== 'US' && b.mods.some(m => m !== 'US') && (!medicos || medicos.has(l.mn)))) continue;
+        cruz = true;
+      }
       // Laudo de outro médico ligado com segurança (Power BI) a OUTRO atendimento: é de outra visita do paciente (pode haver
       // mais de um atendimento no mesmo dia), não desta linha.
       if (ixAt && medicos && !medicos.has(l.mn) && b.r.atendimento) {
@@ -4131,12 +4144,14 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       // A afinidade só desempata onde a equivalência não decide (faixas 3, 4, 5 e 7). Com equivalência validada, quem
       // decide é a base; e o título de uma regra composta descreve vários procedimentos, não dá para comparar com um só.
       const af = afinidadeTitulo(b.r.procDesc, l.titulo), afd = tier >= 3 && tier !== 6 && !proc.composta ? af : 0;
+      // Título quase todo contido na descrição do MV (≥ 80%) e sem nomear outra modalidade («TC JOELHO» × «RX JOELHO» não pareia).
+      if (cruz && !(nm >= 2 && (proc.estado === 'validada' || (af >= AF_CRUZ && !outraModNoTitulo(b.r, l.titulo))))) continue;
       // Laudo de OUTRO médico só vira par se o exame for compatível (26/11/2026): equivalência validada, pendente ou em
       // conflito, ou, sem cadastro, título parecido com a descrição do MV. Exame de outra região (ex.: crânio × abdome
       // superior) ou título validado para outro código não pareia: a linha fica «Só no faturamento» — pode ser NC ou laudo
       // lançado no mês seguinte, e quem avalia é a pessoa.
       if (medicos && !medicos.has(l.mn) && !(['validada', 'pendente', 'conflito'].includes(proc.estado) || (proc.estado === 'sem-cadastro' && af >= AF_MIN))) continue;
-      b.cands.push({ l, nm, dd, proc, tier, contra, af, afd, mesmoMedico: medicos ? medicos.has(l.mn) : null, conv: convenioCompativel(b.r.convenio, l.convenio, cfg), ponte });
+      b.cands.push({ l, nm, dd, proc, tier, contra, af, afd, mesmoMedico: medicos ? medicos.has(l.mn) : null, conv: convenioCompativel(b.r.convenio, l.convenio, cfg), ponte, cruz });
     }
     const ordem = (x, y) => x.tier - y.tier || (y.mesmoMedico === true) - (x.mesmoMedico === true) || x.contra - y.contra || y.nm - x.nm || x.dd - y.dd || y.afd - x.afd || (y.conv === true) - (x.conv === true) || x.l.i - y.l.i;
     b.cands.sort(ordem);
@@ -4164,9 +4179,9 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
     b.par = { ...c0, tier: 1, dd: 0, contra: false, proc: { estado: 'validada', motivo: `Laudos que somam o código: «${nomeSoma(r.soma)}» (${r.soma.responsavel || 'sem responsável'})` }, soma: { regra: r.soma, laudos: r.laudos } };
     for (const l of r.laudos) usado.set(l.i, b);
   }
-  for (const deOutro of [false, true]) for (const fase2 of [false, true]) for (let t = 1; t <= 7; t++) {
+  for (const deOutro of [false, true]) for (const cruz of [false, true]) for (const fase2 of [false, true]) for (let t = 1; t <= 7; t++) {
     const fila = [];
-    for (const b of procs) if (!b.par) for (const c of b.cands) if ((c.mesmoMedico === false) === deOutro && c.tier === t && secundarioDe.has(c.l.i) === fase2 && (!usado.has(c.l.i) || cabeNoComposto(b, c))) fila.push({ b, c });
+    for (const b of procs) if (!b.par) for (const c of b.cands) if ((c.mesmoMedico === false) === deOutro && !!c.cruz === cruz && c.tier === t && secundarioDe.has(c.l.i) === fase2 && (!usado.has(c.l.i) || cabeNoComposto(b, c))) fila.push({ b, c });
     // Dentro da faixa, a maior afinidade título × descrição escolhe primeiro: com vários exames do paciente no mesmo dia,
     // cada linha fica com o laudo do seu exame (e não com o primeiro da planilha).
     fila.sort((x, y) => (y.c.mesmoMedico === true) - (x.c.mesmoMedico === true) || x.c.contra - y.c.contra || y.c.nm - x.c.nm || x.c.dd - y.c.dd || y.c.afd - x.c.afd || (y.c.conv === true) - (x.c.conv === true) || x.b.r.seq - y.b.r.seq || x.c.l.i - y.c.l.i);
@@ -4280,12 +4295,13 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       if (p.mesmoMedico === false) { marc.add('outro-medico'); motivos.push(`Laudo assinado por outro médico: ${p.l.medico || '(sem médico)'}`); }
       if (p.conv === false) { marc.add('convenio-divergente'); motivos.push(`Convênio: MV «${r.convenio}» × laudo «${p.l.convenio}»`); }
       if (p.l.idDuplo) marc.add('id-duplo');
+      if (p.cruz) { marc.add('modalidade-divergente'); motivos.push(`Modalidade diferente: o grupo do MV é de ${(b.mods || []).map(m => (NOME_MODALIDADE[m] || m).toLowerCase()).join('/')} e o laudo está no Apolo como ${(NOME_MODALIDADE[p.l.modalidade] || p.l.modalidade || 'modalidade não informada').toLowerCase()}; par pela mesma paciente, data e título.`); }
       // Ambiguidade: outro laudo da mesma faixa, materialmente diferente, que não está com uma linha do mesmo código.
       // Página secundária de um exame do mesmo grupo (ex.: 2 Dopplers de tireoide no dia, cada um com a sua página de USG)
       // não é outro laudo plausível para a linha: ela pertence ao exame, qualquer que seja o laudo principal dele.
       const mesmoGrupo = c => grupoExame.has(c.l.i) && grupoExame.get(c.l.i) === grupoExame.get(p.l.i);
       const mesmoExame = c => secundarioDe.get(c.l.i) === p.l.i || secundarioDe.get(p.l.i) === c.l.i || (mesmoGrupo(c) && (secundarioDe.has(c.l.i) || secundarioDe.has(p.l.i)));
-      const alt0 = b.cands.filter(c => c.tier === p.tier && c.l !== p.l && chaveExame(c.l) !== chaveExame(p.l) && !mesmoExame(c)
+      const alt0 = b.cands.filter(c => c.tier === p.tier && c.l !== p.l && (!c.cruz || p.cruz) && chaveExame(c.l) !== chaveExame(p.l) && !mesmoExame(c)
         && !(usado.has(c.l.i) && usado.get(c.l.i).r.codigo === r.codigo && usado.get(c.l.i) !== b));
       // Alternativa claramente de outro exame pelo título (afinidade bem menor) não deixa a linha ambígua.
       const peloTitulo = c => p.afd >= AF_MIN && p.afd - c.afd >= AF_MARGEM;
@@ -4303,7 +4319,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
         if (falta.length) { marc.add('composta-falta'); out.compostaFalta = true; motivos.push(`Composição incompleta: o laudo «${p.l.titulo}» espera ${textoEsperados(u.esperados)}; falta ${falta.map(e => `${e.rotulo} (esperado ×${e.qtd}, lançado ×${u.usos[e.i] || 0})`).join(', ')} no MV.`); }
       }
       const bloqueio = p.tier >= 3 || marc.has('ambiguo');
-      const comRessalva = p.tier === 2 || marc.has('convenio-divergente') || marc.has('id-duplo') || marc.has('composta-falta');
+      const comRessalva = p.tier === 2 || marc.has('convenio-divergente') || marc.has('id-duplo') || marc.has('composta-falta') || marc.has('modalidade-divergente');
       // Laudo de outro médico: só a diferença de médico (par que seria «Conferido») → NC de prestador incorreto;
       // com qualquer outra diferença, continua Pendente para a pessoa avaliar.
       out.status = bloqueio ? 'pendente' : marc.has('outro-medico') ? (comRessalva ? 'pendente' : 'prestador-incorreto') : comRessalva ? 'ressalva' : 'conferido';
