@@ -855,9 +855,10 @@ button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
  * «Mais tela» (padrão): só a linha das guias fica presa no alto. «Mais botões»: o topo inteiro (título, aviso, operador,
  * competência e guias) fica preso; o aviso de sincronização acompanha em posição fixa (medidas em 07b-topo.js). */
 .topo-fixo{display:contents}
-#abasTopo{position:sticky;top:0;z-index:7;background:var(--bg);padding-top:6px;margin-top:-6px}
-:root[data-topo="botoes"] .topo-fixo{display:block;position:sticky;top:0;z-index:7;background:var(--bg);margin-top:-22px;padding-top:22px}
-:root[data-topo="botoes"] #abasTopo{position:static;padding-top:0;margin-top:0}
+/* A faixa presa cobre também a margem lateral da área principal (23/12/2026: as bordas dos cartões apareciam nas laterais ao rolar). */
+#abasTopo{position:sticky;top:0;z-index:7;border-bottom:0;background:linear-gradient(var(--accent),var(--accent)) var(--main-pe,0px) 100%/calc(100% - var(--main-pe,0px) - var(--main-pd,0px)) 2px no-repeat,var(--bg);padding:6px var(--main-pd,0px) 2px var(--main-pe,0px);margin:-6px calc(-1 * var(--main-pd,0px)) 14px calc(-1 * var(--main-pe,0px))}
+:root[data-topo="botoes"] .topo-fixo{display:block;position:sticky;top:0;z-index:7;background:var(--bg);margin:-22px calc(-1 * var(--main-pd,0px)) 0 calc(-1 * var(--main-pe,0px));padding:22px var(--main-pd,0px) 0 var(--main-pe,0px)}
+:root[data-topo="botoes"] #abasTopo{position:static;padding:0 0 2px;margin:0 0 14px;background-position:0 100%;background-size:100% 2px}
 #abasTopo.topo-colado,.topo-fixo.topo-colado{box-shadow:0 6px 10px -8px rgba(16,32,56,.35)}
 :root[data-topo="botoes"] .main:not(.topo-estreito)>.pag>.sy-barra,:root[data-topo="botoes"] .main:not(.topo-estreito)>.pag>[id=fxCorpo]>.sy-barra{position:fixed;z-index:8}
 .cf-abas-linha{top:var(--topo-fixo-h,0px)}
