@@ -32,6 +32,13 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Equivalências de convênios e prestadores — **Parte 1 (convênios) IMPLEMENTADA na v3.0.0-alpha.107** (pedido de 23/12/2026; tamanho G, em 2 partes; prévia simples aprovada em 23/12/2026: `docs/prototipos/equivalencias-convenios-prestadores.png`; teste: `test/eq_convenios.mjs`)
+- Pedido: «posso fazer equivalências de título para TUSS MV e deve ser possível fazer o mesmo para convênios, prestadores, mesma regra de motor de equivalência».
+- Ajustado ao padrão de telas: em vez de abas, cada uma é uma tela da área **Equivalências** (o menu deixou de se chamar «Equivalências TUSS»).
+- **Parte 1, Nomes de convênios:** sugestão dos arquivos abertos entra como pendente → Validar (fica quem e quando) ou «Não é o mesmo» (não volta como sugestão) → só a validada vale na conferência. Nome validado em dois convênios é conflito e não vale para nenhum até «Resolver…». Os nomes equivalentes que já existiam contam como validados. Bases › Convênios mostra só os validados e leva para a tela nova.
+- Motor: `convenioCompativel` ignora nome em conflito; o resto igual (a lista `equivalentes` continua sendo a que vale; o registro de cada nome fica em `nomesEq`).
+- **Parte 2, Nomes de médicos (prestadores):** os aliases do Apolo com a mesma rotina, numa tela da área Equivalências. Fazer depois da ficha do prestador (PR 140), que mexe em Bases › Prestadores.
+
 ## Padronização, Pacote 1 (limpeza) — **v3.0.0-alpha.95** (pedido de 23/12/2026; tamanho P; sem prévia; lista completa de 22 itens: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
 Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está funcionando bem»).
 - **Aceite só na Conferência:** em «Histórico de rodadas» o botão «Registrar aceite» (que pulava a releitura final) virou «Abrir na conferência». «Apagar histórico» e «Exportar histórico (.json)» saíram; a cópia fica em Configurações › Backup e dados.

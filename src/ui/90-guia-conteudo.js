@@ -10,7 +10,7 @@
  * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
  * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
  * ============================================================ */
-const GUIA_ATUALIZADO_EM = '3.0.0-alpha.100';
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.107';
 const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
 const GUIA = [
   {
@@ -91,8 +91,8 @@ const GUIA = [
     ]
   },
   {
-    id: 'equivalencias', grupo: 'mes', titulo: 'Equivalências TUSS', pag: 'equivalencias',
-    resumo: 'A tabela que liga o **título do laudo no Apolo** ao **código do procedimento no MV**. É o que permite a conferência cruzar as duas pontas. Vale para todas as competências.',
+    id: 'equivalencias', grupo: 'mes', titulo: 'Equivalências', pag: 'equivalencias',
+    resumo: 'As tabelas que ligam o laudo ao MV: o **título do laudo no Apolo** ao **código do procedimento no MV** (TUSS) e os **outros nomes de cada convênio**. É o que permite a conferência cruzar as duas pontas. Vale para todas as competências.',
     passos: [
       ['Veja as pendentes', 'O número no menu mostra quantas equivalências esperam validação. Clique em «pendentes» no topo.'],
       ['Valide ou corrija', 'Confira o par título → código. Valide, troque o código ou desative. Pode validar várias de uma vez marcando as linhas.'],
@@ -104,7 +104,8 @@ const GUIA = [
       ['Regras compostas', 'Títulos que valem por um código ou outro, ou por vários juntos (ex.: exame base e Doppler), e as somas.'],
       ['Títulos do Apolo', 'Um título por linha, com os códigos ligados a ele. Dá para criar uma regra composta daqui.'],
       ['O que mais destrava', 'O que resolver primeiro e a cobertura por prestador.'],
-      ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.']
+      ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.'],
+      ['Nomes de convênios', 'Outros nomes do mesmo convênio (resumido no laudo, cortado no MV). As sugestões vêm dos arquivos abertos e entram como pendentes: **Validar** ou **Não é o mesmo**. Só o nome validado vale na conferência; o mesmo nome validado em dois convênios é conflito e não vale para nenhum até **Resolver…**.']
     ],
     cuidados: ['A base é compartilhada pela pasta da rede: o que você validar a outra pessoa também vê. Só equivalência **validada** vale na conferência.']
   },

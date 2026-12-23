@@ -5,8 +5,9 @@ const ORDEM_CONF = { Alta: 0, 'Média': 1, Baixa: 2 };
 const FE = { busca: '', status: 'pendente', confianca: '*', ambiguo: '*', sel: new Set(), sub: 'base', vis: 'lista', gmarcas: new Map(), vb: 'rel' };
 
 // Barra da base compartilhada no topo, explicitamente (P2; antes em 97-decoracoes.js).
-RENDER.equivalencias = () => { const r = desenharEquivalencias(); const pg = $('pag-equivalencias'); if (pg && !$('eqSync')) { pg.insertAdjacentHTML('afterbegin', barraEq()); ligarBarraEq(); } return r; };
+RENDER.equivalencias = () => { const r = desenharEquivalencias(); const pg = $('pag-equivalencias'); if (pg && FE.sub !== 'convenios' && !$('eqSync')) { pg.insertAdjacentHTML('afterbegin', barraEq()); ligarBarraEq(); } return r; };
 function desenharEquivalencias() {
+  if (FE.sub === 'convenios') return desenharEqConvenios();   // alpha.107: nomes de convênio (configuração da equipe)
   if (FE.sub === 'destrava') return desenharDestrava();
   if (FE.sub === 'titulos') return desenharTitulos();
   if (FE.sub === 'uso') return desenharUsoEq();   // SOL-F50   // v3.0: manutenção por título do Apolo

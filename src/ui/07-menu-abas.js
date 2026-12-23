@@ -21,7 +21,7 @@ const SUB_ROTA = {
 const TELAS = {
   inicio: 'Início',
   conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas',
-  'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
+  'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências', 'equivalencias/convenios': 'Nomes de convênios',
   nc: 'Não conformidades',
   fluxo: 'Etapas do mês', 'fechamento/usg': 'Repasse USG', 'fechamento/img': 'Repasse IMG', 'fechamento/curitiba': 'Repasse Curitiba (V3)', 'fechamento/producao': 'Produção USG e classe', 'fechamento/indicadores': 'Resumo do mês', 'fechamento/quadro': 'Quadro do fechamento',
   contratos: 'Contratos', 'contratos/aditivos': 'Aditivos', 'contratos/encerramentos': 'Encerramentos',
@@ -32,7 +32,7 @@ const TELAS = {
 // Telas de cada área, na ordem do menu. Área com uma tela só (Início, NCs, Configurações, Guia) abre a tela direto.
 const AREAS_MENU = {
   conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas'],
-  equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso'],
+  equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso', 'equivalencias/convenios'],
   fechamento: ['fluxo', 'fechamento/usg', 'fechamento/img', 'fechamento/curitiba', 'fechamento/producao', 'fechamento/indicadores'],
   contratos: ['contratos', 'contratos/aditivos', 'contratos/encerramentos'],
   bases: ['bases/prestadores', 'bases/unidades', 'bases/faixas', 'bases/convenios', 'bases/faturistas', 'bases/classes', 'bases/itens', 'bases/modalidades', 'bases/pbi']

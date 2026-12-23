@@ -307,7 +307,7 @@ function desenharSeletorCompetencia() {
 /* ---------- Navegação ---------- */
 // v3.0.0-alpha.20 (simplificação): menu com 7 itens. Correção de prestador e Rodadas ficam dentro da Conferência;
 // o Fluxo mensal (etapas e marcos) fica dentro do Fechamento e envio. As rotas antigas continuam valendo.
-const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências TUSS', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores', guia: 'Guia de uso' };
+const PAGINAS = { inicio: 'Início', fluxo: 'Fechamento e envio', conferencia: 'Conferência', correcao: 'Conferência', nc: 'Não conformidades', fechamento: 'Fechamento e envio', equivalencias: 'Equivalências', bases: 'Bases e regras', rodadas: 'Conferência', configuracoes: 'Configurações', contratos: 'Contratos de prestadores', guia: 'Guia de uso' };
 const PAI_PAGINA = { correcao: 'conferencia', rodadas: 'conferencia', fluxo: 'fechamento' };
 const SUBNAV = {
   conferencia: [['conferencia', 'Conferência cruzada'], ['correcao', 'Correção de prestador'], ['rodadas', 'Histórico de rodadas']],
@@ -353,7 +353,7 @@ function atualizarNavPendencias() {
   const n = S.eq ? S.eq.itens.filter(e => e.status === 'pendente').length : 0;
   const b = $('navPend'); b.hidden = !n; b.textContent = n; b.title = `${n} equivalências pendentes de validação`;
   // A dica e o nome lido pelo leitor de tela levam o número; recolhido, o selo vira só um ponto.
-  const a = b.closest('a'), nome = n ? `Equivalências TUSS · ${n} pendentes` : 'Equivalências TUSS';
+  const a = b.closest('a'), nome = n ? `Equivalências · ${n} TUSS pendentes` : 'Equivalências';
   a.setAttribute('aria-label', nome); a.querySelector('.dica').textContent = nome;
 }
 
