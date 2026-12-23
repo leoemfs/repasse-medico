@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.93</title>
+<title>Repasse Médico v3.0.0-alpha.95</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -646,7 +646,8 @@ tr.fora-corr>td:first-child{box-shadow:inset 4px 0 0 var(--err)}
 .nc-esteira button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}
 .nc-esteira button:hover{background:var(--bg)}.nc-esteira button.on{background:var(--infobg)}.nc-esteira button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .e-ressalva{--c:var(--warn)}.e-aberta{--c:var(--err)}.e-enviada{--c:var(--accent)}.e-tratativa{--c:var(--warn)}.e-regularizada{--c:var(--ok)}.e-nao-procede{--c:var(--muted)}
-.nc-chamadas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.nc-chamadas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:8px}   /* só os candidatos; prazos numa linha (23/12/2026) */
+.nc-linha-info{margin:0 0 12px;color:var(--muted)}.nc-linha-info b{font-weight:600}
 .nc-cham{border:1px solid var(--card-borda);border-radius:12px;background:var(--card);box-shadow:var(--sombra-card);padding:12px 14px;font-size:13px}
 .nc-cham h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .nc-filtros{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr)) minmax(220px,2fr)}.nc-filtros select,.nc-filtros input{width:100%}
@@ -741,7 +742,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.93 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.95 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -788,7 +789,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.93';
+const MOTOR_VERSAO = '3.0.0-alpha.95';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -8866,12 +8867,11 @@ function desenharListaMV() {
     return `<tr><td>${esc(x.nome)}</td><td>${esc(r.cab.prestadorCod)} - ${esc(r.cab.prestadorNome)}</td><td>${unDe(x) ? `${esc(unDe(x))} · ` : ''}${g === 'curitiba' ? 'Curitiba' : g.toUpperCase()}${x.unidadePasta ? ' <span class="muted small">(pasta)</span>' : ''}${foraDaPasta(x) ? `<div><span class="badge warn" title="O relatório é de ${tipoPdf(x).toUpperCase()}, mas está na pasta ${x.grupoPasta.toUpperCase()}">PDF de ${tipoPdf(x).toUpperCase()} na pasta ${x.grupoPasta.toUpperCase()}</span></div>` : ''}</td><td>${esc(r.cab.repasse)} · ${esc(r.cab.descricao)}${resumoPdfGeral(r).geral ? ` <span class="badge warn" title="Na conferência de ${tipoPdf(x).toUpperCase()} as linhas do outro grupo ficam fora (USG e Doppler: grupo 30 ou TUSS 4090…)">PDF geral</span>` : ''}${(r.cab.repasses || []).length > 1 ? `<div class="small muted" title="${esc(r.cab.repasses.map(x => `${x.numero}${x.data ? ' de ' + x.data : ''}${x.descricao ? ' «' + x.descricao + '»' : ''}: ${x.linhas} linha(s), R$ ${fmtBR(x.vlRepasse)}`).join('\n'))}">+ ${r.cab.repasses.length - 1} repasse(s): ${esc(r.cab.repasses.slice(1).map(x => x.numero).join(', '))}</div>` : ''}</td><td>${esc(r.cab.competencia)}</td><td>${(() => { const d = producaoDoArquivo(x, () => r.regs.map(l => l.data)); return d ? `<span class="${d.mes === producaoEsperada(S.comp) ? '' : 'txt-warn'}">${rotuloMes(d.mes)}</span>` : '—'; })()}</td>
       <td><select data-fin="${x.id}" aria-label="Finalidade">${opcoes([['conferencia', 'Conferência'], ['correcao', 'Correção de prestador']], x.finalidade || finalidadePadrao(r))}</select></td><td class="n">${r.regs.length}</td><td class="n">${fmtBR(r.totExtraido[0])}</td>
       <td>${r.ok ? '<span class="badge ok">Conferem</span>' : `<span class="badge err" title="${esc(r.avisos.join('\n'))}">${r.avisos.length} aviso(s)</span>`}${r.notas.length ? ` <span class="muted small" title="${esc(r.notas.join('\n'))}">ⓘ ${r.notas.length} nota(s)</span>` : ''}</td>
-      <td style="white-space:nowrap"><button class="sec" data-xl="${x.id}">Excel</button> <button class="perigo" data-rm="${x.id}" title="Remover da sessão">✕</button></td></tr>`;
+      <td style="white-space:nowrap"><button class="perigo" data-rm="${x.id}" title="Remover da sessão">✕</button></td></tr>`;
   }).join('')}</tbody></table></div>
   ${S.relatorios.some(x => !x.rel.ok) ? `<ul class="avisos">${S.relatorios.flatMap(x => x.rel.avisos.slice(0, 6).map(a => `<li>${esc(x.nome)}: ${esc(a)}</li>`)).join('')}</ul>` : ''}`;
   $('lmBusca').oninput = e => { LM.busca = e.target.value; clearTimeout(LM.t); LM.t = setTimeout(() => { desenharListaMV(); const i = $('lmBusca'); i.focus(); i.setSelectionRange(LM.busca.length, LM.busca.length); }, 250); };
   [['lmGrupo', 'grupo'], ['lmUn', 'unidade'], ['lmFin', 'fin'], ['lmTot', 'tot']].forEach(([id, k]) => { $(id).onchange = e => { LM[k] = e.target.value; desenharListaMV(); }; });
-  c.querySelectorAll('[data-xl]').forEach(b => b.onclick = () => { const x = S.relatorios.find(y => y.id === b.dataset.xl); baixarZip(xlsxExtracao(x.rel), `MV_extraido_${nomeSeguro(x.rel.cab.prestadorNome)}_${x.rel.cab.repasse}.xlsx`); });
   c.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.relatorios = S.relatorios.filter(y => y.id !== b.dataset.rm); RENDER.inicio(); });
   c.querySelectorAll('[data-fin]').forEach(s => s.onchange = () => { S.relatorios.find(y => y.id === s.dataset.fin).finalidade = s.value; avisar(`Relatório marcado para ${s.value === 'correcao' ? 'a Correção de prestador' : 'a Conferência'}.`, 'ok'); });
 }
@@ -9447,7 +9447,7 @@ function desenharConferencia() {
     ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : ''}</div>
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
-      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button></div></details>
+      <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button><button class="sec" id="cfMVExtraido" title="O PDF do MV como foi lido, sem a conferência (veio do Início em 23/12/2026)">Exportar o PDF lido (Excel)</button></div></details>
       ${ctx.pbiResumo ? cartaoPbiAlternante(ctx) : ''}</div></div>
     ${secao('previa', `<div class="card"><h2 class="sr-only">Linhas do relatório</h2>
       <div class="cf-rapido"><input type="search" id="cfBusca" aria-label="Buscar" placeholder="Buscar paciente, código, título ou médico…" value="${esc(S.conf.busca)}">
@@ -9496,6 +9496,7 @@ function desenharConferencia() {
   c.querySelectorAll('.cf-menu-itens button').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
   $('cfColPct').onchange = e => { guardarColPctConf(e.target.checked); desenharConferencia(); };
   $('cfColConv').onchange = e => { guardarColConvConf(e.target.checked); desenharConferencia(); };
+  if ($('cfMVExtraido')) $('cfMVExtraido').onclick = () => { const x = S.relatorios.find(y => y.id === S.conf?.ctx?.relId); if (!x) return avisar('O PDF deste relatório não está carregado nesta sessão.', 'warn'); baixarZip(xlsxExtracao(x.rel), `MV_extraido_${nomeSeguro(x.rel.cab.prestadorNome)}_${x.rel.cab.repasse}.xlsx`); };
   $('cfVerTodas').onclick = () => { Object.assign(S.conf, { soFalta: false, filtroLinhas: null, filtroClasse: null, aba: 'previa' }); desenharConferencia(); $('cfTab')?.scrollIntoView({ block: 'start' }); };
   if ($('cfFlLimpar')) $('cfFlLimpar').onclick = () => { S.conf.filtroLinhas = null; desenharConferencia(); };
   ligarCausas(c, CZ, res, ctx);
@@ -12447,11 +12448,9 @@ function desenharNC() {
         ${temCand ? `<p class="small muted">O sistema separa; você aponta o que é NC, a natureza e o responsável.</p>${tiposCand.length ? tiposCand.map(([t, n]) => `<div class="l"><div>${esc(TIPOS_CANDIDATO_NC[t].nome)}<small>${esc(TIPOS_CANDIDATO_NC[t].dica)}${TIPOS_CANDIDATO_NC[t].natureza ? ` · sugestão: ${esc(NATUREZA_NC[TIPOS_CANDIDATO_NC[t].natureza].nome.toLowerCase())}` : ''}</small></div><button class="mini" data-rev-tipo="${t}">Revisar ${n}</button></div>`).join('') : '<p class="small txt-ok">Todos os candidatos já foram registrados ou dispensados.</p>'}`
           : '<p class="small muted">Rode uma conferência cruzada ou uma correção de prestador: o que pode ser NC aparece aqui para você revisar. Os candidatos ficam só nesta sessão.</p>'}
 </div>
-      <div class="nc-cham nc-cand"><h3>Prazos de envio (Fluxo mensal)</h3>
-        ${Object.entries(pr.grupos).map(([k, g]) => { const r = rotuloPrazo(g.data), q = ind.porPrazo[k]; return `<div class="l"><div>${esc(g.nome)}<small>${q.total} NC(s) · ${q.abertas} aberta(s)${g.status ? ` · etapa no fluxo: ${esc(STATUS_TAREFA[g.status])}` : ''}</small></div><b class="${g.status === 'ok' ? 'txt-ok' : r.cls}">${g.status === 'ok' ? fmtCurta(g.data) + ' ✓' : r.txt}</b></div>`; }).join('')}
-        ${pr.iniciada ? '' : '<p class="small muted">Competência ainda não iniciada no Fluxo mensal: datas calculadas pelo modelo.</p>'}</div>
-      <div class="nc-cham"><h3>Retenção de dados</h3>${vencendo.length ? `<p class="small txt-warn" style="margin:0">${vencendo.length} NC(s) terão nome e ID do paciente apagados em até 7 dias (retenção de ${dias} dias). Exporte antes se precisar guardar a planilha na rede.</p>` : `<p class="small muted" style="margin:0">Nome e ID do paciente são apagados ${dias} dias após o registro. Nada vence nos próximos 7 dias.</p>`}<p class="small" style="margin:6px 0 0"><a href="#" id="ncApagar">Apagar agora os dados de pacientes desta competência</a></p></div>
     </div>
+    <p class="small nc-linha-info">Prazos de envio: ${Object.entries(pr.grupos).map(([k, g]) => { const r = rotuloPrazo(g.data), q = ind.porPrazo[k]; return `<span title="${q.total} NC(s) · ${q.abertas} aberta(s)${g.status ? ` · etapa no fluxo: ${esc(STATUS_TAREFA[g.status])}` : ''}">${esc(g.nome)} <b class="${g.status === 'ok' ? 'txt-ok' : r.cls}">${g.status === 'ok' ? fmtCurta(g.data) + ' ✓' : r.txt}</b>${q.abertas ? ` (${q.abertas} aberta${q.abertas > 1 ? 's' : ''})` : ''}</span>`; }).join(' · ')}${pr.iniciada ? '' : ' <span class="muted">(calculados pelo modelo)</span>'} · <a href="#fluxo">Etapas do mês</a></p>
+    ${vencendo.length ? `<div class="aviso-fixo warn">${vencendo.length} NC(s) terão nome e ID do paciente apagados em até 7 dias (retenção de ${dias} dias). Exporte antes se precisar guardar a planilha na rede.</div>` : ''}
     <div id="ncRevisao"></div>
     <div class="card"><div class="nc-abas" role="tablist">${[['todas', 'Todas', ind.total], ...Object.entries(CATEGORIA_NC).map(([k, n]) => [k, n, ind.porCategoria[k]])].map(([k, n, q]) => `<button role="tab" class="${NCV.aba === k ? 'on' : ''}" aria-selected="${NCV.aba === k}" data-aba="${k}">${esc(n)}<em>${q}</em></button>`).join('')}</div>
       <div class="nc-filtros" id="ncFiltros"></div><div id="ncTab"></div>
@@ -12462,7 +12461,7 @@ function desenharNC() {
       <li><b>Três categorias</b>, iguais às abas da planilha manual. A exportação sai nas mesmas abas e colunas, com situação, observações e uma aba de indicadores; ela pode ser importada de volta.</li>
       <li><b>Natureza padronizada + detalhe</b> («Procedimento não lançado na conta» + «RX patela») e observações livres. Na importação, o texto original fica nas observações.</li>
       <li><b>Situação</b>: Aberta → Enviada ao Qualiex → Em tratativa → Regularizada · Não procede. A pendência não resolvida pode ir para a competência seguinte, ligada à original.</li>
-      <li><b>Privacidade</b>: tudo fica só neste navegador. Nome e ID do paciente são apagados ${dias} dias após o registro (ajuste em Configurações); natureza, unidade, responsável e situação ficam para os indicadores.</li></ul></details>`;
+      <li><b>Privacidade</b>: tudo fica só neste navegador. Nome e ID do paciente são apagados ${dias} dias após o registro (ajuste em Configurações); natureza, unidade, responsável e situação ficam para os indicadores. <a href="#" id="ncApagar">Apagar agora os dados de pacientes desta competência</a></li></ul></details>`;
 
   $('ncNova').onclick = () => editarNC(null);
   $('ncImp').onclick = () => $('ncArq').click();
@@ -12955,9 +12954,7 @@ function desenharIndicadoresFech(corpo, f) {
     <div class="nc-kpi warn"><b>${ind.variacoes.length}</b><small>variações acima de ${S.cfg.fechamento.variacaoAlerta}%</small></div><div class="nc-kpi err"><b>${ind.ncs.impactam}</b><small>NCs que impactam o pagamento</small></div><div class="nc-kpi"><b>${ind.decisoes}</b><small>linhas com decisão</small></div></div>
     <div class="grid3">${tab('USG por unidade', ind.usgPorUnidade)}${tab('USG por faixa', ind.usgPorFaixa)}${tab('Prestadores por situação', ind.porSituacao, v => v)}
       ${tab('IMG por unidade', ind.imgPorUnidade)}${tab('IMG por classe', ind.imgPorClasse)}${tab('Variação × competência anterior', ind.variacoes, v => (v > 0 ? '+' : '') + fmtBR(v) + '%')}</div>
-    ${(() => { const cob = coberturaCompetencia(S.rodadas, S.comp); return `<div class="card" id="cobFech"><h3>Cobertura automática por prestador <span class="muted small">${cob.total ? `${fmtPct(cob.pct)}% na competência · ${cob.conferidas} de ${cob.total} linhas` : 'sem rodadas de conferência'}</span></h3>
-      ${cob.porPrestador.length ? `<div class="tw"><table><thead><tr><th>Prestador</th><th class="n">Linhas</th><th class="n">Conferidas</th><th class="n">Cobertura</th><th>Maior bloqueio (título × código)</th></tr></thead><tbody>${cob.porPrestador.map(e => `<tr><td>${esc(e.cod)} - ${esc(e.nome)}</td><td class="n">${e.total}</td><td class="n">${e.conferidas}</td><td class="n"><b>${fmtPct(e.pct)}%</b></td><td>${e.maiorBloqueio ? `${esc(e.maiorBloqueio[0])} <span class="muted small">(${e.maiorBloqueio[1]} linha(s))</span>` : '<span class="muted small">—</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      <div class="acoes"><a href="#equivalencias" data-destrava class="small">Ver o que mais destrava →</a></div></div>`; })()}`;
+    <p class="small muted">Cobertura automática por prestador: em <a href="#equivalencias" data-destrava>Equivalências › O que mais destrava</a>.</p>`;
 }
 
 function ligarFech(corpo, f, mk) {
@@ -13147,10 +13144,11 @@ function desenharQuadro(corpo, f) {
     ${x.manual ? `<span class="qd-tag err">verificar: ${esc(x.manual.motivo)}</span>` : ''}${x.aguardando ? `<span class="qd-tag info">${esc(QUEM_AGUARDA.find(q => q[0] === x.aguardando.quem)?.[1] || 'Outro')}: ${esc(x.aguardando.motivo)}</span>` : ''}
     ${x.doc?.relatorio ? `<span class="qd-data">e-mail ${fmtCurta(paraData(x.doc.relatorio))}</span>` : ''}${x.doc?.nfRecebida ? `<span class="qd-data">NF ${fmtCurta(paraData(x.doc.nfRecebida))}</span>` : ''}</button>`;
   corpo.innerHTML = `<div class="card"><div class="fx-topo"><h2 style="margin:0">Quadro por prestador</h2>
-    <label class="campo" style="margin:0">Repasse<select id="qdTipo">${opcoes([['todos', 'Todos'], ['usg', 'USG'], ['img', 'IMG'], ['curitiba', 'Curitiba (V3)']], FH.qTipo)}</select></label></div>
+    <label class="campo" style="margin:0">Repasse<select id="qdTipo">${opcoes([['todos', 'Todos'], ['usg', 'USG'], ['img', 'IMG'], ['curitiba', 'Curitiba (V3)']], FH.qTipo)}</select></label><button type="button" class="sec mini" id="qdLista" title="Voltar para a tabela do repasse">Ver como lista</button></div>
     <p class="small muted">Os cartões seguem os dados: rodada, aceite, e-mail e NF (controle documental do Fluxo). Arraste um cartão para outra coluna para registrar o envio, a NF ou «Aguardando terceiros» (A conferir e Em correção seguem a conferência), ou clique nele para o menu.</p>
     <div class="quadro">${COLUNAS_QUADRO.map(([k, nome, dica]) => { const c = todos.filter(y => y.x.coluna === k); return `<section class="qd-col qd-${k}" data-col="${k}"><h3 title="${esc(dica)}">${esc(nome)} <span class="qd-n">${c.length}</span></h3>${c.map(card).join('') || '<p class="small muted">—</p>'}</section>`; }).join('')}</div></div>`;
   $('qdTipo').onchange = e => { FH.qTipo = e.target.value; desenharQuadro(corpo, f); };
+  $('qdLista').onclick = () => { FH.sub = ['usg', 'img', 'curitiba'].includes(FH.qTipo) ? FH.qTipo : 'usg'; FH.fSit = null; RENDER.fechamento(); desenharSubnav('fechamento'); };
   corpo.querySelectorAll('[data-sit]').forEach(b => b.onclick = e => { e.stopPropagation(); abrirMenuSituacao(b, f); });
   ligarArrastarQuadro(corpo, f);
 }
@@ -13211,7 +13209,7 @@ function itensSubnavFechamento(pag) {
   const ativo = k => pag === 'fechamento' && FH.sub === k;
   const vencidas = (() => { const c = S.fluxo?.competencias[S.comp]; return c ? indicadoresFluxo(c).vencidas.length : 0; })();
   return [`<a href="#fluxo" class="${pag === 'fluxo' ? 'on' : ''}">Etapas do mês${vencidas ? ` <span class="pill">${vencidas}</span>` : ''}</a>`,
-    ...[['usg', 'Repasse USG', 'pagUSG'], ['img', 'Repasse IMG', 'pagIMG'], ['curitiba', 'Repasse Curitiba (V3)', 'pagCuritiba'], ['producao', 'Produção USG e classe'], ['indicadores', 'Indicadores'], ...(FH.sub === 'quadro' ? [['quadro', 'Quadro']] : [])]
+    ...[['usg', 'Repasse USG', 'pagUSG'], ['img', 'Repasse IMG', 'pagIMG'], ['curitiba', 'Repasse Curitiba (V3)', 'pagCuritiba'], ['producao', 'Produção USG e classe'], ['indicadores', 'Indicadores']]   // «Quadro» não é aba: abre pelo botão «Ver como quadro» (23/12/2026)
       .map(([k, t, m]) => `<a href="#fechamento" data-fsub="${k}" class="${ativo(k) ? 'on' : ''}">${t}${m ? pg(m) : ''}</a>`)].join('');
 }
 document.addEventListener('click', e => {
@@ -13786,6 +13784,9 @@ async function desenharDestrava() {
         <tr class="detalhe"${DV.abertos.has(p.chave) ? '' : ' hidden'} data-dvdet="${esc(p.chave)}"><td colspan="9"><ul class="small" style="margin:4px 0">${p.exemplos.map(x => `<li>${esc(x.prestador)} · unidade ${esc(x.unidade)} · ${x.data ? fmtData(paraData(x.data)) : 'sem data'} · conta ${esc(x.conta || '—')} / atendimento ${esc(x.atendimento || '—')} · MV «${esc(x.desc || '')}» × laudo «${esc(p.titulo)}»</li>`).join('')}</ul></td></tr>`; }).join('')}</tbody></table></div>`
       : `<p class="muted">${ultimasRodadasConferencia(S.rodadas, S.comp).length ? 'Nenhum par travando a conferência nesta competência.' : 'Nenhuma rodada de conferência nesta competência ainda.'}</p>`}
     <p class="small muted">Par em conflito aparece, mas não entra no lote: desfaça o conflito na Base de equivalências. «Não correspondem» tira o par da lista (a linha continua pendente na conferência, para tratar como divergência). Sugestão: uma sessão de 1 a 2 horas no começo de cada competência, de cima para baixo.</p></div>`;
+  // Padronização de 23/12/2026: a cobertura por prestador saiu dos Indicadores do Fechamento e fica só aqui.
+  pg.insertAdjacentHTML('beforeend', `<div class="card" id="cobPrest"><h3>Cobertura automática por prestador <span class="muted small">${cob.total ? `${fmtPct(cob.pct)}% na competência · ${cob.conferidas} de ${cob.total} linhas` : 'sem rodadas de conferência'}</span></h3>
+    ${cob.porPrestador.length ? `<div class="tw"><table><thead><tr><th>Prestador</th><th class="n">Linhas</th><th class="n">Conferidas</th><th class="n">Cobertura</th><th>Maior bloqueio (título × código)</th></tr></thead><tbody>${cob.porPrestador.map(e => `<tr><td>${esc(e.cod)} - ${esc(e.nome)}</td><td class="n">${e.total}</td><td class="n">${e.conferidas}</td><td class="n"><b>${fmtPct(e.pct)}%</b></td><td>${e.maiorBloqueio ? `${esc(e.maiorBloqueio[0])} <span class="muted small">(${e.maiorBloqueio[1]} linha(s))</span>` : '<span class="muted small">—</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`);
   ligarAbasEq(pg);
   $('dvUn').onchange = e => { DV.unidade = e.target.value; DV.sel.clear(); desenharDestrava(); };
   pg.querySelectorAll('[data-dv]').forEach(ch => ch.onchange = () => { ch.checked ? DV.sel.add(ch.dataset.dv) : DV.sel.delete(ch.dataset.dv); desenharDestrava(); });
@@ -15261,9 +15262,9 @@ RENDER.rodadas = async () => {
   // Cópias rasas com as marcas da tela (_ant, _sub): o registro gravado não leva essas marcas.
   const lista = grupos.flatMap(g => [{ ...g.ultima, _ant: g.anteriores.length, _grupo: g.grupo }, ...(RD.abertos.has(g.grupo) ? g.anteriores.map(r => ({ ...r, _sub: true })) : [])]);
   $('pag-rodadas').innerHTML = `<div class="card"><h2>Rodadas registradas</h2>
-    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano e fica registrado.</p>
+    <p class="lead">Uma linha por relatório, com a última execução. Ficam guardadas também a rodada com aceite e a última do PDF anterior (em «anteriores»); as outras repetições são apagadas sozinhas. Cada rodada guarda entradas, versões, contagens e o estado de cada linha (sem nomes de pacientes). O aceite final é sempre humano: é registrado na Conferência, na aba «Aceite do relatório», depois da releitura final. Para guardar o histórico, use Configurações › Backup e dados.</p>
     <p class="small muted">${DB.ok ? 'Guardadas neste navegador (IndexedDB).' : 'Armazenamento do navegador indisponível: as rodadas ficam só nesta sessão.'}</p>
-    <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label><button id="rdExp" class="sec">Exportar histórico (.json)</button><button id="rdLimpar" class="perigo">Apagar histórico</button></div>
+    <div class="acoes"><label class="small"><input type="checkbox" id="rdTodas"${RD.todas ? ' checked' : ''}> mostrar todas as competências</label></div>
     <div id="rdTab" style="margin-top:10px"></div></div>`;
   tabela($('rdTab'), {
     linhas: lista, vazio: RD.todas ? 'Nenhuma rodada ainda.' : `Nenhuma rodada na competência ${rotuloCompetencia(S.comp)}.`, ordenar: false,
@@ -15271,7 +15272,7 @@ RENDER.rodadas = async () => {
       { t: 'Competência', v: r => rotuloCompetencia(competenciaDaRodada(r)) }, { t: 'Rodada', html: r => `<code class="small">${esc(r.id)}</code>${r._sub ? '<br><span class="small muted">anterior</span>' : r._ant ? `<br><button class="sec mini" data-rdant="${esc(r._grupo)}">${r._ant} anterior${r._ant > 1 ? 'es' : ''} ${RD.abertos.has(r._grupo) ? '▾' : '▸'}</button>` : ''}` }, { t: 'Data', v: r => new Date(r.em).toLocaleString('pt-BR') }, { t: 'Tipo', v: r => r.tipo === 'conferencia' ? 'Conferência' : 'Correção de prestador' },
       { t: 'Prestador', v: r => `${r.prestadorCod} - ${r.prestadorNome}` }, { t: 'Repasse', v: r => `${r.repasse} · ${r.descricao}` }, { t: 'Unidade', v: r => r.unidadeCod },
       { t: 'Resultado', v: r => Object.entries(r.contagens).filter(([, n]) => n).map(([k, n]) => `${(STATUS_CONF[k] || ESTADO_CORR[k])?.nome || k}: ${n}`).join(' · ') },
-      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}">Registrar aceite</button>` }
+      { t: 'Operador', v: r => r.operador }, { t: 'Aceite', html: r => r.aceite ? `<span class="badge ok">${esc(r.aceite.por)} · ${new Date(r.aceite.em).toLocaleDateString('pt-BR')}</span> <button class="sec mini" data-desfazer="${r.id}" title="Desfazer aceite">↺</button>` : r.resumida ? '<span class="small muted" title="Rodada substituída por outra mais nova do mesmo relatório: ficou só o resumo (retenção)">resumida</span>' : r._sub ? '<span class="small muted" title="Há uma rodada mais nova deste relatório: o aceite vale para a última, esta não é pendência">substituída</span>' : `<button class="sec" data-ac="${r.id}" title="O aceite é registrado na aba «Aceite do relatório», depois da releitura final">Abrir na conferência</button>` }
     ],
     detalhe: r => {
       const ant = r.resumida ? null : rodadaAnterior(S.rodadas, r), g = ant ? compararRodadas(ant, r) : null;
@@ -15293,20 +15294,14 @@ RENDER.rodadas = async () => {
       if (!await confirmar('Desfazer o aceite?', `O aceite de ${esc(r.aceite.por)} sai desta rodada e fica no histórico.`, 'Desfazer aceite')) return;
       desfazerAceiteRodada(r, op); await guardarRodada(r); avisar('Aceite desfeito.', 'ok'); RENDER.rodadas(); return;
     }
+    // Padronização de 23/12/2026: o aceite só na Conferência, onde a releitura final é obrigatória.
     const b = e.target.closest('[data-ac]'); if (!b) return;
-    const r = S.rodadas.find(x => x.id === b.dataset.ac);
-    if (!exigirAberta(competenciaDaRodada(r), 'registrar aceite')) return;
-    const op = await exigirOperador(); if (!op) return;
-    const pend = pendenciasDaRodada(r, indiceDecisoesComp(competenciaDaRodada(r))).length;
-    const d = await dialogo('Registrar aceite da rodada', `<p>${pend ? `<span class="badge warn">${pend} linha(s) ainda não conferidas/identificadas (já descontadas as NCs e as linhas consideradas no repasse)</span>` : '<span class="badge ok">Sem pendências</span>'}</p><p class="small">O aceite registra que <strong>${esc(op)}</strong> revisou o resultado. Ele não altera o MV nem os dados.</p><label class="campo">Observação${pend ? ' (obrigatória com pendências)' : ''}<input type="text" name="obs"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Registrar aceite']]);
-    if (d.botao !== 'ok') return;
-    if (pend && !d.campos.obs.trim()) return avisar('Com pendências abertas, informe uma observação para o aceite.', 'warn');
-    aceitarRodada(r, op, d.campos.obs, pend);
-    await guardarRodada(r); avisar('Aceite registrado.', 'ok'); RENDER.rodadas();
+    const r = S.rodadas.find(x => x.id === b.dataset.ac); if (!r) return;
+    if (r.tipo === 'correcao') { location.hash = 'correcao'; return; }
+    CU.sub = 'conferir'; CU.abrir = { cod: String(r.prestadorCod), unidade: r.unidadeCod === '*' ? '' : String(r.unidadeCod || '') };
+    location.hash = 'conferencia';
   });
   $('rdTodas').onchange = e => { RD.todas = e.target.checked; RENDER.rodadas(); };
-  $('rdExp').onclick = () => baixarJSON({ schema: 'repasse-medico/rodadas', versaoSchema: 1, exportadoEm: agoraISO(), rodadas: S.rodadas }, `rodadas_${carimbo()}.json`);
-  $('rdLimpar').onclick = async () => { if (await confirmar('Apagar todo o histórico de rodadas?', 'Exporte antes se precisar guardar a rastreabilidade. Esta ação não pode ser desfeita.', 'Apagar')) { await dbApagar(null); S.rodadas = []; RENDER.rodadas(); } };
 };
 
 /* ---- src/ui/65-pasta-competencia.js ---- */
@@ -15419,14 +15414,14 @@ async function exportarPastaCompetencia(ch = S.comp) {
  * O que é da equipe vai com a configuração compartilhada (pasta da rede); o que é de cada pessoa fica no navegador.
  * ============================================================ */
 const CF = { sub: 'geral', colunas: null, modelo: '' };
-// v3.0.0-alpha.20 (simplificação): «Bases e regras» é só o item do menu; «Modelo do fluxo» (prazos e etapas) entra aqui.
-const ABAS_CONFIG = [['geral', 'Geral'], ['conferencia', 'Conferência'], ['pastas', 'Pastas e sincronização'], ['fluxo', 'Modelo do fluxo'], ['exportacao', 'Exportação'], ['backup', 'Backup e dados'], ['sobre', 'Sobre']];
+// v3.0.0-alpha.20 (simplificação): «Bases e regras» é só o item do menu. Desde 23/12/2026 o «Modelo do fluxo» fica só em
+// Fechamento e envio › Etapas do mês › Modelo e prazos (a aba daqui só pulava para lá; o modelo se aplica ao mês aberto).
+const ABAS_CONFIG = [['geral', 'Geral'], ['conferencia', 'Conferência'], ['pastas', 'Pastas e sincronização'], ['exportacao', 'Exportação'], ['backup', 'Backup e dados'], ['sobre', 'Sobre']];
 const abasConfiguracoes = atual => `<div class="subabas cfg-abas" role="tablist" aria-label="Categorias de configuração">${ABAS_CONFIG.map(([k, t]) => `<button role="tab" class="${atual === k ? 'on' : ''}" aria-selected="${atual === k}" data-cfsub="${k}">${t}</button>`).join('')}</div>`;
 function ligarAbasConfiguracoes(raiz) {
   raiz.querySelectorAll('[data-cfsub]').forEach(b => b.onclick = () => {
     const k = b.dataset.cfsub;
     if (k === 'bases') { if (location.hash !== '#bases') location.hash = '#bases'; return; }
-    if (k === 'fluxo') { FX.sub = 'modelo'; if (location.hash !== '#fluxo') location.hash = '#fluxo'; else RENDER.fluxo(); return; }
     CF.sub = k; if (location.hash !== '#configuracoes') location.hash = '#configuracoes'; else RENDER.configuracoes();
   });
 }
@@ -15493,13 +15488,7 @@ function cfgConferencia() {
   ${cartaoListaPrestadores('gen', 'Prestadores genéricos', 'Lançados antes de se saber quem lauda (ex.: TC e RMN da unidade). O relatório de qualquer um deles vai para a Correção de prestador, que identifica o médico de cada linha.', prestadoresGenericos(S.cfg), [['2', '']])}
   ${cartaoListaPrestadores('fora', 'Prestadores fora da correção', 'Procedimentos desses prestadores não podem ficar no relatório de um prestador genérico: na Correção de prestador, as linhas identificadas para eles ganham destaque vermelho e entram no resumo do topo.', listaForaCorrecao(S.cfg), PRESTADORES_FORA_CORRECAO_PADRAO)}
   <div class="card"><h2>Planilhas de entrada ${notaEscopo(true)}</h2><p class="lead">Planilha de laudos e do Power BI guardadas por competência neste navegador (já lidas, sem CPF), para não carregar de novo a cada sessão.</p>
-    ${Object.entries(TIPOS_GUARDADOS).map(([k, t]) => `<label class="small" style="display:block"><input type="checkbox" data-guardarauto="${k}"${guardarPlanilhasAtivo(k) ? ' checked' : ''}> Guardar automaticamente a ${esc(t)} quando ela for carregada</label>`).join('')}</div>
-  <div class="card"><h2>Regras e bases usadas pela conferência</h2><p class="lead">As regras de negócio ficam num lugar só e valem para os dois motores (conferência cruzada e correção de prestador).</p>
-    <dl class="kv"><dt>Equivalências TUSS</dt><dd>${S.eq.itens.filter(e => e.status === 'validada').length} validadas · ${S.eq.itens.filter(e => e.status === 'pendente').length} pendentes · ${(S.eq.compostas || []).filter(c => c.status === 'validada').length} regras compostas validadas — <a href="#equivalencias">Equivalências TUSS</a> (títulos do Apolo, base, regras compostas, o que mais destrava)</dd>
-      <dt>Unidades e nomes no Apolo</dt><dd>${S.cfg.unidades.length} unidades — <a href="#bases" data-bsub-link="unidades">Bases e regras</a></dd>
-      <dt>Prestadores, aliases e regras de repasse</dt><dd>${S.cfg.prestadores.length} prestadores · ${S.cfg.prestadores.reduce((n, p) => n + (p.aliases || []).filter(a => a.status === 'validado').length, 0)} alias(es) validado(s) — <a href="#bases">Bases e regras</a></dd>
-      <dt>Classificação do tipo de item</dt><dd>${S.cfg.classificacao.filter(r => r.ativa).length} regras ativas (HM, taxa, material…) — <a href="#bases">Bases e regras</a></dd>
-      <dt>Convênios e faturistas</dt><dd>${S.cfg.convenios.length} convênios · ${S.cfg.faturistas.length} faturistas — <a href="#bases">Bases e regras</a></dd></dl></div>`;
+    ${Object.entries(TIPOS_GUARDADOS).map(([k, t]) => `<label class="small" style="display:block"><input type="checkbox" data-guardarauto="${k}"${guardarPlanilhasAtivo(k) ? ' checked' : ''}> Guardar automaticamente a ${esc(t)} quando ela for carregada</label>`).join('')}</div>`;
 }
 function ligarConferencia() {
   document.querySelectorAll('[data-guardarauto]').forEach(ch => ch.onchange = () => {

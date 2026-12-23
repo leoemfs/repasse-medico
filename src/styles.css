@@ -638,7 +638,8 @@ tr.fora-corr>td:first-child{box-shadow:inset 4px 0 0 var(--err)}
 .nc-esteira button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}
 .nc-esteira button:hover{background:var(--bg)}.nc-esteira button.on{background:var(--infobg)}.nc-esteira button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .e-ressalva{--c:var(--warn)}.e-aberta{--c:var(--err)}.e-enviada{--c:var(--accent)}.e-tratativa{--c:var(--warn)}.e-regularizada{--c:var(--ok)}.e-nao-procede{--c:var(--muted)}
-.nc-chamadas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.nc-chamadas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:8px}   /* só os candidatos; prazos numa linha (23/12/2026) */
+.nc-linha-info{margin:0 0 12px;color:var(--muted)}.nc-linha-info b{font-weight:600}
 .nc-cham{border:1px solid var(--card-borda);border-radius:12px;background:var(--card);box-shadow:var(--sombra-card);padding:12px 14px;font-size:13px}
 .nc-cham h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .nc-filtros{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr)) minmax(220px,2fr)}.nc-filtros select,.nc-filtros input{width:100%}

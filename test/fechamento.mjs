@@ -62,8 +62,12 @@ await linhaPrest('15').locator('td.fh-nome').click(); await p.waitForTimeout(150
 ok(await detPrest('15').isVisible(), 'clicar na linha também abre'); await linhaPrest('15').locator('td.fh-nome').click();
 
 // 3) Aceite → «Conferido · a enviar»; exportação final.
-await p.goto(html + '#rodadas'); await p.waitForSelector('[data-ac]'); await p.click('[data-ac]'); await p.waitForSelector('#dlg[open]');
-await p.fill('#dlgCorpo input[name=obs]', 'pendências por equivalência ainda não validada'); await okDlg();
+// Aceite pela aba «Aceite do relatório» (desde 23/12/2026 é o único lugar; Rodadas leva para lá).
+await p.goto(html + '#conferencia'); await p.waitForSelector('#cfRodar');
+if (!(await p.$('[data-cfaba="aceite"]'))) { await p.selectOption('#cfUn', '1'); await p.click('#cfRodar'); await p.waitForSelector('#cfTab table'); }
+await p.click('[data-cfaba="aceite"]'); await p.waitForSelector('#cfAceiteObs');
+if (await p.$('#cfReli')) await p.check('#cfReli');
+await p.fill('#cfAceiteObs', 'pendências por equivalência ainda não validada'); await p.click('#cfAceitar'); await p.waitForSelector('.aceite-box.feito');
 await abrirFech();
 ok(/Conferido/.test(await linhaPrest('15').textContent()) && await p.isVisible('text=versão final'), 'com aceite: «Conferido · a enviar» e exportação final');
 ok(!/linha\(s\) de USG/.test(await comAvisos('15')), 'percentual de USG do relatório bate com a faixa geral (44% na unidade 1)');
