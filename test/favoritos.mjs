@@ -51,7 +51,7 @@ v.on('pageerror', e => erros.push(e.message));
 await v.addInitScript(() => { if (!localStorage.getItem('rm2.favoritos')) localStorage.setItem('rm2.favoritos', JSON.stringify([{ id: 'correcao', h: 'correcao', f: '', t: 'Correção de prestador', pai: 'Conferência' }, { id: 'fechamento/img', h: 'fechamento', f: 'img', t: 'Repasse IMG', pai: 'Fechamento e envio' }, { id: 'equivalencias', h: 'equivalencias', f: '', t: 'Equivalências TUSS', pai: '' }, { id: 'nc', h: 'nc', f: '', t: 'Não conformidades', pai: '' }])); });
 await v.goto(html + '#inicio'); await v.waitForFunction(() => window.__RM);
 const mig = await v.$$eval('#favs .fav-it', l => l.map(a => a.getAttribute('aria-label')));
-ok(mig.join(' | ') === 'Correção de prestador · Conferência | Repasse IMG · Fechamento e envio | Títulos do Apolo · Equivalências TUSS | Não conformidades', 'favoritos antigos migrados para as telas: ' + mig.join(' | '));
+ok(mig.join(' | ') === 'Correção de prestador · Conferência | Repasse IMG · Fechamento e envio | Títulos do Apolo · Equivalências | Não conformidades', 'favoritos antigos migrados para as telas: ' + mig.join(' | '));
 await v.click('#favs .fav-it >> nth=1'); await v.waitForTimeout(300);
 ok(await v.textContent('#titulo') === 'Repasse IMG', 'favorito migrado abre a tela');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));

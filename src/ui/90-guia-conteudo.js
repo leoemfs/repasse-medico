@@ -10,7 +10,7 @@
  * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
  * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
  * ============================================================ */
-const GUIA_ATUALIZADO_EM = '3.0.0-alpha.107';
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.108';
 const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
 const GUIA = [
   {
@@ -45,7 +45,8 @@ const GUIA = [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
       ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
-      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
+      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **🔍 Buscar** no topo) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
+      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
   {
@@ -67,13 +68,14 @@ const GUIA = [
     passos: [
       ['Escolha o relatório do MV', 'Em «O que conferir», selecione o PDF. Com a pasta raiz conectada, ele já aparece na lista, com o passo em que está («passo 2 de 6»).'],
       ['Confira a unidade, o médico e a tolerância', 'A unidade vem da pasta ou do nome do arquivo; o médico vem do cadastro do prestador. Clique em **Executar conferência**.'],
-      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela.'],
+      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela. Se o contrato do prestador estiver vencido, vencendo, sem anexo no MV ou não existir, aparece um aviso com o link para Contratos. Se alguma linha de USG estiver com o % fora do esperado (100%, acima de 75%, abaixo de 35% ou diferente do contrato), um aviso amarelo aparece logo abaixo: corrija no MV antes do aceite; «Ver as linhas» filtra a Prévia.'],
       ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
       ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
       ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']
     ],
     subabas: [
       ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Produção por pessoa', 'O que cada pessoa fez na competência: relatórios aceitos (e a parte de cada um), linhas decididas por tipo, NCs registradas, observações e rodadas, com a comparação com os dois meses anteriores. Conta só o que foi feito a partir de 26/11/2026; para ver o da outra pessoa, sincronize as conferências.'],
       ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
       ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
@@ -92,8 +94,8 @@ const GUIA = [
     ]
   },
   {
-    id: 'equivalencias', grupo: 'mes', titulo: 'Equivalências TUSS', pag: 'equivalencias',
-    resumo: 'A tabela que liga o **título do laudo no Apolo** ao **código do procedimento no MV**. É o que permite a conferência cruzar as duas pontas. Vale para todas as competências.',
+    id: 'equivalencias', grupo: 'mes', titulo: 'Equivalências', pag: 'equivalencias',
+    resumo: 'As tabelas que ligam o laudo ao MV: o **título do laudo no Apolo** ao **código do procedimento no MV** (TUSS) e os **outros nomes de cada convênio e de cada médico**. É o que permite a conferência cruzar as duas pontas. Vale para todas as competências.',
     passos: [
       ['Veja as pendentes', 'O número no menu mostra quantas equivalências esperam validação. Clique em «pendentes» no topo.'],
       ['Valide ou corrija', 'Confira o par título → código. Valide, troque o código ou desative. Pode validar várias de uma vez marcando as linhas.'],
@@ -105,7 +107,9 @@ const GUIA = [
       ['Regras compostas', 'Títulos que valem por um código ou outro, ou por vários juntos (ex.: exame base e Doppler), e as somas.'],
       ['Títulos do Apolo', 'Um título por linha, com os códigos ligados a ele. Dá para criar uma regra composta daqui.'],
       ['O que mais destrava', 'O que resolver primeiro e a cobertura por prestador.'],
-      ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.']
+      ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.'],
+      ['Nomes de convênios', 'Outros nomes do mesmo convênio (resumido no laudo, cortado no MV). As sugestões vêm dos arquivos abertos e entram como pendentes: **Validar** ou **Não é o mesmo**. Só o nome validado vale na conferência; o mesmo nome validado em dois convênios é conflito e não vale para nenhum até **Resolver…**.'],
+      ['Nomes de médicos', 'Outros nomes do mesmo médico: como aparece no laudo (Apolo) e como está no cadastro do MV. Médico do laudo sem vínculo e com nome parecido no cadastro entra como pendente: **Validar** ou **Não é o mesmo**. Sem nome parecido, aparece como «sem prestador», com **Ligar a um prestador…**. O mesmo nome ligado a dois prestadores é conflito e não é aplicado até **Resolver…**.']
     ],
     cuidados: ['A base é compartilhada pela pasta da rede: o que você validar a outra pessoa também vê. Só equivalência **validada** vale na conferência.']
   },
@@ -116,6 +120,7 @@ const GUIA = [
       ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
       ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
       ['Acompanhe e trate em lote', 'Filtre por aba e situação. Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Volte à linha da Conferência', 'Clique na NC para abrir: **Abrir na Conferência** leva ao relatório do prestador com a tabela filtrada pela paciente. Se o mesmo prestador já tem NC da mesma natureza no mês, aparece o aviso «🔁 N NCs de …». No Fechamento, o botão «N NC(s)» na linha do prestador abre esta tela filtrada por ele.'],
       ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e os indicadores; depois, a ferramenta oferece marcar as NCs como enviadas.']
     ],
     subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],
@@ -130,7 +135,7 @@ const GUIA = [
     passos: [
       ['Acompanhe as Etapas do mês', 'Marcos da competência e o checklist de cada repasse, com os filtros Vencidas e Vencem em 3 dias.'],
       ['Abra o repasse', 'Repasse USG, IMG ou Curitiba (V3): cada prestador com o valor de cada unidade, BOARD, PLANTÃO, DESCONTOS e TOTAL. Preencha o que é do mês (plantão, descontos a conferir).'],
-      ['Resolva os avisos', 'O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
+      ['Resolva os avisos', 'Na linha do prestador, o selo do contrato mostra «✓ Vigente» ou o problema (sem contrato, vencido, vence em N dias, não anexado ao MV), e «N NC(s)» abre as NCs dele. O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
       ['Envie', '«Copiar prévia» copia o texto do e-mail. Na linha do prestador, marque **E-mail**, **NF recebida** e **NF ao Financeiro** (clicar grava a data de hoje; clicar de novo desfaz).'],
       ['Ajuste o mês', '«Ajustes do mês», embaixo da tabela, guarda descontos, NFs complementares e observações. Abre sozinho quando há desconto a conferir.'],
       ['Exporte', '«Exportar ▾», no topo, junta a planilha de controle, o resumo do mês e a pasta da competência. A data de pagamento aparece ao lado da situação.']
@@ -141,7 +146,7 @@ const GUIA = [
       ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
       ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],
       ['Produção USG e classe', 'A produção de USG por unidade e a classe resultante de cada prestador do IMG.'],
-      ['Resumo do mês', 'Totais por unidade, faixa e classe; prestadores por situação; variações. (Antes se chamava «Indicadores».)']
+      ['Resumo do mês', 'Totais por unidade, faixa e classe; prestadores por situação; variações. No fim, **Comparação com os 3 meses anteriores**: o valor de cada prestador ao lado da média dos meses anteriores, em vermelho quando passa do limite de variação; confira antes de enviar. (Antes se chamava «Indicadores».)']
     ],
     significados: [
       ['Verificar', '--s-pendente', 'Falta aceite em alguma rodada, ou há marca manual.'],

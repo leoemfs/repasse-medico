@@ -1,7 +1,7 @@
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.107';
+const MOTOR_VERSAO = '3.0.0-alpha.109';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -148,20 +148,95 @@ function convenioCompativel(a, b, cfg = null) {
   if (!x || !y) return null;
   if (x === y || y.startsWith(x) || x.startsWith(y)) return true;
   // Nomes equivalentes do cadastro de convênios (25/11/2026): resumido no Apolo, cortado no MV, escrito de outro jeito.
-  const nomesDe = c => [c.nome, ...(c.equivalentes || [])].map(n => norm(n)).filter(Boolean);
+  // Só valem os validados (lista «equivalentes»). Nome validado em dois convênios é conflito e não vale para nenhum (alpha.108).
+  const conf = conflitosNomesConvenio(cfg);
+  const nomesDe = c => [c.nome, ...(c.equivalentes || [])].map(n => norm(n)).filter(n => n && !conf.has(n));
   const casa = (n, z) => n === z || n.startsWith(z) || z.startsWith(n);
   return (cfg?.convenios || []).some(c => { const ns = nomesDe(c); return ns.some(n => casa(n, x)) && ns.some(n => casa(n, y)); });
 }
 
+/* ---------- Equivalências de nomes de convênio (v3.0.0-alpha.108, prévia aprovada em 23/12/2026) ----------
+ * A mesma rotina das equivalências TUSS: sugestão entra como pendente → alguém valida (fica o nome e a data) → só a
+ * validada vale na conferência. Mesmo nome validado em dois convênios = conflito, não vale para nenhum até resolver.
+ * Dados: cada convênio guarda «equivalentes» (só os nomes validados, lidos pela conferência e por versões antigas) e
+ * «nomesEq» (o registro de cada nome: situação, quem, quando, histórico). Nome que está em «equivalentes» e não tem
+ * registro conta como validado (veio do cadastro anterior); registro validado que saiu de «equivalentes» (tirado numa
+ * versão antiga) conta como desativado. */
+const STATUS_NOME_EQ = { pendente: 'Pendente', validada: 'Validada', desativada: 'Desativada' };
+// Nomes (normalizados) validados em mais de um convênio, contando o próprio nome do convênio.
+function conflitosNomesConvenio(cfg) {
+  const vistos = new Map(), conf = new Set();
+  for (const c of cfg?.convenios || []) for (const n of new Set([c.nome, ...(c.equivalentes || [])].map(v => norm(v)).filter(Boolean))) {
+    if (vistos.has(n)) conf.add(n); else vistos.set(n, c);
+  }
+  return conf;
+}
+// Registro de cada nome do convênio, juntando «equivalentes» e «nomesEq» (não altera o convênio).
+function nomesEqConvenio(c) {
+  const val = new Set((c.equivalentes || []).map(v => norm(v)).filter(Boolean)), out = [], tem = new Set();
+  for (const r of c.nomesEq || []) {
+    const k = norm(r.nome); if (!k || tem.has(k)) continue; tem.add(k);
+    const status = val.has(k) ? 'validada' : r.status === 'validada' ? 'desativada' : (STATUS_NOME_EQ[r.status] ? r.status : 'pendente');
+    out.push({ ...r, historico: r.historico || [], status, ...(status !== r.status ? { foraDeOrdem: true } : {}) });
+  }
+  for (const v of c.equivalentes || []) { const k = norm(v); if (k && !tem.has(k)) { tem.add(k); out.push({ nome: v, status: 'validada', origem: 'cadastro anterior (Bases)', responsavel: '', validadoEm: '', historico: [] }); } }
+  return out;
+}
+// Muda a situação de um nome do convênio (cria o registro se não existir). Devolve o texto do resultado ou o erro.
+function alterarNomeEqConvenio(cfg, convenio, nome, novoStatus, responsavel = '', motivo = '', origem = '') {
+  const c = (cfg.convenios || []).find(x => norm(x.nome) === norm(convenio)), v = String(nome || '').trim().toUpperCase();
+  if (!c) return { erro: `Convênio «${convenio}» não está cadastrado.` };
+  if (!v) return { erro: 'Nome vazio.' };
+  if (norm(v) === norm(c.nome)) return { erro: `«${v}» já é o nome do próprio convênio.` };
+  if (!STATUS_NOME_EQ[novoStatus]) return { erro: `Situação inválida «${novoStatus}».` };
+  const lista = nomesEqConvenio(c).map(({ foraDeOrdem, ...r }) => r);
+  let r = lista.find(x => norm(x.nome) === norm(v));
+  if (!r) { r = { nome: v, status: 'pendente', origem: origem || 'cadastro manual', responsavel: '', validadoEm: '', historico: [] }; lista.push(r); }
+  const de = r.status, em = agoraISO();
+  r.historico = [...(r.historico || []), { em, por: responsavel || '', de, para: novoStatus, motivo }];
+  r.status = novoStatus;
+  if (novoStatus === 'validada') { r.responsavel = responsavel || ''; r.validadoEm = em; }
+  c.nomesEq = lista;
+  c.equivalentes = lista.filter(x => x.status === 'validada').map(x => x.nome);
+  return { ok: true, convenio: c, registro: r };
+}
+// Todas as equivalências de nome (registradas e sugeridas pelos arquivos abertos), uma por linha, para a tela.
+function listaEquivalenciasConvenio(cfg, vistos = []) {
+  const conf = conflitosNomesConvenio(cfg), uso = new Map();
+  for (const n of vistos || []) { const k = norm(n); if (k) uso.set(k, (uso.get(k) || 0) + 1); }
+  const sug = sugestoesNomesConvenio(cfg, vistos), linhas = [];
+  for (const c of cfg.convenios || []) {
+    for (const r of nomesEqConvenio(c)) linhas.push({ convenio: c.nome, ...r, conflito: r.status === 'validada' && conf.has(norm(r.nome)), uso: uso.get(norm(r.nome)) || 0 });
+    for (const n of sug.get(c.nome) || []) linhas.push({ convenio: c.nome, nome: n, status: 'pendente', origem: 'sugestão dos arquivos abertos', sugestao: true, responsavel: '', validadoEm: '', historico: [], conflito: false, uso: uso.get(norm(n)) || 0 });
+  }
+  return linhas;
+}
+// Conflitos para a tela: cada nome em conflito com os convênios que o têm validado.
+function conflitosEqConvenio(cfg) {
+  const conf = conflitosNomesConvenio(cfg);
+  return [...conf].map(n => ({ nome: n, convenios: (cfg.convenios || []).filter(c => [c.nome, ...(c.equivalentes || [])].some(v => norm(v) === n)).map(c => c.nome) }));
+}
+// Resolve um conflito: o nome fica só no convênio escolhido; nos outros, desativado (o próprio nome de um convênio não muda).
+function resolverConflitoNomeConvenio(cfg, nome, manter, responsavel = '', motivo = '') {
+  const k = norm(nome); let n = 0;
+  for (const c of cfg.convenios || []) {
+    if (norm(c.nome) === norm(manter) || norm(c.nome) === k) continue;
+    const r = nomesEqConvenio(c).find(x => norm(x.nome) === k && x.status === 'validada');
+    if (r && alterarNomeEqConvenio(cfg, c.nome, r.nome, 'desativada', responsavel, motivo || `conflito: o nome fica em «${manter}»`).ok) n++;
+  }
+  return n;
+}
+
 // Sugestões de nomes equivalentes: nomes vistos (planilha de laudos, relatórios do MV) que não são nome nem equivalente
 // de nenhum convênio cadastrado e parecem um deles (um é começo do outro, ou a mesma primeira palavra). Até 3 por convênio.
+// Nome já registrado num convênio (pendente ou «não é o mesmo») não volta como sugestão para ele (alpha.108).
 function sugestoesNomesConvenio(cfg, vistos) {
   const conhecidos = new Set((cfg.convenios || []).flatMap(c => [c.nome, ...(c.equivalentes || [])]).map(n => norm(n)));
   const soltos = [...new Map((vistos || []).filter(Boolean).map(n => [norm(n), n])).entries()].filter(([k]) => k && !conhecidos.has(k));
   const out = new Map();
   for (const c of cfg.convenios || []) {
-    const k = norm(c.nome), w = k.split(' ')[0];
-    const sug = soltos.filter(([z]) => z.startsWith(k) || k.startsWith(z) || (w.length >= 3 && z.split(' ')[0] === w)).map(([, n]) => n).slice(0, 3);
+    const k = norm(c.nome), w = k.split(' ')[0], jaReg = new Set((c.nomesEq || []).map(r => norm(r.nome)));
+    const sug = soltos.filter(([z]) => !jaReg.has(z) && (z.startsWith(k) || k.startsWith(z) || (w.length >= 3 && z.split(' ')[0] === w))).map(([, n]) => n).slice(0, 3);
     if (sug.length) out.set(c.nome, sug);
   }
   return out;

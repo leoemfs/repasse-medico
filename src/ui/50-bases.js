@@ -30,10 +30,10 @@ function desenharBases() {
     <details class="lm-mais" style="margin-top:12px"><summary>Mais ações ▾</summary><div class="acoes" style="margin-top:8px"><button id="unPad" class="sec">Restaurar unidades padrão…</button></div></details></div>
   ${cardFaixasUSG()}${cardParametrosFechamento()}
 
-  <div class="card" data-sub="prestadores"><h2>Prestadores</h2><p class="lead">O par código ↔ nome vem do cabeçalho de cada relatório do MV carregado. O médico do Apolo só é ligado a um código por nome idêntico (após normalizar caixa e acentos) ou por <strong>alias validado</strong> com responsável (RN-208).</p>
+  <div class="card" data-sub="prestadores"><h2>Prestadores</h2><p class="lead">O par código ↔ nome vem do cabeçalho de cada relatório do MV carregado. O médico do Apolo só é ligado a um código por nome idêntico (após normalizar caixa e acentos) ou por <strong>alias validado</strong> com responsável (RN-208). Os aliases são sugeridos, validados e desativados em <a href="#equivalencias" data-tela-eqprest>Equivalências › Nomes de médicos</a>; aqui aparecem só os validados.</p>
     <div class="acoes"><input type="search" id="prBusca" aria-label="Buscar prestador" placeholder="Buscar por código, nome ou alias…" value="${esc(BS.prBusca || '')}" style="min-width:320px"><span id="prBuscaInfo" class="small muted"></span></div>
     <div class="tw"><table id="prTab"><thead><tr><th>Código</th><th>Nome no MV</th><th>Aliases do Apolo</th><th>Regras de repasse</th><th>Não realiza repasse</th><th>Origem</th><th></th></tr></thead><tbody>${S.cfg.prestadores.length ? S.cfg.prestadores.map((p, i) => [p, i]).filter(([p]) => !soV3(p)).map(([p, i]) => `<tr data-busca="${esc(norm([p.cod, p.nomeMV, ...(p.aliases || []).map(a => a.nome)].join(' ')))}">
-      <td>${esc(p.cod)}</td><td>${esc(p.nomeMV)}</td><td>${(p.aliases || []).map((a, j) => `<span class="badge ${a.status === 'validado' ? 'ok' : 'warn'}" title="${esc(a.responsavel || '')}">${esc(a.nome)} <a href="#" data-arm="${i}:${j}" title="remover">✕</a></span>`).join(' ') || '<span class="muted small">—</span>'}</td>
+      <td>${esc(p.cod)}</td><td>${esc(p.nomeMV)}</td><td>${(p.aliases || []).filter(a => a.status === 'validado').map(a => `<span class="badge ok" title="${esc(a.responsavel || '')}">${esc(a.nome)}</span>`).join(' ') || '<span class="muted small">—</span>'}</td>
       <td class="small">${resumoRegras(p)}</td><td><input type="checkbox" data-nr="${i}"${p.naoRealizaRepasse ? ' checked' : ''}></td><td class="small muted">${esc(p.origem || '')}</td><td style="white-space:nowrap"><button class="sec mini" data-regras="${i}">Abrir ficha</button> <button class="sec mini" data-alias="${i}">+ Alias</button></td></tr>`).join('') : '<tr><td colspan="7" class="muted">Carregue um relatório do MV para registrar o prestador do cabeçalho, ou adicione manualmente.</td></tr>'}</tbody></table></div>
     ${S.cfg.prestadores.some(soV3) ? `<p class="small muted">${S.cfg.prestadores.filter(soV3).length} médico(s) só da V3 ficam em «Médicos V3 (Curitiba)», mais abaixo. Quem atua também nas outras unidades continua nesta lista.</p>` : ''}
     <div class="acoes"><button id="prAdd" class="sec">+ Prestador manual</button><button id="prCtrl" class="sec">Importar regras da planilha de controle (.xlsx)</button><input type="file" id="prCtrlArq" accept=".xlsx" hidden></div>
@@ -74,9 +74,8 @@ ${cardModalidadesHM()}
   $('unAdd').onclick = () => editarUnidade(-1);
   $('unPad').onclick = async () => { if (await confirmar('Restaurar unidades padrão?', 'A tabela de unidades volta ao padrão.')) { S.cfg.unidades = configPadrao().unidades; salvarCfg('Unidades restauradas.'); RENDER.bases(); } };
   pg.querySelectorAll('[data-nr]').forEach(ch => ch.onchange = () => { S.cfg.prestadores[+ch.dataset.nr].naoRealizaRepasse = ch.checked; salvarCfg('Prestador atualizado.'); });
-  pg.querySelectorAll('[data-arm]').forEach(a => a.onclick = async ev => { ev.preventDefault(); const [i, j] = a.dataset.arm.split(':').map(Number); const p = S.cfg.prestadores[i];
-    if (await confirmar('Remover alias?', `«${esc(p.aliases[j].nome)}» deixará de identificar o prestador ${esc(p.cod)}.`, 'Remover')) { p.aliases.splice(j, 1); salvarCfg('Alias removido.'); RENDER.bases(); } });
   pg.querySelectorAll('[data-alias]').forEach(b => b.onclick = () => adicionarAlias(+b.dataset.alias, medApolo));
+  pg.querySelectorAll('[data-tela-eqprest]').forEach(l => l.onclick = e => { e.preventDefault(); abrirTela('equivalencias/prestadores'); });
   // Busca de prestador por código, nome ou alias (pedido de 08/12/2026): só esconde linhas, sem redesenhar.
   const filtrarPrest = () => { const q = norm(BS.prBusca || '').trim(), ls = [...pg.querySelectorAll('#prTab tbody tr[data-busca]')];
     let n = 0; ls.forEach(tr => { const v = !q || tr.dataset.busca.includes(q); tr.hidden = !v; if (v) n++; });
@@ -177,24 +176,16 @@ async function adicionarAlias(i, medApolo) {
     <label class="campo">Justificativa<input type="text" name="motivo"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Validar alias']]);
   const nome = (r.campos.nome || '').trim();
   if (r.botao !== 'ok' || !nome) return;
-  const outro = S.cfg.prestadores.find(x => x !== p && (norm(x.nomeMV) === norm(nome) || (x.aliases || []).some(a => norm(a.nome) === norm(nome))));
+  const outro = S.cfg.prestadores.find(x => x !== p && (norm(x.nomeMV) === norm(nome) || (x.aliases || []).some(a => a.status === 'validado' && norm(a.nome) === norm(nome))));
   if (outro && !await confirmar('Nome já ligado a outro prestador', `«${esc(nome)}» já identifica o prestador ${esc(outro.cod)}. Com dois vínculos, a identificação fica em conflito e não é aplicada.`, 'Adicionar mesmo assim')) return;
-  p.aliases = p.aliases || [];
-  p.aliases.push({ nome, status: 'validado', responsavel: op, em: agoraISO(), motivo: r.campos.motivo || '', origem: 'cadastro manual', competencia: S.comp });
+  const x = alterarAliasPrestador(S.cfg, p.cod, nome, 'validado', op, r.campos.motivo || '', 'cadastro manual', S.comp); if (x.erro) return avisar(x.erro, 'warn');
   salvarCfg(`Alias «${nome}» validado para o prestador ${p.cod}.`, 'aliases'); RENDER.bases();
 }
 
 /* ---------- Atalho: cadastrar médico ou residente do Apolo sem vínculo ----------
  * Novo prestador (código do MV) ou alias validado para um prestador já cadastrado (RN-208: o vínculo
  * só existe com responsável). Nomes parecidos no cadastro aparecem só como dica; nada é ligado sozinho. */
-function parecidosNoCadastro(nome) {
-  const t = tokensNome(norm(nome));
-  return S.cfg.prestadores.filter(p => {
-    const q = tokensNome(norm(p.nomeMV)); if (!q.length) return false;
-    const [menor, maior] = q.length <= t.length ? [q, t] : [t, q];
-    return menor.length >= 2 && menor.every(x => maior.includes(x));
-  }).slice(0, 3);
-}
+const parecidosNoCadastro = nome => prestadoresParecidos(S.cfg, nome);   // regra no motor (40-config.js, alpha.108)
 async function cadastrarMedicoApolo(nome, laudos) {
   const op = await exigirOperador(); if (!op) return;
   const par = parecidosNoCadastro(nome);
@@ -228,8 +219,7 @@ async function cadastrarMedicoApolo(nome, laudos) {
   } else {
     const p = S.cfg.prestadores.find(x => String(x.cod) === String(c.codAlias || c.prestadorCod || '').trim());
     if (!p) return avisar('Escolha o prestador do cadastro na lista.', 'warn');
-    p.aliases = p.aliases || [];
-    p.aliases.push({ nome, status: 'validado', responsavel: op, em: agoraISO(), motivo: c.motivo || '', origem: 'cadastro pelo Apolo', competencia: S.comp });
+    const x = alterarAliasPrestador(S.cfg, p.cod, nome, 'validado', op, c.motivo || '', 'cadastro pelo Apolo', S.comp); if (x.erro) return avisar(x.erro, 'warn');
     salvarCfg(`Alias «${nome}» validado para o prestador ${p.cod}.`, 'aliases');
     avisar(`«${nome}» ligado a ${p.cod} - ${p.nomeMV}.`, 'ok');
   }

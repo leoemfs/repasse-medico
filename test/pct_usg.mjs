@@ -58,6 +58,18 @@ const col = await p.evaluate(() => {
 ok(col.ok === '44|' && col.dop === '30|pct-abaixo', `coluna: USG a 44% sem aviso; Doppler a 30% fica marcado (${col.ok} · ${col.dop})`);
 ok(col.tc === null && col.hm === null && col.semTot === null, 'coluna: tomografia, HM e linha sem Vl Total não mostram %');
 ok(col.un5 === '30|' && col.v3 === '100|', `coluna: unidade 5 e V3 mostram o %, sem marcar (${col.un5} · ${col.v3})`);
+// Item 14 (23/12/2026): o mesmo aviso num cartão no topo da Conferência, com «Ver as linhas» (filtra a Prévia).
+const card = await p.evaluate(() => {
+  const { S } = window.__RM;
+  const regras = { tipo: 'medico', faixaUSG: 'geral', pctUSGUnidade: {}, board: 0, participaIMG: false, v3: false, v3regra: null, classeFixa: '', tabelaIMG: 'padrao', excecoesIMG: [], obs: '' };
+  S.cfg.prestadores.push({ cod: '9301', nomeMV: 'MEDICO CARTAO', aliases: [], regras });
+  const lin = (rep, desc = 'USG ABDOME', grupo = 'ULTRASSONOGRAFIA') => ({ r: { vlRepasse: rep, vlTotal: 100, procDesc: desc, grupoNome: grupo }, tipo: 'procedimento', marcadores: new Set() });
+  const ctx = { relatorio: { cab: { prestadorCod: '9301' } }, unidadeCod: '1' };
+  const { t } = window.__RM, com = t.cartaoPctUSGConf(ctx, { linhas: [lin(100), lin(44), lin(15, 'TC CRANIO', 'TOMOGRAFIA')] }), sem = t.cartaoPctUSGConf(ctx, { linhas: [lin(44)] });
+  return { com, sem };
+});
+ok(/% de USG fora do esperado<\/b> em 1 linha/.test(card.com) && /100%/.test(card.com) && /data-m-v3="pct-usg-fora"/.test(card.com), 'Conferência: cartão avisa a linha de USG a 100% e tem «Ver as linhas»');
+ok(card.sem === '', 'Conferência: sem linha fora do esperado, nenhum cartão');
 // No Fechamento: rodada fictícia de USG na unidade 1 com uma linha a 100% e outra a 44%.
 const fe = await p.evaluate(() => {
   const { S, t } = window.__RM;

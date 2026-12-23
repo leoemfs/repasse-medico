@@ -32,6 +32,13 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Equivalências de convênios e prestadores — **Partes 1 e 2 IMPLEMENTADAS na v3.0.0-alpha.108** (pedido de 23/12/2026; tamanho G, em 2 partes; prévia simples aprovada em 23/12/2026: `docs/prototipos/equivalencias-convenios-prestadores.png`; testes: `test/eq_convenios.mjs` e `test/eq_prestadores.mjs`)
+- Pedido: «posso fazer equivalências de título para TUSS MV e deve ser possível fazer o mesmo para convênios, prestadores, mesma regra de motor de equivalência».
+- Ajustado ao padrão de telas: em vez de abas, cada uma é uma tela da área **Equivalências** (o menu deixou de se chamar «Equivalências TUSS»).
+- **Parte 1, Nomes de convênios:** sugestão dos arquivos abertos entra como pendente → Validar (fica quem e quando) ou «Não é o mesmo» (não volta como sugestão) → só a validada vale na conferência. Nome validado em dois convênios é conflito e não vale para nenhum até «Resolver…». Os nomes equivalentes que já existiam contam como validados. Bases › Convênios mostra só os validados e leva para a tela nova.
+- Motor: `convenioCompativel` ignora nome em conflito; o resto igual (a lista `equivalentes` continua sendo a que vale; o registro de cada nome fica em `nomesEq`).
+- **Parte 2, Nomes de médicos:** os aliases do Apolo com a mesma rotina. Médico do laudo sem vínculo e com nome parecido no cadastro entra como pendente (Validar ou «Não é o mesmo»); sem parecido, «sem prestador» com «Ligar a um prestador…» (o mesmo atalho de Bases). Conflito (mesmo nome em dois prestadores, que o motor já não aplicava) aparece para «Resolver…». Bases › Prestadores e regras mostra só os validados, sem o ✕ em cada linha, com link para a tela. Motor: nenhuma mudança na identificação do prestador; os aliases ganharam situação «pendente»/«desativado» e histórico.
+
 ## Padronização, Pacote 1 (limpeza) — **v3.0.0-alpha.95** (pedido de 23/12/2026; tamanho P; sem prévia; lista completa de 22 itens: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
 Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está funcionando bem»).
 - **Aceite só na Conferência:** em «Histórico de rodadas» o botão «Registrar aceite» (que pulava a releitura final) virou «Abrir na conferência». «Apagar histórico» e «Exportar histórico (.json)» saíram; a cópia fica em Configurações › Backup e dados.
@@ -77,16 +84,16 @@ Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronizaç
 | 4 | **Um lugar só para a sincronização** | M | Um indicador com as 5 bases (Fluxo, Equivalências, Configuração, NCs, Conferências): última sincronização, quem gravou, conflitos e um botão «Sincronizar tudo». |
 | 5 | **Projeto mais barato de manter** | P/M | Arquivar os itens já feitos desta lista em `docs/arquivo-proximas-funcoes.md` e dividir `src/ui/20-conferencia.js` (138 KB) em partes, sem mudar o uso. Cada sessão passa a ler menos. |
 | 6 | **Contratos × Bases: um cadastro só de prestadores** | M | Contratos tem a própria lista de prestadores (`src/engine/95-contratos.js`). Usar o cadastro de Bases e conferir o % do contrato com a faixa de repasse de Bases, com aviso quando divergir. |
-| 7 | **Avisos do contrato na Conferência e no Fechamento** | M | Ao conferir ou fechar um prestador: «sem contrato», «contrato vencido ou vencendo», «não anexado ao MV». |
-| 8 | **NC ida e volta com a Conferência e o Fechamento** | M | Hoje só a Conferência leva para NCs. Da NC, abrir a linha exata na Conferência; no Fechamento, ver as NCs abertas do prestador; NC repetida do mesmo prestador gera alerta. |
+| 7 | **Avisos do contrato na Conferência e no Fechamento** — **FEITO na v3.0.0-alpha.109** (teste: `test/contrato_avisos.mjs`) | M | Ao conferir ou fechar um prestador: «sem contrato», «contrato vencido ou vencendo», «não anexado ao MV». |
+| 8 | **NC ida e volta com a Conferência e o Fechamento** — **FEITO na v3.0.0-alpha.109** (prévia aprovada em 23/12/2026; teste: `test/nc_ligacoes.mjs`) | M | Hoje só a Conferência leva para NCs. Da NC, abrir a linha exata na Conferência; no Fechamento, ver as NCs abertas do prestador; NC repetida do mesmo prestador gera alerta. |
 | 9 | **Ficha do prestador** | G (em partes) | Clicar no nome em qualquer tela abre uma ficha: contrato e vigência, regra e % de Bases, NCs, relatórios da competência e valores dos últimos meses. |
-| 10 | **Busca geral (Ctrl+K)** | M | Digitar prestador, paciente, atendimento ou código e ir direto para a tela certa. |
-| 11 | **Contador na Conferência do menu** | P | Como já há em TUSS, NCs, Fechamento e Contratos: número de relatórios sem aceite. |
+| 10 | **Busca geral (Ctrl+K)** — **FEITO na v3.0.0-alpha.109** (teste: `test/busca_geral.mjs`) | M | Digitar prestador, paciente, atendimento ou código e ir direto para a tela certa. |
+| 11 | **Contador na Conferência do menu** — **FEITO na v3.0.0-alpha.109** (teste: `test/menu_abas.mjs`) | P | Como já há em TUSS, NCs, Fechamento e Contratos: número de relatórios sem aceite. |
 | 12 | **Voltar para onde estava** — **FEITO na v3.0.0-alpha.94** (cada tela guarda a posição da rolagem; abas e filtros já ficavam na memória; teste: `test/menu.mjs`) | M | Ao sair de uma tela e voltar, manter aba, filtros e rolagem (conferir o que já é lembrado antes de construir). |
 | 13 | **Aba «Excluir do MV»** | M | Prévia pronta desde 26/11 (seção «Aguardando aprovação» abaixo); só falta aprovar. |
-| 14 | **Aviso do % de USG na Conferência** | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
-| 15 | **Comparação com os meses anteriores** | M | No Fechamento, valor de cada prestador × média dos últimos 3 meses, com alerta de variação grande antes de enviar. |
-| 16 | **Indicadores por pessoa** | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
+| 14 | **Aviso do % de USG na Conferência** — **FEITO na v3.0.0-alpha.109** (prévia aprovada em 23/12/2026: `docs/prototipos/melhorias-23-12-v1.png`; teste: `test/pct_usg.mjs`) | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
+| 15 | **Comparação com os meses anteriores** — **FEITO na v3.0.0-alpha.109** (seção em Fechamento › Resumo do mês; teste: `test/comparacao_meses.mjs`) | M | No Fechamento, valor de cada prestador × média dos últimos 3 meses, com alerta de variação grande antes de enviar. |
+| 16 | **Indicadores por pessoa** — **FEITO na v3.0.0-alpha.109** (tela «Produção por pessoa» na área Conferência, conforme o padrão de telas; teste: `test/producao_pessoa.mjs`) | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
 | 17 | **Revisão de design da Conferência e do Fechamento** | P (só revisão) | Com a skill UI Design Review (já instalada): lista de ajustes de hierarquia, textos e espaço; depois o Leonardo escolhe o que fazer. |
 
 ## Favoritos no menu lateral — **IMPLEMENTADA na v3.0.0-alpha.96** (pedido de 23/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/favoritos-menu/previa-v1.png`; teste: `test/favoritos.mjs`)

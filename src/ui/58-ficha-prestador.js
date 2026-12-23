@@ -19,6 +19,23 @@ function prestadorCtDoCodigo(cod) {
   return (CT.base?.prestadores || []).find(x => String(x.cod) === String(cod)) || null;
 }
 const contratosDoCodigo = cod => { const pc = prestadorCtDoCodigo(cod); return pc ? (CT.base.contratos || []).filter(c => c.prestadorId === pc.id) : []; };
+/* Item 7 da lista de 23/12/2026 — situação do contrato do prestador para avisar na Conferência e no Fechamento:
+ * sem contrato, vencido, vencendo, não anexado ao MV, ou vigente. Usa o contrato que vale agora (mesma ordem do selo
+ * da ficha). Sem a base dos contratos aberta, devolve null (não avisa nada). */
+function avisoContratoPrestador(cod) {
+  let cts; try { cts = contratosDoCodigo(cod); } catch (e) { return null; }
+  if (!CT.base || !(CT.base.contratos || []).length) return null;   // nenhum contrato cadastrado ainda: não avisa
+  if (!cts.length) return { codigo: 'sem', cls: 'err', texto: 'Sem contrato' };
+  const hoje = typeof hojeCt === 'function' ? hojeCt() : new Date();
+  const ord = ['em-vigor', 'indeterminado', 'vence', 'sem-fim', 'sem-prazo', 'vencido', 'nao-vigente', 'suspenso', 'encerrado'];
+  const { c, v } = cts.map(c => ({ c, v: situacaoVigencia(c, hoje) })).sort((a, b) => ord.indexOf(a.v.codigo) - ord.indexOf(b.v.codigo))[0];
+  const base = { id: c.id, fim: v.fim || '' };
+  if (v.codigo === 'vencido') return { ...base, codigo: 'vencido', cls: 'err', texto: v.texto };
+  if (['encerrado', 'suspenso', 'nao-vigente'].includes(v.codigo)) return { ...base, codigo: v.codigo, cls: 'err', texto: `Contrato ${v.texto.toLowerCase()}` };
+  if (v.codigo === 'vence') return { ...base, codigo: 'vence', cls: 'warn', texto: `Vence em ${v.dias} dia(s)` };
+  if (c.anexadoMV !== 'Anexado') return { ...base, codigo: 'mv', cls: 'warn', texto: 'Não anexado ao MV' };
+  return { ...base, codigo: 'ok', cls: 'ok', texto: 'Vigente' };
+}
 // Selo do topo da ficha: o contrato que vale agora (vigente primeiro).
 function seloContratoFicha(cts) {
   if (!cts.length) return '<span class="badge warn">Sem contrato</span>';

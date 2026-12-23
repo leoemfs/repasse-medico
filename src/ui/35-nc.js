@@ -2,7 +2,7 @@
  * Não conformidades: registro por competência, candidatos vindos das análises,
  * importação da planilha manual e exportação para o Qualiex
  * ============================================================ */
-const NCV = { chave: null, aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
+const NCV = { chave: null, prest: '', aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
 const CLS_SIT = { ressalva: 's-res', aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
 const chipSit = k => `<span class="nc-sit ${CLS_SIT[k]}">${esc(SITUACAO_NC[k])}</span>`;
 const ROTULO_ORIGEM = { conferencia: 'conferência', correcao: 'correção', manual: 'manual', importada: 'importada' };
@@ -149,6 +149,7 @@ function desenharNC() {
 function itensFiltradosNC() {
   const q = norm(NCV.busca), f = NCV.f;
   return S.nc.itens.filter(x => x.competencia === NCV.chave && (NCV.aba === 'todas' || x.categoria === NCV.aba)
+    && (!NCV.prest || prestadorDaNC(x, S.rodadas)?.cod === NCV.prest)
     && (!f.situacao || x.situacao === f.situacao) && (!f.natureza || x.natureza === f.natureza) && (!f.unidade || x.unidade === f.unidade)
     && (!f.responsavel || x.responsavel === f.responsavel) && (!f.mod || x.modalidade === f.mod) && (!f.tipoConv || tipoConvenioNC(S.cfg, x) === f.tipoConv)
     && (!q || norm([x.paciente, x.idAtendimento, x.titulo, x.tituloEstudo, x.medico, x.detalhe, x.obs, x.convenio].join(' ')).includes(q)))
@@ -157,11 +158,12 @@ function itensFiltradosNC() {
 function desenharFiltrosNC(itens) {
   const valores = k => [...new Set(itens.map(x => x[k]).filter(Boolean))].sort();
   const sel = (k, rot, lista) => `<select data-f="${k}" aria-label="${rot}"><option value="">${rot}</option>${opcoes(lista, NCV.f[k])}</select>`;
-  $('ncFiltros').innerHTML = sel('situacao', 'Todas as situações', Object.entries(SITUACAO_NC)) + sel('natureza', 'Todas as naturezas', NATUREZAS_NC.map(n => [n.id, n.nome]))
+  $('ncFiltros').innerHTML = (NCV.prest ? `<button type="button" class="cf-etq" id="ncTirarPrest" title="Tirar este filtro">Prestador ${esc(NCV.prest)} ✕</button>` : '') + sel('situacao', 'Todas as situações', Object.entries(SITUACAO_NC)) + sel('natureza', 'Todas as naturezas', NATUREZAS_NC.map(n => [n.id, n.nome]))
     + sel('unidade', 'Todas as unidades', valores('unidade').map(v => [v, v])) + sel('responsavel', 'Todos os responsáveis', valores('responsavel').map(v => [v, v]))
     + sel('mod', 'Todas as modalidades', valores('modalidade').map(v => [v, v])) + sel('tipoConv', 'Convênio e particular', Object.entries(TIPO_CONV_NC)) + `<input type="search" id="ncBusca" placeholder="Buscar paciente, ID, título ou médico…" value="${esc(NCV.busca)}">`;
   $('ncFiltros').querySelectorAll('[data-f]').forEach(s => s.onchange = () => { NCV.f[s.dataset.f] = s.value; desenharTabelaNC(); });
   $('ncBusca').oninput = e => { NCV.busca = e.target.value; desenharTabelaNC(); };
+  if ($('ncTirarPrest')) $('ncTirarPrest').onclick = () => { NCV.prest = ''; RENDER.nc(); };
 }
 function desenharTabelaNC() {
   const lista = itensFiltradosNC(), cont = $('ncTab');
@@ -299,7 +301,10 @@ async function editarNC(nc) {
   const op = await exigirOperador(); if (!op) return;
   const d = nc ? { ...nc } : { competencia: NCV.chave, categoria: NCV.aba !== 'todas' ? NCV.aba : 'convenio', natureza: NCV.aba === 'prestador' ? 'prestador-incorreto' : 'nao-lancado', situacao: 'aberta', impactaPagamento: true };
   const hist = nc ? `<details class="small" style="margin-top:6px"><summary>Histórico (${nc.historico.length}) · criada em ${nc.criadaEm ? new Date(nc.criadaEm).toLocaleString('pt-BR') : '—'}${nc.atualizadaEm ? ` · atualizada em ${new Date(nc.atualizadaEm).toLocaleString('pt-BR')}` : ''}</summary><ul>${nc.historico.map(h => `<li>${new Date(h.em).toLocaleString('pt-BR')} · ${esc(h.por || '—')} · ${esc(h.acao)}${(h.mudancas || []).filter(m => 'de' in m).map(m => `<br><span class="muted">${esc(m.campo)}: «${esc(String(m.de))}» → «${esc(String(m.para))}»</span>`).join('')}</li>`).join('')}</ul>${nc.origem?.motivo ? `<p>Motivo apontado na análise: ${esc(nc.origem.motivo)}</p>` : ''}</details>` : '';
-  const r = await dialogo(nc ? 'Editar não conformidade' : 'Nova não conformidade', formNC(d) + hist, nc ? [['', 'Cancelar', 'sec'], ['ok', 'Salvar']] : [['', 'Cancelar', 'sec'], ['ok', 'Registrar']]);
+  const pr = nc ? prestadorDaNC(nc, S.rodadas) : null;
+  const r = await dialogo(nc ? 'Editar não conformidade' : 'Nova não conformidade', (nc ? alertaNCRepetida(nc, pr) : '') + formNC(d) + hist,
+    nc ? [['', 'Cancelar', 'sec'], ...(pr ? [['conf', 'Abrir na Conferência', 'sec']] : []), ['ok', 'Salvar']] : [['', 'Cancelar', 'sec'], ['ok', 'Registrar']]);
+  if (r.botao === 'conf') return abrirNCNaConferencia(nc, pr);
   if (r.botao !== 'ok') return;
   const e = r.campos;
   if (!/^\d{4}-\d{2}$/.test(e.competencia)) return avisar('Competência inválida.', 'warn');
@@ -391,3 +396,25 @@ async function cadastrosNovosDoDialogo() {
     if (fonte === 'faturista' || fonte === 'convenio') await oferecerCadastro(fonte, valor);
   }
 }
+
+/* ---------- Item 8 (23/12/2026): NC ida e volta com a Conferência e o Fechamento ---------- */
+// Mesma natureza repetida para o mesmo prestador na competência: aviso no topo da NC (a partir da 2ª).
+function alertaNCRepetida(nc, pr) {
+  if (!pr) return '';
+  const iguais = ncsDoPrestador(S.nc.itens, nc.competencia, pr.cod, S.rodadas).filter(x => x.natureza === nc.natureza);
+  if (iguais.length < 2) return '';
+  const nome = (S.cfg.prestadores || []).find(p => String(p.cod) === pr.cod)?.nomeMV || `prestador ${pr.cod}`;
+  return `<div class="aviso-fixo err small" style="margin-bottom:8px">🔁 <b>${iguais.length} NCs de ${esc(NATUREZA_NC[nc.natureza].nome.toLowerCase())}</b> de ${esc(nome)} nesta competência.</div>`;
+}
+// Da NC para a linha na Conferência: com a conferência do mesmo prestador aberta, vai direto e filtra pela paciente;
+// senão, deixa o relatório escolhido e a busca pronta para quando a conferência rodar.
+function abrirNCNaConferencia(nc, pr) {
+  const busca = nc.anonimizada ? '' : (nc.paciente || nc.idAtendimento || '');
+  const aberta = S.conf && String(S.conf.ctx?.relatorio?.cab?.prestadorCod) === pr.cod && (!pr.unidade || String(S.conf.ctx?.unidadeCod) === pr.unidade);
+  CU.sub = 'conferir';
+  if (aberta) { Object.assign(S.conf, { busca, aba: 'previa' }); S.conf.filtroStatus?.clear(); S.conf.filtroMarc?.clear(); }
+  else { CU.abrir = { cod: pr.cod, unidade: pr.unidade }; S.confBuscaPendente = { cod: pr.cod, busca }; avisar(`Relatório do prestador ${pr.cod} escolhido: clique em «Executar conferência». A tabela já abre filtrada${busca ? ` por «${busca}»` : ''}.`, 'ok'); }
+  location.hash = 'conferencia';
+}
+// Do Fechamento (ou de outra tela) para as NCs de um prestador.
+function abrirNCsDoPrestador(cod) { NCV.prest = String(cod); NCV.aba = 'todas'; if (location.hash === '#nc') RENDER.nc(); else location.hash = 'nc'; }

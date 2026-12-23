@@ -138,7 +138,22 @@ function cartaoDescontosFech(f, tipo) {
     <div class="acoes"><button class="sec" data-desc-novo="${tipo}">+ Desconto</button><span class="small muted">Cadastro completo em Bases → Prestadores e regras → Descontos do prestador.</span></div></div>`;
 }
 /* SOL-F49 — contagem de descontos a conferir no item «Fechamento e envio» do menu. */
+// Item 11 da lista de 23/12/2026: na área Conferência do menu, quantos relatórios da competência estão sem aceite
+// (mesma conta do Início: por relatório, só a última rodada vale).
+function atualizarPillConferencia() {
+  const a = document.querySelector('#navPrincipal a[data-pag="conferencia"]'); if (!a) return;
+  let n = 0; try { const ch = S.comp; n = compFechada() ? 0 : gruposDeRodadas((S.rodadas || []).filter(r => competenciaDaRodada(r) === ch)).filter(g => !g.ultima.aceite).length; } catch (e) { }
+  let p = a.querySelector('.pill-conf');
+  const dica = a.querySelector('.dica');
+  if (!n) { p?.remove(); if (dica) dica.textContent = 'Conferência'; return; }
+  const txt = `${n} relatório(s) sem aceite na competência ${rotuloCompetencia(S.comp)}`;
+  if (!p) { p = document.createElement('span'); p.className = 'pill pill-conf'; const seta = a.querySelector('.nav-seta'); seta ? a.insertBefore(p, seta) : a.append(p); }
+  if (p.textContent !== String(n)) p.textContent = n;
+  p.title = txt;
+  if (dica) dica.textContent = `Conferência · ${n} sem aceite`;
+}
 function atualizarPillMenu() {
+  try { atualizarPillConferencia(); } catch (e) { }
   const a = document.querySelector('.nav a[data-pag="fechamento"]'); if (!a) return;
   a.querySelector('.pill-desc')?.remove();
   let n = 0; try { n = compFechada() ? 0 : descontosAConferir(S.cfg, S.comp).length; } catch (e) { }
