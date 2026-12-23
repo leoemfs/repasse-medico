@@ -45,7 +45,7 @@ const GUIA = [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
       ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
-      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
+      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
   {

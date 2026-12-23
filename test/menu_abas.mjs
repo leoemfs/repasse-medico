@@ -78,5 +78,13 @@ await p.click('#btnMenu');
 await p.click('.nav a[data-pag="conferencia"]'); await p.waitForTimeout(300);
 ok(await p.evaluate(() => !document.getElementById('pag-conferencia').hidden) && (await abas()).at(-1) === '*Conferência cruzada', 'menu recolhido: o ícone da área abre a primeira tela');
 await p.click('#btnMenu');
+// Item 11 (23/12/2026): número de relatórios sem aceite na área Conferência do menu (por relatório, só a última rodada vale).
+const pillConf = async rods => { await p.evaluate(r => { const { S } = window.__RM; S.rodadas = r.map(x => ({ ...x, chaveCompetencia: S.comp })); document.body.click(); }, rods); await p.waitForTimeout(100);
+  return p.evaluate(() => { const e = document.querySelector('#navPrincipal a[data-pag="conferencia"] .pill-conf'); return e ? [e.textContent, e.title] : null; }); };
+const r1 = await pillConf([{ id: 'a1', tipo: 'conferencia', prestadorCod: '1', unidadeCod: '4', em: '2026-11-10T10:00:00' }, { id: 'a2', tipo: 'conferencia', prestadorCod: '1', unidadeCod: '4', em: '2026-11-11T10:00:00', aceite: { por: 'Leo' } },
+  { id: 'b1', tipo: 'conferencia', prestadorCod: '2', unidadeCod: '4', em: '2026-11-10T10:00:00' }, { id: 'c1', tipo: 'conferencia', prestadorCod: '3', unidadeCod: '1', em: '2026-11-12T10:00:00' }]);
+ok(r1 && r1[0] === '2' && /2 relatório\(s\) sem aceite/.test(r1[1]), `Conferência no menu mostra 2 relatórios sem aceite (${JSON.stringify(r1)})`);
+const r0 = await pillConf([{ id: 'a2', tipo: 'conferencia', prestadorCod: '1', unidadeCod: '4', em: '2026-11-11T10:00:00', aceite: { por: 'Leo' } }]);
+ok(r0 === null, 'com tudo aceito, o número some');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();

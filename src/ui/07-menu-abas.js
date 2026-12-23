@@ -72,6 +72,7 @@ function fecharAbaTopo(k) {
 // Depois de cada troca de tela (pelo menu, por link ou por uma subaba): a aba do topo acompanha.
 // Troca de subaba dentro da mesma rota substitui a aba atual; ir para outra tela abre uma aba nova (ou ativa a que já está aberta).
 function sincronizarAbasTopo() {
+  try { atualizarPillConferencia(); } catch (e) { }   // aceite registrado ou desfeito: o número do menu acompanha
   if (!$('abasTopo')) return;
   const k = telaAtual(), antes = AT.ultima, abrindo = AT.abrindo;
   AT.abrindo = false;
