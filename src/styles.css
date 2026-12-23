@@ -813,3 +813,7 @@ button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)
 .np-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin-top:6px}
 .np-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--err);border-radius:8px;padding:6px 8px;background:var(--card);font-size:12.5px}
 .np-item .cod{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.np-item .nm{flex:1;min-width:0}.np-item small{display:block;color:var(--muted)}
+/* Item 6: cadastro dos prestadores × Bases (Contratos) */
+.ct-pill-h{margin-left:6px;vertical-align:middle}
+.ct-dif-pct{color:var(--warn)}
+.ct-selo-bases{display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:999px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
