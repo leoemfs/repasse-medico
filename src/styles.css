@@ -788,3 +788,18 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .aba-topo .aba-fechar:hover{opacity:1;background:none;border:0}
 .nav-sub-grupo{margin:6px 10px 2px 42px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-t);opacity:.55;font-weight:700}
 .fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}
+
+/* Busca geral (Ctrl+K), item 10 da lista de 23/12/2026 */
+button.bg-bt{background:var(--card);color:var(--muted);border:1px solid var(--line);font-weight:600;cursor:pointer;padding:4px 10px}
+button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var(--line)}
+.bg-bt kbd{font:inherit;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.bg-veu{position:fixed;inset:0;z-index:60;background:rgba(10,20,35,.35);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.bg-janela{width:min(640px,92vw);background:var(--card);color:var(--text);border:1px solid var(--card-borda);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:12px}
+.bg-janela input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--accent);border-radius:8px;background:var(--card);color:var(--text)}
+.bg-lista{max-height:52vh;overflow-y:auto;margin-top:6px}
+.bg-grupo{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 4px 4px;font-weight:700}
+.bg-item{padding:7px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-item:hover,.bg-item.on{background:var(--infobg)}
+.bg-vazio{margin:10px 4px}.bg-pe{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+/* Item 7 (23/12/2026): situação do contrato no Fechamento */
+button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)}button.ct-fech.err,button.ct-fech.err:hover{background:var(--errbg);color:var(--err)}

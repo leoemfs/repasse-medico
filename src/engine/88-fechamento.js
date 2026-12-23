@@ -497,3 +497,16 @@ function xlsxIndicadoresFechamento(f, ind, meta = {}) {
     x.aguardando ? `${QUEM_AGUARDA.find(q => q[0] === x.aguardando.quem)?.[1] || 'Outro'}: ${x.aguardando.motivo}` : '', x.aguardando?.por || '', x.aguardando?.em ? new Date(x.aguardando.em) : '']);
   return criarXlsx([{ nome: 'Indicadores', larguras: [56, 20], linhas, filtro: false, congelar: false }, { nome: 'Quadro', larguras: [10, 8, 36, 22, 14, 50, 16, 18], linhas: Q }]);
 }
+
+/* Item 15 da lista de 23/12/2026 — valor de cada prestador × média dos meses anteriores (até 3), para conferir antes de
+ * enviar. anteriores: fechamentos já montados das competências anteriores (mais recente primeiro). Só entra na média o
+ * mês em que o prestador teve valor. limitePct: o mesmo «variação para alerta» do Fechamento. Não muda nenhum valor. */
+function comparacaoMesesAnteriores(atual, anteriores = [], limitePct = 30) {
+  const meses = anteriores.slice(0, 3);
+  return (atual?.prestadores || []).filter(x => +x.totalGeral > 0).map(x => {
+    const vals = meses.map(f => f?.prestadores?.find(y => y.tipo === x.tipo && y.cod === x.cod)?.totalGeral).filter(v => +v > 0);
+    const media = vals.length ? r2(vals.reduce((a, v) => a + +v, 0) / vals.length) : null;
+    const variacao = media ? r2((x.totalGeral - media) / media * 100) : null;
+    return { tipo: x.tipo, cod: x.cod, nome: x.nome, atual: r2(+x.totalGeral), media, meses: vals.length, variacao, alerta: variacao !== null && Math.abs(variacao) > (+limitePct || 0) };
+  }).sort((a, b) => (b.alerta - a.alerta) || Math.abs(b.variacao ?? 0) - Math.abs(a.variacao ?? 0) || a.nome.localeCompare(b.nome));
+}
