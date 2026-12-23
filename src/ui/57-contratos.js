@@ -150,6 +150,21 @@ function desenharContratos() {
     : CT.sub === 'aditivos' ? htmlAditivosCt() : htmlEncerramentosCt();
   ligarContratos(el);
 }
+// Item 6 (23/12/2026): o cadastro de Bases manda no código e no nome; o % de USG do contrato é conferido com Bases.
+function contratosComDiferencaBases() {
+  const ids = new Set(divergenciasCadastroContratos(CT.base, S.cfg).map(d => d.prestadorId));
+  return new Set(CT.base.contratos.filter(c => ids.has(c.prestadorId) && grupoSituacao(c.situacao) !== 'encerrado').map(c => c.id));
+}
+function htmlCadastroBasesCt() {
+  const dv = divergenciasCadastroContratos(CT.base, S.cfg); if (!dv.length) return '';
+  const corrigiveis = dv.filter(d => d.itens.some(i => (i.codigo === 'codigo' && i.sugestao) || i.codigo === 'nome')).length;
+  const linhas = dv.map(d => `<tr><td>${esc(d.nome)}</td><td>${d.itens.map(i => i.codigo === 'pct' ? `<b class="ct-dif-pct">${esc(i.texto)}</b>` : esc(i.texto)).join('<br>')}</td>
+    <td><button class="sec" data-ctabrir-bt="${esc(d.contrato)}">Abrir contrato</button></td></tr>`).join('');
+  return `<section class="card" id="ctCadBases" style="margin-bottom:14px"><h2>Cadastro dos prestadores × Bases <span class="pill ct-pill-h">${dv.length}</span></h2>
+    <p class="ct-nota">Código e nome vêm de Bases → Prestadores. O % dos contratos de USG é conferido com o % que Bases usa na unidade.</p>
+    <table><thead><tr><th>Prestador</th><th>O que difere</th><th></th></tr></thead><tbody>${linhas}</tbody></table>
+    ${corrigiveis ? `<div class="acoes"><button id="ctAlinharBases">Usar código e nome de Bases (${corrigiveis})</button><span class="ct-nota">Corrige só código e nome. O % e a situação ficam para você decidir no contrato ou em Bases.</span></div>` : ''}</section>`;
+}
 function htmlPainelCt() {
   const pn = painelContratos(CT.base, S.cfg, hojeCt(), CT.handle ? Object.fromEntries(Object.entries(CT.arquivos).map(([k, v]) => [k, v.arquivos.length])) : null), k = pn.kpis, a = pn.atencao;
   if (!pn.total) return `<section class="card"><h2>Nenhum contrato ainda</h2><p>Comece por <b>Importar planilha antiga</b> (a «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx»), por <b>+ Novo contrato</b> ou por <b>Incluir prestadores da base</b> na aba Contratos.</p><p class="ct-nota">${a.semContrato} prestador(es) da base da ferramenta sem contrato.</p></section>`;
@@ -160,6 +175,7 @@ function htmlPainelCt() {
     <div class="nc-kpi warn"><b>${k.vencem90}</b><small>Vencem em até 90 dias</small></div>
     <div class="nc-kpi err"><b>${k.vencidos}</b><small>Vencidos sem renovação</small></div>
     <div class="nc-kpi"><b>${k.checklistPct}%</b><small>Checklist de documentos (média)</small></div></div>
+  ${htmlCadastroBasesCt()}
   <div class="ct-2"><section class="card"><h2>Contratos por situação</h2>${barrasCt(pn.porSituacao)}<h3 style="margin-top:16px">Por empresa contratante</h3>${barrasCt(pn.porEmpresa)}</section>
     <section class="card"><h2>Próximos vencimentos e revisões</h2>${pn.proximos.length ? `<table><thead><tr><th>Prestador</th><th>O quê</th><th>Data</th><th class="n">Faltam</th></tr></thead><tbody>${pn.proximos.slice(0, 10).map(x => `<tr data-ctabrir="${x.contrato}" style="cursor:pointer"><td>${esc(x.prestador)}</td><td>${esc(x.oque)}</td><td>${fmtD(x.data)}</td><td class="n ${x.dias <= 30 ? 'ct-alerta' : 'ct-atencao'}">${x.dias < 0 ? `vencido há ${-x.dias} dias` : `${x.dias} dias`}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nada nos próximos 90 dias.</p>'}</section></div>
   <div class="ct-3" style="margin-top:14px"><section class="card"><h3>Documentos que mais faltam</h3>${barrasCt(pn.documentosQueMaisFaltam.slice(0, 6), '#d97b29')}</section>
@@ -168,6 +184,7 @@ function htmlPainelCt() {
 }
 function htmlListaCt() {
   const f = CT.filtro, l = filtrarContratos(CT.base, f, hojeCt());
+  const difBases = contratosComDiferencaBases();
   const todas = CT.base.contratos.map(c => linhaContrato(CT.base, c, hojeCt()));
   const empresas = [...new Set(todas.map(x => x.empresa).filter(Boolean))].sort(), tipos = [...new Set(todas.map(x => x.tipo).filter(Boolean))].sort();
   const sel = (k, lista, extra = []) => `<select data-ctf="${k}" class="ct-fcab"><option value="">Todos</option>${extra.map(([v, t]) => `<option value="${esc(v)}"${f[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}${lista.map(x => `<option${f[k] === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
@@ -182,7 +199,7 @@ function htmlListaCt() {
     <tr class="ct-filtro-cab"><th>${txt('id', 'CT-…')}</th><th>${txt('prestador', 'Filtrar nome')}</th><th>${sel('tipo', tipos, [['—', 'Sem tipo']])}</th><th>${sel('empresa', empresas)}</th>
       <th>${sel('situacao', [...SITUACOES_CONTRATO.map(s => s.nome), 'Vencido'])}</th><th>${sel('fim', [], Object.entries(FILTROS_FIM_CONTRATO).map(([k, v]) => [k, v.rotulo]))}</th>
       <th>${sel('checklist', [], [['incompleto', 'Incompleto'], ['completo', '100%']])}</th><th>${sel('aditivos', [], [['com', 'Com'], ['sem', 'Sem']])}</th><th>${sel('mv', ANEXADO_MV, [['—', 'Não informado']])}</th></tr></thead><tbody>
-    ${l.map(x => `<tr data-ctabrir="${x.id}" class="${CT.aberto === x.id ? 'sel' : ''}"><td>${x.id}</td><td>${esc(x.prestador)}</td><td>${esc(x.tipo || '—')}</td><td>${esc(x.empresa || '—')}</td>
+    ${l.map(x => `<tr data-ctabrir="${x.id}" class="${CT.aberto === x.id ? 'sel' : ''}"><td>${x.id}</td><td>${esc(x.prestador)}${difBases.has(x.id) ? ' <span class="ct-selo-bases" title="O cadastro deste prestador difere de Bases → Prestadores (veja o Painel)">≠ Bases</span>' : ''}</td><td>${esc(x.tipo || '—')}</td><td>${esc(x.empresa || '—')}</td>
       <td>${x.grupo === 'encerrado' ? stCt(x.situacao) : `<select class="ct-sit ${CLASSE_SIT[x.ct.situacao] || 's-elab'}" data-ctsit="${x.id}" title="Mudar a situação">${situacoes.map(sn => `<option${sn === x.ct.situacao ? ' selected' : ''}>${esc(sn)}</option>`).join('')}</select>${x.situacao === 'Vencido' ? ' <b class="ct-alerta">vencido</b>' : ''}`}</td>
       <td class="${x.vigencia.codigo === 'vencido' || (x.vigencia.codigo === 'vence' && x.vigencia.dias <= 30) ? 'ct-alerta' : x.vigencia.codigo === 'vence' ? 'ct-atencao' : ''}">${x.fim === 'Indeterminado' ? 'Indeterminado' : x.fim ? fmtD(x.fim) + (x.vigencia.dias !== null && x.vigencia.dias >= 0 && x.vigencia.codigo === 'vence' ? ` · ${x.vigencia.dias} dias` : '') : '—'}</td>
       <td class="n">${x.checklistPct}%</td><td class="n">${x.aditivos}</td>
@@ -245,6 +262,12 @@ function htmlEncerramentosCt() {
 
 /* ---------- Ações ---------- */
 function ligarContratos(el) {
+  el.querySelectorAll('[data-ctabrir-bt]').forEach(b => b.onclick = () => { CT.sub = 'contratos'; CT.aberto = b.dataset.ctabrirBt; CT.msg = null; desenharContratos(); });
+  if ($('ctAlinharBases')) $('ctAlinharBases').onclick = async () => {
+    if (!await confirmar('Usar o cadastro de Bases', 'Os contratos passam a usar o código e o nome de Bases → Prestadores. O % e a situação não mudam.', 'Usar o cadastro de Bases')) return;
+    const feitos = await alterarContratos(b => alinharCadastroComBases(b, S.cfg), 'Código e nome alinhados com Bases.');
+    if (Array.isArray(feitos) && !feitos.length) avisoCt('Nada a alinhar.', 'ok');
+  };
   el.querySelectorAll('[data-ctsub]').forEach(b => b.onclick = () => { CT.sub = b.dataset.ctsub; desenharContratos(); });
   el.querySelectorAll('[data-ctabrir]').forEach(tr => tr.onclick = () => { CT.sub = 'contratos'; CT.aberto = tr.dataset.ctabrir; CT.msg = null; desenharContratos(); });
   el.querySelectorAll('[data-ctad]').forEach(tr => tr.onclick = () => dialogoAditivo(tr.dataset.ctad));
