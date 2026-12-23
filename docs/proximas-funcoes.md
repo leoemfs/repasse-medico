@@ -30,6 +30,29 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## ⚑ Lista de melhorias para fazer uma a uma (pedido de 23/12/2026; ordem recomendada)
+Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronização estável (hoje dá uma leve travada), integração entre módulos (NC × Conferência × Bases × Contratos), melhor uso das bases e o ícone de Configurações. Fazer **um item por vez**, na ordem abaixo, marcando aqui quando entrar.
+
+| # | Item | Tamanho | O que muda |
+|---|---|---|---|
+| 1 | **Ícone de engrenagem** em Configurações | P | Hoje o desenho (`src/index.html`, menu) parece um sol/brilho. Trocar por engrenagem e republicar a base das prévias (`app-menu.js`). |
+| 2 | **Acabar com a travada de 30 s** | M | A cada 30 s o relógio da sincronização (`iniciarTimerSync`, `src/ui/29c-sincronizacao.js`) confere Equivalências, Configuração e NCs, e as junções comparam as bases inteiras com `JSON.stringify` na tela principal (ex.: `src/ui/29-pasta-raiz.js:280-296`). Plano: medir; olhar só a data do arquivo e pular quando nada mudou; levar a junção pesada para um Web Worker. |
+| 3 | **Sincronização das conferências mais leve** | M | O plano de 26/11 (seção «PRIORIDADE» abaixo): Web Worker, mandar só a última rodada de cada relatório e as com aceite; se precisar, um arquivo por pessoa. |
+| 4 | **Um lugar só para a sincronização** | M | Um indicador com as 5 bases (Fluxo, Equivalências, Configuração, NCs, Conferências): última sincronização, quem gravou, conflitos e um botão «Sincronizar tudo». |
+| 5 | **Projeto mais barato de manter** | P/M | Arquivar os itens já feitos desta lista em `docs/arquivo-proximas-funcoes.md` e dividir `src/ui/20-conferencia.js` (138 KB) em partes, sem mudar o uso. Cada sessão passa a ler menos. |
+| 6 | **Contratos × Bases: um cadastro só de prestadores** | M | Contratos tem a própria lista de prestadores (`src/engine/95-contratos.js`). Usar o cadastro de Bases e conferir o % do contrato com a faixa de repasse de Bases, com aviso quando divergir. |
+| 7 | **Avisos do contrato na Conferência e no Fechamento** | M | Ao conferir ou fechar um prestador: «sem contrato», «contrato vencido ou vencendo», «não anexado ao MV». |
+| 8 | **NC ida e volta com a Conferência e o Fechamento** | M | Hoje só a Conferência leva para NCs. Da NC, abrir a linha exata na Conferência; no Fechamento, ver as NCs abertas do prestador; NC repetida do mesmo prestador gera alerta. |
+| 9 | **Ficha do prestador** | G (em partes) | Clicar no nome em qualquer tela abre uma ficha: contrato e vigência, regra e % de Bases, NCs, relatórios da competência e valores dos últimos meses. |
+| 10 | **Busca geral (Ctrl+K)** | M | Digitar prestador, paciente, atendimento ou código e ir direto para a tela certa. |
+| 11 | **Contador na Conferência do menu** | P | Como já há em TUSS, NCs, Fechamento e Contratos: número de relatórios sem aceite. |
+| 12 | **Voltar para onde estava** | M | Ao sair de uma tela e voltar, manter aba, filtros e rolagem (conferir o que já é lembrado antes de construir). |
+| 13 | **Aba «Excluir do MV»** | M | Prévia pronta desde 26/11 (seção «Aguardando aprovação» abaixo); só falta aprovar. |
+| 14 | **Aviso do % de USG na Conferência** | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
+| 15 | **Comparação com os meses anteriores** | M | No Fechamento, valor de cada prestador × média dos últimos 3 meses, com alerta de variação grande antes de enviar. |
+| 16 | **Indicadores por pessoa** | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
+| 17 | **Revisão de design da Conferência e do Fechamento** | P (só revisão) | Com a skill UI Design Review (já instalada): lista de ajustes de hierarquia, textos e espaço; depois o Leonardo escolhe o que fazer. |
+
 ## Controle de contratos de prestadores — **IMPLEMENTADA na v3.0.0-alpha.85** (pedido de 16/12/2026; tamanho G, em 2 partes; prévia visual aprovada em 16/12/2026: https://claude.ai/artifact/DmHzoDQMuy29gfRkfk26qF)
 Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel, Contratos, Prestadores, Checklist, Aditivos, Encerramentos, Listas) por uma tela com formulários.
 - **Item próprio no menu, «Contratos»** (por enquanto isolado; no futuro vai para dentro de Prestadores em Bases e regras — construir de modo que a mudança seja só de lugar).
