@@ -20,7 +20,7 @@ async function dirNCSync(chave, criar = true) {
   return d;
 }
 const SINC_NC = criarSincronizacao({
-  id: 'nc', rotulo: 'NCs', idBarra: 'ncSync', arquivo: ARQ_NC_SYNC, schema: SCHEMA_NC_SYNC, nomeArquivo: 'a base de não conformidades',
+  id: 'nc', rotulo: 'NCs', nomePainel: 'Não conformidades', idBarra: 'ncSync', arquivo: ARQ_NC_SYNC, schema: SCHEMA_NC_SYNC, nomeArquivo: 'a base de não conformidades',
   telas: ['#nc'], porCompetencia: true, extras: { local: '' },
   pode: () => !!S.nc,
   pasta: dirNCSync, local: () => SYN.local || `${nomePastaMes(S.comp)}\\${PASTA_NC.nome}`,

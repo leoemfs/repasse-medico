@@ -100,7 +100,7 @@ function criarSincronizacao(spec) {
       }
       E.status = 'erro'; E.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
     } catch (e) { E.status = 'erro'; E.erro = e.message || String(e); }
-    finally { E.ocupado = false; atualizarBarra(); if (E.pendente) { E.pendente = false; setTimeout(() => sincronizar(), 50); } }
+    finally { E.ocupado = false; atualizarBarra(); atualizarPainelSync(); if (E.pendente) { E.pendente = false; setTimeout(() => sincronizar(), 50); } }
   }
   // Conferência leve (relógio de 30 s e abrir a tela com tudo em dia): só lê a data do arquivo.
   async function checar() {
@@ -141,7 +141,13 @@ function criarSincronizacao(spec) {
 
   // A base inteira vai ser trocada (backup, desfazer): a próxima sincronização regrava a base guardada no navegador.
   const esquecerBase = () => { E.baseTxt = {}; };
-  const sinc = { id: spec.id, rotulo: spec.rotulo, estado: E, sincronizar, checar, barra, ligarBarra, atualizarBarra, mostrarBarra, esquecerBase, automatica: spec.automatica !== false };
+  // Linha da base no painel único do Início (mesma informação da barra).
+  function resumo() {
+    return { id: spec.id, nome: spec.nomePainel || spec.rotulo, ok: E.status === 'ok' && !E.ocupado, texto: textoEstado() + (spec.automatica === false && !E.ocupado ? ' · só pelo botão' : ''),
+      quem: E.meta?.atualizadoPor || '', quando: E.meta?.atualizadoEm ? quando(E.meta.atualizadoEm) : '', arquivo: `${spec.local() ? spec.local() + '\\' : ''}${arq(chaveAtual())}`,
+      botao: BOTAO[E.status] || spec.rotuloBotao || 'Sincronizar agora', pendente: ['conflito', 'juntar', 'erro', 'edicao'].includes(E.status), conferidoEm: E.conferidoEm || 0 };
+  }
+  const sinc = { id: spec.id, rotulo: spec.rotulo, estado: E, resumo, sincronizar, checar, barra, ligarBarra, atualizarBarra, mostrarBarra, esquecerBase, automatica: spec.automatica !== false };
   SINC[spec.id] = sinc;
   return sinc;
 }

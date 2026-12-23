@@ -64,3 +64,28 @@ function iniciarTimerSync() {
     atualizarBarraSync();
   }, 30000);
 }
+
+/* ---------- Painel único de sincronização no Início (parte 3 do padrão, prévia aprovada em 23/12/2026) ----------
+ * As cinco bases numa tabela: estado, última mudança (quem e quando), arquivo e o botão certo de cada uma, com
+ * «Sincronizar tudo» (inclui Conferências, que fora daqui só sincronizam pelo botão). Mesma informação das barras. */
+const ORDEM_PAINEL_SYNC = ['fluxo', 'eq', 'cfg', 'nc', 'conf'];
+const PAINEL_SYNC = { ocupado: false };
+function cartaoSincronizacao() {
+  if (!SY.handle || SY.legado || SY.status === 'permissao') return '';
+  const rs = ORDEM_PAINEL_SYNC.filter(id => SINC[id]).map(id => SINC[id].resumo()), pend = rs.filter(r => r.pendente);
+  const conf = Math.max(0, ...rs.map(r => r.conferidoEm)), ha = conf ? Math.round((Date.now() - conf) / 1000) : null;
+  const quando = ha === null ? '' : ` · conferido há ${ha < 60 ? `${ha} s` : `${Math.round(ha / 60)} min`}`;
+  return `<div class="card" id="painelSync"><div class="fx-topo"><h2 style="margin:0">Sincronização com a pasta da rede</h2><div class="acoes" style="margin:0"><span class="small muted">Pasta raiz: <code>${esc(SY.handle.name)}</code>${quando}</span><button id="psTudo"${PAINEL_SYNC.ocupado ? ' disabled' : ''}>${PAINEL_SYNC.ocupado ? 'Sincronizando…' : 'Sincronizar tudo'}</button></div></div>
+    ${pend.length ? `<p class="small"><span class="badge warn">${pend.length} pendência(s)</span> ${pend.map(r => `${esc(r.nome)}: ${esc(r.texto)}`).join(' · ')}</p>` : ''}
+    <table class="ps-tab"><thead><tr><th>Base</th><th>Estado</th><th>Última mudança</th><th>Arquivo</th><th></th></tr></thead><tbody>
+    ${rs.map(r => `<tr><td><span class="sy-dot ${r.ok ? 'ok' : 'warn'}"></span> <b>${esc(r.nome)}</b></td><td>${esc(r.texto)}</td><td class="small">${r.quem ? `<b>${esc(r.quem)}</b> · ${esc(r.quando)}` : '<span class="muted">—</span>'}</td><td class="small muted"><code>${esc(r.arquivo)}</code></td><td><button class="${r.ok ? 'sec ' : ''}mini" data-ps="${r.id}">${esc(r.botao)}</button></td></tr>`).join('')}</tbody></table>
+    <p class="small muted" style="margin-bottom:0">Confere sozinho a cada 30 s (só a data do arquivo); Conferências só pelo botão. As barras no topo de cada tela mostram a mesma informação.</p></div>`;
+}
+function ligarPainelSync() {
+  if ($('psTudo')) $('psTudo').onclick = async () => {
+    PAINEL_SYNC.ocupado = true; atualizarPainelSync();
+    try { await sincronizarTudo({ interativo: true }); await sincronizarConf({ interativo: true }); } finally { PAINEL_SYNC.ocupado = false; atualizarPainelSync(); }
+  };
+  document.querySelectorAll('#painelSync [data-ps]').forEach(b => b.onclick = () => SINC[b.dataset.ps].sincronizar({ interativo: true }));
+}
+function atualizarPainelSync() { const c = $('painelSync'); if (!c) return; const html = cartaoSincronizacao(); if (!html) return c.remove(); c.outerHTML = html; ligarPainelSync(); }

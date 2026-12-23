@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.101</title>
+<title>Repasse Médico v3.0.0-alpha.102</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -278,7 +278,8 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .sy-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:12px;padding:8px 12px;font-size:12.5px;margin-bottom:12px;border:1px solid var(--line)}
 .sy-barra.ok{background:var(--okbg);border-color:var(--ok)}.sy-barra.warn{background:var(--warnbg);border-color:var(--warn)}.sy-barra.off{background:var(--card)}
 .sy-barra code{font-size:12px;word-break:break-all}.sy-esp{flex:1}
-.sy-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}.sy-barra.ok .sy-dot{background:var(--ok)}.sy-barra.warn .sy-dot{background:var(--warn)}
+.sy-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}.sy-dot.ok{background:var(--ok)}.sy-dot.warn{background:var(--warn)}
+.ps-tab{width:100%;border-collapse:collapse;margin:6px 0}.ps-tab th{text-align:left}.ps-tab th,.ps-tab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.ps-tab code{word-break:break-all}.sy-barra.ok .sy-dot{background:var(--ok)}.sy-barra.warn .sy-dot{background:var(--warn)}
 .sy-conf{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}
 .dv-fichas .marc.sel .muted{color:inherit;opacity:.8}.dv-bloco{margin-top:14px}.dv-bloco h3{margin:0 0 4px;font-size:14px}
 .dv-quadro{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
@@ -800,7 +801,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.101 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.102 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -851,7 +852,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.101';
+const MOTOR_VERSAO = '3.0.0-alpha.102';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -11664,7 +11665,7 @@ function criarSincronizacao(spec) {
       }
       E.status = 'erro'; E.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
     } catch (e) { E.status = 'erro'; E.erro = e.message || String(e); }
-    finally { E.ocupado = false; atualizarBarra(); if (E.pendente) { E.pendente = false; setTimeout(() => sincronizar(), 50); } }
+    finally { E.ocupado = false; atualizarBarra(); atualizarPainelSync(); if (E.pendente) { E.pendente = false; setTimeout(() => sincronizar(), 50); } }
   }
   // Conferência leve (relógio de 30 s e abrir a tela com tudo em dia): só lê a data do arquivo.
   async function checar() {
@@ -11705,7 +11706,13 @@ function criarSincronizacao(spec) {
 
   // A base inteira vai ser trocada (backup, desfazer): a próxima sincronização regrava a base guardada no navegador.
   const esquecerBase = () => { E.baseTxt = {}; };
-  const sinc = { id: spec.id, rotulo: spec.rotulo, estado: E, sincronizar, checar, barra, ligarBarra, atualizarBarra, mostrarBarra, esquecerBase, automatica: spec.automatica !== false };
+  // Linha da base no painel único do Início (mesma informação da barra).
+  function resumo() {
+    return { id: spec.id, nome: spec.nomePainel || spec.rotulo, ok: E.status === 'ok' && !E.ocupado, texto: textoEstado() + (spec.automatica === false && !E.ocupado ? ' · só pelo botão' : ''),
+      quem: E.meta?.atualizadoPor || '', quando: E.meta?.atualizadoEm ? quando(E.meta.atualizadoEm) : '', arquivo: `${spec.local() ? spec.local() + '\\' : ''}${arq(chaveAtual())}`,
+      botao: BOTAO[E.status] || spec.rotuloBotao || 'Sincronizar agora', pendente: ['conflito', 'juntar', 'erro', 'edicao'].includes(E.status), conferidoEm: E.conferidoEm || 0 };
+  }
+  const sinc = { id: spec.id, rotulo: spec.rotulo, estado: E, resumo, sincronizar, checar, barra, ligarBarra, atualizarBarra, mostrarBarra, esquecerBase, automatica: spec.automatica !== false };
   SINC[spec.id] = sinc;
   return sinc;
 }
@@ -11756,7 +11763,7 @@ async function escolherPastaSync() {
 // Sincronização do Fluxo pelo núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. O Fluxo continua
 // valendo também na pasta antiga dele («legado») e mantém a barra com os botões próprios (trocar pasta, desconectar).
 const SINC_FLUXO = criarSincronizacao({
-  id: 'fluxo', rotulo: 'Fluxo', idBarra: 'fxSync', estado: SY, aceitaLegado: true, porCompetencia: true, telas: ['#fluxo'],
+  id: 'fluxo', rotulo: 'Fluxo', nomePainel: 'Fluxo mensal', idBarra: 'fxSync', estado: SY, aceitaLegado: true, porCompetencia: true, telas: ['#fluxo'],
   arquivo: arquivoSync, schema: SCHEMA_FLUXO_SYNC, nomeArquivo: 'o Fluxo desta competência',
   pode: () => !!S.comp,
   pasta: () => dirFluxo(), local: () => SY.legado ? '' : (SY.nomeFluxo || PASTAS_RAIZ.fluxo.nome),
@@ -12188,7 +12195,7 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
 const CHAVE_SYNC_EQ = CHAVES.eqSyncBase, ARQ_EQ = 'equivalencias.json';
 const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
 const SINC_EQ = criarSincronizacao({
-  id: 'eq', rotulo: 'Equivalências', idBarra: 'eqSync', arquivo: ARQ_EQ, schema: SCHEMA_EQ_SYNC, nomeArquivo: 'a base de equivalências',
+  id: 'eq', rotulo: 'Equivalências', nomePainel: 'Equivalências TUSS', idBarra: 'eqSync', arquivo: ARQ_EQ, schema: SCHEMA_EQ_SYNC, nomeArquivo: 'a base de equivalências',
   telas: ['#equivalencias'],
   pasta: (chave, criar) => dirSistema('eq', criar), local: () => localSistema('eq'),
   dadosDoArquivo: d => d.eq, ler: () => S.eq, base: () => lerLocal(CHAVE_SYNC_EQ),
@@ -12239,8 +12246,7 @@ function cartaoPastaRaiz() {
     ${v && (v.antiga || v.sistemaAntigo.length) ? `<div class="aviso-fixo warn small"><b>Estrutura antiga ainda em uso</b> — continua funcionando, e nada se perde. Quando puder, mova à mão (guia em Configurações → Pastas e sincronização):
       <ul style="margin:4px 0 0">${v.sistemaAntigo.map(x => `<li><code>${esc(x.de)}</code> → <code>${esc(x.para)}</code></li>`).join('')}${v.antiga ? `<li><code>Competências › ${esc(nomeCompPasta(S.comp))}</code> → <code>${esc(pastaAno(+S.comp.slice(0, 4)).nome)} › ${esc(nomePastaMes(S.comp))}</code> (a ferramenta lê as duas enquanto isso)</li>` : ''}</ul></div>` : ''}
     <div class="pr-st"><span>${v ? (v.faltam.length ? `<span class="badge warn">${v.faltam.length} pasta(s) faltando</span> <span class="small muted">${esc(v.faltam.slice(0, 3).join(' · '))}${v.faltam.length > 3 ? ' …' : ''}</span>` : '<span class="badge ok">pastas da competência em ordem</span>') : '<span class="small muted">conferindo as pastas…</span>'}</span>
-      <span class="small muted">${u ? `última leitura ${new Date(u.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}: ${u.pdfs} PDF(s) na pasta · ${u.novos} novo(s) · ${u.mudaram} atualizado(s)` : 'ainda não lida nesta sessão'}</span>${(() => { const ig = Object.values(pdfsIgnorados()).filter(x => x.comp === S.comp); return ig.length ? ` <button class="sec mini" id="prIgnorados">PDFs ignorados (${ig.length})</button>` : ''; })()}
-      <span class="small muted">Fluxo: ${esc({ ok: 'sincronizado', erro: 'sem acesso', conflito: 'conflito', permissao: 'liberar acesso' }[SY.status] || SY.status)} · Equivalências: ${esc({ ok: 'sincronizadas', erro: 'sem acesso', conflito: 'conflito', juntar: 'falta juntar', permissao: 'liberar acesso', off: '—' }[SYQ.status] || SYQ.status)}</span></div>`}</div>`;
+      <span class="small muted">${u ? `última leitura ${new Date(u.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}: ${u.pdfs} PDF(s) na pasta · ${u.novos} novo(s) · ${u.mudaram} atualizado(s)` : 'ainda não lida nesta sessão'}</span>${(() => { const ig = Object.values(pdfsIgnorados()).filter(x => x.comp === S.comp); return ig.length ? ` <button class="sec mini" id="prIgnorados">PDFs ignorados (${ig.length})</button>` : ''; })()}</div>`}</div>`;
 }
 function ligarPastaRaiz() {
   if ($('prConectar')) $('prConectar').onclick = () => escolherPastaSync();
@@ -12264,6 +12270,8 @@ function complementoInicioPastaRaiz() {
   const pg = $('pag-inicio'); if (!pg) return;
   const alvo = pg.querySelector('.ini-dia'); const html = cartaoPastaRaiz();
   if (html) { alvo ? alvo.insertAdjacentHTML('afterend', html) : pg.insertAdjacentHTML('afterbegin', html); ligarPastaRaiz(); }
+  // Painel único de sincronização, logo abaixo do cartão da pasta raiz.
+  const ps = cartaoSincronizacao(), pr = pg.querySelector('.pr-card'); if (ps && pr) { pr.insertAdjacentHTML('afterend', ps); ligarPainelSync(); }
 }
 
 /* ---- src/ui/29b-cfg-sync.js ---- */
@@ -12429,6 +12437,31 @@ function iniciarTimerSync() {
   }, 30000);
 }
 
+/* ---------- Painel único de sincronização no Início (parte 3 do padrão, prévia aprovada em 23/12/2026) ----------
+ * As cinco bases numa tabela: estado, última mudança (quem e quando), arquivo e o botão certo de cada uma, com
+ * «Sincronizar tudo» (inclui Conferências, que fora daqui só sincronizam pelo botão). Mesma informação das barras. */
+const ORDEM_PAINEL_SYNC = ['fluxo', 'eq', 'cfg', 'nc', 'conf'];
+const PAINEL_SYNC = { ocupado: false };
+function cartaoSincronizacao() {
+  if (!SY.handle || SY.legado || SY.status === 'permissao') return '';
+  const rs = ORDEM_PAINEL_SYNC.filter(id => SINC[id]).map(id => SINC[id].resumo()), pend = rs.filter(r => r.pendente);
+  const conf = Math.max(0, ...rs.map(r => r.conferidoEm)), ha = conf ? Math.round((Date.now() - conf) / 1000) : null;
+  const quando = ha === null ? '' : ` · conferido há ${ha < 60 ? `${ha} s` : `${Math.round(ha / 60)} min`}`;
+  return `<div class="card" id="painelSync"><div class="fx-topo"><h2 style="margin:0">Sincronização com a pasta da rede</h2><div class="acoes" style="margin:0"><span class="small muted">Pasta raiz: <code>${esc(SY.handle.name)}</code>${quando}</span><button id="psTudo"${PAINEL_SYNC.ocupado ? ' disabled' : ''}>${PAINEL_SYNC.ocupado ? 'Sincronizando…' : 'Sincronizar tudo'}</button></div></div>
+    ${pend.length ? `<p class="small"><span class="badge warn">${pend.length} pendência(s)</span> ${pend.map(r => `${esc(r.nome)}: ${esc(r.texto)}`).join(' · ')}</p>` : ''}
+    <table class="ps-tab"><thead><tr><th>Base</th><th>Estado</th><th>Última mudança</th><th>Arquivo</th><th></th></tr></thead><tbody>
+    ${rs.map(r => `<tr><td><span class="sy-dot ${r.ok ? 'ok' : 'warn'}"></span> <b>${esc(r.nome)}</b></td><td>${esc(r.texto)}</td><td class="small">${r.quem ? `<b>${esc(r.quem)}</b> · ${esc(r.quando)}` : '<span class="muted">—</span>'}</td><td class="small muted"><code>${esc(r.arquivo)}</code></td><td><button class="${r.ok ? 'sec ' : ''}mini" data-ps="${r.id}">${esc(r.botao)}</button></td></tr>`).join('')}</tbody></table>
+    <p class="small muted" style="margin-bottom:0">Confere sozinho a cada 30 s (só a data do arquivo); Conferências só pelo botão. As barras no topo de cada tela mostram a mesma informação.</p></div>`;
+}
+function ligarPainelSync() {
+  if ($('psTudo')) $('psTudo').onclick = async () => {
+    PAINEL_SYNC.ocupado = true; atualizarPainelSync();
+    try { await sincronizarTudo({ interativo: true }); await sincronizarConf({ interativo: true }); } finally { PAINEL_SYNC.ocupado = false; atualizarPainelSync(); }
+  };
+  document.querySelectorAll('#painelSync [data-ps]').forEach(b => b.onclick = () => SINC[b.dataset.ps].sincronizar({ interativo: true }));
+}
+function atualizarPainelSync() { const c = $('painelSync'); if (!c) return; const html = cartaoSincronizacao(); if (!html) return c.remove(); c.outerHTML = html; ligarPainelSync(); }
+
 /* ---- src/ui/29d-nc-sync.js ---- */
 /* ============================================================
  * SOL-F18 (v3.0.0-alpha.30) — Não conformidades compartilhadas pela pasta da rede. No núcleo comum desde a alpha.97.
@@ -12452,7 +12485,7 @@ async function dirNCSync(chave, criar = true) {
   return d;
 }
 const SINC_NC = criarSincronizacao({
-  id: 'nc', rotulo: 'NCs', idBarra: 'ncSync', arquivo: ARQ_NC_SYNC, schema: SCHEMA_NC_SYNC, nomeArquivo: 'a base de não conformidades',
+  id: 'nc', rotulo: 'NCs', nomePainel: 'Não conformidades', idBarra: 'ncSync', arquivo: ARQ_NC_SYNC, schema: SCHEMA_NC_SYNC, nomeArquivo: 'a base de não conformidades',
   telas: ['#nc'], porCompetencia: true, extras: { local: '' },
   pode: () => !!S.nc,
   pasta: dirNCSync, local: () => SYN.local || `${nomePastaMes(S.comp)}\\${PASTA_NC.nome}`,
@@ -12492,7 +12525,7 @@ async function dirConfSync(chave, criar = true) { const d = await dirCompetencia
 let NOVAS_CONF = { decisoes: 0, observacoes: 0, rodadas: 0 };   // o que chegou na última mescla (para o aviso)
 const SINC_CONF = criarSincronizacao({
   id: 'conf', rotulo: 'Conferências', idBarra: 'confSync', arquivo: ARQ_CONF_SYNC, schema: SCHEMA_CONF_SYNC, nomeArquivo: 'a base de conferências',
-  porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, extras: { autores: [], local: '' },
+  porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, textoOk: 'Conferências sincronizadas', textoConflitoBarra: () => '', rotuloBotao: 'Sincronizar conferências', extras: { autores: [], local: '' },
   pode: () => !!S.compReg,
   pasta: dirConfSync, local: () => SYD.local || nomePastaMes(S.comp),
   dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], rodadas: d.rodadas || [] }),
