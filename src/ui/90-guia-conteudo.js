@@ -66,7 +66,7 @@ const GUIA = [
     passos: [
       ['Escolha o relatório do MV', 'Em «O que conferir», selecione o PDF. Com a pasta raiz conectada, ele já aparece na lista, com o passo em que está («passo 2 de 6»).'],
       ['Confira a unidade, o médico e a tolerância', 'A unidade vem da pasta ou do nome do arquivo; o médico vem do cadastro do prestador. Clique em **Executar conferência**.'],
-      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela.'],
+      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela. Se alguma linha de USG estiver com o % fora do esperado (100%, acima de 75%, abaixo de 35% ou diferente do contrato), um aviso amarelo aparece logo abaixo: corrija no MV antes do aceite; «Ver as linhas» filtra a Prévia.'],
       ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
       ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
       ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']

@@ -264,6 +264,27 @@ function irAbaConf(k) { if (!S.conf) return; S.conf.aba = k; desenharConferencia
 const colPctConf = () => { try { return localStorage.getItem('rm2.conf.colPct') !== '0'; } catch (_) { return true; } };
 const guardarColPctConf = v => { try { localStorage.setItem('rm2.conf.colPct', v ? '1' : '0'); } catch (_) { /* sem armazenamento: só nesta tela */ } };
 const NOME_SIT_PCT = { 'pct-100': '100% (nenhum prestador recebe 100%)', 'pct-acima': 'acima de 75%', 'pct-abaixo': 'abaixo de 35%', 'pct-divergente': 'diferente do contrato' };
+/* Item 14 da lista de 23/12/2026: o aviso do % de USG que o Fechamento já dava (100%, acima de 75%, abaixo de 35%,
+ * diferente do contrato), num cartão no topo da Conferência, para corrigir no MV antes do aceite. Mesma regra
+ * (pctUSGDaLinha, src/engine/45-regras.js) e mesma tolerância do Fechamento. «Ver as linhas» filtra a Prévia. */
+function cartaoPctUSGConf(ctx, res) {
+  const prest = (S.cfg.prestadores || []).find(y => String(y.cod) === String(ctx.relatorio.cab.prestadorCod)), tol = S.cfg.fechamento?.toleranciaPct ?? 0.5;
+  const grupos = new Map(), fora = new Set(); let esperado = null;
+  for (const x of res?.linhas || []) {
+    if (!x.r) continue;
+    const u = pctUSGDaLinha(S.cfg, prest, ctx.unidadeCod, x.r, x.tipo, tol); if (!u) continue;
+    if (u.esperado !== null) esperado = u.esperado;
+    if (!u.situacao) continue;
+    fora.add(x); const g = grupos.get(u.situacao) || grupos.set(u.situacao, { n: 0, pcts: new Set() }).get(u.situacao);
+    g.n++; g.pcts.add(r2(u.pct * 100));
+  }
+  if (S.conf) S.conf.pctFora = fora;
+  if (!fora.size) return '';
+  const fmtP = v => fmtPct(v) + '%';
+  const itens = Object.keys(NOME_SIT_PCT).filter(k => grupos.has(k)).map(k => { const g = grupos.get(k), l = [...g.pcts].sort((a, b) => a - b);
+    return `${g.n} linha(s) ${esc(NOME_SIT_PCT[k])}: aplicado <b>${l.slice(0, 4).map(fmtP).join(', ')}${l.length > 4 ? '…' : ''}</b>`; });
+  return `<div class="aviso-fixo warn cf-pct-usg" style="margin-top:8px">⚠ <b>% de USG fora do esperado</b> em ${fora.size} linha(s)${esperado !== null ? ` · contrato <b>${fmtP(r2(esperado * 100))}</b>` : ''}. ${itens.join(' · ')}. Corrija no MV antes do aceite. <button type="button" class="sec mini" data-m-v3="pct-usg-fora">Ver as linhas</button></div>`;
+}
 function colunaPctConf(ctx) {
   const prest = (S.cfg.prestadores || []).find(y => String(y.cod) === String(ctx.relatorio.cab.prestadorCod)), tol = S.cfg.fechamento?.toleranciaPct ?? 0.5;
   return { t: '% USG · Vl Total', n: true, html: x => {
@@ -337,7 +358,7 @@ function desenharConferencia() {
       <div class="cf-cls">${ORDEM_CLASSES.map(tile).join('')}</div></div>
     <div class="cf-barra cf-barra-cl">${barra}</div>
     <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''}${nRetro ? ` <b style="color:var(--warn)">${nRetro} procedimento(s) de ${esc(ret.mes)} (mês anterior) para conferir com as NCs: veja «NCs e correções no MV».</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
-    ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : ''}</div>
+    ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : cartaoPctUSGConf(ctx, res)}</div>
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button><button class="sec" id="cfMVExtraido" title="O PDF do MV como foi lido, sem a conferência (veio do Início em 23/12/2026)">Exportar o PDF lido (Excel)</button></div></details>
@@ -403,7 +424,7 @@ function desenharConferencia() {
     return res.linhas.filter((x, i) => (!fl || fl.has(i)) && (!soFalta || (x.r ? classeDaLinhaConf(x) === 'pend' && x.decisao?.tipo !== 'resolvido' : !x.decisao && x.status !== 'conferido'))
       && (!S.conf.filtroClasse || classeDaLinhaConf(x) === S.conf.filtroClasse)
       && (!S.conf.filtroStatus.size || S.conf.filtroStatus.has(x.status))
-      && (!S.conf.filtroMarc.size || [...S.conf.filtroMarc].every(m => m.startsWith('dec-') ? x.decisao?.tipo === m.slice(4) : x.marcadores.has(m)))
+      && (!S.conf.filtroMarc.size || [...S.conf.filtroMarc].every(m => m === 'pct-usg-fora' ? !!S.conf.pctFora?.has(x) : m.startsWith('dec-') ? x.decisao?.tipo === m.slice(4) : x.marcadores.has(m)))
       && (!S.conf.fProc || S.conf.fProc === '*' || x.r?.codigo === S.conf.fProc)
       && naFaixaDeData(isoDia(x.r?.data || x.l?.data))
       && (!S.conf.fConv || S.conf.fConv === '*' || convenioDaLinhaConf(x) === S.conf.fConv)
@@ -639,7 +660,7 @@ function textoFiltroConf(vis) {
   const c = S.conf, partes = [];
   if (c.filtroClasse) partes.push(`classe ${CLASSES_FECH[c.filtroClasse].nome}`);
   if (c.filtroStatus.size) partes.push(`situação ${[...c.filtroStatus].map(k => STATUS_CONF[k]?.nome || k).join(', ')}`);
-  if (c.filtroMarc.size) partes.push(`marcador ${[...c.filtroMarc].map(k => k.startsWith('dec-') ? TIPOS_DECISAO[k.slice(4)] : MARCADORES[k] || k).join(', ')}`);
+  if (c.filtroMarc.size) partes.push(`marcador ${[...c.filtroMarc].map(k => k === 'pct-usg-fora' ? '% de USG fora do esperado' : k.startsWith('dec-') ? TIPOS_DECISAO[k.slice(4)] : MARCADORES[k] || k).join(', ')}`);
   if (c.fProc && c.fProc !== '*') partes.push(`procedimento ${c.fProc}`);
   if (c.fDataAte && c.fDataAte !== '*') partes.push(`data ${c.fData && c.fData !== '*' ? `de ${fmtData(paraData(c.fData))} ` : ''}até ${fmtData(paraData(c.fDataAte))}`);
   else if (c.fData && c.fData !== '*') partes.push(`data ${fmtData(paraData(c.fData))}`);

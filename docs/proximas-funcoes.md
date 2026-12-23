@@ -76,7 +76,7 @@ Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronizaç
 | 11 | **Contador na Conferência do menu** — **FEITO na v3.0.0-alpha.106** (teste: `test/menu_abas.mjs`) | P | Como já há em TUSS, NCs, Fechamento e Contratos: número de relatórios sem aceite. |
 | 12 | **Voltar para onde estava** — **FEITO na v3.0.0-alpha.94** (cada tela guarda a posição da rolagem; abas e filtros já ficavam na memória; teste: `test/menu.mjs`) | M | Ao sair de uma tela e voltar, manter aba, filtros e rolagem (conferir o que já é lembrado antes de construir). |
 | 13 | **Aba «Excluir do MV»** | M | Prévia pronta desde 26/11 (seção «Aguardando aprovação» abaixo); só falta aprovar. |
-| 14 | **Aviso do % de USG na Conferência** | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
+| 14 | **Aviso do % de USG na Conferência** — **FEITO na v3.0.0-alpha.106** (prévia aprovada em 23/12/2026: `docs/prototipos/melhorias-23-12-v1.png`; teste: `test/pct_usg.mjs`) | M, prévia | Os avisos de 100%, acima de 75% e fora do contrato, hoje só no Fechamento. |
 | 15 | **Comparação com os meses anteriores** | M | No Fechamento, valor de cada prestador × média dos últimos 3 meses, com alerta de variação grande antes de enviar. |
 | 16 | **Indicadores por pessoa** | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
 | 17 | **Revisão de design da Conferência e do Fechamento** | P (só revisão) | Com a skill UI Design Review (já instalada): lista de ajustes de hierarquia, textos e espaço; depois o Leonardo escolhe o que fazer. |
