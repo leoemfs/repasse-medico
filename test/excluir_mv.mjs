@@ -92,7 +92,7 @@ await p.waitForFunction(() => { const tr = [...document.querySelectorAll('#cfTab
 // A linha pode abrir sozinha (próxima que falta decidir): clica até o botão aparecer, sem fechar a linha aberta.
 for (let k = 0; k < 5; k++) {
   if (await p.waitForSelector('#cfTab [data-naopagar]', { timeout: k ? 4000 : 1000 }).then(() => true, () => false)) break;
-  await p.locator('#cfTab tbody tr.clicavel', { hasText: 'CARLA' }).click();
+  await p.locator('#cfTab tbody tr.clicavel', { hasText: 'CARLA' }).locator('td').nth(1).click({ position: { x: 4, y: 4 } });   // longe dos botões de copiar (o clique num botão não abre a linha)
 }
 if (!(await p.isVisible('#cfTab [data-naopagar]'))) console.log('diagnóstico:', (await p.innerHTML('#cfTab')).replace(/\s+/g, ' ').slice(0, 3000));
 await p.waitForSelector('#cfTab [data-naopagar]', { timeout: 15000 });
