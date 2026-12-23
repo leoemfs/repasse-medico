@@ -791,6 +791,8 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .aba-topo:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 .aba-topo .aba-fechar{background:none;border:0;padding:0 2px;margin:0;min-height:0;height:auto;font:inherit;font-size:14px;line-height:1;color:inherit;opacity:.7;cursor:pointer;box-shadow:none}
 .aba-topo .aba-fechar:hover{opacity:1;background:none;border:0}
+.nav-sub-grupo{margin:6px 10px 2px 42px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-t);opacity:.55;font-weight:700}
+.fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}
 
 </style>
 </head>
@@ -8473,8 +8475,11 @@ const SUBNAV = {
   fechamento: [['fluxo', 'Etapas do mês'], ['fechamento', 'Repasses e envio']]
 };
 const RENDER = {};
+// v3.0.0-alpha.100 (menu como no MV, parte 2): as telas da Conferência e do Fechamento ficam no menu e nas abas do topo;
+// a barra de subabas repetida saiu. A função fica para quem ainda a chama.
 function desenharSubnav(pag) {
   const el = $('subnav'); if (!el) return;
+  if (typeof TELAS !== 'undefined') { el.hidden = true; el.innerHTML = ''; return; }
   const grupo = SUBNAV[PAI_PAGINA[pag] || pag];
   el.hidden = !grupo;
   el.classList.toggle('modo-abas', (PAI_PAGINA[pag] || pag) === 'fechamento');
@@ -8486,7 +8491,7 @@ function desenharSubnav(pag) {
 const ROLAGEM_PAG = {};
 function irPara(pag) {
   // «rota/subaba» (ex.: #fechamento/usg) abre a tela já na subaba (menu em áreas, v3.0.0-alpha.100).
-  if (String(pag).includes('/') && typeof SUB_ROTA !== 'undefined') { const [r, sub] = String(pag).split('/'); if (SUB_ROTA[r] && typeof TELAS !== 'undefined' && TELAS[pag]) SUB_ROTA[r].aplicar(sub); pag = r; }
+  if (String(pag).includes('/') && typeof SUB_ROTA !== 'undefined') { const [r, sub] = String(pag).split('/'); if (SUB_ROTA[r]) SUB_ROTA[r].aplicar(sub); pag = r; }
   if (!PAGINAS[pag]) pag = 'inicio';
   const anterior = paginaAtual, outra = anterior !== pag;
   if (outra && anterior && PAGINAS[anterior]) ROLAGEM_PAG[anterior] = window.scrollY;
@@ -8682,36 +8687,42 @@ async function oferecerCadastro(fonte, nome) {
 
 /* ---- src/ui/06-favoritos.js ---- */
 /* ---------- Favoritos no menu lateral (v3.0.0-alpha.96; prévia aprovada em 23/12/2026: docs/prototipos/favoritos-menu/) ----------
- * Abaixo do menu, uma divisória e o grupo «Favoritos», que abre e fecha. O «+» mostra as abas e subabas para marcar;
+ * Abaixo do menu, uma divisória e o grupo «Favoritos», que abre e fecha. O «+» mostra as telas do menu para marcar;
  * cada atalho abre direto a tela. Só tela: não mexe no motor. Os favoritos são de cada pessoa e ficam neste navegador
  * (não entram na pasta compartilhada nem no backup). */
 const CHAVE_FAV = 'rm2.favoritos', CHAVE_FAV_ABERTO = 'rm2.favoritosAberto';
 const ICONE_FAV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
 
-const textoLimpo = a => { const c = a.cloneNode(true); c.querySelectorAll('em,.pill,b,.curto,.dica,svg').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
-// Subabas de uma aba, lidas das mesmas listas que desenham as subabas na tela (assim seguem qualquer mudança nelas).
-function subabasFav(pag) {
-  if (typeof SUBNAV === 'undefined' || !SUBNAV[pag]) return [];
-  if (pag === 'fechamento' && typeof itensSubnavFechamento === 'function') {
-    try {
-      const t = document.createElement('template'); t.innerHTML = itensSubnavFechamento('');
-      const l = [...t.content.querySelectorAll('a[href]')].map(a => ({ h: a.getAttribute('href').slice(1), f: a.dataset.fsub || '', t: textoLimpo(a) }));
-      if (l.length) return l;
-    } catch (e) { }
-  }
-  return SUBNAV[pag].map(([k, t]) => ({ h: k, f: '', t }));
-}
-// Catálogo: cada aba do menu e, abaixo dela, suas subabas.
+// Catálogo (v3.0.0-alpha.100, menu como no MV): as telas do menu. Área com várias telas vira um rótulo (não marcável);
+// área de uma tela só (Início, NCs, Configurações, Guia) é marcável direto.
 function catalogoFav() {
   const l = [];
   document.querySelectorAll('#navPrincipal a[data-pag]').forEach(a => {
-    const pai = a.querySelector('.rot')?.textContent.trim() || textoLimpo(a), h = a.getAttribute('href').slice(1);
-    l.push({ id: h, h, f: '', t: pai, pai: '' });
-    for (const s of subabasFav(a.dataset.pag)) l.push({ id: s.h + (s.f ? '/' + s.f : ''), h: s.h, f: s.f, t: s.t, pai });
+    const area = a.dataset.pag, nome = a.querySelector('.rot')?.textContent.trim() || area;
+    const telas = typeof AREAS_MENU !== 'undefined' ? AREAS_MENU[area] : null;
+    if (!telas) { l.push({ id: area, t: TELAS?.[area] || nome, pai: '' }); return; }
+    l.push({ id: '', t: nome, pai: '', rotulo: true });
+    for (const k of telas) l.push({ id: k, t: TELAS[k], pai: nome });
   });
   return l;
 }
-const lerFavoritos = () => { const v = lerLocal(CHAVE_FAV); return Array.isArray(v) ? v.filter(x => x && x.id && x.h) : []; };
+// Favoritos salvos antes da alpha.100 guardavam a rota (e a subaba do Fechamento): viram a tela equivalente, sem perder nenhum.
+function migrarFavorito(x) {
+  if (!x || !x.id) return null;
+  let id = String(x.id);
+  if (typeof TELAS === 'undefined') return x;
+  if (!TELAS[id]) id = (typeof AREAS_MENU !== 'undefined' && AREAS_MENU[id]?.[0]) || (x.h && x.f ? `${x.h}/${x.f}` : x.h) || id;
+  if (!TELAS[id]) return null;
+  const area = areaDaTela(id), rot = AREAS_MENU[area] ? document.querySelector(`#navPrincipal a[data-pag="${area}"] .rot`)?.textContent.trim() || '' : '';
+  return { id, t: TELAS[id], pai: rot };
+}
+function lerFavoritos() {
+  const v = lerLocal(CHAVE_FAV); if (!Array.isArray(v)) return [];
+  const l = [], vistos = new Set();
+  for (const x of v) { const m = migrarFavorito(x); if (m && !vistos.has(m.id)) { vistos.add(m.id); l.push(m); } }
+  if (JSON.stringify(l) !== JSON.stringify(v)) gravarLocal(CHAVE_FAV, l);   // grava já no formato novo
+  return l;
+}
 
 function desenharFavoritos() {
   const el = $('favs'); if (!el) return;
@@ -8721,19 +8732,17 @@ function desenharFavoritos() {
     <button type="button" class="fav-add" id="favAdd" aria-label="Escolher favoritos" title="Escolher favoritos">+</button></div>
     <div class="fav-lista">${favs.length ? favs.map((x, i) => {
       const nome = x.pai ? `${x.t} · ${x.pai}` : x.t;
-      return `<a href="#${esc(x.h)}" class="fav-it" data-fav="${i}" aria-label="${esc(nome)}">${ICONE_FAV}<span class="rot"><b>${esc(x.t)}</b>${x.pai ? `<small>${esc(x.pai)}</small>` : ''}</span><span class="dica" aria-hidden="true">${esc(nome)}</span></a>`;
+      return `<a href="#${esc(rotaDaTela(x.id))}" class="fav-it" data-fav="${i}" aria-label="${esc(nome)}">${ICONE_FAV}<span class="rot"><b>${esc(x.t)}</b>${x.pai ? `<small>${esc(x.pai)}</small>` : ''}</span><span class="dica" aria-hidden="true">${esc(nome)}</span></a>`;
     }).join('') : '<p class="fav-vazio">Clique em <b>+</b> para escolher atalhos.</p>'}</div>`;
   $('favTog').onclick = () => { gravarLocal(CHAVE_FAV_ABERTO, !aberto); desenharFavoritos(); };
   $('favAdd').onclick = e => { e.stopPropagation(); abrirEscolhaFavoritos(); };
 }
 
-// Abre a tela do atalho; numa subaba do Fechamento, escolhe a subaba antes (como o clique na própria subaba).
+// Abre a tela do atalho numa aba do topo (escolhe a subaba antes, como o subitem do menu).
 document.addEventListener('click', e => {
   const a = e.target.closest('#favs [data-fav]'); if (!a) return;
   const x = lerFavoritos()[+a.dataset.fav]; if (!x) return;
-  if (!x.f || typeof FH === 'undefined') return; // aba ou subaba comum: o próprio link (#...) leva à tela
-  e.preventDefault(); FH.sub = x.f; FH.fSit = null;
-  if (location.hash === '#' + x.h) { RENDER[x.h]?.(); desenharSubnav(x.h); } else location.hash = x.h;
+  e.preventDefault(); abrirTela(x.id);
 });
 
 function fecharEscolhaFavoritos() { $('favEscolha')?.remove(); document.removeEventListener('keydown', escFav, true); document.removeEventListener('click', foraFav, true); }
@@ -8744,8 +8753,8 @@ function abrirEscolhaFavoritos() {
   const cat = catalogoFav(), marcados = new Set(lerFavoritos().map(x => x.id));
   const pk = document.createElement('div');
   pk.id = 'favEscolha'; pk.className = 'fav-escolha'; pk.setAttribute('role', 'dialog'); pk.setAttribute('aria-label', 'Escolher favoritos');
-  pk.innerHTML = `<div class="fav-esc-cab"><b>Escolher favoritos</b><small>Marque as abas e subabas que quer como atalho</small></div>
-    <div class="fav-esc-lista">${cat.map((x, i) => `<label class="fav-esc-linha${x.pai ? ' sub' : ''}"><input type="checkbox" data-i="${i}"${marcados.has(x.id) ? ' checked' : ''}><span>${esc(x.t)}</span></label>`).join('')}</div>
+  pk.innerHTML = `<div class="fav-esc-cab"><b>Escolher favoritos</b><small>Marque as telas que quer como atalho</small></div>
+    <div class="fav-esc-lista">${cat.map((x, i) => x.rotulo ? `<div class="fav-esc-linha fav-esc-area">${esc(x.t)}</div>` : `<label class="fav-esc-linha${x.pai ? ' sub' : ''}"><input type="checkbox" data-i="${i}"${marcados.has(x.id) ? ' checked' : ''}><span>${esc(x.t)}</span></label>`).join('')}</div>
     <div class="fav-esc-pe"><button type="button" class="sec" id="favCancelar">Cancelar</button><button type="button" id="favSalvar">Salvar</button></div>`;
   document.body.appendChild(pk);
   // Ao lado do «+», sem sair da janela.
@@ -8754,7 +8763,7 @@ function abrirEscolhaFavoritos() {
   pk.style.top = Math.round(Math.max(8, Math.min(r.top - 20, innerHeight - alt - 8))) + 'px';
   $('favCancelar').onclick = fecharEscolhaFavoritos;
   $('favSalvar').onclick = () => {
-    const l = [...pk.querySelectorAll('input:checked')].map(c => { const { id, h, f, t, pai } = cat[+c.dataset.i]; return { id, h, f, t, pai }; });
+    const l = [...pk.querySelectorAll('input:checked')].map(c => { const { id, t, pai } = cat[+c.dataset.i]; return { id, t, pai }; });
     gravarLocal(CHAVE_FAV, l); gravarLocal(CHAVE_FAV_ABERTO, true);
     fecharEscolhaFavoritos(); desenharFavoritos();
   };
@@ -8769,13 +8778,16 @@ function abrirEscolhaFavoritos() {
  * Regras em docs/padrao-de-telas.md: a área (item do menu com ▸/▾) só agrupa telas; a tela (subitem) abre como aba no
  * topo, como num navegador (× fecha; Início fica fixo; no máximo 8; a mais antiga fecha sozinha).
  * Só tela: usa as rotas (#conferencia, #fechamento…) e as subabas que já existem; não mexe no motor.
- * Parte 2 (depois): as subabas que são de outro objeto viram telas próprias (Regras compostas, Faixas de USG…). */
+ * Parte 2 (mesma versão): as subabas viraram telas próprias (Regras compostas, Faixas de USG, Aditivos…); as barras de
+ * subabas repetidas saíram das telas, e o título mostra o nome da tela. */
 const CHAVE_ABAS_TOPO = 'rm2.abasTopo', CHAVE_MENU_AREAS = 'rm2.menuAreas', MAX_ABAS_TOPO = 8;
 
 // Subaba de cada rota: como escolher (aplicar) e como saber qual está aberta (ler). A tela é «rota» ou «rota/subaba».
 const SUB_ROTA = {
   conferencia: { ler: () => CU.sub === 'unidades' ? 'unidades' : '', aplicar: s => { CU.sub = s === 'unidades' ? 'unidades' : 'conferir'; } },
-  equivalencias: { ler: () => FE.sub || 'base', aplicar: s => { FE.sub = s || 'base'; } },
+  // Regras compostas é tela própria (parte 2): por dentro, é a Base de equivalências na vista das regras.
+  equivalencias: { ler: () => (FE.sub || 'base') === 'base' ? (FE.vb === 'reg' ? 'compostas' : 'base') : FE.sub,
+    aplicar: s => { if (s === 'compostas') { FE.sub = 'base'; FE.vb = 'reg'; } else { FE.sub = s || 'base'; if (FE.sub === 'base') FE.vb = 'rel'; } FE.sel?.clear?.(); } },
   fechamento: { ler: () => FH.sub || 'usg', aplicar: s => { FH.sub = s || 'usg'; FH.fSit = null; } },
   contratos: { ler: () => ['aditivos', 'encerramentos'].includes(CT.sub) ? CT.sub : '', aplicar: s => { if (s) CT.sub = s; else if (!['painel', 'contratos'].includes(CT.sub)) CT.sub = 'painel'; } },
   bases: { ler: () => BS.sub || 'unidades', aplicar: s => { BS.sub = s || 'unidades'; } }
@@ -8784,22 +8796,24 @@ const SUB_ROTA = {
 const TELAS = {
   inicio: 'Início',
   conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas',
-  'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
+  'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências',
   nc: 'Não conformidades',
   fluxo: 'Etapas do mês', 'fechamento/usg': 'Repasse USG', 'fechamento/img': 'Repasse IMG', 'fechamento/curitiba': 'Repasse Curitiba (V3)', 'fechamento/producao': 'Produção USG e classe', 'fechamento/indicadores': 'Resumo do mês', 'fechamento/quadro': 'Quadro do fechamento',
   contratos: 'Contratos', 'contratos/aditivos': 'Aditivos', 'contratos/encerramentos': 'Encerramentos',
-  'bases/prestadores': 'Prestadores e regras', 'bases/unidades': 'Unidades e faixas', 'bases/convenios': 'Convênios', 'bases/faturistas': 'Faturistas',
+  'bases/prestadores': 'Prestadores e regras', 'bases/unidades': 'Unidades', 'bases/faixas': 'Faixas de USG', 'bases/convenios': 'Convênios', 'bases/faturistas': 'Faturistas',
   'bases/classes': 'Classes e valores IMG', 'bases/itens': 'Tipo de item', 'bases/modalidades': 'Modalidades e HM V3', 'bases/pbi': 'Power BI',
   configuracoes: 'Configurações', guia: 'Guia de uso'
 };
 // Telas de cada área, na ordem do menu. Área com uma tela só (Início, NCs, Configurações, Guia) abre a tela direto.
 const AREAS_MENU = {
   conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas'],
-  equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/destrava', 'equivalencias/uso'],
+  equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso'],
   fechamento: ['fluxo', 'fechamento/usg', 'fechamento/img', 'fechamento/curitiba', 'fechamento/producao', 'fechamento/indicadores'],
   contratos: ['contratos', 'contratos/aditivos', 'contratos/encerramentos'],
-  bases: ['bases/prestadores', 'bases/unidades', 'bases/convenios', 'bases/faturistas']
+  bases: ['bases/prestadores', 'bases/unidades', 'bases/faixas', 'bases/convenios', 'bases/faturistas', 'bases/classes', 'bases/itens', 'bases/modalidades', 'bases/pbi']
 };
+// Telas de uso raro: no menu, abaixo de um rótulo «Avançado».
+const TELAS_AVANCADAS = new Set(['bases/classes', 'bases/itens', 'bases/modalidades', 'bases/pbi']);
 const rotaDaTela = k => String(k || '').split('/')[0];
 const areaDaTela = k => { const r = rotaDaTela(k); return (typeof PAI_PAGINA !== 'undefined' && PAI_PAGINA[r]) || r; };
 // Tela aberta agora, lida da rota e da subaba escolhida.
@@ -8836,6 +8850,7 @@ function sincronizarAbasTopo() {
   if (!$('abasTopo')) return;
   const k = telaAtual(), antes = AT.ultima, abrindo = AT.abrindo;
   AT.abrindo = false;
+  mostrarTituloTela(k);
   if (k === antes) return;
   if (!AT.abertas.includes(k)) {
     const iAntes = AT.abertas.indexOf(antes);
@@ -8850,6 +8865,12 @@ function sincronizarAbasTopo() {
   const area = areaDaTela(k);
   if (AREAS_MENU[area] && !areasAbertas().has(area)) { const s = areasAbertas(); s.add(area); gravarLocal(CHAVE_MENU_AREAS, [...s]); }
   desenharAbasTopo(); marcarMenuAreas();
+}
+// Título = nome da tela; acima dele, o nome da área (parte 2, como na prévia).
+function mostrarTituloTela(k) {
+  const t = $('titulo'); if (t && t.textContent !== TELAS[k]) t.textContent = TELAS[k];
+  const area = areaDaTela(k), a = AREAS_MENU[area] && document.querySelector(`#navPrincipal a[data-pag="${area}"] .rot`);
+  const eb = document.querySelector('.topo .eyebrow'); if (eb) eb.textContent = a ? a.textContent.trim().toUpperCase() : 'CONTROLE OPERACIONAL';
 }
 function desenharAbasTopo() {
   const el = $('abasTopo'); if (!el) return;
@@ -8866,7 +8887,7 @@ function montarMenuAreas() {
     const area = a.dataset.pag, telas = AREAS_MENU[area]; if (!telas || a.dataset.area) return;
     a.dataset.area = area; a.classList.add('nav-area');
     a.insertAdjacentHTML('beforeend', '<span class="nav-seta" aria-hidden="true">▸</span>');
-    a.insertAdjacentHTML('afterend', `<div class="nav-subs" data-subs="${area}" role="group" aria-label="${esc(a.querySelector('.rot')?.textContent || area)}">${telas.map(k => `<a href="#${esc(rotaDaTela(k))}" class="nav-sub" data-tela="${esc(k)}"><span class="rot">${esc(TELAS[k])}</span></a>`).join('')}</div>`);
+    a.insertAdjacentHTML('afterend', `<div class="nav-subs" data-subs="${area}" role="group" aria-label="${esc(a.querySelector('.rot')?.textContent || area)}">${telas.map(k => `${k === 'bases/classes' ? '<span class="nav-sub-grupo">Avançado</span>' : ''}<a href="#${esc(rotaDaTela(k))}" class="nav-sub" data-tela="${esc(k)}"><span class="rot">${esc(TELAS[k])}</span></a>`).join('')}</div>`);
   });
   marcarMenuAreas();
 }
@@ -10689,7 +10710,8 @@ const laudosDoMesDaPlanilha = ap => {
 };
 const controleAtual = () => S.apolo ? controlePrestadoresUnidade({ laudos: laudosDoMesDaPlanilha(S.apolo), cfg: S.cfg, rodadas: S.rodadas, chave: S.comp, sessao: sessaoControle(), marcas: marcasControle(), naoSRA: S.cfg.medicosNaoSRA || [] }) : null;
 
-const abasConferencia = () => `<div class="subabas" role="tablist" style="margin-bottom:12px">${[['conferir', 'Conferir relatório'], ['unidades', 'Prestadores por unidade']].map(([k, t]) => `<button role="tab" class="${CU.sub === k ? 'on' : ''}" aria-selected="${CU.sub === k}" data-cusub="${k}">${t}</button>`).join('')}</div>`;
+// v3.0.0-alpha.100: «Conferência cruzada» e «Prestadores por unidade» são telas do menu; a barra repetida saiu.
+const abasConferencia = () => '';
 const ligarAbasConferencia = raiz => raiz.querySelectorAll('[data-cusub]').forEach(b => b.onclick = () => { CU.sub = b.dataset.cusub; RENDER.conferencia(); });
 
 // Chamado por RENDER.conferencia (20-conferencia.js): abas do topo e o «Abrir conferência» vindo daqui.
@@ -13582,7 +13604,6 @@ function desenharEquivalencias() {
       <ul class="conflitos">${conf.map(liConf).join('')}</ul>
       <p class="small muted">Muitas vezes não é erro: o título pode ser <b>um código ou outro</b> (escroto = bolsa escrotal <i>ou</i> órgãos superficiais) ou <b>os dois juntos</b> (título com Doppler = exame base <i>e</i> Doppler). «Só um código» mantém o escolhido e volta os outros a pendente.</p></details></div>`
       : `<div class="eq-alerta">${cobertos.length ? `<details><summary>✓ <b>Sem conflitos.</b> ${cobertos.length} título(s) com mais de um código estão resolvidos por regra composta. <u>Ver</u></summary><ul class="small">${cobertos.map(c => `<li>«${esc(c.titulo)}» → ${c.codigos.map(esc).join(', ')} · regra «${esc(nomeComposta(regraDoConf(c)))}»</li>`).join('')}</ul></details>` : '✓ <b>Sem conflitos.</b>'}</div>`}
-    <div class="eq-seg" role="tablist"><button data-eqvb="rel" class="${FE.vb === 'rel' ? 'on' : ''}">Relações</button><button data-eqvb="reg" class="${FE.vb === 'reg' ? 'on' : ''}">Regras compostas (${(S.eq.compostas || []).length})</button></div>
     ${FE.vb === 'reg' ? cardCompostas() + cardSomas() : `<div id="eqRel"><div class="eq-filtros">
       <input type="search" id="eqBusca" value="${esc(FE.busca)}" placeholder="Buscar código, descrição do MV ou título do Apolo" aria-label="Buscar">
       <details class="eq-mais"${maisAbertos ? ' open' : ''}><summary class="sec mini" role="button">Mais filtros ▾</summary><div class="grid3">
@@ -14075,8 +14096,9 @@ function ligarSomas(raiz) {
  * a ferramenta roda de novo as conferências afetadas que estiverem carregadas nesta sessão.
  * ============================================================ */
 const DV = { unidade: '*', sel: new Set(), abertos: new Set() };
-const abasEq = () => `<div class="subabas" role="tablist">${[['titulos', 'Títulos do Apolo'], ['base', 'Base de equivalências'], ['destrava', 'O que mais destrava'], ['uso', 'Uso nas conferências']].map(([k, t]) => `<button role="tab" class="${(FE.sub || 'base') === k ? 'on' : ''}" aria-selected="${(FE.sub || 'base') === k}" data-esub="${k}">${t}</button>`).join('')}</div>`;
-function ligarAbasEq(raiz) { raiz.querySelectorAll('[data-esub]').forEach(b => b.onclick = () => { FE.sub = b.dataset.esub; RENDER.equivalencias(); }); }
+// v3.0.0-alpha.100: cada uma é tela do menu (Equivalências TUSS ▸); a barra repetida saiu.
+const abasEq = () => '';
+function ligarAbasEq(raiz) { raiz.querySelectorAll('[data-esub]').forEach(b => b.onclick = () => abrirTela('equivalencias/' + b.dataset.esub)); }
 // Atalho do Início («o que mais destrava»).
 document.addEventListener('click', e => { if (e.target.closest('[data-destrava]')) FE.sub = 'destrava'; });
 const SIT_PAR = { pendente: ['warn', 'pendente'], 'sem-cadastro': ['err', 'sem cadastro'], conflito: ['err', 'em conflito'] };
@@ -14409,7 +14431,7 @@ function desenharUsoEq() {
  * ============================================================ */
 const BS = { sub: 'unidades', soSemTipo: false };
 /* v3.0.0-alpha.20 (simplificação): as 8 subabas em dois grupos — «Usados no mês» à mão e «Avançado» (quase nunca muda). */
-const SUBS_BASES = [['prestadores', 'Prestadores e regras'], ['unidades', 'Unidades e faixas'], ['convenios', 'Convênios'], ['faturistas', 'Faturistas'], ['classes', 'Classes e valores IMG'], ['itens', 'Tipo de item'], ['modalidades', 'Modalidades e HM V3'], ['pbi', 'Power BI']];
+const SUBS_BASES = [['prestadores', 'Prestadores e regras'], ['unidades', 'Unidades'], ['faixas', 'Faixas de USG'], ['convenios', 'Convênios'], ['faturistas', 'Faturistas'], ['classes', 'Classes e valores IMG'], ['itens', 'Tipo de item'], ['modalidades', 'Modalidades e HM V3'], ['pbi', 'Power BI']];
 const SUBS_BASES_AVANCADO = new Set(['classes', 'itens', 'modalidades', 'pbi']);
 // Bases e regras: barra da configuração compartilhada no topo (P2). Desde a alpha.20 é só um item do menu (saiu das abas de Configurações).
 RENDER.bases = () => {
@@ -14425,7 +14447,6 @@ function desenharBases() {
   const branchSemUn = branches.filter(([b]) => !S.cfg.unidades.some(u => (u.apolo || []).map(norm).includes(norm(b))));
   const pctTxt = v => v === null || v === undefined || v === '' ? '' : String(r2(v * 10000) / 100);
   $('pag-bases').innerHTML = `<p class="small muted nota-global">As bases valem para todas as competências. Cada alteração fica registrada na competência em uso (${rotuloCompetencia(S.comp)}) e aparece no painel do Início.</p>
-  <div class="subabas bs-abas" role="tablist"><span class="bs-grupo">Usados no mês</span>${SUBS_BASES.map(([k, t]) => `${k === 'classes' ? '<span class="bs-grupo bs-av">Avançado</span>' : ''}<button role="tab" class="${BS.sub === k ? 'on' : ''}${SUBS_BASES_AVANCADO.has(k) ? ' bs-avb' : ''}" aria-selected="${BS.sub === k}" data-bsub="${k}">${t}</button>`).join('')}</div>
   <div class="card" data-sub="unidades"><h2>Unidades</h2><p class="lead">A unidade escolhida na sessão filtra os laudos do Apolo pelos nomes cadastrados aqui (BRANCH_NAME). Vários nomes: separe por «|».</p>
     ${branchSemUn.length ? `<p class="badge warn">Unidades do Apolo sem cadastro: ${branchSemUn.map(([b, n]) => `${esc(b)} (${n})`).join(', ')}</p>` : ''}
     <div class="tw"><table><thead><tr><th>Cód.</th><th>Nome</th><th>Nome(s) no Apolo</th><th>Nome no Power BI</th><th>Empresa</th><th>CNPJ para a NF</th><th>% USG médicos</th><th>% USG residentes</th><th></th></tr></thead><tbody>${S.cfg.unidades.map((u, i) => `<tr>
@@ -14673,7 +14694,7 @@ function resumoRegras(p) {
 
 /* ---------- Cartões ---------- */
 function cardFaixasUSG() {
-  return `<div class="card" data-sub="unidades"><h2>Faixas de repasse de USG</h2>
+  return `<div class="card" data-sub="faixas"><h2>Faixas de repasse de USG</h2>
     <p class="lead">«Unidade» usa o percentual de médicos da unidade (mais o acréscimo); «Residente», o percentual de residentes da unidade; «Fixo», o mesmo percentual em todas. O prestador escolhe a faixa em «Prestadores e regras» e pode ter percentual diferenciado por unidade.</p>
     <div class="tw"><table><thead><tr><th>Nome</th><th>Base</th><th>Acréscimo (p.p.)</th><th>% fixo</th><th class="n">Prestadores</th><th></th></tr></thead><tbody>${S.cfg.faixasUSG.map((f, i) => `<tr>
       <td><input type="text" data-fx="${i}" data-c="nome" value="${esc(f.nome)}"></td>
@@ -15313,7 +15334,7 @@ function desenharContratos() {
       <span class="ct-pasta">${pasta} <button class="sec mini" id="ctPasta">${CT.handle ? (CT.status === 'permissao' ? 'Liberar acesso' : 'Trocar pasta') : 'Escolher pasta'}</button></span>
       <span class="acoes" style="margin:0"><button class="sec" id="ctImportar">Importar planilha antiga</button><input type="file" id="ctImpArq" accept=".xlsx" hidden>
       <button class="sec" id="ctExportar">Exportar planilha de controle</button><button id="ctNovo">+ Novo contrato</button></span></div>
-    <nav class="subabas" role="tablist">${[['painel', 'Painel'], ['contratos', 'Contratos'], ['aditivos', 'Aditivos'], ['encerramentos', 'Encerramentos']].map(([k, t]) => `<button role="tab" data-ctsub="${k}" class="${CT.sub === k ? 'on' : ''}" aria-selected="${CT.sub === k}">${t}${n(k) !== '' ? ` <em>${n(k)}</em>` : ''}</button>`).join('')}</nav>
+    ${['painel', 'contratos'].includes(CT.sub) ? `<nav class="subabas" role="tablist">${[['painel', 'Painel'], ['contratos', 'Lista']].map(([k, t]) => `<button role="tab" data-ctsub="${k}" class="${CT.sub === k ? 'on' : ''}" aria-selected="${CT.sub === k}">${t}${n(k) !== '' ? ` <em>${n(k)}</em>` : ''}</button>`).join('')}</nav>` : ''}
     <div id="ctCorpo"></div>`;
   $('ctCorpo').innerHTML = CT.sub === 'painel' ? htmlPainelCt() : CT.sub === 'contratos' ? htmlListaCt() + (CT.aberto && contratoPorId(b, CT.aberto) ? htmlFormCt(contratoPorId(b, CT.aberto)) : '')
     : CT.sub === 'aditivos' ? htmlAditivosCt() : htmlEncerramentosCt();
@@ -16093,7 +16114,7 @@ const GUIA = [
     passos: [
       ['Conecte a pasta raiz', 'Em **Configurações › Pastas e sincronização**, escolha a pasta «App repasse médico» na rede e permita o acesso. Use «Criar pastas da competência» para montar as pastas do mês.'],
       ['Seu nome', 'Em **Configurações › Geral**, informe o seu nome: ele fica registrado em cada decisão, aceite e alteração.'],
-      ['Unidades', 'Em **Bases e regras › Unidades e faixas**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
+      ['Unidades', 'Em **Bases e regras › Unidades**, confira o nome de cada unidade como aparece no Apolo, o CNPJ e o % de USG.'],
       ['Prestadores e regras', 'Em **Bases e regras › Prestadores e regras**, use «Importar regras da planilha de controle» e ajuste o que for diferente em «Regras…» de cada prestador.'],
       ['Convênios e classes do IMG', 'Em **Bases e regras**, importe os convênios do Power BI, marque o SUS à mão e confira **Classes e valores IMG**.'],
       ['Contratos', 'Em **Contratos**, importe a planilha antiga de controle de contratos uma vez.']
@@ -16105,7 +16126,7 @@ const GUIA = [
     passos: [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
       ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
-      ['Favoritos', 'Abaixo das abas do menu, o grupo **Favoritos**: clique em **+** e marque as abas e subabas que você mais usa. Cada atalho abre direto a tela. Ficam só no seu navegador.'],
+      ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
@@ -16133,6 +16154,7 @@ const GUIA = [
     ],
     subabas: [
       ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
       ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
     ],
@@ -16156,10 +16178,11 @@ const GUIA = [
       ['Veja as pendentes', 'O número no menu mostra quantas equivalências esperam validação. Clique em «pendentes» no topo.'],
       ['Valide ou corrija', 'Confira o par título → código. Valide, troque o código ou desative. Pode validar várias de uma vez marcando as linhas.'],
       ['Resolva os conflitos', 'Quando um título aponta para dois códigos, escolha: **Um ou outro** (qualquer código confirma), **Juntos** (regra composta: o exame gera as duas linhas, como USG + Doppler) ou **Só um código**.'],
-      ['Comece pelo que mais destrava', 'A subaba **O que mais destrava** ordena as pendências pelo número de linhas que cada uma libera na conferência.']
+      ['Comece pelo que mais destrava', 'A tela **O que mais destrava** ordena as pendências pelo número de linhas que cada uma libera na conferência.']
     ],
     subabas: [
-      ['Base de equivalências', 'A lista completa, com filtros por situação e confiança, conflitos e regras compostas.'],
+      ['Base de equivalências', 'A lista completa das relações, com filtros por situação e confiança e os conflitos.'],
+      ['Regras compostas', 'Títulos que valem por um código ou outro, ou por vários juntos (ex.: exame base e Doppler), e as somas.'],
       ['Títulos do Apolo', 'Um título por linha, com os códigos ligados a ele. Dá para criar uma regra composta daqui.'],
       ['O que mais destrava', 'O que resolver primeiro e a cobertura por prestador.'],
       ['Uso nas conferências', 'Quanto cada equivalência foi usada nas conferências, para achar as que sobram ou faltam.']
@@ -16219,11 +16242,10 @@ const GUIA = [
       ['Escolha a pasta dos contratos', 'Na primeira vez, aponte a pasta onde fica o «Controle de contratos.json». Cada contrato ganha uma subpasta para os arquivos.'],
       ['Importe a planilha antiga', 'Use **Importar planilha antiga** (CONTROLE DE CONTRATOS DE PRESTADORES) uma vez só.'],
       ['Acompanhe o Painel', 'Contratos por situação e por empresa, e os próximos vencimentos e revisões.'],
-      ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua subaba. «Exportar planilha de controle» gera o Excel.']
+      ['Registre as mudanças', 'Novo contrato, aditivo ou encerramento, cada um na sua tela. «Exportar planilha de controle» gera o Excel.']
     ],
     subabas: [
-      ['Painel', 'Resumo e próximos vencimentos.'],
-      ['Contratos', 'A lista com busca e filtros por situação, empresa e unidade.'],
+      ['Contratos', 'Duas abas: **Painel** (resumo e próximos vencimentos) e **Lista** (busca e filtros por situação, empresa e unidade).'],
       ['Aditivos', 'Alterações de cada contrato.'],
       ['Encerramentos', 'Contratos encerrados, com forma, pedido e data efetiva.']
     ]
@@ -16233,10 +16255,11 @@ const GUIA = [
     resumo: 'Os cadastros que a conferência e o fechamento usam. Valem para todas as competências; cada alteração fica registrada com quem fez.',
     subabas: [
       ['Prestadores e regras', 'Código e nome de cada prestador (vêm do cabeçalho do PDF do MV), regras de USG, classe fixa, médicos V3, descontos e o lembrete do reajuste anual.'],
-      ['Unidades e faixas', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Unidades', 'Nome da unidade no Apolo (vários nomes separados por «|»), CNPJ, % de USG e parâmetros do fechamento.'],
+      ['Faixas de USG', 'As faixas de repasse de USG (unidade, residente ou fixo) que cada prestador usa.'],
       ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
       ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
-      ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Grupo «Avançado»: quase nunca muda.'],
+      ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Fica no menu abaixo de «Avançado»: quase nunca muda.'],
       ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência.'],
       ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],
       ['Power BI', 'Base de consulta do faturamento. Não participa da conferência.']
@@ -16313,7 +16336,7 @@ function guiaSecao(s) {
   const cab = `<div class="card gu-cab"><span class="eyebrow">${esc(grupo.toUpperCase())}</span><h2>${esc(s.titulo)}</h2><p class="gu-resumo">${guiaTxt(s.resumo)}</p>
     <div class="gu-acoes">${s.pag ? `<button type="button" data-guabrir="${s.pag}">Abrir ${esc(PAGINAS[s.pag] || s.titulo)} →</button>` : ''}${s.tempo ? `<span class="chip">${esc(s.tempo)}</span>` : ''}<span class="chip">Atualizado na v${esc(GUIA_ATUALIZADO_EM)}</span></div></div>`;
   const passos = s.passos?.length ? `<div class="card"><h2>Passo a passo</h2><ol class="passos">${s.passos.map(([t, d]) => `<li><div><b>${guiaTxt(t)}</b><br><span class="muted">${guiaTxt(d)}</span></div></li>`).join('')}</ol></div>` : '';
-  const sub = s.subabas?.length ? `<div class="card"><h2>${s.id === 'glossario' ? 'Termos' : 'Subabas'}</h2>${s.subabas.map(([t, d]) => `<p class="gu-def"><b>${guiaTxt(t)}</b>: ${guiaTxt(d)}</p>`).join('')}</div>` : '';
+  const sub = s.subabas?.length ? `<div class="card"><h2>${s.id === 'glossario' ? 'Termos' : AREAS_MENU[s.pag] ? 'Telas' : 'Abas'}</h2>${s.subabas.map(([t, d]) => { const k = (AREAS_MENU[s.pag] || []).find(x => norm(TELAS[x]) === norm(t)); return `<p class="gu-def">${k ? `<a href="#${esc(rotaDaTela(k))}" data-gutela="${esc(k)}"><b>${guiaTxt(t)}</b></a>` : `<b>${guiaTxt(t)}</b>`}: ${guiaTxt(d)}</p>`; }).join('')}</div>` : '';
   const sig = s.significados?.length ? `<div class="card"><h2>O que significa</h2>${s.significados.map(([t, cor, d]) => `<p class="gu-def"><span class="badge" style="background:var(${cor});color:var(--s-t)">${esc(t)}</span> ${guiaTxt(d)}</p>`).join('')}</div>` : '';
   const duas = sub && sig ? `<div class="gu-duas">${sub}${sig}</div>` : sub + sig;
   const faq = s.perguntas?.length ? `<div class="card"><h2>Perguntas</h2>${s.perguntas.map(([p, r]) => `<details class="gu-faq"><summary>${guiaTxt(p)}</summary><p>${guiaTxt(r)}</p></details>`).join('')}</div>` : '';
@@ -16332,7 +16355,9 @@ RENDER.guia = () => {
     <div id="guSecao">${lista.length ? guiaSecao(atual) : ''}</div></div>`;
   const ligar = () => {
     pg.querySelectorAll('[data-gusec]').forEach(b => b.onclick = () => { GU.sec = b.dataset.gusec; $('guIndice').innerHTML = guiaIndice(guiaSecoesFiltradas()); $('guSecao').innerHTML = guiaSecao(GUIA.find(s => s.id === GU.sec)); ligar(); window.scrollTo(0, 0); });
-    pg.querySelectorAll('[data-guabrir]').forEach(b => b.onclick = () => { location.hash = b.dataset.guabrir; });
+    pg.querySelectorAll('[data-guabrir]').forEach(b => b.onclick = () => { if (AREAS_MENU[b.dataset.guabrir]) abrirTela(AREAS_MENU[b.dataset.guabrir][0]); else { marcarAberturaTela(); location.hash = b.dataset.guabrir; } });
+    // Nome de cada tela no guia leva direto a ela, numa aba no topo (v3.0.0-alpha.100).
+    pg.querySelectorAll('[data-gutela]').forEach(a => a.onclick = e => { e.preventDefault(); abrirTela(a.dataset.gutela); });
   };
   $('guBusca').oninput = e => {
     GU.busca = e.target.value; const l = guiaSecoesFiltradas();
@@ -16342,7 +16367,7 @@ RENDER.guia = () => {
   ligar();
 };
 // Para test/guia.mjs: o que o teste confere contra o menu e as subabas do código.
-window.__GUIA = () => ({ GUIA, SUBNAV, SUBS_BASES, ABAS_CONFIG, abasEq, norm });
+window.__GUIA = () => ({ GUIA, TELAS, AREAS_MENU, ABAS_CONFIG, norm });
 
 /* ---- src/ui/98-atualizacao.js ---- */
 /* ============================================================
