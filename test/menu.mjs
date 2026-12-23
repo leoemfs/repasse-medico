@@ -10,7 +10,7 @@ const p = await (await b.newContext({ viewport: { width: 1366, height: 820 } }))
 p.on('pageerror', e => erros.push(e.message));
 await p.goto(html + '#inicio'); await p.waitForFunction(() => window.__RM);
 const larg = () => p.evaluate(() => Math.round(document.querySelector('.sidebar').getBoundingClientRect().width));
-ok(await larg() === 232, 'abre aberto (232 px)');
+ok(await larg() === 256, 'abre aberto (256 px, mais largo desde a alpha.115)');
 await p.screenshot({ path: out + 'menu_aberto.png' });
 await p.click('#btnMenu');
 ok(await larg() === 64, 'botão ☰ recolhe (64 px)');
@@ -31,7 +31,7 @@ await p.evaluate(() => { document.getElementById('pag-bases').style.minHeight = 
 await p.reload(); await p.waitForFunction(() => window.__RM, null, { polling: 200, timeout: 30000 });
 ok(await larg() === 64, 'escolha lembrada após recarregar');
 await p.keyboard.press('Control+b');
-ok(await larg() === 232, 'Ctrl+B expande');
+ok(await larg() === 256, 'Ctrl+B expande');
 await p.keyboard.press('Control+b');
 ok(await larg() === 64, 'Ctrl+B recolhe');
 // v3.0.0-alpha.12: sem modo celular (decisão do usuário, P3 da auditoria). Janela estreita no computador: o mesmo menu.
@@ -44,7 +44,7 @@ ok(!estreita.barra && estreita.larg === 64 && estreita.abas === 9, `janela estre
 const sobra = await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 ok(sobra, 'janela estreita: a página não rola para o lado');
 await m.click('#btnMenu');
-ok(Math.round(await m.evaluate(() => document.querySelector('.sidebar').getBoundingClientRect().width)) === 232, 'na janela estreita, ☰ abre o menu');
+ok(Math.round(await m.evaluate(() => document.querySelector('.sidebar').getBoundingClientRect().width)) === 256, 'na janela estreita, ☰ abre o menu');
 await m.screenshot({ path: out + 'menu_estreito.png' });
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();

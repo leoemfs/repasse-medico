@@ -23,7 +23,7 @@ for (const h of ['#conferencia', '#fluxo', '#equivalencias']) {
 }
 await p.goto(html + '#fluxo'); await p.waitForSelector('.fx-abas');
 ok(await p.evaluate(() => [...document.querySelectorAll('.fx-abas [role=tab]')].map(x => x.textContent).join('|')) === 'Acompanhamento|Quem faz o quê|Retrospectiva|Modelo e prazos', 'Etapas do mês tem as 4 abas (sem a linha «Também:»)');
-await p.click('.fx-abas [data-sub="retro"]'); ok(await p.evaluate(() => document.querySelector('.fx-abas .on')?.dataset.sub === 'retro'), 'clicar numa aba troca o conteúdo e marca a aba');
+await p.click('.fx-abas [data-sub="retro"]'); ok(await p.waitForSelector('.fx-abas .on[data-sub="retro"]', { timeout: 5000 }).then(() => true, () => false), 'clicar numa aba troca o conteúdo e marca a aba');
 await p.click('.fx-abas [data-sub="acomp"]'); await p.waitForSelector('#fxSync');
 const alt0 = await p.evaluate(() => document.getElementById('fxSync').getBoundingClientRect().height);
 await p.click('#fxSync b'); const alt1 = await p.evaluate(() => document.getElementById('fxSync').getBoundingClientRect().height);
