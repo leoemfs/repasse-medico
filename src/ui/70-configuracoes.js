@@ -25,6 +25,7 @@ const ACENTOS = {
   grafite: { nome: 'Grafite', claro: ['#44505f', '#56657a'], escuro: ['#a3b1c2', '#bcc8d6'] },
   vinho: { nome: 'Vinho', claro: ['#8c2f45', '#a63b55'], escuro: ['#e08a9e', '#eaa5b5'] }
 };
+const TEMAS = [['auto', 'Automático', 'Segue o Windows'], ['light', 'Claro', 'Fundo branco'], ['dark', 'Escuro', 'Cansa menos a vista']];
 function aplicarTema() {
   const t = lerLocal(CHAVES.tema) || 'auto', el = document.documentElement;
   if (t === 'auto') el.removeAttribute('data-theme'); else el.setAttribute('data-theme', t);
@@ -33,6 +34,7 @@ function aplicarTema() {
   const [c1, c2] = escuro ? a.escuro : a.claro;
   el.style.setProperty('--accent', c1); el.style.setProperty('--accent2', c2); el.style.setProperty('--info', c1);
   el.style.setProperty('--nav-ativo', a.claro[0]);
+  aplicarTopoRolar();
 }
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => aplicarTema()); } catch (e) { }
 
@@ -46,20 +48,31 @@ const notaEscopo = (compartilhado) => `<span class="badge ${compartilhado ? 'inf
 
 /* ---------- Geral ---------- */
 function cfgGeral() {
-  const tema = lerLocal(CHAVES.tema) || 'auto', acento = lerLocal(CHAVES.acento) || 'azul';
-  return `<div class="grid2">
+  const tema = lerLocal(CHAVES.tema) || 'auto', acento = lerLocal(CHAVES.acento) || 'azul', topo = document.documentElement.dataset.topo || 'tela';
+  return `<div class="grid2 ap-grade">
     <div class="card"><h2>Operador ${notaEscopo(false)}</h2><p class="lead">Nome registrado nas validações, aliases, aceites, NCs e rodadas.</p>
       <label class="campo">Nome<input type="text" id="cfgOp" value="${esc(S.operador)}"></label><div class="acoes"><button id="cfgOpSalvar">Salvar</button></div></div>
-    <div class="card"><h2>Aparência ${notaEscopo(false)}</h2>
-      <label class="campo">Tema<select id="cfgTema">${opcoes([['auto', 'Automático (sistema)'], ['light', 'Claro'], ['dark', 'Escuro']], tema)}</select></label>
-      <div class="campo"><span>Cor de destaque</span><div class="acentos" role="radiogroup" aria-label="Cor de destaque">${Object.entries(ACENTOS).map(([k, a]) => `<label class="acento${k === acento ? ' on' : ''}" title="${esc(a.nome)}"><input type="radio" name="acento" value="${k}"${k === acento ? ' checked' : ''}><i style="background:${a.claro[0]}"></i><span class="small">${esc(a.nome)}</span></label>`).join('')}</div>
-      <span class="small muted">Cores com contraste adequado no tema claro e no escuro. As cores de situação (conferido, pendente, só no laudo…) não mudam: elas têm significado.</span></div></div>
+    <div class="card ap-card"><h2>Aparência ${notaEscopo(false)}</h2><p class="lead">Vale só neste navegador. Cada pessoa escolhe a sua, e a mudança vale na hora.</p>
+      <h3 class="ap-h">Tema</h3>
+      <div class="ap-ops ap-ops3" role="radiogroup" aria-label="Tema">${TEMAS.map(([k, n, d]) => `<label class="ap-op"><input type="radio" name="tema" value="${k}"${k === tema ? ' checked' : ''}><span class="ap-mini mini-${k}" aria-hidden="true"><i></i><i></i></span><b>${n}</b><small>${d}</small></label>`).join('')}</div>
+      <h3 class="ap-h">Cor de destaque</h3>
+      <div class="acentos" role="radiogroup" aria-label="Cor de destaque">${Object.entries(ACENTOS).map(([k, a]) => `<label class="acento${k === acento ? ' on' : ''}" title="${esc(a.nome)}"><input type="radio" name="acento" value="${k}"${k === acento ? ' checked' : ''}><i style="background:${a.claro[0]}"></i><span class="small">${esc(a.nome)}</span></label>`).join('')}</div>
+      <h3 class="ap-h">Topo ao rolar a tela</h3>
+      <div class="ap-ops ap-ops2" role="radiogroup" aria-label="Topo ao rolar a tela">
+        <label class="ap-op"><input type="radio" name="topoRolar" value="tela"${topo === 'tela' ? ' checked' : ''}><span class="ap-rolar" aria-hidden="true"><em class="r-some">título · aviso · competência</em><em class="r-fixo">guias</em><em class="r-cont"></em><em class="r-cont"></em><em class="r-cont"></em></span><b>Mais tela</b><small>Título, aviso, operador e competência sobem e somem. Só as guias ficam presas no alto.</small></label>
+        <label class="ap-op"><input type="radio" name="topoRolar" value="botoes"${topo === 'botoes' ? ' checked' : ''}><span class="ap-rolar" aria-hidden="true"><em class="r-fixo">título · aviso · competência</em><em class="r-fixo">guias</em><em class="r-cont"></em><em class="r-cont"></em></span><b>Mais botões</b><small>Tudo acima da linha das guias fica preso no alto: competência e aviso sempre à mão.</small></label>
+      </div>
+      <h3 class="ap-h">Cores de situação <span class="small muted" style="font-weight:400">não mudam com a cor de destaque: elas têm significado</span></h3>
+      <div class="ap-sit"><span class="st cl-devido">Devido</span><span class="st cl-aceito">Aceito</span><span class="st cl-pend">Pendente</span><span class="st cl-nc">NC</span><span class="st cl-excluido">Excluído</span>
+        <span class="badge ok">Regularizada</span><span class="badge warn">Com ressalva</span><span class="badge err">Aberta</span><span class="badge info">Enviada</span></div>
+      <div class="acoes"><button class="sec" type="button" id="cfgApPadrao">Voltar ao padrão</button></div></div>
   </div>`;
 }
 function ligarGeral() {
   $('cfgOpSalvar').onclick = () => { S.operador = $('cfgOp').value.trim(); gravarLocal(CHAVES.operador, S.operador); mostrarOperador(); avisar('Operador salvo.', 'ok'); };
-  $('cfgTema').onchange = e => { gravarLocal(CHAVES.tema, e.target.value); aplicarTema(); };
-  document.querySelectorAll('[name="acento"]').forEach(r => r.onchange = () => { gravarLocal(CHAVES.acento, r.value); aplicarTema(); RENDER.configuracoes(); });
+  const muda = (nome, chave) => document.querySelectorAll(`[name="${nome}"]`).forEach(r => r.onchange = () => { gravarLocal(CHAVES[chave], r.value); aplicarTema(); RENDER.configuracoes(); });
+  muda('tema', 'tema'); muda('acento', 'acento'); muda('topoRolar', 'topoRolar');
+  $('cfgApPadrao').onclick = () => { ['tema', 'acento', 'topoRolar'].forEach(k => apagarLocal(CHAVES[k])); aplicarTema(); RENDER.configuracoes(); avisar('Aparência de volta ao padrão.', 'ok'); };
 }
 
 /* ---------- Conferência: parâmetros e onde ficam as regras ---------- */
@@ -194,7 +207,7 @@ const prefBackup = () => ({ auto: true, manter: 30, incluirNC: true, ...(lerLoca
 function partesAtuaisBackup({ nc = false, rodadas = null, preferencias = true } = {}) {
   return {
     configuracao: S.cfg, equivalencias: S.eq, fluxo: S.fluxo, competencias: S.compReg, controleUnidades: lerLocal(CHAVES.controleUn) || {},
-    preferencias: preferencias ? Object.fromEntries(['tema', 'acento', 'menu', 'exportModelo'].map(k => [k, lerLocal(CHAVES[k])]).filter(([, v]) => v !== null)) : undefined,
+    preferencias: preferencias ? Object.fromEntries(['tema', 'acento', 'topoRolar', 'menu', 'exportModelo'].map(k => [k, lerLocal(CHAVES[k])]).filter(([, v]) => v !== null)) : undefined,
     nc: nc ? S.nc : undefined, rodadas: rodadas || undefined
   };
 }

@@ -850,3 +850,38 @@ button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
 .side-note strong{display:block}
 .recolhido .side-note{display:block;background:none;border:0;padding:0;text-align:center}.recolhido .side-note strong,.recolhido .side-note p{display:none}
 .recolhido .side-note #stInit{font-size:0;gap:0;margin:0}.recolhido .side-note #stInit::before{width:10px;height:10px}
+
+/* Topo ao rolar a tela (23/12/2026; prévia aprovada: docs/prototipos/aparencia/): escolha em Configurações › Geral › Aparência.
+ * «Mais tela» (padrão): só a linha das guias fica presa no alto. «Mais botões»: o topo inteiro (título, aviso, operador,
+ * competência e guias) fica preso; o aviso de sincronização acompanha em posição fixa (medidas em 07b-topo.js). */
+.topo-fixo{display:contents}
+#abasTopo{position:sticky;top:0;z-index:7;background:var(--bg);padding-top:6px;margin-top:-6px}
+:root[data-topo="botoes"] .topo-fixo{display:block;position:sticky;top:0;z-index:7;background:var(--bg);margin-top:-22px;padding-top:22px}
+:root[data-topo="botoes"] #abasTopo{position:static;padding-top:0;margin-top:0}
+#abasTopo.topo-colado,.topo-fixo.topo-colado{box-shadow:0 6px 10px -8px rgba(16,32,56,.35)}
+:root[data-topo="botoes"] .main:not(.topo-estreito)>.pag>.sy-barra,:root[data-topo="botoes"] .main:not(.topo-estreito)>.pag>[id=fxCorpo]>.sy-barra{position:fixed;z-index:8}
+.cf-abas-linha{top:var(--topo-fixo-h,0px)}
+.tt-painel{top:calc(var(--topo-fixo-h,0px) + 12px)}.gu-indice{top:calc(var(--topo-fixo-h,0px) + 10px)}
+/* Cartão Aparência */
+.ap-grade{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);align-items:start}
+.card .ap-h{margin:16px 0 6px;font-size:13px}
+.ap-ops{display:grid;gap:10px}.ap-ops3{grid-template-columns:repeat(3,minmax(0,1fr))}.ap-ops2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ap-op{position:relative;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:var(--card)}
+.ap-op input{position:absolute;opacity:0;pointer-events:none}
+.ap-op:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:var(--infobg)}
+.ap-op:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.ap-op b{font-size:13.5px}.ap-op small{color:var(--muted);font-size:12px;line-height:1.35}
+.ap-mini{display:grid;grid-template-columns:26% 1fr;height:58px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px}
+.ap-mini i{display:block;background-repeat:no-repeat;background-size:70% 30%;background-position:10px 10px}
+.mini-light i:first-child{background-color:#172536}.mini-light i:last-child{background-color:#f3f6fa;background-image:linear-gradient(#fff,#fff)}
+.mini-dark i:first-child{background-color:#0d131b}.mini-dark i:last-child{background-color:#121821;background-image:linear-gradient(#1b2330,#1b2330)}
+.mini-auto i:first-child{background:linear-gradient(135deg,#172536 50%,#0d131b 50%)}.mini-auto i:last-child{background:linear-gradient(135deg,#f3f6fa 50%,#121821 50%)}
+.ap-rolar{display:flex;flex-direction:column;gap:3px;height:92px;border:1px solid var(--line);border-radius:7px;padding:5px;margin-bottom:6px;background:var(--bg);overflow:hidden}
+.ap-rolar em{font-style:normal;font-size:10.5px;border-radius:4px;padding:2px 6px;color:var(--muted)}
+.ap-rolar .r-fixo{background:var(--accent);color:var(--on-accent);font-weight:700}
+.ap-rolar .r-some{border:1px dashed var(--muted);opacity:.6;text-decoration:line-through}
+.ap-rolar .r-cont{flex:1;background:var(--card);border:1px solid var(--line)}
+.ap-sit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ap-sit .st{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;color:var(--s-t)}
+@media (max-width:1000px){.ap-grade{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.ap-ops3,.ap-ops2{grid-template-columns:minmax(0,1fr)}}

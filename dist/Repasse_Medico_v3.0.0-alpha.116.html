@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.115</title>
+<title>Repasse Médico v3.0.0-alpha.116</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -859,12 +859,47 @@ button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
 .recolhido .side-note{display:block;background:none;border:0;padding:0;text-align:center}.recolhido .side-note strong,.recolhido .side-note p{display:none}
 .recolhido .side-note #stInit{font-size:0;gap:0;margin:0}.recolhido .side-note #stInit::before{width:10px;height:10px}
 
+/* Topo ao rolar a tela (23/12/2026; prévia aprovada: docs/prototipos/aparencia/): escolha em Configurações › Geral › Aparência.
+ * «Mais tela» (padrão): só a linha das guias fica presa no alto. «Mais botões»: o topo inteiro (título, aviso, operador,
+ * competência e guias) fica preso; o aviso de sincronização acompanha em posição fixa (medidas em 07b-topo.js). */
+.topo-fixo{display:contents}
+#abasTopo{position:sticky;top:0;z-index:7;background:var(--bg);padding-top:6px;margin-top:-6px}
+:root[data-topo="botoes"] .topo-fixo{display:block;position:sticky;top:0;z-index:7;background:var(--bg);margin-top:-22px;padding-top:22px}
+:root[data-topo="botoes"] #abasTopo{position:static;padding-top:0;margin-top:0}
+#abasTopo.topo-colado,.topo-fixo.topo-colado{box-shadow:0 6px 10px -8px rgba(16,32,56,.35)}
+:root[data-topo="botoes"] .main:not(.topo-estreito)>.pag>.sy-barra,:root[data-topo="botoes"] .main:not(.topo-estreito)>.pag>[id=fxCorpo]>.sy-barra{position:fixed;z-index:8}
+.cf-abas-linha{top:var(--topo-fixo-h,0px)}
+.tt-painel{top:calc(var(--topo-fixo-h,0px) + 12px)}.gu-indice{top:calc(var(--topo-fixo-h,0px) + 10px)}
+/* Cartão Aparência */
+.ap-grade{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);align-items:start}
+.card .ap-h{margin:16px 0 6px;font-size:13px}
+.ap-ops{display:grid;gap:10px}.ap-ops3{grid-template-columns:repeat(3,minmax(0,1fr))}.ap-ops2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ap-op{position:relative;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:var(--card)}
+.ap-op input{position:absolute;opacity:0;pointer-events:none}
+.ap-op:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:var(--infobg)}
+.ap-op:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.ap-op b{font-size:13.5px}.ap-op small{color:var(--muted);font-size:12px;line-height:1.35}
+.ap-mini{display:grid;grid-template-columns:26% 1fr;height:58px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px}
+.ap-mini i{display:block;background-repeat:no-repeat;background-size:70% 30%;background-position:10px 10px}
+.mini-light i:first-child{background-color:#172536}.mini-light i:last-child{background-color:#f3f6fa;background-image:linear-gradient(#fff,#fff)}
+.mini-dark i:first-child{background-color:#0d131b}.mini-dark i:last-child{background-color:#121821;background-image:linear-gradient(#1b2330,#1b2330)}
+.mini-auto i:first-child{background:linear-gradient(135deg,#172536 50%,#0d131b 50%)}.mini-auto i:last-child{background:linear-gradient(135deg,#f3f6fa 50%,#121821 50%)}
+.ap-rolar{display:flex;flex-direction:column;gap:3px;height:92px;border:1px solid var(--line);border-radius:7px;padding:5px;margin-bottom:6px;background:var(--bg);overflow:hidden}
+.ap-rolar em{font-style:normal;font-size:10.5px;border-radius:4px;padding:2px 6px;color:var(--muted)}
+.ap-rolar .r-fixo{background:var(--accent);color:var(--on-accent);font-weight:700}
+.ap-rolar .r-some{border:1px dashed var(--muted);opacity:.6;text-decoration:line-through}
+.ap-rolar .r-cont{flex:1;background:var(--card);border:1px solid var(--line)}
+.ap-sit{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ap-sit .st{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;color:var(--s-t)}
+@media (max-width:1000px){.ap-grade{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.ap-ops3,.ap-ops2{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.115 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.116 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <button type="button" id="btnBuscaGeral" class="bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="rot">Buscar</span><kbd>Ctrl+K</kbd></button>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
@@ -884,11 +919,13 @@ button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
     <div class="side-note"><span id="stInit" class="badge warn" title="Estado do aplicativo">Carregando componentes…</span><strong>Processamento local</strong><p>PDFs e planilhas são lidos só neste navegador e não vão para a internet. O que é compartilhado fica na pasta da rede.</p></div>
   </aside>
   <main class="main">
+    <div id="topoFixo" class="topo-fixo">
     <header class="topo">
       <div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1 id="titulo">Início</h1></div>
       <div class="topo-dir"><span id="operadorTopo" class="chip"></span><div id="compGlobal" class="comp-global"></div></div>
     </header>
     <nav id="abasTopo" class="abas-topo" aria-label="Telas abertas"></nav>
+    </div>
     <div id="aviso" class="aviso" role="status" hidden></div>
     <div id="compAviso" class="comp-aviso" hidden></div>
     <nav id="subnav" class="modo-pag" hidden></nav>
@@ -916,7 +953,7 @@ button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.115';
+const MOTOR_VERSAO = '3.0.0-alpha.116';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -8620,9 +8657,9 @@ const S = {
 
 /* ---------- Armazenamento local ---------- */
 const CHAVES = { cfg: 'rm2.configuracao', eq: 'rm2.equivalencias', eqAnterior: 'rm2.equivalencias.anterior', cfgAnterior: 'rm2.configuracao.anterior', operador: 'rm2.operador', tema: 'rm2.tema', menu: 'rm2.menu', fluxo: 'rm2.fluxo', fluxoAnterior: 'rm2.fluxo.anterior', nc: 'rm2.nc', ncAnterior: 'rm2.nc.anterior', comp: 'rm2.competencia', compReg: 'rm2.competencias',
-  controleUn: 'rm2.controleUnidades', fluxoSyncBase: 'rm2.fluxoSyncBase', eqSyncBase: 'rm2.eqSyncBase', cfgSyncBase: 'rm2.cfgSyncBase', cfgAnteriorSync: 'rm2.configuracao.anteriorSync', acento: 'rm2.acento', bkPasta: 'rm2.backupPasta', exportModelo: 'rm2.exportacaoModelo', bkAntes: 'rm2.backupAntesDeRestaurar', pdfsIgnorados: 'rm2.pdfsIgnorados', usoEq: 'rm2.usoEquivalencias', ordemConf: 'rm2.ordemConferencia', contratos: 'rm2.contratos' };
+  controleUn: 'rm2.controleUnidades', fluxoSyncBase: 'rm2.fluxoSyncBase', eqSyncBase: 'rm2.eqSyncBase', cfgSyncBase: 'rm2.cfgSyncBase', cfgAnteriorSync: 'rm2.configuracao.anteriorSync', acento: 'rm2.acento', topoRolar: 'rm2.topoRolar', bkPasta: 'rm2.backupPasta', exportModelo: 'rm2.exportacaoModelo', bkAntes: 'rm2.backupAntesDeRestaurar', pdfsIgnorados: 'rm2.pdfsIgnorados', usoEq: 'rm2.usoEquivalencias', ordemConf: 'rm2.ordemConferencia', contratos: 'rm2.contratos' };
 // Preferências de cada pessoa (ficam neste navegador e não vão para a pasta compartilhada).
-const CHAVES_INDIVIDUAIS = ['operador', 'tema', 'acento', 'menu', 'comp', 'exportModelo', 'bkPasta', 'ordemConf'];
+const CHAVES_INDIVIDUAIS = ['operador', 'tema', 'acento', 'topoRolar', 'menu', 'comp', 'exportModelo', 'bkPasta', 'ordemConf'];
 // Modelo de exportação escolhido por esta pessoa (Configurações → Exportação).
 const idModeloExportacao = () => (lerLocal(CHAVES.exportModelo) || {}).conferencia || 'padrao';
 const colunasExportacaoAtuais = () => modeloExportacao(S.cfg, idModeloExportacao()).colunas;
@@ -9443,18 +9480,39 @@ function iniciarMenuAreas() {
 function medirTopo() {
   const main = document.querySelector('.main'), topo = main?.querySelector('.topo'); if (!topo) return;
   const tit = topo.firstElementChild, dir = topo.querySelector('.topo-dir'); if (!tit || !dir) return;
-  const esq = tit.offsetLeft + tit.offsetWidth + 16, dirX = main.clientWidth - dir.offsetLeft + 16;
-  const meio = main.clientWidth - esq - dirX, umaLinha = Math.abs(tit.offsetTop - dir.offsetTop) < 30;
+  const mR = main.getBoundingClientRect(), tR = tit.getBoundingClientRect(), dR = dir.getBoundingClientRect(), oR = topo.getBoundingClientRect();
+  const esq = tR.right - mR.left + 16, dirX = mR.right - dR.left + 16;
+  const meio = mR.width - esq - dirX, umaLinha = Math.abs(tR.top - dR.top) < 30;
   main.classList.toggle('topo-estreito', meio < 300 || !umaLinha);
-  main.style.setProperty('--topo-esq', esq + 'px');
-  main.style.setProperty('--topo-dir', dirX + 'px');
-  main.style.setProperty('--topo-y', Math.round(topo.offsetTop + Math.max(0, (topo.offsetHeight - 38) / 2)) + 'px');
+  // «Mais botões»: o topo inteiro fica preso no alto, e o aviso (que mora dentro da tela) acompanha em posição fixa,
+  // com as medidas na janela; «Mais tela»: medidas dentro da área principal, como antes.
+  const fixo = document.documentElement.dataset.topo === 'botoes', y = oR.top + Math.max(0, (oR.height - 38) / 2);
+  main.style.setProperty('--topo-esq', Math.round(fixo ? mR.left + esq : esq) + 'px');
+  main.style.setProperty('--topo-dir', Math.round(fixo ? document.documentElement.clientWidth - mR.right + dirX : dirX) + 'px');
+  main.style.setProperty('--topo-y', Math.round(fixo ? y : y - mR.top) + 'px');
+  marcarTopoFixo();
+}
+/* Topo ao rolar a tela (Configurações › Geral › Aparência): «tela» = só as guias ficam presas; «botoes» = o topo inteiro.
+ * --topo-fixo-h diz quanto do alto está ocupado, para as faixas presas de cada tela (ex.: abas da Conferência) ficarem logo abaixo. */
+const TOPO_ROLAR = { tela: 'Mais tela', botoes: 'Mais botões' };
+function aplicarTopoRolar() {
+  const v = lerLocal(CHAVES.topoRolar); document.documentElement.dataset.topo = TOPO_ROLAR[v] ? v : 'tela';
+  medirTopo();
+}
+function marcarTopoFixo() {
+  const el = document.documentElement, fixo = el.dataset.topo === 'botoes' ? document.getElementById('topoFixo') : document.getElementById('abasTopo');
+  if (!fixo) return;
+  el.style.setProperty('--topo-fixo-h', (fixo.offsetHeight || 0) + 'px');
+  document.querySelectorAll('.topo-colado').forEach(x => { if (x !== fixo) x.classList.remove('topo-colado'); });
+  fixo.classList.toggle('topo-colado', window.scrollY > 0 && fixo.getBoundingClientRect().top <= 0.5);
 }
 (() => {
   const iniciar = () => {
     const topo = document.querySelector('.main .topo'); if (!topo) return;
-    if (window.ResizeObserver) { const ro = new ResizeObserver(medirTopo); ro.observe(topo); for (const f of topo.children) ro.observe(f); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(medirTopo); ro.observe(topo); for (const f of topo.children) ro.observe(f); const ab = document.getElementById('abasTopo'); if (ab) ro.observe(ab); }
     window.addEventListener('resize', medirTopo); medirTopo();
+    let pedido = 0;
+    window.addEventListener('scroll', () => { if (pedido) return; pedido = requestAnimationFrame(() => { pedido = 0; document.documentElement.dataset.topo === 'botoes' ? medirTopo() : marcarTopoFixo(); }); }, { passive: true });
   };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', iniciar) : iniciar();
   // Clique na barra (fora dos botões e links) abre ou fecha os detalhes; clique fora fecha.
@@ -16988,6 +17046,7 @@ const ACENTOS = {
   grafite: { nome: 'Grafite', claro: ['#44505f', '#56657a'], escuro: ['#a3b1c2', '#bcc8d6'] },
   vinho: { nome: 'Vinho', claro: ['#8c2f45', '#a63b55'], escuro: ['#e08a9e', '#eaa5b5'] }
 };
+const TEMAS = [['auto', 'Automático', 'Segue o Windows'], ['light', 'Claro', 'Fundo branco'], ['dark', 'Escuro', 'Cansa menos a vista']];
 function aplicarTema() {
   const t = lerLocal(CHAVES.tema) || 'auto', el = document.documentElement;
   if (t === 'auto') el.removeAttribute('data-theme'); else el.setAttribute('data-theme', t);
@@ -16996,6 +17055,7 @@ function aplicarTema() {
   const [c1, c2] = escuro ? a.escuro : a.claro;
   el.style.setProperty('--accent', c1); el.style.setProperty('--accent2', c2); el.style.setProperty('--info', c1);
   el.style.setProperty('--nav-ativo', a.claro[0]);
+  aplicarTopoRolar();
 }
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => aplicarTema()); } catch (e) { }
 
@@ -17009,20 +17069,31 @@ const notaEscopo = (compartilhado) => `<span class="badge ${compartilhado ? 'inf
 
 /* ---------- Geral ---------- */
 function cfgGeral() {
-  const tema = lerLocal(CHAVES.tema) || 'auto', acento = lerLocal(CHAVES.acento) || 'azul';
-  return `<div class="grid2">
+  const tema = lerLocal(CHAVES.tema) || 'auto', acento = lerLocal(CHAVES.acento) || 'azul', topo = document.documentElement.dataset.topo || 'tela';
+  return `<div class="grid2 ap-grade">
     <div class="card"><h2>Operador ${notaEscopo(false)}</h2><p class="lead">Nome registrado nas validações, aliases, aceites, NCs e rodadas.</p>
       <label class="campo">Nome<input type="text" id="cfgOp" value="${esc(S.operador)}"></label><div class="acoes"><button id="cfgOpSalvar">Salvar</button></div></div>
-    <div class="card"><h2>Aparência ${notaEscopo(false)}</h2>
-      <label class="campo">Tema<select id="cfgTema">${opcoes([['auto', 'Automático (sistema)'], ['light', 'Claro'], ['dark', 'Escuro']], tema)}</select></label>
-      <div class="campo"><span>Cor de destaque</span><div class="acentos" role="radiogroup" aria-label="Cor de destaque">${Object.entries(ACENTOS).map(([k, a]) => `<label class="acento${k === acento ? ' on' : ''}" title="${esc(a.nome)}"><input type="radio" name="acento" value="${k}"${k === acento ? ' checked' : ''}><i style="background:${a.claro[0]}"></i><span class="small">${esc(a.nome)}</span></label>`).join('')}</div>
-      <span class="small muted">Cores com contraste adequado no tema claro e no escuro. As cores de situação (conferido, pendente, só no laudo…) não mudam: elas têm significado.</span></div></div>
+    <div class="card ap-card"><h2>Aparência ${notaEscopo(false)}</h2><p class="lead">Vale só neste navegador. Cada pessoa escolhe a sua, e a mudança vale na hora.</p>
+      <h3 class="ap-h">Tema</h3>
+      <div class="ap-ops ap-ops3" role="radiogroup" aria-label="Tema">${TEMAS.map(([k, n, d]) => `<label class="ap-op"><input type="radio" name="tema" value="${k}"${k === tema ? ' checked' : ''}><span class="ap-mini mini-${k}" aria-hidden="true"><i></i><i></i></span><b>${n}</b><small>${d}</small></label>`).join('')}</div>
+      <h3 class="ap-h">Cor de destaque</h3>
+      <div class="acentos" role="radiogroup" aria-label="Cor de destaque">${Object.entries(ACENTOS).map(([k, a]) => `<label class="acento${k === acento ? ' on' : ''}" title="${esc(a.nome)}"><input type="radio" name="acento" value="${k}"${k === acento ? ' checked' : ''}><i style="background:${a.claro[0]}"></i><span class="small">${esc(a.nome)}</span></label>`).join('')}</div>
+      <h3 class="ap-h">Topo ao rolar a tela</h3>
+      <div class="ap-ops ap-ops2" role="radiogroup" aria-label="Topo ao rolar a tela">
+        <label class="ap-op"><input type="radio" name="topoRolar" value="tela"${topo === 'tela' ? ' checked' : ''}><span class="ap-rolar" aria-hidden="true"><em class="r-some">título · aviso · competência</em><em class="r-fixo">guias</em><em class="r-cont"></em><em class="r-cont"></em><em class="r-cont"></em></span><b>Mais tela</b><small>Título, aviso, operador e competência sobem e somem. Só as guias ficam presas no alto.</small></label>
+        <label class="ap-op"><input type="radio" name="topoRolar" value="botoes"${topo === 'botoes' ? ' checked' : ''}><span class="ap-rolar" aria-hidden="true"><em class="r-fixo">título · aviso · competência</em><em class="r-fixo">guias</em><em class="r-cont"></em><em class="r-cont"></em></span><b>Mais botões</b><small>Tudo acima da linha das guias fica preso no alto: competência e aviso sempre à mão.</small></label>
+      </div>
+      <h3 class="ap-h">Cores de situação <span class="small muted" style="font-weight:400">não mudam com a cor de destaque: elas têm significado</span></h3>
+      <div class="ap-sit"><span class="st cl-devido">Devido</span><span class="st cl-aceito">Aceito</span><span class="st cl-pend">Pendente</span><span class="st cl-nc">NC</span><span class="st cl-excluido">Excluído</span>
+        <span class="badge ok">Regularizada</span><span class="badge warn">Com ressalva</span><span class="badge err">Aberta</span><span class="badge info">Enviada</span></div>
+      <div class="acoes"><button class="sec" type="button" id="cfgApPadrao">Voltar ao padrão</button></div></div>
   </div>`;
 }
 function ligarGeral() {
   $('cfgOpSalvar').onclick = () => { S.operador = $('cfgOp').value.trim(); gravarLocal(CHAVES.operador, S.operador); mostrarOperador(); avisar('Operador salvo.', 'ok'); };
-  $('cfgTema').onchange = e => { gravarLocal(CHAVES.tema, e.target.value); aplicarTema(); };
-  document.querySelectorAll('[name="acento"]').forEach(r => r.onchange = () => { gravarLocal(CHAVES.acento, r.value); aplicarTema(); RENDER.configuracoes(); });
+  const muda = (nome, chave) => document.querySelectorAll(`[name="${nome}"]`).forEach(r => r.onchange = () => { gravarLocal(CHAVES[chave], r.value); aplicarTema(); RENDER.configuracoes(); });
+  muda('tema', 'tema'); muda('acento', 'acento'); muda('topoRolar', 'topoRolar');
+  $('cfgApPadrao').onclick = () => { ['tema', 'acento', 'topoRolar'].forEach(k => apagarLocal(CHAVES[k])); aplicarTema(); RENDER.configuracoes(); avisar('Aparência de volta ao padrão.', 'ok'); };
 }
 
 /* ---------- Conferência: parâmetros e onde ficam as regras ---------- */
@@ -17157,7 +17228,7 @@ const prefBackup = () => ({ auto: true, manter: 30, incluirNC: true, ...(lerLoca
 function partesAtuaisBackup({ nc = false, rodadas = null, preferencias = true } = {}) {
   return {
     configuracao: S.cfg, equivalencias: S.eq, fluxo: S.fluxo, competencias: S.compReg, controleUnidades: lerLocal(CHAVES.controleUn) || {},
-    preferencias: preferencias ? Object.fromEntries(['tema', 'acento', 'menu', 'exportModelo'].map(k => [k, lerLocal(CHAVES[k])]).filter(([, v]) => v !== null)) : undefined,
+    preferencias: preferencias ? Object.fromEntries(['tema', 'acento', 'topoRolar', 'menu', 'exportModelo'].map(k => [k, lerLocal(CHAVES[k])]).filter(([, v]) => v !== null)) : undefined,
     nc: nc ? S.nc : undefined, rodadas: rodadas || undefined
   };
 }
@@ -17304,7 +17375,7 @@ function ligarListaPrestadores(id, campo, padrao) {
  * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
  * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
  * ============================================================ */
-const GUIA_ATUALIZADO_EM = '3.0.0-alpha.108';
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.116';
 const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
 const GUIA = [
   {
@@ -17337,7 +17408,7 @@ const GUIA = [
     resumo: 'Como andar pela ferramenta.',
     passos: [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones. No pé do menu, a bolinha verde «Pronto» mostra que o aplicativo carregou.'],
-      ['Topo das telas', 'Título à esquerda; no meio, o aviso de sincronização da tela, numa linha com o botão principal (clique no aviso para ver o caminho completo e as outras ações); à direita, o operador e a competência. Nas telas do mês, ‹ › troca a competência e o selo no canto diz se ela está aberta ou fechada. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
+      ['Topo das telas', 'Título à esquerda; no meio, o aviso de sincronização da tela, numa linha com o botão principal (clique no aviso para ver o caminho completo e as outras ações); à direita, o operador e a competência. Nas telas do mês, ‹ › troca a competência e o selo no canto diz se ela está aberta ou fechada. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor. Ao rolar a tela, as guias ficam presas no alto; em **Configurações › Geral › Aparência** você escolhe se o topo inteiro também fica («Mais botões»).'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
       ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **Buscar**, no alto do menu lateral) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
@@ -17492,7 +17563,7 @@ const GUIA = [
     id: 'configuracoes', grupo: 'config', titulo: 'Configurações', pag: 'configuracoes',
     resumo: 'Preferências da ferramenta, pasta da rede, modelo do Excel e backup.',
     subabas: [
-      ['Geral', 'Seu nome, aparência e os prazos (como a retenção dos dados de pacientes).'],
+      ['Geral', 'Seu nome, os prazos (como a retenção dos dados de pacientes) e a **Aparência**: tema (automático, claro ou escuro), cor de destaque e o topo ao rolar a tela. «Mais tela» deixa só as guias presas no alto; «Mais botões» deixa o topo inteiro (aviso, operador, competência e guias). «Voltar ao padrão» desfaz as três escolhas.'],
       ['Conferência', 'Tolerâncias e o que a conferência considera por padrão.'],
       ['Pastas e sincronização', 'Pasta raiz da rede, criação das pastas da competência e do ano, e a situação da sincronização com a outra pessoa.'],
       ['Exportação', 'Colunas e modelo do Excel da conferência.'],

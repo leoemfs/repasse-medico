@@ -32,5 +32,24 @@ await p.mouse.click(900, 600); ok(await p.evaluate(() => !document.querySelector
 ok(await p.evaluate(() => { const s = document.querySelector('.sidebar'); return s.scrollWidth <= s.clientWidth; }), 'barra lateral sem rolagem horizontal');
 await p.setViewportSize({ width: 900, height: 900 }); await p.waitForTimeout(300);
 ok(await p.evaluate(() => document.querySelector('.main').classList.contains('topo-estreito') && getComputedStyle(document.getElementById('fxSync')).position === 'static'), 'em janela estreita, o aviso volta para baixo das abas');
+// Topo ao rolar a tela (Configurações › Geral › Aparência; prévia aprovada em 23/12/2026)
+await p.setViewportSize({ width: 1600, height: 900 });
+await p.goto(html + '#conferencia'); await p.waitForSelector('.pag:not([hidden]) .sy-barra'); await p.waitForTimeout(200);
+ok(await p.evaluate(() => document.documentElement.dataset.topo) === 'tela', 'padrão: «Mais tela»');
+await p.evaluate(() => { document.querySelector('.main').style.minHeight = '4000px'; window.scrollTo(0, 1200); }); await p.waitForTimeout(250);
+let r = await p.evaluate(() => ({ abas: document.getElementById('abasTopo').getBoundingClientRect().top, tit: document.querySelector('.topo').getBoundingClientRect().bottom, comp: document.getElementById('compGlobal').getBoundingClientRect().bottom }));
+ok(Math.abs(r.abas) < 1 && r.tit < 0 && r.comp < 0, `«Mais tela»: ao rolar, título e competência somem e as guias ficam no alto (${JSON.stringify(r)})`);
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.goto(html + '#configuracoes'); await p.waitForSelector('[name="topoRolar"]');
+ok(await p.locator('[name="tema"]').count() === 3 && await p.locator('[name="acento"]').count() === 5 && await p.locator('.ap-sit .st').count() === 5, 'cartão Aparência: 3 temas, 5 cores e as cores de situação');
+await p.check('[name="topoRolar"][value="botoes"]', { force: true }); await p.waitForTimeout(150);
+ok(await p.evaluate(() => document.documentElement.dataset.topo === 'botoes' && JSON.parse(localStorage.getItem('rm2.topoRolar')) === 'botoes'), 'escolher «Mais botões» vale na hora e fica guardado');
+await p.goto(html + '#conferencia'); await p.waitForSelector('.pag:not([hidden]) .sy-barra'); await p.waitForTimeout(200);
+await p.evaluate(() => { document.querySelector('.main').style.minHeight = '4000px'; window.scrollTo(0, 1200); }); await p.waitForTimeout(300);
+r = await p.evaluate(() => { const bar = document.querySelector('.pag:not([hidden]) .sy-barra').getBoundingClientRect(), tit = document.querySelector('.topo').firstElementChild.getBoundingClientRect(), dir = document.querySelector('.topo-dir').getBoundingClientRect(), abas = document.getElementById('abasTopo').getBoundingClientRect(), linha = document.querySelector('.cf-abas-linha');
+  return { tit: Math.round(tit.top), comp: Math.round(dir.top), abas: Math.round(abas.bottom), barMeio: bar.left >= tit.right && bar.right <= dir.left && bar.top >= 0 && bar.bottom <= abas.top + 1, linha: linha ? Math.round(linha.getBoundingClientRect().top) : null }; });
+ok(r.tit >= 0 && r.comp >= 0 && r.abas < 200 && r.barMeio, `«Mais botões»: ao rolar, título, aviso, competência e guias ficam no alto (${JSON.stringify(r)})`);
+ok(r.linha === null || r.linha >= r.abas - 1, `as abas da Conferência ficam logo abaixo do topo preso, sem ficar por baixo dele (${r.linha})`);
+await p.evaluate(() => { localStorage.removeItem('rm2.topoRolar'); window.scrollTo(0, 0); });
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();
