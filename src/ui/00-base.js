@@ -322,8 +322,13 @@ function desenharSubnav(pag) {
     : grupo.map(([k, t]) => `<a href="#${k}" class="${k === pag ? 'on' : ''}"${k === pag ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
   el.setAttribute('aria-label', grupo ? PAGINAS[pag] : '');
 }
+// Posição da rolagem de cada tela: ao sair e voltar, a tela abre onde estava (filtros e abas já ficam na memória).
+const ROLAGEM_PAG = {};
 function irPara(pag) {
   if (!PAGINAS[pag]) pag = 'inicio';
+  const anterior = paginaAtual, outra = anterior !== pag;
+  if (outra && anterior && PAGINAS[anterior]) ROLAGEM_PAG[anterior] = window.scrollY;
+  const alvoY = outra ? (ROLAGEM_PAG[pag] || 0) : 0;   // redesenho da mesma tela (troca de competência etc.) volta ao topo, como antes
   paginaAtual = pag;
   desenharSeletorCompetencia();
   for (const k of Object.keys(PAGINAS)) $('pag-' + k).hidden = k !== pag;
@@ -332,8 +337,10 @@ function irPara(pag) {
   $('titulo').textContent = PAGINAS[pag];
   desenharSubnav(pag);
   try { atualizarPillMenu(); } catch (e) { }
-  if (RENDER[pag]) RENDER[pag]();
-  window.scrollTo(0, 0);
+  const r = RENDER[pag] ? RENDER[pag]() : null;
+  window.scrollTo(0, alvoY);
+  // Tela que desenha depois (assíncrona): aplica de novo quando terminar, se ninguém rolou nem trocou de tela no meio.
+  if (alvoY && r && typeof r.then === 'function') r.then(() => { if (paginaAtual === pag && window.scrollY < alvoY - 2 && window.scrollY <= 2) window.scrollTo(0, alvoY); }, () => { });
 }
 function atualizarNavPendencias() {
   const n = S.eq ? S.eq.itens.filter(e => e.status === 'pendente').length : 0;
