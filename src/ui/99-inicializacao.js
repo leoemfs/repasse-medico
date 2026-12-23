@@ -16,6 +16,7 @@
   S.operador = lerLocal(CHAVES.operador) || '';
   carregarCompetencia(); carregarFluxo(); carregarNC();
   iniciarMenu(); mostrarOperador(); atualizarNavPendencias(); atualizarNavFluxo(); atualizarNavNC();
+  try { atualizarPillContratos(); } catch (e) { }   // selo de contratos vencidos (antes rodava antes de o IndexedDB abrir)
   $('operadorTopo').onclick = () => { S.operador = ''; exigirOperador(); };
   $('operadorTopo').style.cursor = 'pointer'; $('operadorTopo').title = 'Clique para trocar o operador';
   S.usoEq = lerLocal(CHAVES.usoEq) || usoEqVazio();
