@@ -32,6 +32,13 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
+## Equivalências de convênios e prestadores — **Partes 1 e 2 IMPLEMENTADAS na v3.0.0-alpha.108** (pedido de 23/12/2026; tamanho G, em 2 partes; prévia simples aprovada em 23/12/2026: `docs/prototipos/equivalencias-convenios-prestadores.png`; testes: `test/eq_convenios.mjs` e `test/eq_prestadores.mjs`)
+- Pedido: «posso fazer equivalências de título para TUSS MV e deve ser possível fazer o mesmo para convênios, prestadores, mesma regra de motor de equivalência».
+- Ajustado ao padrão de telas: em vez de abas, cada uma é uma tela da área **Equivalências** (o menu deixou de se chamar «Equivalências TUSS»).
+- **Parte 1, Nomes de convênios:** sugestão dos arquivos abertos entra como pendente → Validar (fica quem e quando) ou «Não é o mesmo» (não volta como sugestão) → só a validada vale na conferência. Nome validado em dois convênios é conflito e não vale para nenhum até «Resolver…». Os nomes equivalentes que já existiam contam como validados. Bases › Convênios mostra só os validados e leva para a tela nova.
+- Motor: `convenioCompativel` ignora nome em conflito; o resto igual (a lista `equivalentes` continua sendo a que vale; o registro de cada nome fica em `nomesEq`).
+- **Parte 2, Nomes de médicos:** os aliases do Apolo com a mesma rotina. Médico do laudo sem vínculo e com nome parecido no cadastro entra como pendente (Validar ou «Não é o mesmo»); sem parecido, «sem prestador» com «Ligar a um prestador…» (o mesmo atalho de Bases). Conflito (mesmo nome em dois prestadores, que o motor já não aplicava) aparece para «Resolver…». Bases › Prestadores e regras mostra só os validados, sem o ✕ em cada linha, com link para a tela. Motor: nenhuma mudança na identificação do prestador; os aliases ganharam situação «pendente»/«desativado» e histórico.
+
 ## Padronização, Pacote 1 (limpeza) — **v3.0.0-alpha.95** (pedido de 23/12/2026; tamanho P; sem prévia; lista completa de 22 itens: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
 Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está funcionando bem»).
 - **Aceite só na Conferência:** em «Histórico de rodadas» o botão «Registrar aceite» (que pulava a releitura final) virou «Abrir na conferência». «Apagar histórico» e «Exportar histórico (.json)» saíram; a cópia fica em Configurações › Backup e dados.
