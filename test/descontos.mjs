@@ -32,7 +32,7 @@ ok(m.adiada.join() === '-,6/10,10/10*' && m.ult.join() === '2027-01,2027-02', `p
 ok(m.rec === true && m.hist === '1234A56', `recorrente não acaba; histórico por competência (${m.hist})`);
 
 // 2) Cadastro em Bases → Prestadores.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 const novo = async ({ busca, motivo, valor, parcelas, inicio, tipo }) => {
   await p.click('#cardDesc [data-desc-novo]'); await p.waitForSelector('#dlg[open]');
@@ -58,7 +58,7 @@ await S(async () => {
   await t.dbGravar({ id: 'rodDesc', tipo: 'conferencia', em: new Date().toISOString(), operador: 'Teste', unidadeCod: '1', prestadorCod: '15', prestadorNome: 'MARCELO MIYAZAKI YOSHIDA', repasse: 'REPASSE USG', descricao: 'REPASSE USG', chaveCompetencia: E.comp, competencia: '', contagens: {},
     linhas: [{ chave: 'k1', estado: 'conferido', codigo: '1', vlRepasse: 5000, vlTotal: 11363.64, quant: 50, grupo: 'ULTRASSONOGRAFIA - OUTROS', desc: 'USG', convenio: 'X', tipoItem: 'procedimento', kd: 'M|1', kl: '', decisao: '' }], aceite: { por: 'Teste', em: new Date().toISOString() } });
 });
-const abrir = async sub => { await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click(`[data-fsub="${sub}"]`); await p.waitForTimeout(300); };
+const abrir = async sub => { await p.goto(html + '#fechamento'); await p.waitForFunction(() => window.__RM); await p.evaluate(s => window.__RM.irPara('fechamento/' + s), sub); await p.waitForTimeout(300); };
 const linha15 = () => p.locator('#fhCorpo .fh-tab tr:has(td:text-is("15"))').first();
 await abrir('usg');
 ok(await linha15().locator('[data-aj$="|descontos"]').inputValue() === '1700' && /5\.000,00/.test(await linha15().textContent()) && /3\.300,00/.test(await linha15().textContent()), 'USG: parcelas do mês somadas em DESCONTOS (1.200 + 500) e total geral 3.300,00');
@@ -81,7 +81,7 @@ const ad = await S(() => window.__RM.S.cfg.descontos.find(x => x.cod === '12'));
 ok(ad.adiadas.join() === '2026-10' && /Adiadas neste mês/.test(await p.textContent('.desc-cartao')), 'parcela levada para o próximo mês (adiada em 10/2026)');
 ok(await S(() => window.__RM.t.parcelaDoMes(window.__RM.S.cfg.descontos.find(x => x.cod === '12'), '2026-11').n) === 7, 'em 11/2026 o desconto continua na parcela 7/10');
 // Desconto maior que o repasse.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await novo({ busca: 'marcelo miyazaki', motivo: 'Adiantamento', valor: 4000, parcelas: 2, inicio: '2026-10', tipo: 'usg' });
 await abrir('usg');
 ok(/maior que o repasse do mês/.test(await p.textContent('.desc-cartao')) && /maior que o repasse/.test(await p.locator('#fhCorpo tr.fh-det[data-det="usg|15"]').textContent()), 'alerta de desconto maior que o repasse (5.700 > 5.000)');

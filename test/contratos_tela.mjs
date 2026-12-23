@@ -32,7 +32,7 @@ const S = (fn, a) => p.evaluate(fn, a);
 // 1) Menu e tela vazia.
 const menu = await S(() => ({ link: !!document.querySelector('.nav a[data-pag="contratos"]'), ativo: document.querySelector('.nav a[data-pag="contratos"]').classList.contains('ativo'), titulo: document.getElementById('titulo').textContent,
   comp: document.getElementById('compGlobal').hidden }));
-ok(menu.link && menu.ativo && menu.titulo === 'Contratos de prestadores' && menu.comp, `item «Contratos» no menu abre a tela, sem o seletor de competência (${JSON.stringify(menu)})`);
+ok(menu.link && menu.ativo && menu.titulo === 'Contratos' && menu.comp, `item «Contratos» no menu abre a tela, sem o seletor de competência (${JSON.stringify(menu)})`);
 ok(/Nenhum contrato ainda/.test(await p.textContent('#pag-contratos')), 'tela vazia orienta a importar a planilha antiga');
 
 // 2) Pasta própria dos contratos.
@@ -90,12 +90,12 @@ await p.click('#ctX'); await p.waitForFunction(() => !document.getElementById('c
 await p.click('#ctLista tr[data-ctabrir="CT-003"] td'); await p.waitForSelector('#ctEncerrar');
 await p.click('#ctEncerrar'); await p.waitForSelector('#dlg[open]'); await p.selectOption('#dlgCorpo [name="forma"]', 'Mútuo acordo'); await p.fill('#dlgCorpo [name="efetiva"]', '2026-12-15'); await okDlg();
 ok(!(await p.$('[data-ctsit="CT-003"]')) && /Encerrado/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-003"]')) && !(await p.$('#ctEncerrar')), 'encerramento muda a situação para Encerrado');
-await p.click('#ctX'); await p.click('[data-ctsub="encerramentos"]'); ok(/CT-003 · ANA FICTICIA.*Mútuo acordo/.test(await p.textContent('#ctCorpo')), 'aba Encerramentos lista o encerramento');
-await p.click('[data-ctsub="aditivos"]'); ok(/AD-001.*CT-002 · BRUNO FICTICIO.*Inclusão de unidade.*Assinado/.test(await p.textContent('#ctCorpo')), 'aba Aditivos lista o aditivo');
+await p.click('#ctX'); await p.evaluate(() => window.__RM.irPara('contratos/encerramentos')); ok(/CT-003 · ANA FICTICIA.*Mútuo acordo/.test(await p.textContent('#ctCorpo')), 'aba Encerramentos lista o encerramento');
+await p.evaluate(() => window.__RM.irPara('contratos/aditivos')); ok(/AD-001.*CT-002 · BRUNO FICTICIO.*Inclusão de unidade.*Assinado/.test(await p.textContent('#ctCorpo')), 'aba Aditivos lista o aditivo');
 
 // 5) Incluir prestadores da base e novo contrato.
 await S(() => { const c = window.__RM.S.cfg; c.prestadores.push({ cod: '940', nomeMV: 'CARLA DA BASE', aliases: [], regras: { tipo: 'medico' } }, { cod: '941', nomeMV: 'DIEGO DA BASE', aliases: [], regras: { tipo: 'residente' } }); });
-await p.click('[data-ctsub="contratos"]'); await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]');
+await p.evaluate(() => window.__RM.irPara('contratos/contratos')); await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]');
 await p.check('#dlgCorpo [name="i_940"]'); await okDlg();
 ok(/CARLA DA BASE/.test(await p.textContent('#ctLista tr[data-ctabrir="CT-004"]')) && await p.$eval('[data-ctsit="CT-004"]', x => x.value) === 'Pendente de solicitação', 'prestador da base incluído como «Pendente de solicitação»');
 await p.click('#ctIncluir'); await p.waitForSelector('#dlg[open]'); await p.check('#dlgCorpo [name="i_941"]'); await okDlg('dispensar');

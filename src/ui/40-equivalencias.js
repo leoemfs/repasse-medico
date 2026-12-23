@@ -40,7 +40,6 @@ function desenharEquivalencias() {
       <ul class="conflitos">${conf.map(liConf).join('')}</ul>
       <p class="small muted">Muitas vezes não é erro: o título pode ser <b>um código ou outro</b> (escroto = bolsa escrotal <i>ou</i> órgãos superficiais) ou <b>os dois juntos</b> (título com Doppler = exame base <i>e</i> Doppler). «Só um código» mantém o escolhido e volta os outros a pendente.</p></details></div>`
       : `<div class="eq-alerta">${cobertos.length ? `<details><summary>✓ <b>Sem conflitos.</b> ${cobertos.length} título(s) com mais de um código estão resolvidos por regra composta. <u>Ver</u></summary><ul class="small">${cobertos.map(c => `<li>«${esc(c.titulo)}» → ${c.codigos.map(esc).join(', ')} · regra «${esc(nomeComposta(regraDoConf(c)))}»</li>`).join('')}</ul></details>` : '✓ <b>Sem conflitos.</b>'}</div>`}
-    <div class="eq-seg" role="tablist"><button data-eqvb="rel" class="${FE.vb === 'rel' ? 'on' : ''}">Relações</button><button data-eqvb="reg" class="${FE.vb === 'reg' ? 'on' : ''}">Regras compostas (${(S.eq.compostas || []).length})</button></div>
     ${FE.vb === 'reg' ? cardCompostas() + cardSomas() : `<div id="eqRel"><div class="eq-filtros">
       <input type="search" id="eqBusca" value="${esc(FE.busca)}" placeholder="Buscar código, descrição do MV ou título do Apolo" aria-label="Buscar">
       <details class="eq-mais"${maisAbertos ? ' open' : ''}><summary class="sec mini" role="button">Mais filtros ▾</summary><div class="grid3">

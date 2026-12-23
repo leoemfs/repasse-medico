@@ -75,7 +75,7 @@ ok(depois.n > antes && depois.cov.conferidas > covAntes, `rodou de novo as confe
 await p.waitForSelector('#cobPrest');
 ok(/Cobertura automática por prestador/.test(await p.textContent('#cobPrest')) && /15 - /.test(await p.textContent('#cobPrest')), '«O que mais destrava»: cobertura por prestador e maior bloqueio');
 await p.locator('#cobPrest').screenshot({ path: out + 'cobertura_prestador.png' });
-await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click('[data-fsub="indicadores"]'); await p.waitForTimeout(300);
+await p.goto(html + '#fechamento'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('fechamento/indicadores')); await p.waitForTimeout(300);
 ok(!(await p.$('#cobFech')), 'Fechamento → Indicadores não repete a tabela de cobertura');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();

@@ -769,3 +769,19 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .gu-def{margin:4px 0}.gu-faq{margin:6px 0}.gu-faq summary{cursor:pointer;font-weight:600}.gu-faq p{margin:4px 0 8px;color:var(--muted)}
 .gu-cuidados{background:var(--warnbg)}.gu-cuidados p{margin:4px 0}
 @media (max-width:900px){.gu-grade,.gu-duas{grid-template-columns:1fr}.gu-indice{position:static}}
+/* Menu em áreas (▸/▾ com as telas como subitens) e telas abertas em abas no topo, como no MV (v3.0.0-alpha.100; prévia aprovada em 23/12/2026) */
+.nav a .nav-seta{margin-left:auto;opacity:.7;font-size:11px;flex:none}.nav a .pill:not([hidden])+.nav-seta,.nav a .pill:not([hidden])~.nav-seta{margin-left:6px}
+.nav a.nav-area.aberta.ativo{background:none;color:#fff}
+.nav-subs{display:flex;flex-direction:column;gap:2px;margin:-2px 0 2px}.nav-subs[hidden]{display:none}
+.nav a.nav-sub{padding:6px 10px 6px 42px;font-weight:500;font-size:12.5px}
+.nav a.nav-sub.on{background:var(--nav-ativo,#2a5d8c);color:#fff}
+.recolhido .nav-subs,.recolhido .nav-seta{display:none}
+.abas-topo{display:flex;gap:2px;align-items:flex-end;flex-wrap:wrap;border-bottom:2px solid var(--accent);margin:0 0 14px}
+.abas-topo:empty{display:none}
+.aba-topo{background:var(--line);color:var(--muted);padding:7px 12px;border-radius:8px 8px 0 0;font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aba-topo:hover{color:var(--text)}.aba-topo.on{background:var(--accent);color:var(--on-accent)}
+.aba-topo:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.aba-topo .aba-fechar{background:none;border:0;padding:0 2px;margin:0;min-height:0;height:auto;font:inherit;font-size:14px;line-height:1;color:inherit;opacity:.7;cursor:pointer;box-shadow:none}
+.aba-topo .aba-fechar:hover{opacity:1;background:none;border:0}
+.nav-sub-grupo{margin:6px 10px 2px 42px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-t);opacity:.55;font-weight:700}
+.fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}

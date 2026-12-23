@@ -156,7 +156,7 @@ await ana.evaluate(() => {
   S.eq.catalogoTUSS = [{ codigo: '40901173', desc: 'US - TIREOIDE', grupo: 'ULTRASSONOGRAFIA' }, { codigo: '40901114', desc: 'US - MAMAS', grupo: 'ULTRASSONOGRAFIA' }, { codigo: '41001109', desc: 'TC - TORAX', grupo: 'TOMOGRAFIA' }];
 });
 await ana.evaluate(() => window.__RM.irPara('equivalencias'));
-await ana.click('[data-esub="titulos"]'); await ana.waitForSelector('#ttPainel');
+await ana.evaluate(() => window.__RM.irPara('equivalencias/titulos')); await ana.waitForSelector('#ttPainel');
 const linhas = await ana.$$eval('[data-tt]', trs => trs.map(t => t.textContent.replace(/\s+/g, ' ').trim()));
 ok(linhas.length === 2 && /TIREOIDE.*12/.test(linhas[0]) && /DAS MAMAS.*5/.test(linhas[1]), `lista só os títulos distintos a resolver, os mais frequentes primeiro, com a contagem (USG MAMAS já validado fica fora) (${linhas.join(' | ')})`);
 const sug = await ana.$$eval('#ttPainel [data-ttcod]', cs => cs.map(c => c.dataset.ttcod));
@@ -196,7 +196,9 @@ for (const k of ['geral', 'conferencia', 'pastas', 'backup', 'sobre']) { await a
 await ana.locator('[data-cfsub=\"geral\"]:visible').click(); await ana.check('[name="acento"][value="petroleo"]', { force: true }); await ana.waitForTimeout(150);
 ok((await ana.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())) === '#0e6670', 'cor de destaque «Petróleo» aplicada (--accent)');
 ok(!(await ana.$('[data-cfsub=\"bases\"]')), 'Configurações sem a aba «Bases e regras» (alpha.20: uma porta só, pelo menu)');
-await ana.click('.nav a[data-pag="bases"]'); await ana.waitForFunction(() => location.hash === '#bases');
+// v3.0.0-alpha.100: Bases e regras é uma área do menu; a tela abre pelo subitem.
+if (!(await ana.isVisible('.nav a.nav-sub[data-tela="bases/unidades"]'))) await ana.click('.nav a[data-pag="bases"]');
+await ana.click('.nav a.nav-sub[data-tela="bases/unidades"]'); await ana.waitForFunction(() => location.hash === '#bases');
 await ana.waitForSelector('#cfgSync', { timeout: 5000 }).catch(() => {});
 const bInfo = await ana.evaluate(() => [location.hash, document.getElementById('pag-bases').hidden, !!document.querySelector('#pag-bases .cfg-abas'), !!document.getElementById('cfgSync'), document.getElementById('cfgSync')?.closest('section')?.id]);
 ok(bInfo.join() === '#bases,false,false,true,pag-bases', `Bases e regras abre pelo menu, com a barra de sincronização da configuração (${bInfo})`);

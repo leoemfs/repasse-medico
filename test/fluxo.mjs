@@ -12,7 +12,7 @@ await p.clock.install({ time: new Date('2026-10-29T10:00:00') });
 p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
 await p.addInitScript(() => localStorage.setItem('rm2.operador', JSON.stringify('Teste Fluxo')));
 await p.goto(html + '#fluxo'); await p.waitForFunction(() => window.__RM && document.querySelector('#fxCriar'));
-ok(await p.textContent('#titulo') === 'Fechamento e envio' && /Etapas do mês/.test(await p.textContent('#subnav')), 'Fluxo mensal agora é «Etapas do mês» dentro do Fechamento e envio');
+ok(await p.textContent('#titulo') === 'Etapas do mês' && /FECHAMENTO E ENVIO/.test(await p.textContent('.topo .eyebrow')), 'Fluxo mensal é a tela «Etapas do mês», na área Fechamento e envio');
 await p.click('#fxCriar'); await p.waitForSelector('.marco');
 const marcos = await p.$$eval('.marco b', els => els.map(e => e.textContent));
 ok(marcos.includes('07/10') && marcos.includes('09/10') && marcos.some(t => t.startsWith('29/10 · HOJE')) && marcos.includes('30/10'), `marcos calculados: ${marcos.join(' ')}`);

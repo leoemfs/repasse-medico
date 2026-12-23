@@ -15,25 +15,21 @@ await p.waitForSelector('#guBusca');
 ok(await p.textContent('#titulo') === 'Guia de uso', 'item do menu abre o Guia de uso');
 ok(await p.isHidden('#compGlobal'), 'sem seletor de competência no guia');
 
-// Cobertura: cada item do menu tem seção; cada subaba do código aparece na seção da tela.
+// Cobertura: cada item do menu tem seção; cada tela do menu (v3.0.0-alpha.100) e cada aba de Configurações aparece na seção.
 const cob = await p.evaluate(() => {
-  const { GUIA, SUBNAV, SUBS_BASES, ABAS_CONFIG, abasEq, norm } = window.__GUIA();
-  const nomes = id => (GUIA.find(s => s.id === id)?.subabas || []).map(x => norm(x[0])).join(' | ');
+  const { GUIA, TELAS, AREAS_MENU, ABAS_CONFIG, norm } = window.__GUIA();
+  const nomes = id => (GUIA.find(s => s.pag === id && s.grupo !== 'comece')?.subabas || []).map(x => norm(x[0])).join(' | ');
   const falta = (id, lista) => lista.filter(t => !nomes(id).includes(norm(t)));
   return {
     menu: [...document.querySelectorAll('.nav a[data-pag]')].map(a => a.dataset.pag).filter(k => k !== 'guia' && !GUIA.some(s => s.pag === k && s.grupo !== 'comece')),
-    conferencia: falta('conferencia', SUBNAV.conferencia.map(x => x[1])),
-    bases: falta('bases', SUBS_BASES.map(x => x[1])),
-    configuracoes: falta('configuracoes', ABAS_CONFIG.map(x => x[1])),
-    equivalencias: falta('equivalencias', [...document.createRange().createContextualFragment(typeof abasEq === 'function' ? abasEq() : '').querySelectorAll('[data-esub]')].map(x => x.textContent.trim())),
-    contratos: falta('contratos', ['Painel', 'Contratos', 'Aditivos', 'Encerramentos'])
+    ...Object.fromEntries(Object.entries(AREAS_MENU).map(([a, l]) => [a, falta(a, l.map(k => TELAS[k]))])),
+    configuracoes: falta('configuracoes', ABAS_CONFIG.map(x => x[1]))
   };
 });
 for (const [k, v] of Object.entries(cob)) ok(!v.length, `guia cobre ${k}${v.length ? ': falta ' + v.join(', ') : ''}`);
-await p.goto(html + '#fechamento'); await p.waitForTimeout(400);
-const subFech = await p.evaluate(() => [...document.querySelectorAll('#subnav a')].map(a => a.childNodes[0].textContent.trim()));
-const faltaF = await p.evaluate(l => { const { GUIA, norm } = window.__GUIA(); const n = GUIA.find(s => s.id === 'fechamento').subabas.map(x => norm(x[0])).join(' | '); return l.filter(t => !n.includes(norm(t))); }, subFech);
-ok(subFech.length >= 5 && !faltaF.length, `guia cobre as subabas do Fechamento${faltaF.length ? ': falta ' + faltaF.join(', ') : ''}`);
+await p.click('[data-gusec="fechamento"]');
+await p.click('#guSecao [data-gutela="fechamento/img"]'); await p.waitForTimeout(300);
+ok(await p.textContent('#titulo') === 'Repasse IMG' && await p.evaluate(() => !document.getElementById('pag-fechamento').hidden), 'no guia, o nome da tela leva direto a ela (Repasse IMG)');
 
 // Navegação no índice, busca e botão «Abrir».
 await p.goto(html + '#guia'); await p.waitForSelector('#guBusca');

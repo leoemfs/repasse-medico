@@ -42,7 +42,7 @@ const b64 = await p.evaluate(async () => {
   let s = ''; for (const x of bytes) s += String.fromCharCode(x); return btoa(s);
 });
 await p.evaluate(() => window.__RM.irPara('bases'));
-await p.waitForSelector('[data-bsub="prestadores"]'); await p.click('[data-bsub="prestadores"]');
+await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', { name: 'cadastro_usg.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(b64, 'base64') });
 await p.waitForSelector('#dlg[open]');
 const dlg = await p.textContent('#dlgCorpo');
@@ -64,7 +64,7 @@ const visiveis = () => p.$$eval('#prTab tbody tr[data-busca]', ls => ls.filter(t
 await p.fill('#prBusca', '905'); let vs = await visiveis();
 ok(vs.length === 1 && vs[0] === '905' && /1 de \d+ prestador/.test(await p.textContent('#prBuscaInfo')), `busca de prestador pelo código (${vs.join(', ')})`);
 await p.fill('#prBusca', 'médico mais'); vs = await visiveis(); ok(vs.length === 1 && vs[0] === '902', `busca de prestador pelo nome, sem acento (${vs.join(', ')})`);
-await p.evaluate(() => window.__RM.irPara('inicio')); await p.evaluate(() => window.__RM.irPara('bases')); await p.click('[data-bsub="prestadores"]');
+await p.evaluate(() => window.__RM.irPara('inicio')); await p.evaluate(() => window.__RM.irPara('bases')); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 vs = await visiveis(); ok(vs.length === 1 && vs[0] === '902', 'a busca continua ao voltar à tela');
 await p.fill('#prBusca', ''); ok((await visiveis()).length >= 6, 'busca vazia mostra todos');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));

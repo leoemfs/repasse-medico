@@ -141,7 +141,7 @@ function desenharContratos() {
       <span class="ct-pasta">${pasta} <button class="sec mini" id="ctPasta">${CT.handle ? (CT.status === 'permissao' ? 'Liberar acesso' : 'Trocar pasta') : 'Escolher pasta'}</button></span>
       <span class="acoes" style="margin:0"><button class="sec" id="ctImportar">Importar planilha antiga</button><input type="file" id="ctImpArq" accept=".xlsx" hidden>
       <button class="sec" id="ctExportar">Exportar planilha de controle</button><button id="ctNovo">+ Novo contrato</button></span></div>
-    <nav class="subabas" role="tablist">${[['painel', 'Painel'], ['contratos', 'Contratos'], ['aditivos', 'Aditivos'], ['encerramentos', 'Encerramentos']].map(([k, t]) => `<button role="tab" data-ctsub="${k}" class="${CT.sub === k ? 'on' : ''}" aria-selected="${CT.sub === k}">${t}${n(k) !== '' ? ` <em>${n(k)}</em>` : ''}</button>`).join('')}</nav>
+    ${['painel', 'contratos'].includes(CT.sub) ? `<nav class="subabas" role="tablist">${[['painel', 'Painel'], ['contratos', 'Lista']].map(([k, t]) => `<button role="tab" data-ctsub="${k}" class="${CT.sub === k ? 'on' : ''}" aria-selected="${CT.sub === k}">${t}${n(k) !== '' ? ` <em>${n(k)}</em>` : ''}</button>`).join('')}</nav>` : ''}
     <div id="ctCorpo"></div>`;
   $('ctCorpo').innerHTML = CT.sub === 'painel' ? htmlPainelCt() : CT.sub === 'contratos' ? htmlListaCt() + (CT.aberto && contratoPorId(b, CT.aberto) ? htmlFormCt(contratoPorId(b, CT.aberto)) : '')
     : CT.sub === 'aditivos' ? htmlAditivosCt() : htmlEncerramentosCt();

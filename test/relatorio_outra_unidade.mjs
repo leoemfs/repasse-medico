@@ -49,7 +49,7 @@ ok(await p.evaluate(() => !window.__RM.S.rodadas.some(r => String(r.unidadeCod) 
 // 3) Recria o erro antigo (confirma) e depois «Abrir conferência» na unidade 17 vai para «Sem relatório no MV».
 await p.click('#cfRodar'); await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value="ok"]');
 await p.waitForFunction(() => window.__RM.S.rodadas.some(r => String(r.unidadeCod) === '17'), null, { timeout: 30000 }); await p.waitForTimeout(300);
-await p.click('[data-cusub="unidades"]'); await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
+await p.evaluate(() => window.__RM.irPara('conferencia/unidades')); await p.waitForSelector('[data-cuun="17"]'); await p.click('[data-cuun="17"]'); await p.waitForTimeout(200);
 if (await p.$('[data-cugr="usg"]')) await p.click('[data-cugr="usg"]');
 await p.waitForSelector('[data-cuabrir*="794"]'); await p.click('[data-cuabrir*="794"]'); await p.waitForSelector('#dlg[open]');
 const corpo = await p.textContent('#dlgTitulo') + ' ' + await p.textContent('#dlgCorpo');

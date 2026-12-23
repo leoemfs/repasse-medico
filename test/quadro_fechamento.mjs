@@ -90,7 +90,7 @@ ok(pp.abas.length === 1 && /^PRODUÇÃO USG CLASSE/.test(pp.abas[0]) && /^PRODUC
 await abrirQuadro();
 ok(!(await p.$('#subnav [data-fsub="quadro"]')), 'o Quadro não aparece como aba na barra do Fechamento');
 await p.click('#qdLista'); await p.waitForTimeout(200);
-ok(!(await p.$('.quadro')) && !!(await p.$('#subnav [data-fsub].on')), '«Ver como lista» volta para a tabela, com a aba marcada');
+ok(!(await p.$('.quadro')) && /^Repasse /.test(await p.textContent('#titulo')), '«Ver como lista» volta para a tabela do repasse');
 await abrirQuadro();
 // Abrir conferência a partir do cartão.
 await menu('abrir'); await p.waitForFunction(() => location.hash === '#conferencia', null, { timeout: 5000 }).catch(() => {});

@@ -153,9 +153,9 @@ const fhX = await p.click('#fhExp').then(() => baixar('#menuSit [data-parte=""]'
 ok(fhX && Object.keys(abas(fhX)).length > 0, 'planilha de controle do fechamento exportada e reaberta');
 // v3.0.0-alpha.20: Etapas do mês dentro do Fechamento e envio; envio marcado na linha do prestador.
 await p.goto(html + '#fluxo'); await p.waitForSelector('#fxCriar'); await p.click('#fxCriar'); await p.waitForSelector('.marco');
-ok(/Etapas do mês/.test(await p.textContent('#subnav')) && await p.evaluate(() => document.querySelector('.nav a.ativo')?.dataset.pag) === 'fechamento', 'Etapas do mês ficam no Fechamento e envio (menu e subabas)');
+ok(await p.textContent('#titulo') === 'Etapas do mês' && await p.evaluate(() => document.querySelector('.nav a.ativo')?.dataset.pag) === 'fechamento', 'Etapas do mês ficam no Fechamento e envio (menu e subabas)');
 await p.screenshot({ path: out + 'etapas.png', fullPage: true });
-await p.click('#subnav [data-fsub="usg"]'); await p.waitForSelector('#fhCorpo [data-envio]', { timeout: 15000 });
+await p.evaluate(() => window.__RM.irPara('fechamento/usg')); await p.waitForSelector('#fhCorpo [data-envio]', { timeout: 15000 });
 const env = await p.getAttribute('#fhCorpo [data-envio$="|relatorio"]', 'data-envio');
 await p.click(`[data-envio="${env}"]`); await p.waitForTimeout(300);
 ok(await p.evaluate(e => { const [m, cod] = e.split('|'), c = window.__RM.S.fluxo.competencias[window.__RM.S.comp]; return !!c.grupos[m].documental[cod]?.relatorio; }, env), `e-mail marcado na linha do prestador grava no controle documental (${env})`);

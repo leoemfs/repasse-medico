@@ -17,11 +17,11 @@ await p.goto(html + '#inicio');
 await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 const S = (fn, arg) => p.evaluate(fn, arg);
 const okDlg = async (v = 'ok') => { await p.waitForSelector('#dlg[open]'); await p.click(`#dlgBotoes button[value="${v}"]`); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(250); };
-const abrirUn = async (un, gr, soFalta = true) => { await p.goto(html + '#conferencia'); await p.waitForSelector('[data-cusub="unidades"]'); await p.click('[data-cusub="unidades"]'); await p.waitForSelector('.cu-un'); await p.click(`[data-cuun="${un}"]`); await p.waitForTimeout(150); if (gr) { await p.click(`[data-cugr="${gr}"]`); await p.waitForTimeout(150); } if ((await p.isChecked('#cuSoFalta')) !== soFalta) { await p.click('#cuSoFalta'); await p.waitForTimeout(150); } await p.waitForSelector('.cu-res'); };
+const abrirUn = async (un, gr, soFalta = true) => { await p.goto(html + '#conferencia'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('conferencia/unidades')); await p.waitForSelector('.cu-un'); await p.click(`[data-cuun="${un}"]`); await p.waitForTimeout(150); if (gr) { await p.click(`[data-cugr="${gr}"]`); await p.waitForTimeout(150); } if ((await p.isChecked('#cuSoFalta')) !== soFalta) { await p.click('#cuSoFalta'); await p.waitForTimeout(150); } await p.waitForSelector('.cu-res'); };
 const ctl = () => S(() => { const { S: E, t } = window.__RM; const sess = []; return t.controlePrestadoresUnidade({ laudos: E.apolo.laudos, cfg: E.cfg, rodadas: E.rodadas, chave: E.comp, sessao: sess, marcas: (JSON.parse(localStorage.getItem('rm2.controleUnidades') || '{}'))[E.comp] || {}, naoSRA: E.cfg.medicosNaoSRA || [] }); });
 
 // Bases (planilha de controle) e laudos do Apolo.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 await p.goto(html + '#inicio'); await p.setInputFiles('#inApolo', pasta + 'APOLO_10-2026_ref_09-2026.xlsx'); await p.waitForFunction(() => !!window.__RM.S.apolo, null, { timeout: 300000 });
 while (await p.isVisible('#dlg[open]')) await okDlg();
@@ -55,7 +55,7 @@ await p.screenshot({ path: out + 'prestadores_unidade_17.png', fullPage: true })
 // 3) PDF do prestador 15 (USG, unidade 17) + conferência → «Conferido»; aceite → «Aceito».
 await p.goto(html + '#inicio'); await p.setInputFiles('#inMV', pasta + 'MV_USG_15_un17.pdf'); await p.waitForFunction(() => window.__RM.S.relatorios.length === 1, null, { timeout: 120000 });
 while (await p.isVisible('#dlg[open]')) await okDlg();
-await p.goto(html + '#conferencia'); await p.click('[data-cusub="conferir"]');
+await p.goto(html + '#conferencia'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('conferencia/conferir'));
 await p.waitForSelector('#cfRodar'); await p.selectOption('#cfUn', '17'); await p.waitForTimeout(100);
 if (!(await p.$eval('#cfMed option[value="@prest"]', o => !o.disabled))) await p.selectOption('#cfMed', '*');
 await p.click('#cfRodar'); await p.waitForFunction(() => window.__RM.S.rodadas.length > 0, null, { timeout: 300000 });
@@ -88,7 +88,7 @@ if (await p.locator('[data-cunsra]').count()) {
 } else info('Curitiba sem médico sem cadastro: «Não é pago pela SRA» não testado');
 await p.goto(html + '#inicio'); await p.waitForSelector('#btCtlUn');
 ok(/Unidade 17 · USG/.test(await p.textContent('#pag-inicio')), 'Início mostra o que falta por unidade');
-await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click('[data-fsub="usg"]'); await p.waitForTimeout(300);
+await p.goto(html + '#fechamento'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('fechamento/usg')); await p.waitForTimeout(300);
 ok(/laudaram na unidade \d+ \(USG\) e não têm relatório/.test(await p.textContent('#pag-fechamento')), 'Fechamento avisa quem laudou e não tem relatório (sem bloquear)');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + [...new Set(erros)].slice(0, 3).join(' | ') : ''));
 await b.close();

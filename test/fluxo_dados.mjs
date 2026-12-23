@@ -35,7 +35,7 @@ await p.reload(); await pronto();
 ok(disp === 1 && await S(() => window.__RM.S.ncDispensados.size) === 1, 'candidato dispensado continua dispensado depois de recarregar');
 
 // ---- F14: lista documental de Bases ----
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 const esperado = await S(() => { const c = window.__RM.S.cfg.prestadores; return { usg: c.filter(p => p.regras?.faixaUSG && !p.regras?.v3).length, img: c.filter(p => p.regras?.participaIMG && !p.regras?.v3).length, cur: c.filter(p => p.regras?.v3).length }; });
 await p.goto(html + '#fluxo'); await p.waitForSelector('#fxCriar'); await p.click('#fxCriar'); await p.waitForSelector('.marco');

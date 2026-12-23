@@ -18,14 +18,14 @@ await p.goto(html + '#inicio');
 await p.waitForFunction(() => document.getElementById('stInit').textContent.includes('Pronto'), null, { timeout: 30000 });
 const S = expr => p.evaluate(expr);
 const okDlg = async () => { await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value=ok]'); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(200); };
-const abrirFech = async (sub = 'usg') => { await p.goto(html + '#fechamento'); await p.waitForSelector('[data-fsub]'); await p.click(`[data-fsub="${sub}"]`); await p.waitForTimeout(250); };
+const abrirFech = async (sub = 'usg') => { await p.goto(html + '#fechamento'); await p.waitForFunction(() => window.__RM); await p.evaluate(s => window.__RM.irPara('fechamento/' + s), sub); await p.waitForTimeout(250); };
 const linhaPrest = cod => p.locator(`#fhCorpo tr:has(td:text-is("${cod}"))`).first();
 // Linha do prestador + linha de detalhe dos avisos (recolhida por padrão).
 const detPrest = cod => p.locator(`#fhCorpo tr.fh-det[data-det$="|${cod}"]`).first();
 const comAvisos = async cod => (await linhaPrest(cod).textContent()) + ' ' + ((await detPrest(cod).count()) ? await detPrest(cod).textContent() : '');
 
 // Regras do cadastro (planilha de controle) e fluxo da competência iniciado.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 await p.goto(html + '#fluxo'); await p.waitForSelector('#fxCriar'); await p.click('#fxCriar'); await p.waitForSelector('.marco');
 

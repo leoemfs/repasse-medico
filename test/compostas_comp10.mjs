@@ -20,7 +20,7 @@ const S = (fn, arg) => p.evaluate(fn, arg);
 const okDlg = async () => { await p.waitForSelector('#dlg[open]'); await p.click('#dlgBotoes button[value=ok]'); await p.waitForFunction(() => !document.getElementById('dlg').open); await p.waitForTimeout(250); };
 
 // Bases, equivalências (pendentes, como estão), arquivos.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="prestadores"]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/prestadores'));
 await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await okDlg();
 await p.goto(html + '#equivalencias'); await p.waitForSelector('#eqArqX', { state: 'attached' }); await p.setInputFiles('#eqArqX', d('equivalencias_tuss.xlsx'));
 await p.waitForFunction(() => window.__RM.S.eq.itens.length > 900, null, { timeout: 60000 }); if (await p.isVisible('#dlg[open]')) await okDlg();
@@ -53,7 +53,7 @@ await S(() => {
 });
 
 // Simulação pela tela, regra por regra.
-await p.goto(html + '#equivalencias'); await p.click('[data-eqvb="reg"]'); await p.waitForSelector('#cardCompostas');
+await p.goto(html + '#equivalencias'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('equivalencias/compostas')); await p.waitForSelector('#cardCompostas');
 const sim = {};
 for (const nome of ['TC abdome total', 'RM abdome total', 'USG mamas + Doppler', 'Tireoide com Doppler', 'USG articular + Doppler']) {
   const linha = p.locator(`#cardCompostas tbody tr:has-text("${nome}")`).first();
@@ -70,7 +70,7 @@ await S(() => { for (const c of window.__RM.S.eq.compostas) { c.status = 'valida
 await conferirTudo();
 const depois = await cobertura();
 info(`com as 5 regras validadas: cobertura ${depois.pct}% (${depois.conferidas} de ${depois.total} linhas)`);
-await p.goto(html + '#equivalencias'); await p.click('[data-eqvb="reg"]'); await p.waitForSelector('#cardCompostas');
+await p.goto(html + '#equivalencias'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('equivalencias/compostas')); await p.waitForSelector('#cardCompostas');
 const ef = await p.$$eval('#cardCompostas tbody tr:not(.detalhe)', trs => trs.map(tr => `${tr.cells[0].textContent.trim()}: ${tr.cells[2].textContent.replace(/exemplos/, '').trim()}`));
 for (const e of ef) info(`efetividade — ${e}`);
 await p.locator('#cardCompostas').screenshot({ path: out + 'compostas_comp10.png' });

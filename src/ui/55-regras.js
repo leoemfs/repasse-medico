@@ -15,7 +15,7 @@ function resumoRegras(p) {
 
 /* ---------- Cartões ---------- */
 function cardFaixasUSG() {
-  return `<div class="card" data-sub="unidades"><h2>Faixas de repasse de USG</h2>
+  return `<div class="card" data-sub="faixas"><h2>Faixas de repasse de USG</h2>
     <p class="lead">«Unidade» usa o percentual de médicos da unidade (mais o acréscimo); «Residente», o percentual de residentes da unidade; «Fixo», o mesmo percentual em todas. O prestador escolhe a faixa em «Prestadores e regras» e pode ter percentual diferenciado por unidade.</p>
     <div class="tw"><table><thead><tr><th>Nome</th><th>Base</th><th>Acréscimo (p.p.)</th><th>% fixo</th><th class="n">Prestadores</th><th></th></tr></thead><tbody>${S.cfg.faixasUSG.map((f, i) => `<tr>
       <td><input type="text" data-fx="${i}" data-c="nome" value="${esc(f.nome)}"></td>

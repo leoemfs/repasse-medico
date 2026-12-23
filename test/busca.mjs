@@ -16,7 +16,7 @@ await p.waitForFunction(() => document.getElementById('stInit').textContent.incl
 const S = expr => p.evaluate(expr);
 const okDlg = async () => { await p.click('#dlgBotoes button[value=ok]'); await p.waitForTimeout(250); };
 // Cadastro: regras da planilha de controle; Power BI na sessão (convênios e faturistas vistos).
-await p.click('[data-bsub="prestadores"]'); await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await p.waitForSelector('#dlg[open]'); await okDlg();
+await p.evaluate(() => window.__RM.irPara('bases/prestadores')); await p.setInputFiles('#prCtrlArq', d('repasse_10-2026_controle.xlsx')); await p.waitForSelector('#dlg[open]'); await okDlg();
 await p.goto(html + '#inicio'); await p.setInputFiles('#inPBI', d('powerbi_completo_raw.xlsx')); await p.waitForFunction(() => !!window.__RM.S.pbi, null, { timeout: 120000 });
 
 await p.goto(html + '#nc'); await p.waitForSelector('#ncNova'); await p.click('#ncNova'); await p.waitForSelector('#dlg[open]');
@@ -51,7 +51,7 @@ ok(r.fat && r.nc.responsavel === 'NOVO.FATURISTA' && r.nc.prestadorIncorreto ===
 
 // ---- Parte 2 ----
 // Bases → Faturistas: a busca mostra quem fechou contas no Power BI e ainda não está cadastrado.
-await p.goto(html + '#bases'); await p.waitForSelector('[data-bsub]'); await p.click('[data-bsub="faturistas"]'); await p.click('#fatAdd'); await p.waitForSelector('#dlg[open]');
+await p.goto(html + '#bases'); await p.waitForFunction(() => window.__RM); await p.evaluate(() => window.__RM.irPara('bases/faturistas')); await p.click('#fatAdd'); await p.waitForSelector('#dlg[open]');
 await p.fill(campo('nome'), 'caroline'); await p.waitForSelector(lista('nome') + ':not([hidden])');
 ok(/CAROLINE\.HASHIMOTO.*Power BI, sem cadastro/.test(await p.textContent(lista('nome'))), 'Bases → novo faturista: sugere os nomes do Power BI ainda sem cadastro');
 await p.click('#dlgBotoes button[value=""]'); await p.waitForTimeout(200);
