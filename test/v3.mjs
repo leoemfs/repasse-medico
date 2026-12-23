@@ -100,7 +100,7 @@ ok(/Valor fixo por laudo — USG \(inclui Doppler\): R\$ 33,00 \(HM Unimed pelo 
 await p.click('#prAdd'); await p.waitForSelector('#dlg[open]'); await p.fill('#dlgCorpo [name="nome"]', 'ALEXANDRE ROMANUS'); await p.press('#dlgCorpo [name="nome"]', 'Escape'); await p.fill('#dlgCorpo [name="cod"]', '6703'); await okDlg();
 const linhaGeral = cod => p.locator(`#pag-bases .card:has(#prAdd) tbody tr:has(td:text-is("${cod}"))`);
 ok(await linhaGeral('6703').count() === 1, 'prestador novo aparece na lista geral');
-await linhaGeral('6703').locator('[data-regras]').click(); await p.waitForSelector('#dlg[open]'); await p.check('#dlgCorpo [name="v3"]'); await okDlg();
+await linhaGeral('6703').locator('[data-regras]').click(); await p.waitForSelector('#dlg[open]'); await p.click('#dlgCorpo [data-ficha-aba="marcas"]'); await p.check('#dlgCorpo [name="v3"]'); await okDlg();   // ficha do prestador (alpha.105)
 ok(await linhaGeral('6703').count() === 0 && /só V3/.test(await p.locator('#cardV3 tr:has(td:text-is("6703"))').textContent()), 'marcado como V3 (só V3): sai da lista geral e fica em «Médicos V3»');
 ok(await linhaGeral('9').count() === 1 && /V3 e outras unidades/.test(await p.locator('#cardV3 tr:has(td:text-is("9"))').textContent()), 'V3 que atua também nas outras unidades continua na lista geral');
 
