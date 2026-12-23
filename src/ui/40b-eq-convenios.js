@@ -1,4 +1,4 @@
-/* ---------- Equivalências › Nomes de convênios (v3.0.0-alpha.107, prévia aprovada em 23/12/2026) ----------
+/* ---------- Equivalências › Nomes de convênios (v3.0.0-alpha.108, prévia aprovada em 23/12/2026) ----------
  * Prévia: docs/prototipos/equivalencias-convenios-prestadores.png. A mesma rotina das equivalências TUSS: a sugestão
  * (nome visto nos arquivos abertos que parece um convênio cadastrado) entra como pendente; alguém valida (fica o nome e a
  * data); só a validada vale na conferência. Nome validado em dois convênios é conflito e não vale para nenhum.

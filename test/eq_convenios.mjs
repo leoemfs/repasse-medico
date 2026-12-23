@@ -1,4 +1,4 @@
-// v3.0.0-alpha.107 — Equivalências › Nomes de convênios: a mesma rotina das equivalências TUSS (pendente → validada,
+// v3.0.0-alpha.108 — Equivalências › Nomes de convênios: a mesma rotina das equivalências TUSS (pendente → validada,
 // com quem e quando; só a validada vale; o mesmo nome validado em dois convênios é conflito e não vale para nenhum).
 // Dados fictícios.
 import { createRequire } from 'module';

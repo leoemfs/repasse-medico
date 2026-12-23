@@ -32,7 +32,7 @@ Os detalhes de cada item estão na própria auditoria, em «Como ficou». Os tes
 
 
 
-## Equivalências de convênios e prestadores — **Parte 1 (convênios) IMPLEMENTADA na v3.0.0-alpha.107** (pedido de 23/12/2026; tamanho G, em 2 partes; prévia simples aprovada em 23/12/2026: `docs/prototipos/equivalencias-convenios-prestadores.png`; teste: `test/eq_convenios.mjs`)
+## Equivalências de convênios e prestadores — **Parte 1 (convênios) IMPLEMENTADA na v3.0.0-alpha.108** (pedido de 23/12/2026; tamanho G, em 2 partes; prévia simples aprovada em 23/12/2026: `docs/prototipos/equivalencias-convenios-prestadores.png`; teste: `test/eq_convenios.mjs`)
 - Pedido: «posso fazer equivalências de título para TUSS MV e deve ser possível fazer o mesmo para convênios, prestadores, mesma regra de motor de equivalência».
 - Ajustado ao padrão de telas: em vez de abas, cada uma é uma tela da área **Equivalências** (o menu deixou de se chamar «Equivalências TUSS»).
 - **Parte 1, Nomes de convênios:** sugestão dos arquivos abertos entra como pendente → Validar (fica quem e quando) ou «Não é o mesmo» (não volta como sugestão) → só a validada vale na conferência. Nome validado em dois convênios é conflito e não vale para nenhum até «Resolver…». Os nomes equivalentes que já existiam contam como validados. Bases › Convênios mostra só os validados e leva para a tela nova.

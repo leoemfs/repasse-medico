@@ -119,7 +119,7 @@ function ligarRegras(pg) {
 function desenharConvenios() {
   const q = norm($('cvBusca')?.value || '');
   const lista = S.cfg.convenios.filter(c => (!BS.soSemTipo || !c.tipo) && (!q || norm(c.nome).includes(q))).sort((a, b) => (!!a.tipo - !!b.tipo) || a.nome.localeCompare(b.nome));
-  // Nomes equivalentes validados (só leitura; a edição fica em Equivalências › Nomes de convênios, alpha.107).
+  // Nomes equivalentes validados (só leitura; a edição fica em Equivalências › Nomes de convênios, alpha.108).
   const celEq = c => `<div class="nomes-eq">${(c.equivalentes || []).map(e => `<span class="marc">${esc(e)}</span>`).join('') || '<span class="muted small">—</span>'}</div>`;
   tabela($('cvTab'), {
     linhas: lista, porPagina: 100, vazio: 'Nenhum convênio. Importe do Power BI ou dos relatórios do MV.',
