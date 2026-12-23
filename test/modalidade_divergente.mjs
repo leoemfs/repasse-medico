@@ -3,6 +3,8 @@
 // modalidade CT. O laudo sumia da conferência (nem «Só no laudo»). Regra (Leonardo, 21/12/2026): nenhum laudo do prestador é
 // dispensado, e o motor não força par com dado só semelhante. O laudo aparece como «Só no laudo»; a linha do MV continua
 // «Só no faturamento», e a busca pelo nome mostra os dois.
+// 23/12/2026 (Leonardo): laudo de outra modalidade com título parecido com a descrição do MV (ex.: «ESCANOMETRIA»), mesma
+// paciente, data e médico, passa a ser o par da linha, com o aviso «Modalidade diferente».
 // Dados fictícios montados no próprio teste, direto no motor.
 import { createRequire } from 'module';
 import fs from 'fs';
@@ -25,14 +27,17 @@ const R = await p.evaluate(() => {
     laudo(2, 'PAULA TERCEIRA TESTE', 16, 'RADIOGRAFIA PANORAMICA DOS MEMBROS INFERIORES', 'CT', 'Dr Outro'),   // outro médico
     laudo(3, 'MARIA QUARTA TESTE', 16, 'RX ESCANOMETRIA', 'CR', 'Dr Gustavo'),                                 // par normal
     laudo(4, 'MARIA QUARTA TESTE', 16, 'TOMOGRAFIA DE CRANIO', 'CT', 'Dr Gustavo'),                            // sobra da paciente
-    laudo(5, 'JOSE SEM LANCAMENTO TESTE', 16, 'TOMOGRAFIA DE CRANIO', 'CT', 'Dr Gustavo')                     // paciente fora do relatório
+    laudo(5, 'JOSE SEM LANCAMENTO TESTE', 16, 'TOMOGRAFIA DE CRANIO', 'CT', 'Dr Gustavo'),                    // paciente fora do relatório
+    laudo(6, 'AMANDA ESCANO TESTE', 24, 'ESCANOMETRIA', 'CT', 'Dr Gustavo'),                                   // 23/12: título parecido, outra modalidade
+    laudo(7, 'BRUNA DATA TESTE', 23, 'ESCANOMETRIA', 'CT', 'Dr Gustavo'),                                      // 23/12: outra data → não pareia
+    laudo(8, 'CARLA JOELHO TESTE', 24, 'TC ESCANOMETRIA', 'CT', 'Dr Gustavo')                         // 23/12: título nomeia outra modalidade → não pareia
   ];
-  const regs = [reg(1, 'HELENA DE OLIVEIRA TESTE', 16), reg(2, 'JOANA OUTRA TESTE', 18), reg(3, 'PAULA TERCEIRA TESTE', 16), reg(4, 'MARIA QUARTA TESTE', 16)];
+  const regs = [reg(1, 'HELENA DE OLIVEIRA TESTE', 16), reg(2, 'JOANA OUTRA TESTE', 18), reg(3, 'PAULA TERCEIRA TESTE', 16), reg(4, 'MARIA QUARTA TESTE', 16), reg(5, 'AMANDA ESCANO TESTE', 24), reg(6, 'BRUNA DATA TESTE', 24), reg(7, 'CARLA JOELHO TESTE', 24)];
   const res = t.conferirCruzado({ regs, cab: { prestadorCod: '5', prestadorNome: 'GUSTAVO', repasse: '1', descricao: 'IMG' } }, { laudos }, E.cfg, eq, { tol: 7, unidadeCod: '*', medicos: ['DR GUSTAVO'] });
   const linha = seq => { const x = res.linhas.find(y => y.r?.seq === seq); return { par: x.l?.paciente || null, st: x.status, marc: [...x.marcadores], diag: x.motivos.join(' | ') }; };
   const sl = res.linhas.filter(x => !x.r && x.status === 'so-laudo').map(x => ({ pac: x.l.paciente, tit: x.l.titulo, marc: [...x.marcadores] }));
   const cz = t.causasDaConferencia(res).grupos.find(g => g.tipo === 'sl-modalidade');
-  return { a: linha(1), b: linha(2), c: linha(3), d: linha(4), sl, cz: cz ? { n: cz.linhas.length, rot: cz.rotulo } : null };
+  return { a: linha(1), b: linha(2), c: linha(3), d: linha(4), e: linha(5), f: linha(6), g: linha(7), sl, cz: cz ? { n: cz.linhas.length, rot: cz.rotulo } : null };
 });
 const laudoDe = pac => R.sl.find(x => x.pac === pac);
 ok(R.a.st === 'so-faturamento' && !R.a.par, `a linha do MV não é pareada à força com o laudo de outra modalidade (${R.a.st})`);
@@ -42,6 +47,10 @@ ok(!laudoDe('PAULA TERCEIRA TESTE'), 'laudo de outro médico não entra (só os 
 ok(R.d.par === 'MARIA QUARTA TESTE', `o par normal da modalidade certa continua (${R.d.st})`);
 ok(laudoDe('MARIA QUARTA TESTE')?.tit === 'TOMOGRAFIA DE CRANIO', 'o outro laudo da paciente, de outra modalidade, também aparece');
 ok(!laudoDe('JOSE SEM LANCAMENTO TESTE'), 'laudo de outra modalidade de paciente sem lançamento neste relatório fica de fora (é de outro relatório)');
-ok(R.cz && R.cz.n === 3 && /^Modalidade diferente/.test(R.cz.rot), `grupo próprio nas Decisões: «${R.cz?.rot}» com ${R.cz?.n} laudo(s)`);
+ok(R.e.par === 'AMANDA ESCANO TESTE' && R.e.marc.includes('modalidade-divergente') && R.e.st !== 'conferido', `23/12: «RX ESCANOMETRIA-OP» × laudo «ESCANOMETRIA» de outra modalidade, mesma paciente e data, vira par com aviso (${R.e.st}: ${R.e.diag})`);
+ok(!laudoDe('AMANDA ESCANO TESTE'), 'e o laudo deixa de aparecer solto como «Só no laudo»');
+ok(R.f.st === 'so-faturamento' && laudoDe('BRUNA DATA TESTE'), 'com outra data, o laudo de outra modalidade continua separado');
+ok(R.g.st === 'so-faturamento' && laudoDe('CARLA JOELHO TESTE'), 'título de outra modalidade que nomeia outra modalidade (ex.: «TC ESCANOMETRIA») continua separado');
+ok(R.cz && R.cz.n === 5 && /^Modalidade diferente/.test(R.cz.rot), `grupo próprio nas Decisões: «${R.cz?.rot}» com ${R.cz?.n} laudo(s)`);
 ok(!erros.length, 'sem erros' + (erros.length ? ': ' + erros.join(' | ') : ''));
 await b.close();
