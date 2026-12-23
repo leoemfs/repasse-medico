@@ -87,8 +87,10 @@ ok(!/HM a excluir do MV<\/h3>/.test(await p.innerHTML('#pag-conferencia')), 'a l
 
 // Atalho «Não pagar este código» na linha aberta da Prévia (acessório pendente).
 await p.click('#cfAba-previa'); await p.waitForTimeout(100);
-await p.fill('#cfBusca', 'CARLA'); await p.waitForTimeout(300);
-await p.click('#cfTab tbody tr.clicavel'); await p.waitForTimeout(150);
+await p.fill('#cfBusca', 'CARLA');
+await p.waitForFunction(() => { const tr = [...document.querySelectorAll('#cfTab tbody tr.clicavel')]; return tr.length === 1 && /CARLA/.test(tr[0].textContent); }, null, { timeout: 15000 });
+await p.locator('#cfTab tbody tr.clicavel', { hasText: 'CARLA' }).click();
+await p.waitForSelector('#cfTab [data-naopagar]', { timeout: 15000 });
 await p.click('#cfTab [data-naopagar]'); await p.waitForSelector('#dlg[open]');
 await p.fill('#dlg input[name="mot"]', 'acessório não é pago'); await p.click('#dlgBotoes button[value="ok"]'); await p.waitForTimeout(200);
 ok(await p.evaluate(() => window.__RM.S.cfg.naoPagos.map(n => `${n.cod}|${n.motivo}|${n.por}`).join()) === '40909999|acessório não é pago|Teste', 'atalho cadastra o código com o motivo e quem cadastrou');
