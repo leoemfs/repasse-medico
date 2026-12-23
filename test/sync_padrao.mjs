@@ -163,5 +163,13 @@ for (const B of BASES) {
   await leo.waitForSelector('#' + B.barra);
   ok(await leo.isVisible(`#${B.barra} ${B.botao || `[data-sync-agora="${B.id}"]`}`) && /sincronizad/i.test(await leo.textContent('#' + B.barra)), `${B.nome}: barra comum na tela (${(await leo.textContent('#' + B.barra)).trim().slice(0, 40)})`);
 }
+// Painel único no Início (parte 3): as cinco bases numa tabela, com «Sincronizar tudo».
+await leo.evaluate(() => { location.hash = '#inicio'; }); await leo.waitForSelector('#painelSync', { timeout: 10000 }).catch(() => {});
+const linhas = await leo.$$eval('#painelSync tbody tr', trs => trs.map(t => t.textContent.replace(/\s+/g, ' ').trim()));
+ok(linhas.length === 5 && /Fluxo mensal/.test(linhas[0]) && /Equivalências TUSS/.test(linhas[1]) && /Configuração/.test(linhas[2]) && /Não conformidades/.test(linhas[3]) && /Conferências.*só pelo botão/.test(linhas[4]) && linhas.every(l => /Leo Teste|Ana Teste|Outra Pessoa/.test(l)), `painel do Início com as cinco bases, estado e quem mudou (${linhas.map(l => l.slice(0, 28)).join(' | ')})`);
+await ev(ana, BASES[4].novo, 'painel'); await sync(ana, BASES[4]);
+await leo.click('#psTudo'); await quieto(leo); await leo.waitForFunction(() => !document.querySelector('#psTudo')?.disabled, null, { timeout: 20000 });
+ok(await ev(leo, BASES[4].tem, 'painel') && /Sincronizar tudo/.test(await leo.textContent('#psTudo')), '«Sincronizar tudo» do painel traz também as Conferências (que fora dele só sincronizam pelo botão)');
+await leo.locator('#painelSync').screenshot({ path: out + 'painel_sync.png' });
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();

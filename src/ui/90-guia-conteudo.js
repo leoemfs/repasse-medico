@@ -55,6 +55,7 @@ const GUIA = [
       ['Veja o dia e os marcos', 'No alto: a data, a competência e os próximos marcos (pagamentos, prazos). Clicar num marco abre as Etapas do mês.'],
       ['Confira os arquivos do mês', 'MV, Apolo e Power BI com «ok» ou «outro mês». Sem a pasta conectada, use «Carregar manualmente…».'],
       ['Veja o andamento', '«Andamento» resume o mês em 4 linhas: etapas, conferências, NCs e cobertura automática. O detalhe de cada etapa fica nas Etapas do mês.'],
+      ['Confira a sincronização', 'Com a pasta raiz conectada, o painel **Sincronização com a pasta da rede** mostra as cinco bases divididas com a outra pessoa (Fluxo mensal, Equivalências TUSS, Configuração, Não conformidades e Conferências): o estado, quem mudou por último e quando, e o botão de cada uma («Resolver» quando os dois mudaram o mesmo item). «Sincronizar tudo» atualiza as cinco de uma vez, inclusive as Conferências, que fora daqui só sincronizam pelo botão delas.'],
       ['Resolva o «Pede você»', 'Lista o que está parado: relatórios sem conferência, rodadas sem aceite, equivalências pendentes, NCs abertas, descontos a conferir e etapas vencidas. Cada item tem o botão que leva até lá.'],
       ['Feche a competência no fim do mês', 'Depois de pago e encaminhado ao Financeiro, use «Fechar a competência…» no fim da página. Com ela fechada, nada muda sem «Reabrir…» com justificativa.']
     ],
