@@ -25,13 +25,13 @@ As cinco sincronizações nasceram em momentos diferentes e repetem o mesmo esqu
 10. **Testado do mesmo jeito.** Cada base tem o mesmo roteiro de teste com dois usuários e a pasta simulada: mudança só de um, dos dois em itens diferentes, conflito no mesmo item, gravação simultânea, sem acesso à pasta, e «sem mudança não regrava nada».
 
 ## Núcleo comum (como fica no código)
-- `src/ui/29s-sync-nucleo.js`: `criarSincronizacao(spec)` faz os pontos 4 a 9 uma vez só. Cada base passa só o que é dela:
+- `src/ui/28s-sync-nucleo.js` (o nome com «28s» faz o núcleo carregar antes das bases, que o usam ao carregar): `criarSincronizacao(spec)` faz os pontos 4 a 9 uma vez só. Cada base passa só o que é dela:
   `{ id, rotulo, arquivo, schema, pasta(chave, criar), porCompetencia, ler() → partes locais, base(chave), mesclar(local, remoto, base), aplicar(partes), gravarBase(chave, partes), regraConflito, dialogoConflito?, telas: ['#nc'] }`.
 - A mescla de cada base continua no motor (`51-eq-sync.js`, `56-cfg-sync.js`, `85-fluxo-sync.js`, `87b-nc-sync.js`, `87c-conf-sync.js`).
 - `29c-sincronizacao.js` passa a ser só o registro das bases, o relógio e o «Sincronizar tudo».
 
 ## Ordem de implementação (item G, em partes; cada parte numa versão)
-1. **Parte 1:** núcleo comum + Equivalências, Configuração e NCs migradas para ele (as três mais parecidas). Mesmo comportamento, menos código. Teste do roteiro comum para as três.
+1. **Parte 1:** núcleo comum + Equivalências, Configuração e NCs migradas para ele (as três mais parecidas). Mesmo comportamento, menos código. Teste do roteiro comum para as três. **FEITA na v3.0.0-alpha.97** (`test/sync_padrao.mjs`, 34 verificações). O teste achou e a parte 1 corrigiu um vai e vem antigo: com os mesmos itens em ordem diferente, os dois navegadores regravavam a pasta a cada 30 s; agora mesmo conteúdo em outra ordem não conta como mudança. Também passou a valer para as três: a base guardada no navegador só é regravada quando mudou, e abrir a tela com pendência (conflito, juntar, erro) sincroniza já com o diálogo.
 2. **Parte 2:** Fluxo e Conferências no núcleo. Conferências mais leves (só a última rodada de cada relatório e as com aceite) e decisão sobre voltar a sincronizar sozinha.
 3. **Parte 3:** painel único de sincronização e Web Worker para as bases grandes, se a medição com a pasta real mostrar que ainda trava.
 

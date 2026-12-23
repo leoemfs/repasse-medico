@@ -261,82 +261,44 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
   return r;
 }
 
-/* ---------- Equivalências sincronizadas (SOL-F37) ---------- */
-const SYQ = { status: 'off', erro: '', lm: 0, meta: null, ocupado: false, pendente: false, conferidoEm: 0, conflitos: 0 };
+/* ---------- Equivalências sincronizadas (SOL-F37) — no núcleo comum desde a alpha.95 (28s-sync-nucleo.js) ---------- */
 const CHAVE_SYNC_EQ = CHAVES.eqSyncBase, ARQ_EQ = 'equivalencias.json';
-async function sincronizarEq({ interativo = false } = {}) {
-  if (!SY.handle || SY.legado) return;
-  if (SYQ.ocupado) { SYQ.pendente = true; return; }
-  if (!(await temPermissaoPasta(interativo))) { SYQ.status = 'permissao'; atualizarBarraEq(); return; }
-  SYQ.ocupado = true;
-  try {
-    for (let t = 0; t < 3; t++) {
-      const dir = await dirEq(); let remoto = null, lm = 0;
-      try { const f = await (await dir.getFileHandle(ARQ_EQ)).getFile(); lm = f.lastModified; const d = JSON.parse(await f.text()); if (d.schema !== SCHEMA_EQ_SYNC) throw new Error(`${ARQ_EQ} não é a base de equivalências`); remoto = d; }
-      catch (e) { if (e.name !== 'NotFoundError') throw e; }
-      const base = lerLocal(CHAVE_SYNC_EQ), antes = S.eq;
-      // Primeira vez com as duas bases: mostra o resultado antes de juntar (e guarda cópia da sua).
-      let { eq, conflitos } = mesclarEq(S.eq, remoto?.eq || null, base);
-      if (!base && remoto && JSON.stringify(eq.itens) !== JSON.stringify(S.eq.itens)) {
-        if (!interativo) { SYQ.status = 'juntar'; return; }
-        const c = b => `${b.itens.filter(e => e.status === 'validada').length} validadas · ${b.itens.filter(e => e.status === 'pendente').length} pendentes · ${(b.compostas || []).length} regras compostas`;
-        const r = await dialogo('Juntar a sua base de equivalências com a da pasta', `<div class="grid2"><div class="linha-ini"><b>Sua base (este navegador)</b><br><span class="small muted">${c(S.eq)}</span></div><div class="linha-ini"><b>Base da pasta${remoto.atualizadoPor ? ` (${esc(remoto.atualizadoPor)})` : ''}</b><br><span class="small muted">${c(remoto.eq)}</span></div></div>
-          <p><b>Resultado:</b> ${c(eq)}${conflitos.length ? ` · <b>${conflitos.length} divergência(s) para escolher</b>` : ''}</p><p class="small muted">Validada por um e pendente para o outro fica validada (com quem validou); o que só um tem entra. Antes de juntar, a sua base fica guardada para «Desfazer última substituição de equivalências» em Configurações.</p>`, [['', 'Agora não', 'sec'], ['ok', 'Juntar e conectar']]);
-        if (r.botao !== 'ok') { SYQ.status = 'juntar'; return; }
-        backupAntesDeSubstituir(CHAVES.eqAnterior, S.eq);
-      }
-      if (conflitos.length) {
-        if (!interativo && location.hash !== '#equivalencias') { SYQ.status = 'conflito'; SYQ.conflitos = conflitos.length; return; }
-        const r = await dialogo(`${conflitos.length} decisão(ões) diferentes nas equivalências`, `<p class="small">Você e ${esc(remoto?.atualizadoPor || 'outra pessoa')} decidiram diferente sobre os mesmos itens. Escolha qual fica; o histórico das duas é guardado.</p>
-          ${conflitos.map((x, i) => `<div class="sy-conf"><b>${esc(x.rotulo)}</b><label class="small"><input type="radio" name="c${i}" value="local" checked> A minha: ${esc(resumoValorEq(x.local))}</label><label class="small"><input type="radio" name="c${i}" value="remoto"> A da pasta: ${esc(resumoValorEq(x.remoto))}</label></div>`).join('')}`, [['', 'Decidir depois', 'sec'], ['ok', 'Aplicar escolhas']]);
-        if (r.botao !== 'ok') { SYQ.status = 'conflito'; SYQ.conflitos = conflitos.length; return; }
-        eq = aplicarEscolhasEq(eq, conflitos, conflitos.map((x, i) => r.campos[`c${i}`] === 'remoto' ? 'remoto' : 'local'));
-      }
-      aplicarCobertas(eq, S.operador, S.comp);
-      // Cada base vira texto uma vez só (antes eram até 10 JSON.stringify da base inteira por sincronização, na tela principal).
-      const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
-      const jMesclada = txtEq(eq), mudouLocal = jMesclada !== txtEq(S.eq);
-      if (mudouLocal) {
-        const novas = novasValidadasEq(antes, eq); S.eq = eq; gravarEqLocal();
-        if (novas.length && remoto) avisar(`${novas.length} relação(ões) validada(s) chegaram pela pasta (${remoto.atualizadoPor || 'outra pessoa'}). Rode de novo as conferências afetadas («O que mais destrava» ou a própria Conferência).`, 'ok');
-        if (location.hash === '#equivalencias') RENDER.equivalencias();
-      }
-      const remEq = remoto ? txtEq(remoto.eq) : '';
-      if (remEq !== jMesclada) {
-        const fh = await dir.getFileHandle(ARQ_EQ, { create: true });
-        if (lm && (await fh.getFile()).lastModified !== lm) continue;
-        const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
-        const texto = JSON.stringify({ schema: SCHEMA_EQ_SYNC, versaoSchema: 1, motor: MOTOR_VERSAO, ...meta, eq: S.eq });
-        const w = await fh.createWritable(); await w.write(texto); await w.close();
-        const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;   // gravação simultânea: mescla de novo
-        SYQ.lm = gravado.lastModified; SYQ.meta = meta;
-      } else { SYQ.lm = lm; SYQ.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SYQ.meta; }
-      // A base da última sincronização só é regravada quando mudou (gravarLocal relê e confere o texto inteiro).
-      const jBase = JSON.stringify(S.eq); if (jBase !== SYQ.baseJ) { gravarLocal(CHAVE_SYNC_EQ, S.eq); SYQ.baseJ = jBase; }
-      SYQ.status = 'ok'; SYQ.erro = ''; SYQ.conflitos = 0; SYQ.conferidoEm = Date.now();
-      sincronizarUsoEq();   // SOL-F50: resumos de uso das equivalências (arquivo próprio, sem conflito)
-      return;
-    }
-    SYQ.status = 'erro'; SYQ.erro = 'o arquivo da pasta mudou durante a gravação; tente de novo';
-  } catch (e) { SYQ.status = 'erro'; SYQ.erro = e.message || String(e); }
-  finally { SYQ.ocupado = false; atualizarBarraEq(); if (SYQ.pendente) { SYQ.pendente = false; setTimeout(() => sincronizarEq(), 50); } }
-}
-async function checarEqPasta() {
-  if (!SY.handle || SY.legado || SYQ.ocupado || SYQ.status === 'permissao') return;
-  try { const f = await (await (await dirEq()).getFileHandle(ARQ_EQ)).getFile(); if (f.lastModified !== SYQ.lm) sincronizarEq(); } catch (e) { if (e.name === 'NotFoundError') sincronizarEq(); }
-}
+const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
+const SINC_EQ = criarSincronizacao({
+  id: 'eq', rotulo: 'Equivalências', idBarra: 'eqSync', arquivo: ARQ_EQ, schema: SCHEMA_EQ_SYNC, nomeArquivo: 'a base de equivalências',
+  telas: ['#equivalencias'],
+  pasta: (chave, criar) => dirSistema('eq', criar), local: () => localSistema('eq'),
+  dadosDoArquivo: d => d.eq, ler: () => S.eq, base: () => lerLocal(CHAVE_SYNC_EQ),
+  mesclar: (local, remoto, base) => { const r = mesclarEq(local, remoto, base); return { dados: r.eq, conflitos: r.conflitos }; },
+  aplicarEscolhas: aplicarEscolhasEq, resumo: resumoValorEq, texto: txtEq,
+  tituloConflito: n => `${n} decisão(ões) diferentes nas equivalências`, textoConflitoBarra: n => `${n} decisão(ões) diferentes para escolher`,
+  textoOk: 'Equivalências sincronizadas', textoOff: 'dividir as validações com a outra pessoa',
+  // Primeira vez com as duas bases: mostra o resultado antes de juntar (e guarda cópia da sua).
+  async juntar({ local, remoto, autor, dados, conflitos, interativo }) {
+    if (JSON.stringify(dados.itens) === JSON.stringify(local.itens)) return true;
+    if (!interativo) return false;
+    const c = b => `${b.itens.filter(e => e.status === 'validada').length} validadas · ${b.itens.filter(e => e.status === 'pendente').length} pendentes · ${(b.compostas || []).length} regras compostas`;
+    const r = await dialogo('Juntar a sua base de equivalências com a da pasta', `<div class="grid2"><div class="linha-ini"><b>Sua base (este navegador)</b><br><span class="small muted">${c(local)}</span></div><div class="linha-ini"><b>Base da pasta${autor ? ` (${esc(autor)})` : ''}</b><br><span class="small muted">${c(remoto)}</span></div></div>
+      <p><b>Resultado:</b> ${c(dados)}${conflitos.length ? ` · <b>${conflitos.length} divergência(s) para escolher</b>` : ''}</p><p class="small muted">Validada por um e pendente para o outro fica validada (com quem validou); o que só um tem entra. Antes de juntar, a sua base fica guardada para «Desfazer última substituição de equivalências» em Configurações.</p>`, [['', 'Agora não', 'sec'], ['ok', 'Juntar e conectar']]);
+    if (r.botao !== 'ok') return false;
+    backupAntesDeSubstituir(CHAVES.eqAnterior, local);
+    return true;
+  },
+  depoisDaMescla: eq => aplicarCobertas(eq, S.operador, S.comp),
+  aplicar(eq, { remoto, autor }) {
+    const novas = novasValidadasEq(S.eq, eq); S.eq = eq; gravarEqLocal();
+    if (novas.length && remoto) avisar(`${novas.length} relação(ões) validada(s) chegaram pela pasta (${autor}). Rode de novo as conferências afetadas («O que mais destrava» ou a própria Conferência).`, 'ok');
+  },
+  redesenhar: () => RENDER.equivalencias(),
+  paraArquivo: () => ({ eq: S.eq }),
+  gravarBase: () => gravarLocal(CHAVE_SYNC_EQ, S.eq),
+  depois: () => sincronizarUsoEq()   // SOL-F50: resumos de uso das equivalências (arquivo próprio, sem conflito)
+});
+const SYQ = SINC_EQ.estado;
+const sincronizarEq = opc => SINC_EQ.sincronizar(opc), checarEqPasta = () => SINC_EQ.checar();
+const barraEq = () => SINC_EQ.barra(), ligarBarraEq = () => SINC_EQ.ligarBarra(), atualizarBarraEq = () => SINC_EQ.atualizarBarra();
 // Gravação usada pela própria sincronização (não agenda outra). As da tela usam salvarEq (00-base.js).
 const gravarEqLocal = () => { if (!gravarLocal(CHAVES.eq, S.eq)) avisar('Não foi possível gravar a base de equivalências neste navegador.', 'err'); };
-function barraEq() {
-  if (!SY.handle || SY.legado) return `<div class="sy-barra off" id="eqSync"><span class="sy-dot"></span><b>Equivalências só neste navegador.</b><span class="muted">Conecte a pasta raiz do aplicativo no Início para dividir as validações com a outra pessoa.</span></div>`;
-  const ult = SYQ.meta?.atualizadoEm ? ` · última mudança de <b>${esc(SYQ.meta.atualizadoPor || '—')}</b> em ${new Date(SYQ.meta.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '';
-  const cls = SYQ.status === 'ok' ? 'ok' : 'warn', txt = { ok: SYQ.ocupado ? 'Sincronizando…' : 'Sincronizado', permissao: 'Acesso à pasta precisa ser liberado', erro: `Sem acesso à pasta — mudanças guardadas neste navegador (${esc(SYQ.erro)})`, conflito: `${SYQ.conflitos} decisão(ões) diferentes para escolher`, juntar: 'Falta juntar a sua base com a da pasta', off: 'Conectando…' }[SYQ.status] || SYQ.status;
-  return `<div class="sy-barra ${cls}" id="eqSync"><span class="sy-dot"></span><b>${txt}</b> <code>${esc(SY.handle.name)}\\${esc(localSistema('eq'))}\\${ARQ_EQ}</code><span class="muted">${ult}</span><span class="sy-esp"></span><button class="${cls === 'ok' ? 'sec ' : ''}mini" data-syq="agora">${SYQ.status === 'juntar' ? 'Juntar agora…' : SYQ.status === 'conflito' ? 'Resolver' : SYQ.status === 'permissao' ? 'Liberar acesso' : 'Atualizar agora'}</button></div>`;
-}
-function atualizarBarraEq() { const b = $('eqSync'); if (!b) return; b.outerHTML = barraEq(); ligarBarraEq(); }
-function ligarBarraEq() { document.querySelectorAll('#eqSync [data-syq]').forEach(b => b.onclick = () => sincronizarEq({ interativo: true })); }
-// Ao abrir a tela: com tudo em dia, só confere se o arquivo da pasta mudou (leve); com pendência (juntar, conflito, erro), sincroniza com diálogo.
-window.addEventListener('hashchange', () => { if (location.hash === '#equivalencias' && SY.handle && !SY.legado && SYQ.status !== 'permissao') { if (SYQ.status === 'ok') checarEqPasta(); else sincronizarEq({ interativo: true }); } });
 
 /* ---------- Início: pasta raiz ---------- */
 const PRI = { verif: null, verifComp: '' };
