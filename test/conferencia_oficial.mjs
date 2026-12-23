@@ -79,7 +79,9 @@ await p.click('#cfAba-nc'); await p.waitForTimeout(150);
 const nc = await p.textContent('[data-cfsec="nc"]');
 ok(/continuam no relatório reimportado/.test(nc) && /Não corrigida: continua no MV/.test(nc), 'reimportado com o procedimento da NC ainda lançado: alerta «continua no MV»');
 ok(/Confirmado pela reconferência/.test(nc), '«Resolvido no MV» confirmado: a linha saiu do novo PDF');
-ok(/continua no MV depois da reconferência/.test(nc), 'HM sem regra que continua no MV depois da reconferência: notificado para excluir');
+// Desde o item 13 (23/12/2026) o HM fica na aba «Excluir do MV» (antes, em «NCs e correções no MV»).
+const hmExc = await p.evaluate(() => window.__RM.S.conf.excluir.itens.filter(i => i.tipo === 'HM' && i.situacao === 'pedir').length);
+ok(hmExc >= 1 && await p.isVisible('#cfAba-excluir'), 'HM sem regra que continua no MV depois da reconferência: na aba «Excluir do MV», a pedir');
 ok(/\d+/.test(await p.textContent('#cfAba-nc .n.alerta')), 'aba «NCs e correções no MV» com o número de alertas em vermelho');
 await p.screenshot({ path: out + 'conferencia_oficial_nc.png' });
 await p.click('#cfAba-previa'); await p.evaluate(() => { window.__RM.S.conf.soFalta = false; }); await p.$eval('#cfVerTodas', b => b.click()); await p.waitForTimeout(150);

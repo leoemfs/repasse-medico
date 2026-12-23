@@ -74,10 +74,10 @@ ok(A.hm.length === 4 && A.hm.every(h => h.cl === 'excluido' && h.m.includes('hm-
 ok(A.hm.find(h => /PF$/.test(h.g))?.cl === 'excluido', 'HM de USG Unimed fora da V3 também não é pago');
 ok(A.hm.every(h => /^HM a excluir do MV: fora da V3 nenhum HM é pago/.test(h.mot)), `motivo: «${A.hm[0]?.mot}»`);
 ok(A.T.pagar === 20 && A.T.excluido.valor === 31 && A.T.total === 51, `para pagamento R$ ${A.T.pagar} (só as 2 USG); excluído R$ ${A.T.excluido.valor}; total R$ ${A.T.total}`);
-// Tela: aba «NCs e correções no MV» lista os 4 HM para excluir.
-await p.click('#cfAba-nc'); await p.waitForTimeout(150);
-const txtNC = await p.textContent('#pag-conferencia');
-ok(/HM a excluir do MV/.test(txtNC) && /Fora da V3 nenhum HM é pago/.test(txtNC), 'aba «NCs e correções no MV»: lista «HM a excluir do MV» com a regra');
+// Tela: desde o item 13 (23/12/2026) os HM ficam na aba «Excluir do MV» (antes em «NCs e correções no MV»).
+await p.click('#cfAba-excluir'); await p.waitForTimeout(150);
+const nExc = await p.evaluate(() => window.__RM.S.conf.excluir.itens.filter(i => i.tipo === 'HM').length);
+ok(nExc === 4 && /Itens a excluir do MV/.test(await p.textContent('.ex-card')), `aba «Excluir do MV»: lista os ${nExc} HM`);
 // O HM não pode ser aceito para pagamento: o aceite não muda a classe.
 const aceito = await p.evaluate(() => window.__RM.t.classeDaLinhaRodada({ tipoItem: 'hm', estado: 'hm-pendente', decisao: 'considerar' }));
 ok(aceito === 'excluido', 'HM fora da V3 continua Excluído mesmo com «Aceito para pagamento»');

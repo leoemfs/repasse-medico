@@ -71,10 +71,11 @@ const GUIA = [
       ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela. Se o contrato do prestador estiver vencido, vencendo, sem anexo no MV ou não existir, aparece um aviso com o link para Contratos. Se alguma linha de USG estiver com o % fora do esperado (100%, acima de 75%, abaixo de 35% ou diferente do contrato), um aviso amarelo aparece logo abaixo: corrija no MV antes do aceite; «Ver as linhas» filtra a Prévia.'],
       ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
       ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
+      ['Peça as exclusões no MV', 'Quando o relatório tem HM, taxa, material, medicamento ou código cadastrado como não pago, aparece a aba **Excluir do MV** com o número vermelho do que falta pedir. Copie a lista para o faturamento, marque **Marcar exclusão pedida** e, depois da correção, **Reler o PDF e confirmar**: o que saiu fica verde, o que continua volta a vermelho. Esses itens já estão fora do valor.'],
       ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']
     ],
     subabas: [
-      ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, Excluir do MV (só quando há o que excluir), NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
       ['Produção por pessoa', 'O que cada pessoa fez na competência: relatórios aceitos (e a parte de cada um), linhas decididas por tipo, NCs registradas, observações e rodadas, com a comparação com os dois meses anteriores. Conta só o que foi feito a partir de 26/11/2026; para ver o da outra pessoa, sincronize as conferências.'],
       ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
@@ -187,7 +188,7 @@ const GUIA = [
       ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
       ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
       ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Fica no menu abaixo de «Avançado»: quase nunca muda.'],
-      ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência.'],
+      ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência. No alto, **Procedimentos que não são pagos**: cadastre o código TUSS (com o motivo) e, nas conferências seguintes, a linha fica fora do valor e vai para a aba «Excluir do MV». Atalho: «Não pagar este código…» na linha aberta da Conferência.'],
       ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],
       ['Power BI', 'Base de consulta do faturamento. Não participa da conferência.']
     ],

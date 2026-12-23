@@ -50,6 +50,7 @@ function desenharBases() {
     <div class="acoes"><button id="fatAdd" class="sec">+ Faturista</button><button id="fatImp" class="sec">Importar de planilha (escolher coluna)</button><input type="file" id="fatArq" accept=".xlsx" hidden>
       ${S.pbi?.temFaturista ? `<button id="fatPbi" class="sec">Importar do Power BI (${S.pbi.faturistas.length})</button>` : ''}</div></div>
 
+  ${cardNaoPagos()}
   <div class="card" data-sub="itens"><h2>Classificação do tipo de item</h2><p class="lead">Aplicada antes de qualquer equivalência (RN-199). A primeira regra ativa que casar define o tipo; sem regra, o item fica «Desconhecido — pendente». Padrões são expressões regulares sobre o texto normalizado (maiúsculas, sem acento).</p>
     <div class="tw"><table><thead><tr><th>Ativa</th><th>Campo</th><th>Padrão</th><th>Tipo</th><th>Nota</th><th></th></tr></thead><tbody>${S.cfg.classificacao.map((r, i) => `<tr>
       <td><input type="checkbox" data-cl="${i}" data-c="ativa"${r.ativa ? ' checked' : ''}></td><td><select data-cl="${i}" data-c="campo">${opcoes([['grupo', 'Grupo de procedimento'], ['descricao', 'Descrição do procedimento'], ['codigo', 'Código']], r.campo)}</select></td>
@@ -129,6 +130,7 @@ ${cardModalidadesHM()}
   pg.querySelectorAll('[data-clrm]').forEach(b => b.onclick = () => { S.cfg.classificacao.splice(+b.dataset.clrm, 1); RENDER.bases(); });
   $('clAdd').onclick = () => { S.cfg.classificacao.push({ id: novoId('r'), campo: 'descricao', padrao: '', tipo: 'outro', nota: '', ativa: true }); RENDER.bases(); };
   $('clPad').onclick = async () => { if (await confirmar('Restaurar regras padrão?', 'As regras de classificação voltam ao padrão adotado.')) { S.cfg.classificacao = clone(CLASSIFICACAO_PADRAO); salvarCfg('Regras restauradas.'); RENDER.bases(); } };
+  ligarNaoPagos();
   $('clSalvar').onclick = () => { const e = validarConfig(S.cfg); if (e.length) return avisar('Não salvo: ' + e.join('; '), 'err'); salvarCfg('Regras salvas. Reprocesse as análises para aplicar.'); };
   if (S.pbi && $('pbiProc')) tabela($('pbiProc'), { porPagina: 100, linhas: S.pbi.procedimentos, colunas: [{ t: 'Código', v: p => p.codigo }, { t: 'Descrição', v: p => p.desc }, { t: 'Grupo', v: p => p.grupo }, { t: 'Lançamentos', n: true, v: p => p.n }] });
 };

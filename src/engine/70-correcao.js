@@ -32,7 +32,7 @@ function corrigirPrestador(relatorio, apolo, cfg, eqBase, opc) {
   aplicarRegrasConfig(cfg);
 
   for (const r of relatorio.regs) {
-    const cls = classificarItem(r, cfg.classificacao);
+    const cls = classificarItemCfg(r, cfg);
     const o = { r, tipo: cls.tipo, regraTipo: cls.regra, estado: '', motivo: '', detalhe: '', medico: '', prestador: null, viaPrestador: '', evidencias: [], alertas: [] };
     linhas.push(o);
     if (cls.tipo !== 'procedimento') { o.estado = 'nao-identificado'; o.motivo = 'item-nao-procedimental'; o.detalhe = `${TIPOS_ITEM[cls.tipo]} (${r.grupoNome || 'sem grupo'}): o motor só identifica prestador de procedimentos.`; continue; }
