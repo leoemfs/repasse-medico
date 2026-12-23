@@ -14,6 +14,7 @@
   <aside class="sidebar">
     <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,@@ICONE@@" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v@@VERSAO@@ · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <button type="button" id="btnBuscaGeral" class="bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="rot">Buscar</span><kbd>Ctrl+K</kbd></button>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
       <a href="#inicio" data-pag="inicio" aria-label="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="rot">Início</span><span class="curto" aria-hidden="true">Início</span><span class="dica" aria-hidden="true">Início</span></a>
@@ -28,12 +29,12 @@
       <a href="#guia" data-pag="guia" aria-label="Guia de uso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.1"/></svg><span class="rot">Guia de uso</span><span class="curto" aria-hidden="true">Guia</span><span class="dica" aria-hidden="true">Guia de uso</span></a>
     </nav>
     <div class="favs" id="favs" aria-label="Favoritos"></div>
-    <div class="side-note"><strong>Processamento local</strong><p>PDFs e planilhas são lidos só neste navegador e não vão para a internet. O que é compartilhado fica na pasta da rede.</p></div>
+    <div class="side-note"><span id="stInit" class="badge warn" title="Estado do aplicativo">Carregando componentes…</span><strong>Processamento local</strong><p>PDFs e planilhas são lidos só neste navegador e não vão para a internet. O que é compartilhado fica na pasta da rede.</p></div>
   </aside>
   <main class="main">
     <header class="topo">
       <div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1 id="titulo">Início</h1></div>
-      <div class="topo-dir"><button type="button" id="btnBuscaGeral" class="chip bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)">🔍 Buscar <kbd>Ctrl+K</kbd></button><div id="compGlobal" class="comp-global"></div><span id="operadorTopo" class="chip"></span><span id="stInit" class="badge warn">Carregando componentes…</span></div>
+      <div class="topo-dir"><span id="operadorTopo" class="chip"></span><div id="compGlobal" class="comp-global"></div></div>
     </header>
     <nav id="abasTopo" class="abas-topo" aria-label="Telas abertas"></nav>
     <div id="aviso" class="aviso" role="status" hidden></div>

@@ -21,7 +21,7 @@ ok(await p.evaluate(() => window.__RM.t.resultadosBuscaGeral('s').length === 0),
 await p.keyboard.press('Control+k'); await p.waitForSelector('#bgEntrada');
 ok(await p.evaluate(() => document.activeElement?.id === 'bgEntrada'), 'Ctrl+K abre a janela com o cursor na busca');
 await p.keyboard.press('Escape'); ok(!(await p.$('#bgVeu')), 'Esc fecha');
-await p.click('#btnBuscaGeral'); await p.waitForSelector('#bgEntrada');
+await p.click('#btnBuscaGeral'); await p.waitForSelector('#bgEntrada');   // botão no alto da barra lateral (topo padronizado, 23/12/2026)
 await p.fill('#bgEntrada', 'base de equiv'); await p.waitForTimeout(100);
 ok(await p.textContent('#bgLista .bg-item.on') === 'Base de equivalências abrir a tela', 'botão do topo abre; acha a tela pelo nome');
 await p.keyboard.press('Enter'); await p.waitForFunction(() => location.hash === '#equivalencias', null, { timeout: 5000 }).catch(() => {});
