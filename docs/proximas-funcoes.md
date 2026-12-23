@@ -72,7 +72,7 @@ Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronizaç
 | 7 | **Avisos do contrato na Conferência e no Fechamento** | M | Ao conferir ou fechar um prestador: «sem contrato», «contrato vencido ou vencendo», «não anexado ao MV». |
 | 8 | **NC ida e volta com a Conferência e o Fechamento** — **FEITO na v3.0.0-alpha.106** (prévia aprovada em 23/12/2026; teste: `test/nc_ligacoes.mjs`) | M | Hoje só a Conferência leva para NCs. Da NC, abrir a linha exata na Conferência; no Fechamento, ver as NCs abertas do prestador; NC repetida do mesmo prestador gera alerta. |
 | 9 | **Ficha do prestador** | G (em partes) | Clicar no nome em qualquer tela abre uma ficha: contrato e vigência, regra e % de Bases, NCs, relatórios da competência e valores dos últimos meses. |
-| 10 | **Busca geral (Ctrl+K)** | M | Digitar prestador, paciente, atendimento ou código e ir direto para a tela certa. |
+| 10 | **Busca geral (Ctrl+K)** — **FEITO na v3.0.0-alpha.106** (teste: `test/busca_geral.mjs`) | M | Digitar prestador, paciente, atendimento ou código e ir direto para a tela certa. |
 | 11 | **Contador na Conferência do menu** — **FEITO na v3.0.0-alpha.106** (teste: `test/menu_abas.mjs`) | P | Como já há em TUSS, NCs, Fechamento e Contratos: número de relatórios sem aceite. |
 | 12 | **Voltar para onde estava** — **FEITO na v3.0.0-alpha.94** (cada tela guarda a posição da rolagem; abas e filtros já ficavam na memória; teste: `test/menu.mjs`) | M | Ao sair de uma tela e voltar, manter aba, filtros e rolagem (conferir o que já é lembrado antes de construir). |
 | 13 | **Aba «Excluir do MV»** | M | Prévia pronta desde 26/11 (seção «Aguardando aprovação» abaixo); só falta aprovar. |

@@ -795,6 +795,19 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .nav-sub-grupo{margin:6px 10px 2px 42px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-t);opacity:.55;font-weight:700}
 .fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}
 
+/* Busca geral (Ctrl+K), item 10 da lista de 23/12/2026 */
+button.bg-bt{background:var(--card);color:var(--muted);border:1px solid var(--line);font-weight:600;cursor:pointer;padding:4px 10px}
+button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var(--line)}
+.bg-bt kbd{font:inherit;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.bg-veu{position:fixed;inset:0;z-index:60;background:rgba(10,20,35,.35);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.bg-janela{width:min(640px,92vw);background:var(--card);color:var(--text);border:1px solid var(--card-borda);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:12px}
+.bg-janela input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--accent);border-radius:8px;background:var(--card);color:var(--text)}
+.bg-lista{max-height:52vh;overflow-y:auto;margin-top:6px}
+.bg-grupo{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 4px 4px;font-weight:700}
+.bg-item{padding:7px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-item:hover,.bg-item.on{background:var(--infobg)}
+.bg-vazio{margin:10px 4px}.bg-pe{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+
 </style>
 </head>
 <body>
@@ -821,7 +834,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
   <main class="main">
     <header class="topo">
       <div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1 id="titulo">Início</h1></div>
-      <div class="topo-dir"><div id="compGlobal" class="comp-global"></div><span id="operadorTopo" class="chip"></span><span id="stInit" class="badge warn">Carregando componentes…</span></div>
+      <div class="topo-dir"><button type="button" id="btnBuscaGeral" class="chip bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)">🔍 Buscar <kbd>Ctrl+K</kbd></button><div id="compGlobal" class="comp-global"></div><span id="operadorTopo" class="chip"></span><span id="stInit" class="badge warn">Carregando componentes…</span></div>
     </header>
     <nav id="abasTopo" class="abas-topo" aria-label="Telas abertas"></nav>
     <div id="aviso" class="aviso" role="status" hidden></div>
@@ -8713,6 +8726,78 @@ async function oferecerCadastro(fonte, nome) {
   return false;
 }
 
+/* ---- src/ui/06-busca-geral.js ---- */
+/* ---------- Busca geral (Ctrl+K) — item 10 da lista de 23/12/2026; prévia aprovada (docs/prototipos/melhorias-23-12-v1.png) ----------
+ * Janela por cima da tela (padrão de telas: janela). Procura em telas, prestadores, pacientes da conferência aberta,
+ * NCs da competência e equivalências TUSS, e leva direto para o lugar certo. Só leitura: não muda nenhum dado.
+ * ↑↓ escolhe · Enter abre · Esc fecha. Abre também pelo botão «Buscar» no topo. */
+const BG = { aberta: false, sel: 0, itens: [] };
+const MAX_BG = 6;   // resultados por grupo
+
+function resultadosBuscaGeral(q0) {
+  const q = norm(q0 || ''); if (q.length < 2) return [];
+  const tem = (...t) => norm(t.filter(Boolean).join(' ')).includes(q), out = [];
+  const add = (grupo, l) => l.slice(0, MAX_BG).forEach(x => out.push({ grupo, ...x }));
+  // Telas do menu
+  if (typeof TELAS !== 'undefined') add('Telas', Object.entries(TELAS).filter(([, t]) => tem(t)).map(([k, t]) => ({ titulo: t, sub: 'abrir a tela', ir: () => abrirTela(k) })));
+  // Prestadores (cadastro de Bases) → Conferência com o relatório do prestador escolhido; NCs dele
+  add('Prestadores', (S.cfg?.prestadores || []).filter(p => tem(p.cod, p.nomeMV, ...(p.aliases || []))).map(p => ({
+    titulo: `${p.cod} - ${p.nomeMV || ''}`, sub: [p.regras?.v3 ? 'Curitiba (V3)' : p.regras?.faixaUSG ? 'USG' : '', p.regras?.participaIMG ? 'IMG' : ''].filter(Boolean).join(' · ') || 'prestador',
+    ir: () => { CU.sub = 'conferir'; CU.abrir = { cod: String(p.cod), unidade: '' }; if (location.hash === '#conferencia') RENDER.conferencia(); else location.hash = 'conferencia'; } })));
+  // Pacientes da conferência aberta → filtra a tabela
+  if (S.conf?.res?.linhas) {
+    const vistos = new Set(), l = [];
+    for (const x of S.conf.res.linhas) {
+      const pac = x.r?.paciente || x.l?.paciente || '', at = x.r?.atendimento || '';
+      if (!pac || vistos.has(pac) || !tem(pac, at)) continue; vistos.add(pac);
+      l.push({ titulo: pac, sub: `${at ? `atend. ${at} · ` : ''}${x.r?.procDesc || x.l?.titulo || ''} · conferência de ${S.conf.ctx?.relatorio?.cab?.prestadorNome || ''}`,
+        ir: () => { Object.assign(S.conf, { busca: pac, aba: 'previa', soFalta: false }); CU.sub = 'conferir'; if (location.hash === '#conferencia') RENDER.conferencia(); else location.hash = 'conferencia'; } });
+    }
+    add('Pacientes da conferência aberta', l);
+  }
+  // NCs da competência → abre a NC
+  add('Não conformidades', (S.nc?.itens || []).filter(x => x.competencia === S.comp && !x.anonimizada && tem(x.paciente, x.idAtendimento, x.titulo, x.tituloEstudo, x.medico))
+    .map(x => ({ titulo: `${x.paciente || x.idAtendimento || x.titulo}`, sub: `${NATUREZA_NC[x.natureza]?.nome || ''} · ${SITUACAO_NC[x.situacao] || ''}${x.unidade ? ` · ${x.unidade}` : ''}`,
+      ir: () => { if (location.hash !== '#nc') location.hash = 'nc'; setTimeout(() => editarNC(x), 50); } })));
+  // Equivalências TUSS → Base de equivalências já filtrada
+  add('Equivalências TUSS', (S.eq?.itens || []).filter(e => tem(e.codigo, e.descMV, e.titulo)).map(e => ({ titulo: `${e.codigo} · ${e.descMV || ''}`, sub: `${e.titulo || ''} · ${e.status}`,
+    ir: () => { FE.busca = e.codigo; FE.status = '*'; abrirTela('equivalencias/base'); } })));
+  return out;
+}
+
+function abrirBuscaGeral() {
+  if (BG.aberta) return $('bgEntrada')?.focus();
+  BG.aberta = true; BG.sel = 0; BG.itens = [];
+  document.body.insertAdjacentHTML('beforeend', `<div class="bg-veu" id="bgVeu"><div class="bg-janela" role="dialog" aria-modal="true" aria-label="Busca geral">
+    <input type="search" id="bgEntrada" autocomplete="off" spellcheck="false" placeholder="Buscar prestador, paciente, NC, código TUSS ou tela…" aria-label="Buscar">
+    <div class="bg-lista" id="bgLista" role="listbox"></div>
+    <div class="bg-pe small muted">Procura em telas, prestadores, pacientes da conferência aberta, NCs da competência e equivalências. ↑↓ escolhe · Enter abre · Esc fecha</div></div></div>`);
+  const ent = $('bgEntrada');
+  ent.oninput = () => { BG.sel = 0; desenharBuscaGeral(); };
+  ent.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = BG.itens.length; if (n) { BG.sel = (BG.sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; desenharBuscaGeral(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); escolherBuscaGeral(BG.sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); fecharBuscaGeral(); }
+  };
+  $('bgVeu').onclick = e => { const it = e.target.closest('[data-bg]'); if (it) return escolherBuscaGeral(+it.dataset.bg); if (e.target.id === 'bgVeu') fecharBuscaGeral(); };
+  desenharBuscaGeral(); ent.focus();
+}
+function desenharBuscaGeral() {
+  const q = $('bgEntrada')?.value || '', l = BG.itens = resultadosBuscaGeral(q), el = $('bgLista'); if (!el) return;
+  if (q.trim().length < 2) { el.innerHTML = '<p class="small muted bg-vazio">Digite pelo menos 2 letras.</p>'; return; }
+  if (!l.length) { el.innerHTML = `<p class="small muted bg-vazio">Nada encontrado para «${esc(q)}».</p>`; return; }
+  let g = '';
+  el.innerHTML = l.map((x, i) => `${x.grupo !== g ? `<div class="bg-grupo">${esc(g = x.grupo)}</div>` : ''}<div class="bg-item${i === BG.sel ? ' on' : ''}" data-bg="${i}" role="option"${i === BG.sel ? ' aria-selected="true"' : ''}><b>${esc(x.titulo)}</b> <span class="small muted">${esc(x.sub || '')}</span></div>`).join('');
+  el.querySelector('.bg-item.on')?.scrollIntoView({ block: 'nearest' });
+}
+function escolherBuscaGeral(i) { const x = BG.itens[i]; if (!x) return; fecharBuscaGeral(); x.ir(); }
+function fecharBuscaGeral() { BG.aberta = false; $('bgVeu')?.remove(); }
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirBuscaGeral(); }
+});
+document.addEventListener('click', e => { if (e.target.closest('#btnBuscaGeral')) abrirBuscaGeral(); });
+
 /* ---- src/ui/06-favoritos.js ---- */
 /* ---------- Favoritos no menu lateral (v3.0.0-alpha.96; prévia aprovada em 23/12/2026: docs/prototipos/favoritos-menu/) ----------
  * Abaixo do menu, uma divisória e o grupo «Favoritos», que abre e fecha. O «+» mostra as telas do menu para marcar;
@@ -16297,6 +16382,7 @@ const GUIA = [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
       ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
+      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **🔍 Buscar** no topo) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
@@ -16627,7 +16713,7 @@ function iniciarVerificacaoAtualizacao() {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
-  window.__RM = { S, irPara, t: { confirmar, comparacaoMesesAnteriores, secaoComparacaoMeses, prestadorDaNC, ncsDoPrestador, alertaNCRepetida, abrirNCsDoPrestador, ncsFech, cartaoPctUSGConf, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
+  window.__RM = { S, irPara, t: { confirmar, resultadosBuscaGeral, comparacaoMesesAnteriores, secaoComparacaoMeses, prestadorDaNC, ncsDoPrestador, alertaNCRepetida, abrirNCsDoPrestador, ncsFech, cartaoPctUSGConf, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
     sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), syncsOcupadas: () => Object.fromEntries(Object.entries(SINC).map(([k, s]) => [k, s.estado.ocupado])), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 
