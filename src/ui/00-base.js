@@ -358,6 +358,7 @@ function iniciarMenu() {
   aplicarMenu(lerLocal(CHAVES.menu) === true || telaEstreita());
   try { window.matchMedia('(max-width: 900px)').addEventListener('change', e => { if (e.matches) aplicarMenu(true); else aplicarMenu(lerLocal(CHAVES.menu) === true); }); } catch (e) { }
   $('btnMenu').onclick = alternarMenu;
+  try { desenharFavoritos(); } catch (e) { console.warn('favoritos', e); }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); alternarMenu(); } });
 }
 

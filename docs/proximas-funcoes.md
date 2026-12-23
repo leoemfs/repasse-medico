@@ -53,6 +53,12 @@ Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronizaç
 | 16 | **Indicadores por pessoa** | M grande | Seção «Ideia: indicadores de conferência por usuário» abaixo. |
 | 17 | **Revisão de design da Conferência e do Fechamento** | P (só revisão) | Com a skill UI Design Review (já instalada): lista de ajustes de hierarquia, textos e espaço; depois o Leonardo escolhe o que fazer. |
 
+## Favoritos no menu lateral — **IMPLEMENTADA na v3.0.0-alpha.96** (pedido de 23/12/2026; tamanho M; prévia simples aprovada no chat: `docs/prototipos/favoritos-menu/previa-v1.png`; teste: `test/favoritos.mjs`)
+- Abaixo das abas, uma divisória e o grupo «Favoritos», que abre e fecha pela setinha.
+- O «+» mostra todas as abas e, abaixo de cada uma, suas subabas (Conferência e Fechamento e envio) para marcar como atalho. Cada atalho abre direto a tela (no Fechamento, já na subaba escolhida).
+- No menu recolhido, os atalhos viram estrelas com o nome ao passar o mouse.
+- Os favoritos são de cada pessoa e ficam só neste navegador (não vão para a pasta compartilhada nem para o backup). Só tela: o motor não foi alterado.
+
 ## Controle de contratos de prestadores — **IMPLEMENTADA na v3.0.0-alpha.85** (pedido de 16/12/2026; tamanho G, em 2 partes; prévia visual aprovada em 16/12/2026: https://claude.ai/artifact/DmHzoDQMuy29gfRkfk26qF)
 Substitui a planilha «CONTROLE DE CONTRATOS DE PRESTADORES.xlsx» (abas Painel, Contratos, Prestadores, Checklist, Aditivos, Encerramentos, Listas) por uma tela com formulários.
 - **Item próprio no menu, «Contratos»** (por enquanto isolado; no futuro vai para dentro de Prestadores em Bases e regras — construir de modo que a mudança seja só de lugar).
