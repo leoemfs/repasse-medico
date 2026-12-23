@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.108</title>
+<title>Repasse Médico v3.0.0-alpha.109</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -797,12 +797,27 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .nav-sub-grupo{margin:6px 10px 2px 42px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--side-t);opacity:.55;font-weight:700}
 .fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}
 
+/* Busca geral (Ctrl+K), item 10 da lista de 23/12/2026 */
+button.bg-bt{background:var(--card);color:var(--muted);border:1px solid var(--line);font-weight:600;cursor:pointer;padding:4px 10px}
+button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var(--line)}
+.bg-bt kbd{font:inherit;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.bg-veu{position:fixed;inset:0;z-index:60;background:rgba(10,20,35,.35);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.bg-janela{width:min(640px,92vw);background:var(--card);color:var(--text);border:1px solid var(--card-borda);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:12px}
+.bg-janela input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--accent);border-radius:8px;background:var(--card);color:var(--text)}
+.bg-lista{max-height:52vh;overflow-y:auto;margin-top:6px}
+.bg-grupo{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 4px 4px;font-weight:700}
+.bg-item{padding:7px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-item:hover,.bg-item.on{background:var(--infobg)}
+.bg-vazio{margin:10px 4px}.bg-pe{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+/* Item 7 (23/12/2026): situação do contrato no Fechamento */
+button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)}button.ct-fech.err,button.ct-fech.err:hover{background:var(--errbg);color:var(--err)}
+
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.108 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.109 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -823,7 +838,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
   <main class="main">
     <header class="topo">
       <div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1 id="titulo">Início</h1></div>
-      <div class="topo-dir"><div id="compGlobal" class="comp-global"></div><span id="operadorTopo" class="chip"></span><span id="stInit" class="badge warn">Carregando componentes…</span></div>
+      <div class="topo-dir"><button type="button" id="btnBuscaGeral" class="chip bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)">🔍 Buscar <kbd>Ctrl+K</kbd></button><div id="compGlobal" class="comp-global"></div><span id="operadorTopo" class="chip"></span><span id="stInit" class="badge warn">Carregando componentes…</span></div>
     </header>
     <nav id="abasTopo" class="abas-topo" aria-label="Telas abertas"></nav>
     <div id="aviso" class="aviso" role="status" hidden></div>
@@ -853,7 +868,7 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.108';
+const MOTOR_VERSAO = '3.0.0-alpha.109';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -6204,6 +6219,20 @@ function indicadoresNC(itens) {
   return r;
 }
 
+/* Item 8 da lista de 23/12/2026 — NC ligada à Conferência e ao Fechamento.
+ * De qual prestador (e unidade) é a NC: pela rodada de origem (NC vinda da conferência) ou pelo «cód - nome» do
+ * relatório de origem. NC manual ou importada sem essa origem não tem prestador (devolve null). Não muda nenhuma regra. */
+function prestadorDaNC(nc, rodadas = []) {
+  const o = nc?.origem || {};
+  const rod = o.rodadaId ? rodadas.find(r => r.id === o.rodadaId) : null;
+  if (rod?.prestadorCod) return { cod: String(rod.prestadorCod), unidade: rod.unidadeCod && rod.unidadeCod !== '*' ? String(rod.unidadeCod) : String(nc.unidadeCod || ''), rodadaId: rod.id };
+  const m = /^\s*(\d+)\s*-/.exec(o.relatorio || '');
+  return m ? { cod: m[1], unidade: String(nc.unidadeCod || ''), rodadaId: o.rodadaId || '' } : null;
+}
+// NCs da competência de um prestador (todas as situações), na ordem em que foram criadas.
+const ncsDoPrestador = (itens, chave, cod, rodadas = []) => (itens || []).filter(x => x.competencia === chave && prestadorDaNC(x, rodadas)?.cod === String(cod))
+  .sort((a, b) => String(a.criadaEm || '').localeCompare(String(b.criadaEm || '')));
+
 /* ---- src/engine/87b-nc-sync.js ---- */
 /* ============================================================
  * SOL-F18 (v3.0.0-alpha.30) — Não conformidades compartilhadas pela pasta da rede.
@@ -6364,6 +6393,21 @@ function resumoAutoresConf(partes) {
   for (const o of partes.observacoes || []) add(o.por, 'observacoes');
   for (const r of partes.rodadas || []) { add(r.operador, 'rodadas'); if (r.aceite) add(r.aceite.por, 'aceites'); }
   return [...m].map(([quem, n]) => ({ quem, ...n }));
+}
+
+/* Item 16 da lista de 23/12/2026 — produção de cada pessoa na competência, com o que já é guardado com autor
+ * (desde 26/11/2026): decisões por linha (por tipo), observações, rodadas importadas, relatórios aceitos e NCs
+ * registradas. Por relatório, conta o aceite da última rodada. Só leitura. */
+function producaoPorPessoa(partes, ncs = []) {
+  const m = new Map(), pega = quem => { const k = String(quem || '').trim() || '—'; return m.get(k) || m.set(k, { quem: k, decisoes: 0, porTipo: {}, observacoes: 0, rodadas: 0, aceites: 0, ncs: 0 }).get(k); };
+  for (const d of partes?.decisoes || []) { const a = pega(d.por); a.decisoes++; a.porTipo[d.tipo || 'outro'] = (a.porTipo[d.tipo || 'outro'] || 0) + 1; }
+  for (const o of partes?.observacoes || []) pega(o.por).observacoes++;
+  for (const r of partes?.rodadas || []) pega(r.operador).rodadas++;
+  for (const g of gruposDeRodadas(partes?.rodadas || [])) if (g.ultima.aceite) pega(g.ultima.aceite.por).aceites++;
+  for (const n of ncs) pega(n.criadaPor).ncs++;
+  const l = [...m.values()], tot = k => l.reduce((s, a) => s + a[k], 0), T = { decisoes: tot('decisoes'), aceites: tot('aceites'), ncs: tot('ncs'), observacoes: tot('observacoes'), rodadas: tot('rodadas') };
+  for (const a of l) a.parteAceites = T.aceites ? Math.round(a.aceites / T.aceites * 100) : 0;
+  return { pessoas: l.sort((a, b) => b.aceites - a.aceites || b.decisoes - a.decisoes || a.quem.localeCompare(b.quem)), totais: T };
 }
 
 /* ---- src/engine/88-fechamento.js ---- */
@@ -6865,6 +6909,19 @@ function xlsxIndicadoresFechamento(f, ind, meta = {}) {
   for (const t of ['usg', 'img', 'curitiba']) for (const x of f[t] || []) Q.push([tipoNome[t], x.cod, x.nome, nomeCol[x.coluna] || '', { v: x.totalGeral || 0, st: { fmt: 'money' } },
     x.aguardando ? `${QUEM_AGUARDA.find(q => q[0] === x.aguardando.quem)?.[1] || 'Outro'}: ${x.aguardando.motivo}` : '', x.aguardando?.por || '', x.aguardando?.em ? new Date(x.aguardando.em) : '']);
   return criarXlsx([{ nome: 'Indicadores', larguras: [56, 20], linhas, filtro: false, congelar: false }, { nome: 'Quadro', larguras: [10, 8, 36, 22, 14, 50, 16, 18], linhas: Q }]);
+}
+
+/* Item 15 da lista de 23/12/2026 — valor de cada prestador × média dos meses anteriores (até 3), para conferir antes de
+ * enviar. anteriores: fechamentos já montados das competências anteriores (mais recente primeiro). Só entra na média o
+ * mês em que o prestador teve valor. limitePct: o mesmo «variação para alerta» do Fechamento. Não muda nenhum valor. */
+function comparacaoMesesAnteriores(atual, anteriores = [], limitePct = 30) {
+  const meses = anteriores.slice(0, 3);
+  return (atual?.prestadores || []).filter(x => +x.totalGeral > 0).map(x => {
+    const vals = meses.map(f => f?.prestadores?.find(y => y.tipo === x.tipo && y.cod === x.cod)?.totalGeral).filter(v => +v > 0);
+    const media = vals.length ? r2(vals.reduce((a, v) => a + +v, 0) / vals.length) : null;
+    const variacao = media ? r2((x.totalGeral - media) / media * 100) : null;
+    return { tipo: x.tipo, cod: x.cod, nome: x.nome, atual: r2(+x.totalGeral), media, meses: vals.length, variacao, alerta: variacao !== null && Math.abs(variacao) > (+limitePct || 0) };
+  }).sort((a, b) => (b.alerta - a.alerta) || Math.abs(b.variacao ?? 0) - Math.abs(a.variacao ?? 0) || a.nome.localeCompare(b.nome));
 }
 
 /* ---- src/engine/89-conciliacao.js ---- */
@@ -8832,6 +8889,78 @@ async function oferecerCadastro(fonte, nome) {
   return false;
 }
 
+/* ---- src/ui/06-busca-geral.js ---- */
+/* ---------- Busca geral (Ctrl+K) — item 10 da lista de 23/12/2026; prévia aprovada (docs/prototipos/melhorias-23-12-v1.png) ----------
+ * Janela por cima da tela (padrão de telas: janela). Procura em telas, prestadores, pacientes da conferência aberta,
+ * NCs da competência e equivalências TUSS, e leva direto para o lugar certo. Só leitura: não muda nenhum dado.
+ * ↑↓ escolhe · Enter abre · Esc fecha. Abre também pelo botão «Buscar» no topo. */
+const BG = { aberta: false, sel: 0, itens: [] };
+const MAX_BG = 6;   // resultados por grupo
+
+function resultadosBuscaGeral(q0) {
+  const q = norm(q0 || ''); if (q.length < 2) return [];
+  const tem = (...t) => norm(t.filter(Boolean).join(' ')).includes(q), out = [];
+  const add = (grupo, l) => l.slice(0, MAX_BG).forEach(x => out.push({ grupo, ...x }));
+  // Telas do menu
+  if (typeof TELAS !== 'undefined') add('Telas', Object.entries(TELAS).filter(([, t]) => tem(t)).map(([k, t]) => ({ titulo: t, sub: 'abrir a tela', ir: () => abrirTela(k) })));
+  // Prestadores (cadastro de Bases) → Conferência com o relatório do prestador escolhido; NCs dele
+  add('Prestadores', (S.cfg?.prestadores || []).filter(p => tem(p.cod, p.nomeMV, ...(p.aliases || []))).map(p => ({
+    titulo: `${p.cod} - ${p.nomeMV || ''}`, sub: [p.regras?.v3 ? 'Curitiba (V3)' : p.regras?.faixaUSG ? 'USG' : '', p.regras?.participaIMG ? 'IMG' : ''].filter(Boolean).join(' · ') || 'prestador',
+    ir: () => { CU.sub = 'conferir'; CU.abrir = { cod: String(p.cod), unidade: '' }; if (location.hash === '#conferencia') RENDER.conferencia(); else location.hash = 'conferencia'; } })));
+  // Pacientes da conferência aberta → filtra a tabela
+  if (S.conf?.res?.linhas) {
+    const vistos = new Set(), l = [];
+    for (const x of S.conf.res.linhas) {
+      const pac = x.r?.paciente || x.l?.paciente || '', at = x.r?.atendimento || '';
+      if (!pac || vistos.has(pac) || !tem(pac, at)) continue; vistos.add(pac);
+      l.push({ titulo: pac, sub: `${at ? `atend. ${at} · ` : ''}${x.r?.procDesc || x.l?.titulo || ''} · conferência de ${S.conf.ctx?.relatorio?.cab?.prestadorNome || ''}`,
+        ir: () => { Object.assign(S.conf, { busca: pac, aba: 'previa', soFalta: false }); CU.sub = 'conferir'; if (location.hash === '#conferencia') RENDER.conferencia(); else location.hash = 'conferencia'; } });
+    }
+    add('Pacientes da conferência aberta', l);
+  }
+  // NCs da competência → abre a NC
+  add('Não conformidades', (S.nc?.itens || []).filter(x => x.competencia === S.comp && !x.anonimizada && tem(x.paciente, x.idAtendimento, x.titulo, x.tituloEstudo, x.medico))
+    .map(x => ({ titulo: `${x.paciente || x.idAtendimento || x.titulo}`, sub: `${NATUREZA_NC[x.natureza]?.nome || ''} · ${SITUACAO_NC[x.situacao] || ''}${x.unidade ? ` · ${x.unidade}` : ''}`,
+      ir: () => { if (location.hash !== '#nc') location.hash = 'nc'; setTimeout(() => editarNC(x), 50); } })));
+  // Equivalências TUSS → Base de equivalências já filtrada
+  add('Equivalências TUSS', (S.eq?.itens || []).filter(e => tem(e.codigo, e.descMV, e.titulo)).map(e => ({ titulo: `${e.codigo} · ${e.descMV || ''}`, sub: `${e.titulo || ''} · ${e.status}`,
+    ir: () => { FE.busca = e.codigo; FE.status = '*'; abrirTela('equivalencias/base'); } })));
+  return out;
+}
+
+function abrirBuscaGeral() {
+  if (BG.aberta) return $('bgEntrada')?.focus();
+  BG.aberta = true; BG.sel = 0; BG.itens = [];
+  document.body.insertAdjacentHTML('beforeend', `<div class="bg-veu" id="bgVeu"><div class="bg-janela" role="dialog" aria-modal="true" aria-label="Busca geral">
+    <input type="search" id="bgEntrada" autocomplete="off" spellcheck="false" placeholder="Buscar prestador, paciente, NC, código TUSS ou tela…" aria-label="Buscar">
+    <div class="bg-lista" id="bgLista" role="listbox"></div>
+    <div class="bg-pe small muted">Procura em telas, prestadores, pacientes da conferência aberta, NCs da competência e equivalências. ↑↓ escolhe · Enter abre · Esc fecha</div></div></div>`);
+  const ent = $('bgEntrada');
+  ent.oninput = () => { BG.sel = 0; desenharBuscaGeral(); };
+  ent.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = BG.itens.length; if (n) { BG.sel = (BG.sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; desenharBuscaGeral(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); escolherBuscaGeral(BG.sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); fecharBuscaGeral(); }
+  };
+  $('bgVeu').onclick = e => { const it = e.target.closest('[data-bg]'); if (it) return escolherBuscaGeral(+it.dataset.bg); if (e.target.id === 'bgVeu') fecharBuscaGeral(); };
+  desenharBuscaGeral(); ent.focus();
+}
+function desenharBuscaGeral() {
+  const q = $('bgEntrada')?.value || '', l = BG.itens = resultadosBuscaGeral(q), el = $('bgLista'); if (!el) return;
+  if (q.trim().length < 2) { el.innerHTML = '<p class="small muted bg-vazio">Digite pelo menos 2 letras.</p>'; return; }
+  if (!l.length) { el.innerHTML = `<p class="small muted bg-vazio">Nada encontrado para «${esc(q)}».</p>`; return; }
+  let g = '';
+  el.innerHTML = l.map((x, i) => `${x.grupo !== g ? `<div class="bg-grupo">${esc(g = x.grupo)}</div>` : ''}<div class="bg-item${i === BG.sel ? ' on' : ''}" data-bg="${i}" role="option"${i === BG.sel ? ' aria-selected="true"' : ''}><b>${esc(x.titulo)}</b> <span class="small muted">${esc(x.sub || '')}</span></div>`).join('');
+  el.querySelector('.bg-item.on')?.scrollIntoView({ block: 'nearest' });
+}
+function escolherBuscaGeral(i) { const x = BG.itens[i]; if (!x) return; fecharBuscaGeral(); x.ir(); }
+function fecharBuscaGeral() { BG.aberta = false; $('bgVeu')?.remove(); }
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirBuscaGeral(); }
+});
+document.addEventListener('click', e => { if (e.target.closest('#btnBuscaGeral')) abrirBuscaGeral(); });
+
 /* ---- src/ui/06-favoritos.js ---- */
 /* ---------- Favoritos no menu lateral (v3.0.0-alpha.96; prévia aprovada em 23/12/2026: docs/prototipos/favoritos-menu/) ----------
  * Abaixo do menu, uma divisória e o grupo «Favoritos», que abre e fecha. O «+» mostra as telas do menu para marcar;
@@ -8931,7 +9060,7 @@ const CHAVE_ABAS_TOPO = 'rm2.abasTopo', CHAVE_MENU_AREAS = 'rm2.menuAreas', MAX_
 
 // Subaba de cada rota: como escolher (aplicar) e como saber qual está aberta (ler). A tela é «rota» ou «rota/subaba».
 const SUB_ROTA = {
-  conferencia: { ler: () => CU.sub === 'unidades' ? 'unidades' : '', aplicar: s => { CU.sub = s === 'unidades' ? 'unidades' : 'conferir'; } },
+  conferencia: { ler: () => ['unidades', 'pessoas'].includes(CU.sub) ? CU.sub : '', aplicar: s => { CU.sub = ['unidades', 'pessoas'].includes(s) ? s : 'conferir'; } },
   // Regras compostas é tela própria (parte 2): por dentro, é a Base de equivalências na vista das regras.
   equivalencias: { ler: () => (FE.sub || 'base') === 'base' ? (FE.vb === 'reg' ? 'compostas' : 'base') : FE.sub,
     aplicar: s => { if (s === 'compostas') { FE.sub = 'base'; FE.vb = 'reg'; } else { FE.sub = s || 'base'; if (FE.sub === 'base') FE.vb = 'rel'; } FE.sel?.clear?.(); } },
@@ -8942,7 +9071,7 @@ const SUB_ROTA = {
 // Nome de cada tela (o mesmo do menu e da aba no topo).
 const TELAS = {
   inicio: 'Início',
-  conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas',
+  conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', 'conferencia/unidades': 'Prestadores por unidade', rodadas: 'Histórico de rodadas', 'conferencia/pessoas': 'Produção por pessoa',
   'equivalencias/titulos': 'Títulos do Apolo', 'equivalencias/base': 'Base de equivalências', 'equivalencias/compostas': 'Regras compostas', 'equivalencias/destrava': 'O que mais destrava', 'equivalencias/uso': 'Uso nas conferências', 'equivalencias/convenios': 'Nomes de convênios', 'equivalencias/prestadores': 'Nomes de médicos',
   nc: 'Não conformidades',
   fluxo: 'Etapas do mês', 'fechamento/usg': 'Repasse USG', 'fechamento/img': 'Repasse IMG', 'fechamento/curitiba': 'Repasse Curitiba (V3)', 'fechamento/producao': 'Produção USG e classe', 'fechamento/indicadores': 'Resumo do mês', 'fechamento/quadro': 'Quadro do fechamento',
@@ -8953,7 +9082,7 @@ const TELAS = {
 };
 // Telas de cada área, na ordem do menu. Área com uma tela só (Início, NCs, Configurações, Guia) abre a tela direto.
 const AREAS_MENU = {
-  conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas'],
+  conferencia: ['conferencia', 'correcao', 'conferencia/unidades', 'rodadas', 'conferencia/pessoas'],
   equivalencias: ['equivalencias/titulos', 'equivalencias/base', 'equivalencias/compostas', 'equivalencias/destrava', 'equivalencias/uso', 'equivalencias/convenios', 'equivalencias/prestadores'],
   fechamento: ['fluxo', 'fechamento/usg', 'fechamento/img', 'fechamento/curitiba', 'fechamento/producao', 'fechamento/indicadores'],
   contratos: ['contratos', 'contratos/aditivos', 'contratos/encerramentos'],
@@ -8994,6 +9123,7 @@ function fecharAbaTopo(k) {
 // Depois de cada troca de tela (pelo menu, por link ou por uma subaba): a aba do topo acompanha.
 // Troca de subaba dentro da mesma rota substitui a aba atual; ir para outra tela abre uma aba nova (ou ativa a que já está aberta).
 function sincronizarAbasTopo() {
+  try { atualizarPillConferencia(); } catch (e) { }   // aceite registrado ou desfeito: o número do menu acompanha
   if (!$('abasTopo')) return;
   const k = telaAtual(), antes = AT.ultima, abrindo = AT.abrindo;
   AT.abrindo = false;
@@ -9693,7 +9823,7 @@ function cartaoOutraCompetencia(x, nome) {
 }
 
 // Subaba «Prestadores por unidade» e as abas do topo (22-prestadores-unidade.js) entram aqui, explicitamente (P2).
-RENDER.conferencia = () => { if (CU.sub === 'unidades') return desenharControleUnidade(); desenharPaginaConferencia(); complementoConferenciaUnidades(); };
+RENDER.conferencia = () => { if (CU.sub === 'unidades') return desenharControleUnidade(); if (CU.sub === 'pessoas') return desenharProducaoPessoas(); desenharPaginaConferencia(); complementoConferenciaUnidades(); };
 function desenharPaginaConferencia() {
   const p = $('pag-conferencia');
   if (!S.relatorios.length || !S.apolo) { p.innerHTML = faltamArquivos('cf'); return; }
@@ -9773,6 +9903,9 @@ async function rodarConferencia(x, un, tol, medSel) {
   const antes = S.conf && S.conf.ctx?.relId === x.id && S.conf.ctx?.unidadeCod === un ? S.conf : null;
   S.conf = { res, ctx, rodada, comparacao: ant ? { ant, grupos: compararRodadas(ant, rodada) } : null, filtroStatus: new Set(), filtroMarc: new Set(), busca: '',
     ...(antes ? { aba: antes.aba, umaMais: antes.umaMais, soFalta: antes.soFalta } : {}) };
+  // Item 8 (23/12/2026): veio de «Abrir na Conferência» numa NC → a tabela abre filtrada pela paciente da NC.
+  const pend = S.confBuscaPendente; S.confBuscaPendente = null;
+  if (pend && String(ctx.relatorio?.cab?.prestadorCod) === pend.cod && pend.busca) Object.assign(S.conf, { busca: pend.busca, aba: 'previa', soFalta: false });
   ctx.fonteNC = `conf|${x.id}|${un}`;
   // Conciliação com o Power BI (SOL-F9): explica os «Só no laudo» e sugere natureza e responsável.
   let cands = candidatosDaConferencia(res, ctx, S.cfg);
@@ -9842,6 +9975,32 @@ function irAbaConf(k) { if (!S.conf) return; S.conf.aba = k; desenharConferencia
 const colPctConf = () => { try { return localStorage.getItem('rm2.conf.colPct') !== '0'; } catch (_) { return true; } };
 const guardarColPctConf = v => { try { localStorage.setItem('rm2.conf.colPct', v ? '1' : '0'); } catch (_) { /* sem armazenamento: só nesta tela */ } };
 const NOME_SIT_PCT = { 'pct-100': '100% (nenhum prestador recebe 100%)', 'pct-acima': 'acima de 75%', 'pct-abaixo': 'abaixo de 35%', 'pct-divergente': 'diferente do contrato' };
+/* Item 14 da lista de 23/12/2026: o aviso do % de USG que o Fechamento já dava (100%, acima de 75%, abaixo de 35%,
+ * diferente do contrato), num cartão no topo da Conferência, para corrigir no MV antes do aceite. Mesma regra
+ * (pctUSGDaLinha, src/engine/45-regras.js) e mesma tolerância do Fechamento. «Ver as linhas» filtra a Prévia. */
+// Item 7 (23/12/2026): aviso do contrato do prestador no topo do resultado (só quando há o que avisar).
+function avisoContratoConf(ctx) {
+  const a = avisoContratoPrestador(ctx.relatorio?.cab?.prestadorCod); if (!a || a.cls === 'ok') return '';
+  return `<div class="small ct-conf ${a.cls}" style="margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--${a.cls}bg);color:var(--${a.cls})">⚠ <b>Contrato: ${esc(a.texto)}</b>${a.id ? ` (${esc(a.id)}${a.fim ? `, fim em ${fmtData(paraData(a.fim))}` : ''})` : ''} · <a href="#contratos">abrir em Contratos</a></div>`;
+}
+function cartaoPctUSGConf(ctx, res) {
+  const prest = (S.cfg.prestadores || []).find(y => String(y.cod) === String(ctx.relatorio.cab.prestadorCod)), tol = S.cfg.fechamento?.toleranciaPct ?? 0.5;
+  const grupos = new Map(), fora = new Set(); let esperado = null;
+  for (const x of res?.linhas || []) {
+    if (!x.r) continue;
+    const u = pctUSGDaLinha(S.cfg, prest, ctx.unidadeCod, x.r, x.tipo, tol); if (!u) continue;
+    if (u.esperado !== null) esperado = u.esperado;
+    if (!u.situacao) continue;
+    fora.add(x); const g = grupos.get(u.situacao) || grupos.set(u.situacao, { n: 0, pcts: new Set() }).get(u.situacao);
+    g.n++; g.pcts.add(r2(u.pct * 100));
+  }
+  if (S.conf) S.conf.pctFora = fora;
+  if (!fora.size) return '';
+  const fmtP = v => fmtPct(v) + '%';
+  const itens = Object.keys(NOME_SIT_PCT).filter(k => grupos.has(k)).map(k => { const g = grupos.get(k), l = [...g.pcts].sort((a, b) => a - b);
+    return `${g.n} linha(s) ${esc(NOME_SIT_PCT[k])}: aplicado <b>${l.slice(0, 4).map(fmtP).join(', ')}${l.length > 4 ? '…' : ''}</b>`; });
+  return `<div class="aviso-fixo warn cf-pct-usg" style="margin-top:8px">⚠ <b>% de USG fora do esperado</b> em ${fora.size} linha(s)${esperado !== null ? ` · contrato <b>${fmtP(r2(esperado * 100))}</b>` : ''}. ${itens.join(' · ')}. Corrija no MV antes do aceite. <button type="button" class="sec mini" data-m-v3="pct-usg-fora">Ver as linhas</button></div>`;
+}
 function colunaPctConf(ctx) {
   const prest = (S.cfg.prestadores || []).find(y => String(y.cod) === String(ctx.relatorio.cab.prestadorCod)), tol = S.cfg.fechamento?.toleranciaPct ?? 0.5;
   return { t: '% USG · Vl Total', n: true, html: x => {
@@ -9915,7 +10074,7 @@ function desenharConferencia() {
       <div class="cf-cls">${ORDEM_CLASSES.map(tile).join('')}</div></div>
     <div class="cf-barra cf-barra-cl">${barra}</div>
     <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''}${nRetro ? ` <b style="color:var(--warn)">${nRetro} procedimento(s) de ${esc(ret.mes)} (mês anterior) para conferir com as NCs: veja «NCs e correções no MV».</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
-    ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : ''}</div>
+    ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : cartaoPctUSGConf(ctx, res)}${avisoContratoConf(ctx)}</div>
     <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button><button class="sec" id="cfMVExtraido" title="O PDF do MV como foi lido, sem a conferência (veio do Início em 23/12/2026)">Exportar o PDF lido (Excel)</button></div></details>
@@ -9981,7 +10140,7 @@ function desenharConferencia() {
     return res.linhas.filter((x, i) => (!fl || fl.has(i)) && (!soFalta || (x.r ? classeDaLinhaConf(x) === 'pend' && x.decisao?.tipo !== 'resolvido' : !x.decisao && x.status !== 'conferido'))
       && (!S.conf.filtroClasse || classeDaLinhaConf(x) === S.conf.filtroClasse)
       && (!S.conf.filtroStatus.size || S.conf.filtroStatus.has(x.status))
-      && (!S.conf.filtroMarc.size || [...S.conf.filtroMarc].every(m => m.startsWith('dec-') ? x.decisao?.tipo === m.slice(4) : x.marcadores.has(m)))
+      && (!S.conf.filtroMarc.size || [...S.conf.filtroMarc].every(m => m === 'pct-usg-fora' ? !!S.conf.pctFora?.has(x) : m.startsWith('dec-') ? x.decisao?.tipo === m.slice(4) : x.marcadores.has(m)))
       && (!S.conf.fProc || S.conf.fProc === '*' || x.r?.codigo === S.conf.fProc)
       && naFaixaDeData(isoDia(x.r?.data || x.l?.data))
       && (!S.conf.fConv || S.conf.fConv === '*' || convenioDaLinhaConf(x) === S.conf.fConv)
@@ -10217,7 +10376,7 @@ function textoFiltroConf(vis) {
   const c = S.conf, partes = [];
   if (c.filtroClasse) partes.push(`classe ${CLASSES_FECH[c.filtroClasse].nome}`);
   if (c.filtroStatus.size) partes.push(`situação ${[...c.filtroStatus].map(k => STATUS_CONF[k]?.nome || k).join(', ')}`);
-  if (c.filtroMarc.size) partes.push(`marcador ${[...c.filtroMarc].map(k => k.startsWith('dec-') ? TIPOS_DECISAO[k.slice(4)] : MARCADORES[k] || k).join(', ')}`);
+  if (c.filtroMarc.size) partes.push(`marcador ${[...c.filtroMarc].map(k => k === 'pct-usg-fora' ? '% de USG fora do esperado' : k.startsWith('dec-') ? TIPOS_DECISAO[k.slice(4)] : MARCADORES[k] || k).join(', ')}`);
   if (c.fProc && c.fProc !== '*') partes.push(`procedimento ${c.fProc}`);
   if (c.fDataAte && c.fDataAte !== '*') partes.push(`data ${c.fData && c.fData !== '*' ? `de ${fmtData(paraData(c.fData))} ` : ''}até ${fmtData(paraData(c.fDataAte))}`);
   else if (c.fData && c.fData !== '*') partes.push(`data ${fmtData(paraData(c.fData))}`);
@@ -10692,6 +10851,31 @@ function desenharRoteiroRelatorios() {
   const bu = $('rrBusca'); if (bu) bu.oninput = () => { RR.q = bu.value; const pos = bu.selectionStart; desenharRoteiroRelatorios(); const n = $('rrBusca'); n.focus(); n.setSelectionRange(pos, pos); };
   alvo.querySelectorAll('[data-rotrel]').forEach(t => t.onclick = () => { $('cfRel').value = t.dataset.rotrel; $('cfRel').dispatchEvent(new Event('change')); });
   const linhaSel = alvo.querySelector('tr.sel'), rolar = alvo.querySelector('.rr-rolar'); if (linhaSel && rolar) rolar.scrollTop = Math.max(0, linhaSel.offsetTop - 60);
+}
+
+/* ---------- Produção por pessoa (item 16 da lista de 23/12/2026; prévia aprovada: docs/prototipos/melhorias-23-12-v1.png) ----------
+ * Tela da área Conferência: o que cada pessoa fez na competência e nas duas anteriores (o que já é guardado com autor). */
+async function desenharProducaoPessoas() {
+  const pg = $('pag-conferencia'); if (!pg) return;
+  pg.innerHTML = '<div class="card"><p class="muted">Lendo as rodadas…</p></div>';
+  const comps = [S.comp, competenciaVizinha(S.comp, -1), competenciaVizinha(S.comp, -2)], res = [];
+  for (const ch of comps) {
+    const rods = await dbRodadasJanela(ch, true);
+    res.push({ ch, ...producaoPorPessoa(partesConfSync(S.compReg, rods, ch), (S.nc?.itens || []).filter(x => x.competencia === ch)) });
+  }
+  if (CU.sub !== 'pessoas' || location.hash !== '#conferencia') return;
+  const [atual, ...ant] = res, NOMES = { considerar: 'aceitar para pagamento', resolvido: 'resolvido no MV', dispensado: 'dispensar laudo' };
+  const cartao = a => `<div class="card" style="margin:0"><h3>${esc(a.quem)}${a.quem === S.operador ? ' <span class="badge ok">você</span>' : ''}</h3><dl class="kv small">
+    <div><dt>Relatórios aceitos</dt><dd><b>${a.aceites}</b>${atual.totais.aceites ? ` (${a.parteAceites}%)` : ''}</dd></div>
+    <div><dt>Linhas decididas</dt><dd><b>${a.decisoes}</b>${Object.keys(a.porTipo).length ? ` <span class="muted">${Object.entries(a.porTipo).map(([k, n]) => `${esc(NOMES[k] || TIPOS_DECISAO[k] || k)} ${n}`).join(' · ')}</span>` : ''}</dd></div>
+    <div><dt>NCs registradas</dt><dd><b>${a.ncs}</b></dd></div><div><dt>Observações</dt><dd><b>${a.observacoes}</b></dd></div><div><dt>Rodadas importadas</dt><dd><b>${a.rodadas}</b></dd></div></dl></div>`;
+  const quem = [...new Set(res.flatMap(r => r.pessoas.map(a => a.quem)))];
+  const linha = r => `<tr><td>${esc(rotuloCompetencia(r.ch))}</td>${quem.map(q => { const a = r.pessoas.find(x => x.quem === q); return `<td class="n">${a ? `${a.aceites} · ${a.decisoes}` : '—'}</td>`; }).join('')}</tr>`;
+  pg.innerHTML = `<div class="card"><h2>Competência ${esc(rotuloCompetencia(S.comp))}</h2>
+    ${atual.pessoas.length ? `<div class="grid2">${atual.pessoas.map(cartao).join('')}</div>` : '<p class="muted">Nada registrado com autor nesta competência.</p>'}</div>
+    <div class="card"><h3>Comparação com os meses anteriores</h3><p class="small muted" style="margin:0 0 8px">Relatórios aceitos · linhas decididas, por pessoa.</p>
+    <div class="tw" style="max-height:none"><table><thead><tr><th>Competência</th>${quem.map(q => `<th class="n">${esc(q)}</th>`).join('')}</tr></thead><tbody>${res.map(linha).join('')}</tbody></table></div></div>
+    <details class="card small"><summary><b>Como funciona</b></summary><p>Conta o que fica guardado com o nome de quem fez: decisões e observações da Conferência, rodadas importadas, aceites (por relatório, o da última rodada) e NCs registradas. Só existe a partir de 26/11/2026; antes disso, o que foi feito ficou só no navegador de cada um. Para ver o da outra pessoa, use «Sincronizar conferências».</p></details>`;
 }
 
 /* ---- src/ui/21-causas.js ---- */
@@ -12860,7 +13044,7 @@ async function relerCorrecao(arquivo) {
  * Não conformidades: registro por competência, candidatos vindos das análises,
  * importação da planilha manual e exportação para o Qualiex
  * ============================================================ */
-const NCV = { chave: null, aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
+const NCV = { chave: null, prest: '', aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
 const CLS_SIT = { ressalva: 's-res', aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
 const chipSit = k => `<span class="nc-sit ${CLS_SIT[k]}">${esc(SITUACAO_NC[k])}</span>`;
 const ROTULO_ORIGEM = { conferencia: 'conferência', correcao: 'correção', manual: 'manual', importada: 'importada' };
@@ -13007,6 +13191,7 @@ function desenharNC() {
 function itensFiltradosNC() {
   const q = norm(NCV.busca), f = NCV.f;
   return S.nc.itens.filter(x => x.competencia === NCV.chave && (NCV.aba === 'todas' || x.categoria === NCV.aba)
+    && (!NCV.prest || prestadorDaNC(x, S.rodadas)?.cod === NCV.prest)
     && (!f.situacao || x.situacao === f.situacao) && (!f.natureza || x.natureza === f.natureza) && (!f.unidade || x.unidade === f.unidade)
     && (!f.responsavel || x.responsavel === f.responsavel) && (!f.mod || x.modalidade === f.mod) && (!f.tipoConv || tipoConvenioNC(S.cfg, x) === f.tipoConv)
     && (!q || norm([x.paciente, x.idAtendimento, x.titulo, x.tituloEstudo, x.medico, x.detalhe, x.obs, x.convenio].join(' ')).includes(q)))
@@ -13015,11 +13200,12 @@ function itensFiltradosNC() {
 function desenharFiltrosNC(itens) {
   const valores = k => [...new Set(itens.map(x => x[k]).filter(Boolean))].sort();
   const sel = (k, rot, lista) => `<select data-f="${k}" aria-label="${rot}"><option value="">${rot}</option>${opcoes(lista, NCV.f[k])}</select>`;
-  $('ncFiltros').innerHTML = sel('situacao', 'Todas as situações', Object.entries(SITUACAO_NC)) + sel('natureza', 'Todas as naturezas', NATUREZAS_NC.map(n => [n.id, n.nome]))
+  $('ncFiltros').innerHTML = (NCV.prest ? `<button type="button" class="cf-etq" id="ncTirarPrest" title="Tirar este filtro">Prestador ${esc(NCV.prest)} ✕</button>` : '') + sel('situacao', 'Todas as situações', Object.entries(SITUACAO_NC)) + sel('natureza', 'Todas as naturezas', NATUREZAS_NC.map(n => [n.id, n.nome]))
     + sel('unidade', 'Todas as unidades', valores('unidade').map(v => [v, v])) + sel('responsavel', 'Todos os responsáveis', valores('responsavel').map(v => [v, v]))
     + sel('mod', 'Todas as modalidades', valores('modalidade').map(v => [v, v])) + sel('tipoConv', 'Convênio e particular', Object.entries(TIPO_CONV_NC)) + `<input type="search" id="ncBusca" placeholder="Buscar paciente, ID, título ou médico…" value="${esc(NCV.busca)}">`;
   $('ncFiltros').querySelectorAll('[data-f]').forEach(s => s.onchange = () => { NCV.f[s.dataset.f] = s.value; desenharTabelaNC(); });
   $('ncBusca').oninput = e => { NCV.busca = e.target.value; desenharTabelaNC(); };
+  if ($('ncTirarPrest')) $('ncTirarPrest').onclick = () => { NCV.prest = ''; RENDER.nc(); };
 }
 function desenharTabelaNC() {
   const lista = itensFiltradosNC(), cont = $('ncTab');
@@ -13157,7 +13343,10 @@ async function editarNC(nc) {
   const op = await exigirOperador(); if (!op) return;
   const d = nc ? { ...nc } : { competencia: NCV.chave, categoria: NCV.aba !== 'todas' ? NCV.aba : 'convenio', natureza: NCV.aba === 'prestador' ? 'prestador-incorreto' : 'nao-lancado', situacao: 'aberta', impactaPagamento: true };
   const hist = nc ? `<details class="small" style="margin-top:6px"><summary>Histórico (${nc.historico.length}) · criada em ${nc.criadaEm ? new Date(nc.criadaEm).toLocaleString('pt-BR') : '—'}${nc.atualizadaEm ? ` · atualizada em ${new Date(nc.atualizadaEm).toLocaleString('pt-BR')}` : ''}</summary><ul>${nc.historico.map(h => `<li>${new Date(h.em).toLocaleString('pt-BR')} · ${esc(h.por || '—')} · ${esc(h.acao)}${(h.mudancas || []).filter(m => 'de' in m).map(m => `<br><span class="muted">${esc(m.campo)}: «${esc(String(m.de))}» → «${esc(String(m.para))}»</span>`).join('')}</li>`).join('')}</ul>${nc.origem?.motivo ? `<p>Motivo apontado na análise: ${esc(nc.origem.motivo)}</p>` : ''}</details>` : '';
-  const r = await dialogo(nc ? 'Editar não conformidade' : 'Nova não conformidade', formNC(d) + hist, nc ? [['', 'Cancelar', 'sec'], ['ok', 'Salvar']] : [['', 'Cancelar', 'sec'], ['ok', 'Registrar']]);
+  const pr = nc ? prestadorDaNC(nc, S.rodadas) : null;
+  const r = await dialogo(nc ? 'Editar não conformidade' : 'Nova não conformidade', (nc ? alertaNCRepetida(nc, pr) : '') + formNC(d) + hist,
+    nc ? [['', 'Cancelar', 'sec'], ...(pr ? [['conf', 'Abrir na Conferência', 'sec']] : []), ['ok', 'Salvar']] : [['', 'Cancelar', 'sec'], ['ok', 'Registrar']]);
+  if (r.botao === 'conf') return abrirNCNaConferencia(nc, pr);
   if (r.botao !== 'ok') return;
   const e = r.campos;
   if (!/^\d{4}-\d{2}$/.test(e.competencia)) return avisar('Competência inválida.', 'warn');
@@ -13249,6 +13438,28 @@ async function cadastrosNovosDoDialogo() {
     if (fonte === 'faturista' || fonte === 'convenio') await oferecerCadastro(fonte, valor);
   }
 }
+
+/* ---------- Item 8 (23/12/2026): NC ida e volta com a Conferência e o Fechamento ---------- */
+// Mesma natureza repetida para o mesmo prestador na competência: aviso no topo da NC (a partir da 2ª).
+function alertaNCRepetida(nc, pr) {
+  if (!pr) return '';
+  const iguais = ncsDoPrestador(S.nc.itens, nc.competencia, pr.cod, S.rodadas).filter(x => x.natureza === nc.natureza);
+  if (iguais.length < 2) return '';
+  const nome = (S.cfg.prestadores || []).find(p => String(p.cod) === pr.cod)?.nomeMV || `prestador ${pr.cod}`;
+  return `<div class="aviso-fixo err small" style="margin-bottom:8px">🔁 <b>${iguais.length} NCs de ${esc(NATUREZA_NC[nc.natureza].nome.toLowerCase())}</b> de ${esc(nome)} nesta competência.</div>`;
+}
+// Da NC para a linha na Conferência: com a conferência do mesmo prestador aberta, vai direto e filtra pela paciente;
+// senão, deixa o relatório escolhido e a busca pronta para quando a conferência rodar.
+function abrirNCNaConferencia(nc, pr) {
+  const busca = nc.anonimizada ? '' : (nc.paciente || nc.idAtendimento || '');
+  const aberta = S.conf && String(S.conf.ctx?.relatorio?.cab?.prestadorCod) === pr.cod && (!pr.unidade || String(S.conf.ctx?.unidadeCod) === pr.unidade);
+  CU.sub = 'conferir';
+  if (aberta) { Object.assign(S.conf, { busca, aba: 'previa' }); S.conf.filtroStatus?.clear(); S.conf.filtroMarc?.clear(); }
+  else { CU.abrir = { cod: pr.cod, unidade: pr.unidade }; S.confBuscaPendente = { cod: pr.cod, busca }; avisar(`Relatório do prestador ${pr.cod} escolhido: clique em «Executar conferência». A tabela já abre filtrada${busca ? ` por «${busca}»` : ''}.`, 'ok'); }
+  location.hash = 'conferencia';
+}
+// Do Fechamento (ou de outra tela) para as NCs de um prestador.
+function abrirNCsDoPrestador(cod) { NCV.prest = String(cod); NCV.aba = 'todas'; if (location.hash === '#nc') RENDER.nc(); else location.hash = 'nc'; }
 
 /* ---- src/ui/37-fechamento.js ---- */
 /* ============================================================
@@ -13483,6 +13694,21 @@ function desenharProducao(corpo, f) {
     ${lista.sort((a, b) => a.nome.localeCompare(b.nome)).map(x => { const prod = f.usg.find(y => y.cod === x.cod)?.producao || {}, im = f.img.find(y => y.cod === x.cod) || x;
       return `<tr><td><b>${esc(im.classe)}</b></td><td>${esc(x.cod)}</td><td class="fh-nome">${esc(x.nome)}</td>${un.map(u => `<td class="n">${celValor(prod[u.cod])}</td>`).join('')}<td class="n"><b>${fmtBR(im.producaoUSG)}</b></td><td class="small">${im.classeFixa ? `fixo classe ${esc(im.classe)} · pela produção: ${esc(im.classeCalculada)}` : !im.producaoUSG ? 'sem produção de USG / classe D' : ''}</td></tr>`; }).join('') || `<tr><td colspan="${un.length + 5}" class="muted">Sem produção de USG nesta competência.</td></tr>`}</tbody></table></div></div>`;
 }
+// Item 15 (23/12/2026): fechamentos dos 3 meses anteriores, montados como o da competência (as rodadas já vêm na janela).
+function fechamentosAnteriores(n = 3) {
+  const base = { rodadas: S.rodadas, cfg: S.cfg }, out = [];
+  for (let i = 1; i <= n; i++) { const ch = competenciaVizinha(S.comp, -i); out.push(montarFechamento({ ...base, chave: ch, decisoes: indiceDecisoesComp(ch), fechada: compFechada(ch), fech: fechDaCompetencia(ch), fluxoComp: S.fluxo.competencias[ch] })); }
+  return out;
+}
+function secaoComparacaoMeses(f) {
+  const lim = +S.cfg.fechamento.variacaoAlerta || 0, l = comparacaoMesesAnteriores(f, fechamentosAnteriores(3), lim);
+  const vari = x => x.variacao === null ? '<span class="small muted">sem meses anteriores</span>' : `<span class="badge ${x.alerta ? 'err' : 'ok'}">${x.variacao > 0 ? '+' : ''}${fmtBR(x.variacao)}%${x.alerta ? ' · conferir' : ''}</span>`;
+  const nAl = l.filter(x => x.alerta).length;
+  return `<div class="card" id="fhCompMeses"><h3>Comparação com os 3 meses anteriores <span class="muted small">${nAl ? `${nAl} prestador(es) acima de ${lim}%` : `nenhuma variação acima de ${lim}%`}</span></h3>
+    <p class="small muted" style="margin:0 0 8px">Valor da competência × média dos meses anteriores em que o prestador teve valor (até 3). Em vermelho, variação acima do limite do Fechamento: confira antes de enviar o e-mail.</p>
+    ${l.length ? `<div class="tw" style="max-height:420px"><table><thead><tr><th>Repasse</th><th>Cód.</th><th>Prestador</th><th class="n">${esc(rotuloCompetencia(S.comp))}</th><th class="n">Média</th><th class="n">Meses</th><th>Variação</th></tr></thead><tbody>
+    ${l.map(x => `<tr><td>${esc(x.tipo.toUpperCase())}</td><td>${esc(x.cod)}</td><td>${esc(x.nome)}</td><td class="n">${fmtBR(x.atual)}</td><td class="n">${x.media === null ? '—' : fmtBR(x.media)}</td><td class="n">${x.meses}</td><td>${vari(x)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">Nenhum prestador com valor nesta competência.</p>'}</div>`;
+}
 function desenharIndicadoresFech(corpo, f) {
   const ind = indicadoresFechamento(f, S.cfg, S.nc.itens.filter(x => x.competencia === S.comp));
   const tab = (titulo, pares, fmt = v => 'R$ ' + fmtBR(v)) => `<div class="card"><h3>${titulo}</h3>${pares.length ? `<table class="fh-ind">${pares.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)}</td></tr>`).join('')}</table>` : '<p class="muted small">—</p>'}</div>`;
@@ -13490,6 +13716,7 @@ function desenharIndicadoresFech(corpo, f) {
     <div class="nc-kpi warn"><b>${ind.variacoes.length}</b><small>variações acima de ${S.cfg.fechamento.variacaoAlerta}%</small></div><div class="nc-kpi err"><b>${ind.ncs.impactam}</b><small>NCs que impactam o pagamento</small></div><div class="nc-kpi"><b>${ind.decisoes}</b><small>linhas com decisão</small></div></div>
     <div class="grid3">${tab('USG por unidade', ind.usgPorUnidade)}${tab('USG por faixa', ind.usgPorFaixa)}${tab('Prestadores por situação', ind.porSituacao, v => v)}
       ${tab('IMG por unidade', ind.imgPorUnidade)}${tab('IMG por classe', ind.imgPorClasse)}${tab('Variação × competência anterior', ind.variacoes, v => (v > 0 ? '+' : '') + fmtBR(v) + '%')}</div>
+    ${secaoComparacaoMeses(f)}
     <p class="small muted">Cobertura automática por prestador: em <a href="#equivalencias" data-destrava>Equivalências › O que mais destrava</a>.</p>`;
 }
 
@@ -13583,12 +13810,27 @@ const GRUPO_DOC = { usg: 'usg', img: 'img', curitiba: 'curitiba' };
 /* v3.0.0-alpha.20 (simplificação): e-mail, NF recebida e NF ao Financeiro marcados na própria linha do prestador.
  * Grava no controle documental das Etapas do mês (o mesmo de antes); clicar de novo desfaz. */
 const ROT_ENVIO = { relatorio: 'E-mail', nfRecebida: 'NF recebida', nfFinanceiro: 'NF ao Financeiro' };
+// Item 8 (23/12/2026): NCs da competência do prestador, com atalho para a tela de NCs filtrada por ele.
+function ncsFech(x) {
+  let l = []; try { l = ncsDoPrestador(S.nc?.itens, S.comp, x.cod, S.rodadas); } catch (e) { }
+  if (!l.length) return '';
+  const abertas = l.filter(y => !['regularizada', 'nao-procede', 'cancelada'].includes(y.situacao)).length;
+  return `<button type="button" class="fh-avisos-bt" data-ncs-prest="${esc(x.cod)}" title="Ver as NCs deste prestador na competência">${l.length} NC(s)${abertas ? ` · ${abertas} aberta(s)` : ''}</button>`;
+}
+// Item 7 (23/12/2026): situação do contrato do prestador; clicar abre a tela Contratos.
+function contratoFech(x) {
+  const a = avisoContratoPrestador(x.cod); if (!a) return '';
+  return `<button type="button" class="fh-avisos-bt ct-fech ${a.cls}" data-ct-fech="${esc(x.cod)}" title="Contrato${a.id ? ` ${esc(a.id)}` : ''}: ${esc(a.texto)} · abrir em Contratos">${a.cls === 'ok' ? '✓ ' : '⚠ '}${esc(a.texto)}</button>`;
+}
 function envioFech(modo, x) {
-  if (!x.temValores && !x.doc) return '';
+  const ncs = contratoFech(x) + ncsFech(x);
+  if (!x.temValores && !x.doc) return ncs;
   const d = x.doc || {};
-  return `<div class="fh-envio">${Object.entries(ROT_ENVIO).map(([k, t]) => `<button type="button" class="fh-env${d[k] ? ' on' : ''}" data-envio="${esc(modo)}|${esc(x.cod)}|${k}" title="${d[k] ? `${esc(t)} em ${fmtData(paraData(d[k]))} · clique para desfazer` : `Marcar ${esc(t)} (grava a data de hoje)`}" aria-pressed="${!!d[k]}">${d[k] ? '✓' : '○'} ${t}${d[k] ? ` <small>${fmtCurta(paraData(d[k]))}</small>` : ''}</button>`).join('')}</div>`;
+  return `<div class="fh-envio">${Object.entries(ROT_ENVIO).map(([k, t]) => `<button type="button" class="fh-env${d[k] ? ' on' : ''}" data-envio="${esc(modo)}|${esc(x.cod)}|${k}" title="${d[k] ? `${esc(t)} em ${fmtData(paraData(d[k]))} · clique para desfazer` : `Marcar ${esc(t)} (grava a data de hoje)`}" aria-pressed="${!!d[k]}">${d[k] ? '✓' : '○'} ${t}${d[k] ? ` <small>${fmtCurta(paraData(d[k]))}</small>` : ''}</button>`).join('')}</div>${ncs}`;
 }
 function ligarEnvioFech(el, f) {
+  el.querySelectorAll('[data-ncs-prest]').forEach(b => b.onclick = e => { e.stopPropagation(); abrirNCsDoPrestador(b.dataset.ncsPrest); });
+  el.querySelectorAll('[data-ct-fech]').forEach(b => b.onclick = e => { e.stopPropagation(); location.hash = 'contratos'; });
   el.querySelectorAll('[data-envio]').forEach(b => b.onclick = async e => {
     e.stopPropagation();
     if (compFechada()) return avisar('Competência fechada: somente leitura.', 'warn');
@@ -15538,7 +15780,22 @@ function cartaoDescontosFech(f, tipo) {
     <div class="acoes"><button class="sec" data-desc-novo="${tipo}">+ Desconto</button><span class="small muted">Cadastro completo em Bases → Prestadores e regras → Descontos do prestador.</span></div></div>`;
 }
 /* SOL-F49 — contagem de descontos a conferir no item «Fechamento e envio» do menu. */
+// Item 11 da lista de 23/12/2026: na área Conferência do menu, quantos relatórios da competência estão sem aceite
+// (mesma conta do Início: por relatório, só a última rodada vale).
+function atualizarPillConferencia() {
+  const a = document.querySelector('#navPrincipal a[data-pag="conferencia"]'); if (!a) return;
+  let n = 0; try { const ch = S.comp; n = compFechada() ? 0 : gruposDeRodadas((S.rodadas || []).filter(r => competenciaDaRodada(r) === ch)).filter(g => !g.ultima.aceite).length; } catch (e) { }
+  let p = a.querySelector('.pill-conf');
+  const dica = a.querySelector('.dica');
+  if (!n) { p?.remove(); if (dica) dica.textContent = 'Conferência'; return; }
+  const txt = `${n} relatório(s) sem aceite na competência ${rotuloCompetencia(S.comp)}`;
+  if (!p) { p = document.createElement('span'); p.className = 'pill pill-conf'; const seta = a.querySelector('.nav-seta'); seta ? a.insertBefore(p, seta) : a.append(p); }
+  if (p.textContent !== String(n)) p.textContent = n;
+  p.title = txt;
+  if (dica) dica.textContent = `Conferência · ${n} sem aceite`;
+}
 function atualizarPillMenu() {
+  try { atualizarPillConferencia(); } catch (e) { }
   const a = document.querySelector('.nav a[data-pag="fechamento"]'); if (!a) return;
   a.querySelector('.pill-desc')?.remove();
   let n = 0; try { n = compFechada() ? 0 : descontosAConferir(S.cfg, S.comp).length; } catch (e) { }
@@ -15970,6 +16227,23 @@ function prestadorCtDoCodigo(cod) {
   return (CT.base?.prestadores || []).find(x => String(x.cod) === String(cod)) || null;
 }
 const contratosDoCodigo = cod => { const pc = prestadorCtDoCodigo(cod); return pc ? (CT.base.contratos || []).filter(c => c.prestadorId === pc.id) : []; };
+/* Item 7 da lista de 23/12/2026 — situação do contrato do prestador para avisar na Conferência e no Fechamento:
+ * sem contrato, vencido, vencendo, não anexado ao MV, ou vigente. Usa o contrato que vale agora (mesma ordem do selo
+ * da ficha). Sem a base dos contratos aberta, devolve null (não avisa nada). */
+function avisoContratoPrestador(cod) {
+  let cts; try { cts = contratosDoCodigo(cod); } catch (e) { return null; }
+  if (!CT.base || !(CT.base.contratos || []).length) return null;   // nenhum contrato cadastrado ainda: não avisa
+  if (!cts.length) return { codigo: 'sem', cls: 'err', texto: 'Sem contrato' };
+  const hoje = typeof hojeCt === 'function' ? hojeCt() : new Date();
+  const ord = ['em-vigor', 'indeterminado', 'vence', 'sem-fim', 'sem-prazo', 'vencido', 'nao-vigente', 'suspenso', 'encerrado'];
+  const { c, v } = cts.map(c => ({ c, v: situacaoVigencia(c, hoje) })).sort((a, b) => ord.indexOf(a.v.codigo) - ord.indexOf(b.v.codigo))[0];
+  const base = { id: c.id, fim: v.fim || '' };
+  if (v.codigo === 'vencido') return { ...base, codigo: 'vencido', cls: 'err', texto: v.texto };
+  if (['encerrado', 'suspenso', 'nao-vigente'].includes(v.codigo)) return { ...base, codigo: v.codigo, cls: 'err', texto: `Contrato ${v.texto.toLowerCase()}` };
+  if (v.codigo === 'vence') return { ...base, codigo: 'vence', cls: 'warn', texto: `Vence em ${v.dias} dia(s)` };
+  if (c.anexadoMV !== 'Anexado') return { ...base, codigo: 'mv', cls: 'warn', texto: 'Não anexado ao MV' };
+  return { ...base, codigo: 'ok', cls: 'ok', texto: 'Vigente' };
+}
 // Selo do topo da ficha: o contrato que vale agora (vigente primeiro).
 function seloContratoFicha(cts) {
   if (!cts.length) return '<span class="badge warn">Sem contrato</span>';
@@ -16644,7 +16918,8 @@ const GUIA = [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
       ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
-      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: equivalências pendentes, NCs abertas, etapas vencidas.']
+      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **🔍 Buscar** no topo) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
+      ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
   {
@@ -16666,13 +16941,14 @@ const GUIA = [
     passos: [
       ['Escolha o relatório do MV', 'Em «O que conferir», selecione o PDF. Com a pasta raiz conectada, ele já aparece na lista, com o passo em que está («passo 2 de 6»).'],
       ['Confira a unidade, o médico e a tolerância', 'A unidade vem da pasta ou do nome do arquivo; o médico vem do cadastro do prestador. Clique em **Executar conferência**.'],
-      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela.'],
+      ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela. Se o contrato do prestador estiver vencido, vencendo, sem anexo no MV ou não existir, aparece um aviso com o link para Contratos. Se alguma linha de USG estiver com o % fora do esperado (100%, acima de 75%, abaixo de 35% ou diferente do contrato), um aviso amarelo aparece logo abaixo: corrija no MV antes do aceite; «Ver as linhas» filtra a Prévia.'],
       ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
       ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
       ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']
     ],
     subabas: [
       ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Produção por pessoa', 'O que cada pessoa fez na competência: relatórios aceitos (e a parte de cada um), linhas decididas por tipo, NCs registradas, observações e rodadas, com a comparação com os dois meses anteriores. Conta só o que foi feito a partir de 26/11/2026; para ver o da outra pessoa, sincronize as conferências.'],
       ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
       ['Histórico de rodadas', 'Todas as conferências feitas, com quem, quando e o valor. «Abrir na conferência» leva ao relatório para dar o aceite.']
@@ -16717,6 +16993,7 @@ const GUIA = [
       ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
       ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
       ['Acompanhe e trate em lote', 'Filtre por aba e situação. Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Volte à linha da Conferência', 'Clique na NC para abrir: **Abrir na Conferência** leva ao relatório do prestador com a tabela filtrada pela paciente. Se o mesmo prestador já tem NC da mesma natureza no mês, aparece o aviso «🔁 N NCs de …». No Fechamento, o botão «N NC(s)» na linha do prestador abre esta tela filtrada por ele.'],
       ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e os indicadores; depois, a ferramenta oferece marcar as NCs como enviadas.']
     ],
     subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],
@@ -16731,7 +17008,7 @@ const GUIA = [
     passos: [
       ['Acompanhe as Etapas do mês', 'Marcos da competência e o checklist de cada repasse, com os filtros Vencidas e Vencem em 3 dias.'],
       ['Abra o repasse', 'Repasse USG, IMG ou Curitiba (V3): cada prestador com o valor de cada unidade, BOARD, PLANTÃO, DESCONTOS e TOTAL. Preencha o que é do mês (plantão, descontos a conferir).'],
-      ['Resolva os avisos', 'O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
+      ['Resolva os avisos', 'Na linha do prestador, o selo do contrato mostra «✓ Vigente» ou o problema (sem contrato, vencido, vence em N dias, não anexado ao MV), e «N NC(s)» abre as NCs dele. O selo «⚠ avisos» abre a lista embaixo do prestador: % fora da faixa, convênio sem tipo, variação acima do limite, linhas pendentes.'],
       ['Envie', '«Copiar prévia» copia o texto do e-mail. Na linha do prestador, marque **E-mail**, **NF recebida** e **NF ao Financeiro** (clicar grava a data de hoje; clicar de novo desfaz).'],
       ['Ajuste o mês', '«Ajustes do mês», embaixo da tabela, guarda descontos, NFs complementares e observações. Abre sozinho quando há desconto a conferir.'],
       ['Exporte', '«Exportar ▾», no topo, junta a planilha de controle, o resumo do mês e a pasta da competência. A data de pagamento aparece ao lado da situação.']
@@ -16742,7 +17019,7 @@ const GUIA = [
       ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
       ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],
       ['Produção USG e classe', 'A produção de USG por unidade e a classe resultante de cada prestador do IMG.'],
-      ['Resumo do mês', 'Totais por unidade, faixa e classe; prestadores por situação; variações. (Antes se chamava «Indicadores».)']
+      ['Resumo do mês', 'Totais por unidade, faixa e classe; prestadores por situação; variações. No fim, **Comparação com os 3 meses anteriores**: o valor de cada prestador ao lado da média dos meses anteriores, em vermelho quando passa do limite de variação; confira antes de enviar. (Antes se chamava «Indicadores».)']
     ],
     significados: [
       ['Verificar', '--s-pendente', 'Falta aceite em alguma rodada, ou há marca manual.'],
@@ -16977,7 +17254,7 @@ function iniciarVerificacaoAtualizacao() {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
-  window.__RM = { S, irPara, t: { confirmar, convenioCompativel, nomesEqConvenio, alterarNomeEqConvenio, listaEquivalenciasConvenio, conflitosEqConvenio, resolverConflitoNomeConvenio, listaEquivalenciasPrestador, alterarAliasPrestador, conflitosAliasPrestador, resolverConflitoAlias, prestadorDoMedico, indicePrestadores, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
+  window.__RM = { S, irPara, t: { confirmar, convenioCompativel, nomesEqConvenio, alterarNomeEqConvenio, listaEquivalenciasConvenio, conflitosEqConvenio, resolverConflitoNomeConvenio, listaEquivalenciasPrestador, alterarAliasPrestador, conflitosAliasPrestador, resolverConflitoAlias, prestadorDoMedico, indicePrestadores, novoContrato, contratosVazio, ctEstado: () => CT, avisoContratoPrestador, contratoFech, avisoContratoConf, producaoPorPessoa, resultadosBuscaGeral, comparacaoMesesAnteriores, secaoComparacaoMeses, prestadorDaNC, ncsDoPrestador, alertaNCRepetida, abrirNCsDoPrestador, ncsFech, cartaoPctUSGConf, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
     sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), syncsOcupadas: () => Object.fromEntries(Object.entries(SINC).map(([k, s]) => [k, s.estado.ocupado])), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 

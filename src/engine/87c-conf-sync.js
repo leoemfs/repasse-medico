@@ -70,3 +70,18 @@ function resumoAutoresConf(partes) {
   for (const r of partes.rodadas || []) { add(r.operador, 'rodadas'); if (r.aceite) add(r.aceite.por, 'aceites'); }
   return [...m].map(([quem, n]) => ({ quem, ...n }));
 }
+
+/* Item 16 da lista de 23/12/2026 — produção de cada pessoa na competência, com o que já é guardado com autor
+ * (desde 26/11/2026): decisões por linha (por tipo), observações, rodadas importadas, relatórios aceitos e NCs
+ * registradas. Por relatório, conta o aceite da última rodada. Só leitura. */
+function producaoPorPessoa(partes, ncs = []) {
+  const m = new Map(), pega = quem => { const k = String(quem || '').trim() || '—'; return m.get(k) || m.set(k, { quem: k, decisoes: 0, porTipo: {}, observacoes: 0, rodadas: 0, aceites: 0, ncs: 0 }).get(k); };
+  for (const d of partes?.decisoes || []) { const a = pega(d.por); a.decisoes++; a.porTipo[d.tipo || 'outro'] = (a.porTipo[d.tipo || 'outro'] || 0) + 1; }
+  for (const o of partes?.observacoes || []) pega(o.por).observacoes++;
+  for (const r of partes?.rodadas || []) pega(r.operador).rodadas++;
+  for (const g of gruposDeRodadas(partes?.rodadas || [])) if (g.ultima.aceite) pega(g.ultima.aceite.por).aceites++;
+  for (const n of ncs) pega(n.criadaPor).ncs++;
+  const l = [...m.values()], tot = k => l.reduce((s, a) => s + a[k], 0), T = { decisoes: tot('decisoes'), aceites: tot('aceites'), ncs: tot('ncs'), observacoes: tot('observacoes'), rodadas: tot('rodadas') };
+  for (const a of l) a.parteAceites = T.aceites ? Math.round(a.aceites / T.aceites * 100) : 0;
+  return { pessoas: l.sort((a, b) => b.aceites - a.aceites || b.decisoes - a.decisoes || a.quem.localeCompare(b.quem)), totais: T };
+}
