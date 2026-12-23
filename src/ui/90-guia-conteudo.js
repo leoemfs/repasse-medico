@@ -10,7 +10,7 @@
  * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
  * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
  * ============================================================ */
-const GUIA_ATUALIZADO_EM = '3.0.0-alpha.98';
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.100';
 const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
 const GUIA = [
   {

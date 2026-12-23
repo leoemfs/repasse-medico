@@ -326,6 +326,8 @@ function desenharSubnav(pag) {
 // Posição da rolagem de cada tela: ao sair e voltar, a tela abre onde estava (filtros e abas já ficam na memória).
 const ROLAGEM_PAG = {};
 function irPara(pag) {
+  // «rota/subaba» (ex.: #fechamento/usg) abre a tela já na subaba (menu em áreas, v3.0.0-alpha.100).
+  if (String(pag).includes('/') && typeof SUB_ROTA !== 'undefined') { const [r, sub] = String(pag).split('/'); if (SUB_ROTA[r] && typeof TELAS !== 'undefined' && TELAS[pag]) SUB_ROTA[r].aplicar(sub); pag = r; }
   if (!PAGINAS[pag]) pag = 'inicio';
   const anterior = paginaAtual, outra = anterior !== pag;
   if (outra && anterior && PAGINAS[anterior]) ROLAGEM_PAG[anterior] = window.scrollY;
@@ -339,6 +341,7 @@ function irPara(pag) {
   desenharSubnav(pag);
   try { atualizarPillMenu(); } catch (e) { }
   const r = RENDER[pag] ? RENDER[pag]() : null;
+  try { sincronizarAbasTopo(); } catch (e) { console.warn('abas do topo', e); }
   window.scrollTo(0, alvoY);
   // Tela que desenha depois (assíncrona): aplica de novo quando terminar, se ninguém rolou nem trocou de tela no meio.
   if (alvoY && r && typeof r.then === 'function') r.then(() => { if (paginaAtual === pag && window.scrollY < alvoY - 2 && window.scrollY <= 2) window.scrollTo(0, alvoY); }, () => { });
@@ -367,6 +370,7 @@ function iniciarMenu() {
   aplicarMenu(lerLocal(CHAVES.menu) === true || telaEstreita());
   try { window.matchMedia('(max-width: 900px)').addEventListener('change', e => { if (e.matches) aplicarMenu(true); else aplicarMenu(lerLocal(CHAVES.menu) === true); }); } catch (e) { }
   $('btnMenu').onclick = alternarMenu;
+  try { iniciarMenuAreas(); } catch (e) { console.warn('menu em áreas', e); }
   try { desenharFavoritos(); } catch (e) { console.warn('favoritos', e); }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); alternarMenu(); } });
 }
