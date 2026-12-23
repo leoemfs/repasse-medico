@@ -136,7 +136,7 @@ const GUIA = [
       ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
       ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],
       ['Produção USG e classe', 'A produção de USG por unidade e a classe resultante de cada prestador do IMG.'],
-      ['Indicadores', 'Totais por unidade, faixa e classe; prestadores por situação; variações.']
+      ['Resumo do mês', 'Totais por unidade, faixa e classe; prestadores por situação; variações. (Antes se chamava «Indicadores».)']
     ],
     significados: [
       ['Verificar', '--s-pendente', 'Falta aceite em alguma rodada, ou há marca manual.'],

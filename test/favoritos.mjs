@@ -12,7 +12,7 @@ p.on('pageerror', e => erros.push(e.message));
 await p.goto(html + '#inicio'); await p.waitForFunction(() => window.__RM);
 const titulo = () => p.textContent('#titulo');
 ok(await p.isVisible('#favs .fav-vazio'), 'sem favoritos: mostra a dica do «+»');
-ok(await p.evaluate(() => document.querySelectorAll('.nav a[data-pag]').length) === 8, 'menu principal continua com 8 abas');
+ok(await p.evaluate(() => document.querySelectorAll('.nav a[data-pag]').length) === 9, 'menu principal continua com as mesmas abas (8 + Guia de uso)');
 await p.click('#favAdd');
 ok(await p.isVisible('#favEscolha'), '«+» abre a lista');
 const linhas = await p.$$eval('#favEscolha label', l => l.map(x => (x.classList.contains('sub') ? '  ' : '') + x.textContent.trim()));
