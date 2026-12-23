@@ -230,6 +230,21 @@ function desenharProducao(corpo, f) {
     ${lista.sort((a, b) => a.nome.localeCompare(b.nome)).map(x => { const prod = f.usg.find(y => y.cod === x.cod)?.producao || {}, im = f.img.find(y => y.cod === x.cod) || x;
       return `<tr><td><b>${esc(im.classe)}</b></td><td>${esc(x.cod)}</td><td class="fh-nome">${esc(x.nome)}</td>${un.map(u => `<td class="n">${celValor(prod[u.cod])}</td>`).join('')}<td class="n"><b>${fmtBR(im.producaoUSG)}</b></td><td class="small">${im.classeFixa ? `fixo classe ${esc(im.classe)} · pela produção: ${esc(im.classeCalculada)}` : !im.producaoUSG ? 'sem produção de USG / classe D' : ''}</td></tr>`; }).join('') || `<tr><td colspan="${un.length + 5}" class="muted">Sem produção de USG nesta competência.</td></tr>`}</tbody></table></div></div>`;
 }
+// Item 15 (23/12/2026): fechamentos dos 3 meses anteriores, montados como o da competência (as rodadas já vêm na janela).
+function fechamentosAnteriores(n = 3) {
+  const base = { rodadas: S.rodadas, cfg: S.cfg }, out = [];
+  for (let i = 1; i <= n; i++) { const ch = competenciaVizinha(S.comp, -i); out.push(montarFechamento({ ...base, chave: ch, decisoes: indiceDecisoesComp(ch), fechada: compFechada(ch), fech: fechDaCompetencia(ch), fluxoComp: S.fluxo.competencias[ch] })); }
+  return out;
+}
+function secaoComparacaoMeses(f) {
+  const lim = +S.cfg.fechamento.variacaoAlerta || 0, l = comparacaoMesesAnteriores(f, fechamentosAnteriores(3), lim);
+  const vari = x => x.variacao === null ? '<span class="small muted">sem meses anteriores</span>' : `<span class="badge ${x.alerta ? 'err' : 'ok'}">${x.variacao > 0 ? '+' : ''}${fmtBR(x.variacao)}%${x.alerta ? ' · conferir' : ''}</span>`;
+  const nAl = l.filter(x => x.alerta).length;
+  return `<div class="card" id="fhCompMeses"><h3>Comparação com os 3 meses anteriores <span class="muted small">${nAl ? `${nAl} prestador(es) acima de ${lim}%` : `nenhuma variação acima de ${lim}%`}</span></h3>
+    <p class="small muted" style="margin:0 0 8px">Valor da competência × média dos meses anteriores em que o prestador teve valor (até 3). Em vermelho, variação acima do limite do Fechamento: confira antes de enviar o e-mail.</p>
+    ${l.length ? `<div class="tw" style="max-height:420px"><table><thead><tr><th>Repasse</th><th>Cód.</th><th>Prestador</th><th class="n">${esc(rotuloCompetencia(S.comp))}</th><th class="n">Média</th><th class="n">Meses</th><th>Variação</th></tr></thead><tbody>
+    ${l.map(x => `<tr><td>${esc(x.tipo.toUpperCase())}</td><td>${esc(x.cod)}</td><td>${esc(x.nome)}</td><td class="n">${fmtBR(x.atual)}</td><td class="n">${x.media === null ? '—' : fmtBR(x.media)}</td><td class="n">${x.meses}</td><td>${vari(x)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">Nenhum prestador com valor nesta competência.</p>'}</div>`;
+}
 function desenharIndicadoresFech(corpo, f) {
   const ind = indicadoresFechamento(f, S.cfg, S.nc.itens.filter(x => x.competencia === S.comp));
   const tab = (titulo, pares, fmt = v => 'R$ ' + fmtBR(v)) => `<div class="card"><h3>${titulo}</h3>${pares.length ? `<table class="fh-ind">${pares.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(v)}</td></tr>`).join('')}</table>` : '<p class="muted small">—</p>'}</div>`;
@@ -237,6 +252,7 @@ function desenharIndicadoresFech(corpo, f) {
     <div class="nc-kpi warn"><b>${ind.variacoes.length}</b><small>variações acima de ${S.cfg.fechamento.variacaoAlerta}%</small></div><div class="nc-kpi err"><b>${ind.ncs.impactam}</b><small>NCs que impactam o pagamento</small></div><div class="nc-kpi"><b>${ind.decisoes}</b><small>linhas com decisão</small></div></div>
     <div class="grid3">${tab('USG por unidade', ind.usgPorUnidade)}${tab('USG por faixa', ind.usgPorFaixa)}${tab('Prestadores por situação', ind.porSituacao, v => v)}
       ${tab('IMG por unidade', ind.imgPorUnidade)}${tab('IMG por classe', ind.imgPorClasse)}${tab('Variação × competência anterior', ind.variacoes, v => (v > 0 ? '+' : '') + fmtBR(v) + '%')}</div>
+    ${secaoComparacaoMeses(f)}
     <p class="small muted">Cobertura automática por prestador: em <a href="#equivalencias" data-destrava>Equivalências › O que mais destrava</a>.</p>`;
 }
 
