@@ -26,6 +26,10 @@ Antes de construir, diga em uma linha o tamanho e o que ele vai custar.
 - **Sem ciclos de captura de tela:** conferir só que a página abre sem erro de script; quem avalia o visual é o usuário, no link.
 - **Nada de commit ou PR por prévia.** Só a versão **aprovada** vai para `docs/prototipos/`, no mesmo commit da implementação; a solicitação é registrada em `docs/proximas-funcoes.md` com o link do artefato.
 
+### 2b. Padrão de telas (aprovado em 23/12/2026)
+- Toda tela nova ou mudança segue `docs/padrao-de-telas.md`: **área → tela → aba**, sem aba dentro de aba; seção, função e janela com regras próprias.
+- **Prévia antes de qualquer mudança visual**, conferida contra o padrão.
+
 ### 3. Economia
 - **Não reler o projeto todo:** procurar com `grep` o trecho exato; abrir só os arquivos do item.
 - **Testes:** localmente, só os do que mudou (`node tools/testes.mjs <nome> …`). A suíte completa roda sozinha no GitHub a cada envio (`.github/workflows/testes.yml`); rodar a completa localmente só em **G** ou antes de publicar várias mudanças juntas. **Não** repetir a suíte só porque juntou a `main`: basta o teste do que mudou.
