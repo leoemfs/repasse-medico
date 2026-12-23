@@ -145,8 +145,7 @@ function desenharPaginaConferencia() {
     $('cfExtra').querySelectorAll('[data-cfalias]').forEach(b => b.onclick = async () => {
       const op = await exigirOperador(); if (!op || !prest) return;
       if (!await confirmar('Vincular como alias?', `«${esc(b.dataset.cfalias)}» (Apolo) passa a identificar o prestador ${esc(prest.cod)} - ${esc(prest.nomeMV)}. O alias fica validado por ${esc(op)}.`, 'Vincular')) return;
-      prest.aliases = prest.aliases || [];
-      prest.aliases.push({ nome: b.dataset.cfalias, status: 'validado', responsavel: op, em: agoraISO(), motivo: 'vinculado na Conferência', origem: 'conferência', competencia: S.comp });
+      const x = alterarAliasPrestador(S.cfg, prest.cod, b.dataset.cfalias, 'validado', op, 'vinculado na Conferência', 'conferência', S.comp); if (x.erro) return avisar(x.erro, 'warn');
       salvarCfg(`Alias «${b.dataset.cfalias}» validado para o prestador ${prest.cod}.`, 'aliases'); extra();
     });    resumoOQueConferir();
   };
