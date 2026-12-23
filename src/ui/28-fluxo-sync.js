@@ -43,7 +43,7 @@ async function escolherPastaSync() {
 // Sincronização do Fluxo pelo núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. O Fluxo continua
 // valendo também na pasta antiga dele («legado») e mantém a barra com os botões próprios (trocar pasta, desconectar).
 const SINC_FLUXO = criarSincronizacao({
-  id: 'fluxo', rotulo: 'Fluxo', idBarra: 'fxSync', estado: SY, aceitaLegado: true, porCompetencia: true, telas: ['#fluxo'],
+  id: 'fluxo', rotulo: 'Fluxo', nomePainel: 'Fluxo mensal', idBarra: 'fxSync', estado: SY, aceitaLegado: true, porCompetencia: true, telas: ['#fluxo'],
   arquivo: arquivoSync, schema: SCHEMA_FLUXO_SYNC, nomeArquivo: 'o Fluxo desta competência',
   pode: () => !!S.comp,
   pasta: () => dirFluxo(), local: () => SY.legado ? '' : (SY.nomeFluxo || PASTAS_RAIZ.fluxo.nome),
