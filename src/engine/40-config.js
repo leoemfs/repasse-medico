@@ -176,6 +176,74 @@ function prestadorDoMedico(idx, medicoApolo) {
   if (a.length > 1) return { estado: 'conflito', candidatos: a.map(x => x.p) };
   return { estado: 'sem-cadastro' };
 }
+/* ---------- Equivalências de nomes de médico (aliases), v3.0.0-alpha.108, parte 2 (prévia aprovada em 23/12/2026) ----------
+ * A mesma rotina das equivalências TUSS e dos nomes de convênio: sugestão (médico do Apolo sem vínculo com nome parecido
+ * no cadastro) entra como pendente → alguém valida (fica quem e quando) → só o alias «validado» identifica o prestador
+ * (RN-208, como antes). «Não é o mesmo» guarda o alias como «desativado» e a sugestão não volta. O mesmo nome ligado a
+ * dois prestadores já era conflito em prestadorDoMedico (não é aplicado); aqui ele aparece para resolver. */
+const STATUS_ALIAS = { pendente: 'Pendente', validado: 'Validado', desativado: 'Desativado' };
+// Prestadores do cadastro com nome parecido (todas as palavras do nome menor, com 2 ou mais, estão no maior). Só dica.
+function prestadoresParecidos(cfg, nome) {
+  const t = tokensNome(norm(nome));
+  return (cfg.prestadores || []).filter(p => {
+    const q = tokensNome(norm(p.nomeMV)); if (!q.length) return false;
+    const [menor, maior] = q.length <= t.length ? [q, t] : [t, q];
+    return menor.length >= 2 && menor.every(x => maior.includes(x));
+  }).slice(0, 3);
+}
+// Nomes (normalizados) que identificam mais de um prestador: nome do MV ou alias validado.
+function conflitosAliasPrestador(cfg) {
+  return [...indicePrestadores(cfg)].filter(([, a]) => a.length > 1).map(([n, a]) => ({ nome: n, prestadores: a.map(x => x.p) }));
+}
+// Muda a situação de um alias (cria o registro se não existir). Devolve {ok, alias} ou {erro}.
+function alterarAliasPrestador(cfg, cod, nome, novoStatus, responsavel = '', motivo = '', origem = '', competencia = '') {
+  const p = (cfg.prestadores || []).find(x => String(x.cod) === String(cod)), v = String(nome || '').trim();
+  if (!p) return { erro: `Prestador ${cod} não está cadastrado.` };
+  if (!v) return { erro: 'Nome vazio.' };
+  if (norm(v) === norm(p.nomeMV)) return { erro: `«${v}» já é o nome do prestador no MV.` };
+  if (!STATUS_ALIAS[novoStatus]) return { erro: `Situação inválida «${novoStatus}».` };
+  p.aliases = p.aliases || [];
+  let a = p.aliases.find(x => norm(x.nome) === norm(v));
+  if (!a) { a = { nome: v, status: 'pendente', responsavel: '', em: '', motivo: '', origem: origem || 'cadastro manual', competencia, historico: [] }; p.aliases.push(a); }
+  const em = agoraISO();
+  a.historico = [...(a.historico || []), { em, por: responsavel || '', de: a.status || '', para: novoStatus, motivo }];
+  a.status = novoStatus;
+  if (novoStatus === 'validado') { a.responsavel = responsavel || ''; a.em = em; if (motivo) a.motivo = motivo; if (competencia) a.competencia = competencia; }
+  return { ok: true, prestador: p, alias: a };
+}
+// Uma linha por alias registrado, por sugestão (médico do Apolo sem vínculo, nome parecido) e por médico sem prestador.
+// medicos: [[nome no Apolo, nº de laudos], …] da planilha aberta.
+function listaEquivalenciasPrestador(cfg, medicos = []) {
+  const idx = indicePrestadores(cfg), conf = new Set(conflitosAliasPrestador(cfg).map(c => c.nome));
+  const uso = new Map((medicos || []).map(([m, n]) => [norm(m), n])), linhas = [];
+  const base = p => ({ cod: String(p.cod), nomeMV: p.nomeMV || '' });
+  for (const p of cfg.prestadores || []) for (const a of p.aliases || []) {
+    const status = STATUS_ALIAS[a.status] ? a.status : 'pendente';
+    linhas.push({ ...base(p), nome: a.nome, status, responsavel: a.responsavel || '', em: a.em || '', origem: a.origem || '', motivo: a.motivo || '', historico: a.historico || [],
+      conflito: status === 'validado' && conf.has(norm(a.nome)), uso: uso.get(norm(a.nome)) || 0 });
+  }
+  // Médico do Apolo que não identifica ninguém: sugestão para cada prestador parecido (menos onde já foi decidido);
+  // sem parecido, ou com todos recusados, fica «sem prestador», para ligar à mão. Alias pendente já aparece acima.
+  const registrados = new Set((cfg.prestadores || []).flatMap(p => (p.aliases || []).map(a => `${p.cod}|${norm(a.nome)}`)));
+  const pendentes = new Set((cfg.prestadores || []).flatMap(p => (p.aliases || []).filter(a => a.status === 'pendente').map(a => norm(a.nome))));
+  for (const [m, n] of medicos || []) {
+    const k = norm(m); if (!k || idx.has(k) || pendentes.has(k)) continue;
+    const par = prestadoresParecidos(cfg, m).filter(p => !registrados.has(`${p.cod}|${k}`));
+    if (par.length) for (const p of par) linhas.push({ ...base(p), nome: m, status: 'pendente', sugestao: true, origem: 'sugestão: nome parecido no cadastro', responsavel: '', em: '', historico: [], conflito: false, uso: n });
+    else linhas.push({ cod: '', nomeMV: '', nome: m, status: 'sem-prestador', origem: 'médico só no Apolo', responsavel: '', em: '', historico: [], conflito: false, uso: n });
+  }
+  return linhas;
+}
+// Resolve um conflito: o nome fica só no prestador escolhido; nos outros, o alias é desativado (o nome do MV não muda).
+function resolverConflitoAlias(cfg, nome, codManter, responsavel = '', motivo = '') {
+  const k = norm(nome); let n = 0;
+  for (const p of cfg.prestadores || []) {
+    if (String(p.cod) === String(codManter)) continue;
+    const a = (p.aliases || []).find(x => norm(x.nome) === k && x.status === 'validado');
+    if (a && alterarAliasPrestador(cfg, p.cod, a.nome, 'desativado', responsavel, motivo || `conflito: o nome fica no prestador ${codManter}`).ok) n++;
+  }
+  return n;
+}
 // Médicos do Apolo ligados a um prestador do MV (para filtrar «Só no laudo» na conferência).
 function medicosDoPrestador(cfg, cod) {
   const p = cfg.prestadores.find(x => String(x.cod) === String(cod));
