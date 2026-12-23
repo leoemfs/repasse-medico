@@ -293,6 +293,51 @@ function voltarPrestadoresDispensados(base, cods) {
   base.dispensados = (base.dispensados || []).filter(d => !l.has(String(d.cod)));
   return antes - base.dispensados.length;
 }
+/* ---------- Cadastro único com Bases (item 6 da lista de melhorias, 23/12/2026) ----------
+ * O cadastro de Bases → Prestadores manda no código e no nome; os contratos guardam só o que é deles (CRM, CNPJ, e-mail…).
+ * divergenciasCadastroContratos: compara cada prestador com contrato não encerrado com o cadastro de Bases.
+ *   codigo:  sem código do MV, ou com código que não está em Bases;
+ *   nome:    nome diferente do nome do MV em Bases;
+ *   repasse: Bases marca «não realiza repasse», mas o contrato não está encerrado;
+ *   pct:     contrato de USG com % na regra («44%») diferente do % que Bases usa na unidade do contrato. */
+const pctDaRegraContrato = regra => { const m = String(regra || '').match(/(\d+(?:[.,]\d+)?)\s*%/); return m ? +m[1].replace(',', '.') / 100 : null; };
+const _pctTxt = v => `${String(r2(v * 10000) / 100).replace('.', ',')}%`;
+function divergenciasCadastroContratos(base, cfg) {
+  const porCod = new Map((cfg?.prestadores || []).filter(p => p.cod).map(p => [String(p.cod), p]));
+  const porNome = new Map((cfg?.prestadores || []).filter(p => p.nomeMV).map(p => [norm(p.nomeMV), p]));
+  const saida = [];
+  for (const p of base.prestadores) {
+    const cts = base.contratos.filter(c => c.prestadorId === p.id && grupoSituacao(c.situacao) !== 'encerrado');
+    if (!cts.length) continue;
+    const pb = p.cod ? porCod.get(String(p.cod)) : null, itens = [];
+    if (!p.cod) { const s = porNome.get(norm(p.nome)); itens.push({ codigo: 'codigo', texto: s ? `Sem código do MV. Em Bases há «${s.nomeMV}» com o código ${s.cod}.` : 'Sem código do MV e sem nome igual em Bases.', sugestao: s ? String(s.cod) : '' }); }
+    else if (!pb) itens.push({ codigo: 'codigo', texto: `O código ${p.cod} não está em Bases → Prestadores.` });
+    if (pb && pb.nomeMV && norm(pb.nomeMV) !== norm(p.nome)) itens.push({ codigo: 'nome', texto: `Nome no contrato «${p.nome}»; em Bases «${pb.nomeMV}».`, sugestao: pb.nomeMV });
+    if (pb?.naoRealizaRepasse) itens.push({ codigo: 'repasse', texto: 'Em Bases está como «não realiza repasse», mas o contrato não está encerrado.' });
+    if (pb) for (const ct of cts) {
+      const pc = /usg/i.test(ct.tipo || '') ? pctDaRegraContrato(ct.regra) : null; if (pc === null) continue;
+      for (const un of ct.unidades || []) {
+        const pe = pctUSGEsperado(cfg, pb, un);
+        if (pe !== null && Math.abs(pe - pc) > 0.00005) itens.push({ codigo: 'pct', contrato: ct.id, unidade: String(un), texto: `${ct.id}: contrato diz ${_pctTxt(pc)}; Bases usa ${_pctTxt(pe)} na unidade ${un}.` });
+      }
+    }
+    if (itens.length) saida.push({ prestadorId: p.id, cod: p.cod, nome: p.nome, itens });
+  }
+  return saida.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+// «Usar o cadastro de Bases»: põe o código (quando o nome bate) e o nome do MV nos prestadores dos contratos. Não mexe no %.
+function alinharCadastroComBases(base, cfg) {
+  const feitos = [];
+  for (const d of divergenciasCadastroContratos(base, cfg)) {
+    let p = base.prestadores.find(x => x.id === d.prestadorId); if (!p) continue;
+    const cod = d.itens.find(i => i.codigo === 'codigo' && i.sugestao)?.sugestao;
+    if (cod && !base.prestadores.some(x => x.cod === cod || x.id === cod)) { const antigo = p.id; p.cod = cod; p.id = cod; base.contratos.forEach(c => { if (c.prestadorId === antigo) c.prestadorId = cod; }); feitos.push(`${p.nome}: código ${cod}`); }
+    const pb = (cfg?.prestadores || []).find(x => p.cod && String(x.cod) === String(p.cod));
+    if (pb?.nomeMV && norm(pb.nomeMV) !== norm(p.nome)) { feitos.push(`${p.nome} → ${pb.nomeMV}`); p.nome = pb.nomeMV; }
+  }
+  return feitos;
+}
+
 // Excluir contrato criado por engano: só sem aditivo e sem encerramento. O prestador sai junto se não tiver outro contrato.
 function excluirContrato(base, id) {
   const ct = contratoPorId(base, id); if (!ct) throw new Error(`Contrato ${id} não encontrado.`);
