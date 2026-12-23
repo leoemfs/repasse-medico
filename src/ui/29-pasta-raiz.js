@@ -265,7 +265,7 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
 const CHAVE_SYNC_EQ = CHAVES.eqSyncBase, ARQ_EQ = 'equivalencias.json';
 const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
 const SINC_EQ = criarSincronizacao({
-  id: 'eq', rotulo: 'Equivalências', idBarra: 'eqSync', arquivo: ARQ_EQ, schema: SCHEMA_EQ_SYNC, nomeArquivo: 'a base de equivalências',
+  id: 'eq', rotulo: 'Equivalências', nomePainel: 'Equivalências TUSS', idBarra: 'eqSync', arquivo: ARQ_EQ, schema: SCHEMA_EQ_SYNC, nomeArquivo: 'a base de equivalências',
   telas: ['#equivalencias'],
   pasta: (chave, criar) => dirSistema('eq', criar), local: () => localSistema('eq'),
   dadosDoArquivo: d => d.eq, ler: () => S.eq, base: () => lerLocal(CHAVE_SYNC_EQ),
@@ -316,8 +316,7 @@ function cartaoPastaRaiz() {
     ${v && (v.antiga || v.sistemaAntigo.length) ? `<div class="aviso-fixo warn small"><b>Estrutura antiga ainda em uso</b> — continua funcionando, e nada se perde. Quando puder, mova à mão (guia em Configurações → Pastas e sincronização):
       <ul style="margin:4px 0 0">${v.sistemaAntigo.map(x => `<li><code>${esc(x.de)}</code> → <code>${esc(x.para)}</code></li>`).join('')}${v.antiga ? `<li><code>Competências › ${esc(nomeCompPasta(S.comp))}</code> → <code>${esc(pastaAno(+S.comp.slice(0, 4)).nome)} › ${esc(nomePastaMes(S.comp))}</code> (a ferramenta lê as duas enquanto isso)</li>` : ''}</ul></div>` : ''}
     <div class="pr-st"><span>${v ? (v.faltam.length ? `<span class="badge warn">${v.faltam.length} pasta(s) faltando</span> <span class="small muted">${esc(v.faltam.slice(0, 3).join(' · '))}${v.faltam.length > 3 ? ' …' : ''}</span>` : '<span class="badge ok">pastas da competência em ordem</span>') : '<span class="small muted">conferindo as pastas…</span>'}</span>
-      <span class="small muted">${u ? `última leitura ${new Date(u.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}: ${u.pdfs} PDF(s) na pasta · ${u.novos} novo(s) · ${u.mudaram} atualizado(s)` : 'ainda não lida nesta sessão'}</span>${(() => { const ig = Object.values(pdfsIgnorados()).filter(x => x.comp === S.comp); return ig.length ? ` <button class="sec mini" id="prIgnorados">PDFs ignorados (${ig.length})</button>` : ''; })()}
-      <span class="small muted">Fluxo: ${esc({ ok: 'sincronizado', erro: 'sem acesso', conflito: 'conflito', permissao: 'liberar acesso' }[SY.status] || SY.status)} · Equivalências: ${esc({ ok: 'sincronizadas', erro: 'sem acesso', conflito: 'conflito', juntar: 'falta juntar', permissao: 'liberar acesso', off: '—' }[SYQ.status] || SYQ.status)}</span></div>`}</div>`;
+      <span class="small muted">${u ? `última leitura ${new Date(u.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}: ${u.pdfs} PDF(s) na pasta · ${u.novos} novo(s) · ${u.mudaram} atualizado(s)` : 'ainda não lida nesta sessão'}</span>${(() => { const ig = Object.values(pdfsIgnorados()).filter(x => x.comp === S.comp); return ig.length ? ` <button class="sec mini" id="prIgnorados">PDFs ignorados (${ig.length})</button>` : ''; })()}</div>`}</div>`;
 }
 function ligarPastaRaiz() {
   if ($('prConectar')) $('prConectar').onclick = () => escolherPastaSync();
@@ -341,4 +340,6 @@ function complementoInicioPastaRaiz() {
   const pg = $('pag-inicio'); if (!pg) return;
   const alvo = pg.querySelector('.ini-dia'); const html = cartaoPastaRaiz();
   if (html) { alvo ? alvo.insertAdjacentHTML('afterend', html) : pg.insertAdjacentHTML('afterbegin', html); ligarPastaRaiz(); }
+  // Painel único de sincronização, logo abaixo do cartão da pasta raiz.
+  const ps = cartaoSincronizacao(), pr = pg.querySelector('.pr-card'); if (ps && pr) { pr.insertAdjacentHTML('afterend', ps); ligarPainelSync(); }
 }

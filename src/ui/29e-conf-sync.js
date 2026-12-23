@@ -13,7 +13,7 @@ async function dirConfSync(chave, criar = true) { const d = await dirCompetencia
 let NOVAS_CONF = { decisoes: 0, observacoes: 0, rodadas: 0 };   // o que chegou na última mescla (para o aviso)
 const SINC_CONF = criarSincronizacao({
   id: 'conf', rotulo: 'Conferências', idBarra: 'confSync', arquivo: ARQ_CONF_SYNC, schema: SCHEMA_CONF_SYNC, nomeArquivo: 'a base de conferências',
-  porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, extras: { autores: [], local: '' },
+  porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, textoOk: 'Conferências sincronizadas', textoConflitoBarra: () => '', rotuloBotao: 'Sincronizar conferências', extras: { autores: [], local: '' },
   pode: () => !!S.compReg,
   pasta: dirConfSync, local: () => SYD.local || nomePastaMes(S.comp),
   dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], rodadas: d.rodadas || [] }),
