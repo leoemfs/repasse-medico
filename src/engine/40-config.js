@@ -61,7 +61,7 @@ function configPadrao() {
     prestadores: [],
     faturistas: clone(FATURISTAS_PADRAO),
     faixasUSG: clone(FAIXAS_USG_PADRAO), classes: classesPadrao(), convenios: [], fechamento: { ...FECHAMENTO_PADRAO }, reajusteAnual: reajustePadrao(),
-    classificacao: clone(CLASSIFICACAO_PADRAO)
+    classificacao: clone(CLASSIFICACAO_PADRAO), naoPagos: []
   };
 }
 
@@ -77,6 +77,7 @@ function validarConfig(c) {
     if (c.faturistas !== undefined && (!Array.isArray(c.faturistas) || c.faturistas.some(f => !f.nome))) erros.push('tabela de faturistas inválida');
     if (p && p.retencaoNC !== undefined && !(+p.retencaoNC >= 1 && +p.retencaoNC <= 366)) erros.push('retenção de dados das NCs fora de 1 a 366 dias');
     if (c.modelosExportacao !== undefined && (!Array.isArray(c.modelosExportacao) || c.modelosExportacao.some(m => !m || !m.id || !Array.isArray(m.colunas)))) erros.push('modelos de exportação inválidos');
+    if (c.naoPagos !== undefined && (!Array.isArray(c.naoPagos) || c.naoPagos.some(n => !n || !String(n.cod || '').trim()))) erros.push('lista de procedimentos que não são pagos inválida');
     if (!Array.isArray(c.classificacao)) erros.push('regras de classificação inválidas');
     else for (const r of c.classificacao) { try { new RegExp(r.padrao); } catch (e) { erros.push(`regra «${r.id}» com padrão inválido`); } if (!TIPOS_ITEM[r.tipo]) erros.push(`regra «${r.id}» com tipo desconhecido`); }
     const cods = contar(c.unidades || [], u => String(u.cod));
@@ -109,6 +110,7 @@ function migrarConfig(c) {
   }
   // 11/12/2026: regra do ato de coleta (excluir do MV) entra no começo das regras de quem já tinha a configuração.
   if (Array.isArray(c.classificacao) && !c.classificacao.some(r => r.id === 'ato-coleta')) { c.classificacao.unshift({ ...CLASSIFICACAO_PADRAO.find(r => r.id === 'ato-coleta') }); mudou = true; }
+  if (!Array.isArray(c.naoPagos)) { c.naoPagos = []; mudou = true; }   // item 13 (23/12/2026): procedimentos que não são pagos
   if (!Array.isArray(c.descontos)) { c.descontos = []; mudou = true; }   // descontos parcelados (SOL-F31)
   if (!c.reajusteAnual) { c.reajusteAnual = reajustePadrao(); mudou = true; }   // SOL-F49: lembrete do reajuste anual (janeiro, a partir do ano seguinte)
   // v3.0: nomes das pastas e modelos de exportação da equipe (vão com a configuração compartilhada).
