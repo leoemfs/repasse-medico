@@ -28,7 +28,7 @@ async function liberarPastaSync() {
   return true;
 }
 async function definirPastaSync(handle) {
-  SY.handle = handle; SY.lm = 0; SY.meta = null; SY.legado = ehPastaLegadaFluxo(handle); SYQ.lm = 0; SYQ.status = handle ? 'ok' : 'off';
+  SY.handle = handle; SY.lm = 0; SY.meta = null; SY.legado = ehPastaLegadaFluxo(handle); SYQ.lm = 0; SYQ.baseJ = ''; SYQ.status = handle ? 'ok' : 'off';
   if (handle) await dbSync('gravar', handle).catch(() => {}); else await dbSync('apagar').catch(() => {});
   iniciarTimerSync();
   // Ao conectar (ou trocar) a pasta raiz, já lê os PDFs e as planilhas da competência: antes só as bases eram sincronizadas

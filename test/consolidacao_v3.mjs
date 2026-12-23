@@ -108,6 +108,18 @@ ok(bkAntigo.equivalencias.itens.some(e => e.codigo === '40901114' && e.status ==
 await ana.evaluate(() => { const { S, t } = window.__RM; t.alterarStatusEq(S.eq, [S.eq.itens.find(e => e.codigo === '40901114').id], 'validada', 'Ana Teste', 'conferido'); window.__RM.t.salvarEq(); });
 await ana.evaluate(() => window.__RM.t.sincronizarEq());
 await leo.evaluate(() => window.__RM.t.sincronizarEq());
+// v3.0.0-alpha.94: sincronização mais leve. Com tudo em dia, abrir Equivalências só confere a data do arquivo:
+// não regrava a pasta nem a base guardada no navegador. Quando a outra pessoa grava, abrir a tela traz a mudança.
+const arqEq = pasta + '01 - Sistema/Equivalências TUSS/equivalencias.json', mtEq = fs.statSync(arqEq).mtimeMs;
+await leo.evaluate(() => { window.__gravEqBase = 0; const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'rm2.eqSyncBase') window.__gravEqBase++; return o.call(this, k, v); }; });
+await leo.evaluate(() => window.__RM.t.sincronizarEq());
+await leo.evaluate(() => { location.hash = '#equivalencias'; }); await leo.waitForTimeout(400);
+ok(fs.statSync(arqEq).mtimeMs === mtEq && await leo.evaluate(() => window.__gravEqBase) === 0, 'sem mudança, sincronizar e abrir Equivalências não regravam a pasta nem a base do navegador');
+await ana.evaluate(() => { const { S, t } = window.__RM; S.eq.itens.push(t.novaRelacao({ codigo: '99999901', titulo: 'TESTE SINCRONIZACAO', descMV: 'TESTE SINC' })); window.__RM.t.salvarEq(); });
+await ana.evaluate(() => window.__RM.t.sincronizarEq());
+await leo.evaluate(() => { location.hash = '#inicio'; }); await leo.waitForTimeout(100); await leo.evaluate(() => { location.hash = '#equivalencias'; });
+await leo.waitForFunction(() => window.__RM.S.eq.itens.some(e => e.codigo === '99999901'), null, { timeout: 5000 }).catch(() => {});
+ok(await leo.evaluate(() => window.__RM.S.eq.itens.some(e => e.codigo === '99999901') && window.__gravEqBase === 1), 'quando a Ana grava, abrir Equivalências traz a relação nova e regrava a base uma vez');
 fs.writeFileSync(out + 'v3_backup_antigo.json', JSON.stringify(bkAntigo));
 await leo.evaluate(() => window.__RM.irPara('configuracoes'));
 await leo.locator('[data-cfsub="backup"]:visible').click();

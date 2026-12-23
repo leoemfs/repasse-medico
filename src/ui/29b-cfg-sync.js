@@ -81,7 +81,7 @@ function barraCfg() {
 }
 function atualizarBarraCfg() { const b = $('cfgSync'); if (!b) return; b.outerHTML = barraCfg(); ligarBarraCfg(); }
 function ligarBarraCfg() { document.querySelectorAll('#cfgSync [data-syc]').forEach(b => b.onclick = () => sincronizarCfg({ interativo: true })); }
-window.addEventListener('hashchange', () => { if (['#bases', '#configuracoes'].includes(location.hash) && SY.handle && !SY.legado && SYC.status !== 'permissao') sincronizarCfg({ interativo: SYC.status === 'conflito' }); });
+window.addEventListener('hashchange', () => { if (['#bases', '#configuracoes'].includes(location.hash) && SY.handle && !SY.legado && SYC.status !== 'permissao') { if (SYC.status === 'ok' || SYC.status === 'edicao') checarCfgPasta(); else sincronizarCfg({ interativo: SYC.status === 'conflito' }); } });
 
 /* ---------- Nomes das pastas: padronizados (v3.0.0-alpha.14) ----------
  * Antes os nomes das subpastas eram configuráveis (cfg.pastas). Com a estrutura padronizada, os nomes são fixos e

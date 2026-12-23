@@ -119,6 +119,7 @@ function backupAntesDeSubstituir(chaveAnterior, valor) {
   gravarLocal(chaveAnterior, { em: agoraISO(), valor });
   const base = { [CHAVES.eqAnterior]: CHAVES.eqSyncBase, [CHAVES.fluxoAnterior]: CHAVES.fluxoSyncBase, [CHAVES.cfgAnterior]: CHAVES.cfgSyncBase }[chaveAnterior];
   if (base) apagarLocal(base);
+  if (base === CHAVES.eqSyncBase && typeof SYQ !== 'undefined') SYQ.baseJ = '';   // a próxima sincronização regrava a base
 }
 
 // Rodadas em IndexedDB (sem nomes de pacientes); se indisponível, ficam só na memória.

@@ -80,4 +80,4 @@ function barraNC() {
 }
 function atualizarBarraNC() { const b = $('ncSync'); if (!b) return; b.outerHTML = barraNC(); ligarBarraNC(); }
 function ligarBarraNC() { document.querySelectorAll('#ncSync [data-syn]').forEach(b => b.onclick = () => sincronizarNC({ interativo: true })); }
-window.addEventListener('hashchange', () => { if (location.hash === '#nc' && SY.handle && !SY.legado && SYN.status !== 'permissao') sincronizarNC({ interativo: SYN.status === 'conflito' }); });
+window.addEventListener('hashchange', () => { if (location.hash === '#nc' && SY.handle && !SY.legado && SYN.status !== 'permissao') { if (SYN.status === 'ok') checarNCPasta(); else sincronizarNC({ interativo: SYN.status === 'conflito' }); } });

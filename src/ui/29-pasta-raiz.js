@@ -293,14 +293,16 @@ async function sincronizarEq({ interativo = false } = {}) {
         eq = aplicarEscolhasEq(eq, conflitos, conflitos.map((x, i) => r.campos[`c${i}`] === 'remoto' ? 'remoto' : 'local'));
       }
       aplicarCobertas(eq, S.operador, S.comp);
-      const mudouLocal = JSON.stringify(eq.itens) !== JSON.stringify(S.eq.itens) || JSON.stringify(eq.compostas || []) !== JSON.stringify(S.eq.compostas || []) || JSON.stringify(eq.somas || []) !== JSON.stringify(S.eq.somas || []);
+      // Cada base vira texto uma vez só (antes eram até 10 JSON.stringify da base inteira por sincronização, na tela principal).
+      const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
+      const jMesclada = txtEq(eq), mudouLocal = jMesclada !== txtEq(S.eq);
       if (mudouLocal) {
         const novas = novasValidadasEq(antes, eq); S.eq = eq; gravarEqLocal();
         if (novas.length && remoto) avisar(`${novas.length} relação(ões) validada(s) chegaram pela pasta (${remoto.atualizadoPor || 'outra pessoa'}). Rode de novo as conferências afetadas («O que mais destrava» ou a própria Conferência).`, 'ok');
         if (location.hash === '#equivalencias') RENDER.equivalencias();
       }
-      const remEq = remoto ? JSON.stringify([remoto.eq.itens, remoto.eq.compostas || [], remoto.eq.somas || []]) : '';
-      if (remEq !== JSON.stringify([S.eq.itens, S.eq.compostas || [], S.eq.somas || []])) {
+      const remEq = remoto ? txtEq(remoto.eq) : '';
+      if (remEq !== jMesclada) {
         const fh = await dir.getFileHandle(ARQ_EQ, { create: true });
         if (lm && (await fh.getFile()).lastModified !== lm) continue;
         const meta = { atualizadoEm: agoraISO(), atualizadoPor: S.operador || '' };
@@ -309,7 +311,8 @@ async function sincronizarEq({ interativo = false } = {}) {
         const gravado = await fh.getFile(); if (await gravado.text() !== texto) continue;   // gravação simultânea: mescla de novo
         SYQ.lm = gravado.lastModified; SYQ.meta = meta;
       } else { SYQ.lm = lm; SYQ.meta = remoto ? { atualizadoEm: remoto.atualizadoEm, atualizadoPor: remoto.atualizadoPor } : SYQ.meta; }
-      gravarLocal(CHAVE_SYNC_EQ, S.eq);
+      // A base da última sincronização só é regravada quando mudou (gravarLocal relê e confere o texto inteiro).
+      const jBase = JSON.stringify(S.eq); if (jBase !== SYQ.baseJ) { gravarLocal(CHAVE_SYNC_EQ, S.eq); SYQ.baseJ = jBase; }
       SYQ.status = 'ok'; SYQ.erro = ''; SYQ.conflitos = 0; SYQ.conferidoEm = Date.now();
       sincronizarUsoEq();   // SOL-F50: resumos de uso das equivalências (arquivo próprio, sem conflito)
       return;
@@ -332,7 +335,8 @@ function barraEq() {
 }
 function atualizarBarraEq() { const b = $('eqSync'); if (!b) return; b.outerHTML = barraEq(); ligarBarraEq(); }
 function ligarBarraEq() { document.querySelectorAll('#eqSync [data-syq]').forEach(b => b.onclick = () => sincronizarEq({ interativo: true })); }
-window.addEventListener('hashchange', () => { if (location.hash === '#equivalencias' && SY.handle && !SY.legado && SYQ.status !== 'permissao') sincronizarEq({ interativo: true }); });
+// Ao abrir a tela: com tudo em dia, só confere se o arquivo da pasta mudou (leve); com pendência (juntar, conflito, erro), sincroniza com diálogo.
+window.addEventListener('hashchange', () => { if (location.hash === '#equivalencias' && SY.handle && !SY.legado && SYQ.status !== 'permissao') { if (SYQ.status === 'ok') checarEqPasta(); else sincronizarEq({ interativo: true }); } });
 
 /* ---------- Início: pasta raiz ---------- */
 const PRI = { verif: null, verifComp: '' };
