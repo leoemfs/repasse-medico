@@ -1,5 +1,5 @@
 /* ============================================================
- * SOL-F18 (v3.0.0-alpha.30) — Não conformidades compartilhadas pela pasta da rede. No núcleo comum desde a alpha.95.
+ * SOL-F18 (v3.0.0-alpha.30) — Não conformidades compartilhadas pela pasta da rede. No núcleo comum desde a alpha.97.
  * Arquivo da competência: «AAAA-MM - Mês › 02 - Não conformidades › nao_conformidades.json» (mescla em 87b-nc-sync.js).
  * Toda gravação das NCs (salvarNC) agenda a sincronização; o relógio de 30 s confere se a outra pessoa mudou o arquivo;
  * trocar a competência sincroniza a nova. Conflito (os dois mudaram a mesma NC) → a pessoa escolhe, com o histórico das duas.
@@ -37,7 +37,7 @@ const SINC_NC = criarSincronizacao({
     if (novas && remoto) avisar(`${novas} NC(s) chegaram pela pasta (${autor}).`, 'ok');
   },
   redesenhar: () => RENDER.nc(),
-  paraArquivo: partes => partes,
+  paraArquivo: (partes, chave) => ({ competencia: chave, ...partes }),
   gravarBase: gravarBaseNCSync
 });
 const SYN = SINC_NC.estado;

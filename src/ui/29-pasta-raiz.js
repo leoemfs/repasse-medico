@@ -261,7 +261,7 @@ async function atualizarDaPasta({ silencioso = false, so = null } = {}) {
   return r;
 }
 
-/* ---------- Equivalências sincronizadas (SOL-F37) — no núcleo comum desde a alpha.95 (28s-sync-nucleo.js) ---------- */
+/* ---------- Equivalências sincronizadas (SOL-F37) — no núcleo comum desde a alpha.97 (27s-sync-nucleo.js) ---------- */
 const CHAVE_SYNC_EQ = CHAVES.eqSyncBase, ARQ_EQ = 'equivalencias.json';
 const txtEq = b => JSON.stringify([b.itens, b.compostas || [], b.somas || []]);
 const SINC_EQ = criarSincronizacao({

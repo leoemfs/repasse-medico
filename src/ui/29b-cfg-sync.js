@@ -1,6 +1,6 @@
 /* ============================================================
  * v3.0 — Configuração compartilhada pela pasta raiz (01 - Sistema › Configurações compartilhadas › configuracao.json).
- * No núcleo comum desde a alpha.95 (28s-sync-nucleo.js): mescla de três vias com a última versão sincronizada,
+ * No núcleo comum desde a alpha.97 (27s-sync-nucleo.js): mescla de três vias com a última versão sincronizada,
  * conferência do que ficou gravado e escolha explícita quando os dois mudaram o mesmo item. Preferências individuais
  * (operador, tema, cor, menu) não vão para a pasta.
  * ============================================================ */

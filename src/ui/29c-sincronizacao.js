@@ -1,9 +1,10 @@
 /* ============================================================
  * Sincronização pela pasta raiz — orquestração única (v3.0.0-alpha.11, P2 da auditoria de 16/11/2026).
  * As três bases compartilhadas têm a sua leitura/mescla/gravação no próprio arquivo:
- *   Fluxo mensal → 28-fluxo-sync.js (SY) · Conferências → 29e-conf-sync.js (SYD).
- * Desde a alpha.95, Equivalências (29-pasta-raiz.js), Configuração (29b) e NCs (29d) usam o núcleo comum
- * (28s-sync-nucleo.js) e ficam no registro SINC: o relógio e o agendamento passam por ele.
+ *   Fluxo mensal → 28-fluxo-sync.js (SY) · Equivalências → 29-pasta-raiz.js (SYQ) · Configuração → 29b (SYC)
+ *   · NCs → 29d (SYN) · Conferências → 29e (SYD).
+ * Desde a alpha.97 todas usam o núcleo comum (27s-sync-nucleo.js) e ficam no registro SINC: o relógio e o
+ * agendamento passam por ele. Conferências ficam fora do relógio (só pelo botão, exceção desde a alpha.62).
  * Aqui fica o que é comum às três, chamado explicitamente (antes, cada arquivo redefinia salvarCfg, salvarEq,
  * salvarFluxo e restaurarPastaSync por cima do anterior, e o resultado dependia da ordem dos arquivos):
  *   - agendarSincronizacao(tipo): toda gravação (salvarCfg, salvarEq, salvarFluxo) agenda a da sua base;
@@ -16,7 +17,7 @@ function podeSincronizar(tipo) {
   if (!SY.handle) return false;
   if (tipo === 'fluxo') return SY.status !== 'permissao';
   if (SY.legado) return false;
-  return (SINC[tipo]?.estado || { conf: SYD }[tipo]).status !== 'permissao';
+  return SINC[tipo].estado.status !== 'permissao';
 }
 function agendarSincronizacao(tipo) {
   if (!podeSincronizar(tipo)) return;
@@ -59,9 +60,7 @@ function iniciarTimerSync() {
   clearInterval(SY.timer); if (!SY.handle) return;
   SY.timer = setInterval(async () => {
     if (document.visibilityState !== 'visible' || SY.ocupado || SY.status === 'permissao') return atualizarBarraSync();
-    for (const s of Object.values(SINC)) if (s.automatica) s.checar();   // bases no núcleo comum: só conferem a data
-    try { const f = await (await (await dirFluxo()).getFileHandle(arquivoSync(S.comp))).getFile(); if (f.lastModified !== SY.lm) return sincronizarFluxo(); }
-    catch (e) { if (e.name === 'NotFoundError' && S.fluxo.competencias[S.comp]) return sincronizarFluxo(); }
+    for (const s of Object.values(SINC)) if (s.automatica) s.checar();   // todas as bases (menos Conferências): só conferem a data
     atualizarBarraSync();
   }, 30000);
 }
