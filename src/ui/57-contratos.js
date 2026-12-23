@@ -26,6 +26,9 @@ function dbPastaContratos(modo, valor) {
 }
 function carregarContratosLocal() {
   if (CT.base) return;
+  // 23/12/2026: sem o IndexedDB aberto, a leitura pode não achar a cópia de lá (o navegador às vezes perde o localStorage
+  // ao recarregar) e a base vazia ficaria guardada na memória, pronta para ser gravada por cima da verdadeira.
+  if (!KV.aberto) throw new Error('Contratos lidos antes de o armazenamento abrir.');
   const b = lerLocal(CHAVES.contratos);
   CT.base = b && !validarBaseContratos(b).length ? b : contratosVazio();
 }
@@ -395,5 +398,4 @@ async function exportarControleContratos() {
     avisar(`«${nome}» gravada na pasta dos contratos.`, 'ok');
   } catch (e) { await baixarZip(zip, nome); avisar(`Não deu para gravar na pasta (${e.message}); o arquivo foi baixado.`, 'warn'); }
 }
-// Selo do menu ao abrir a ferramenta.
-setTimeout(() => { try { atualizarPillContratos(); } catch (e) { } }, 0);
+// O selo do menu é atualizado pela inicialização (99-inicializacao.js), depois de o IndexedDB abrir (23/12/2026).

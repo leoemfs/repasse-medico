@@ -41,7 +41,7 @@ const colunasExportacaoAtuais = () => modeloExportacao(S.cfg, idModeloExportacao
  * fluxo, NCs e as cópias «anterior» e de sincronização somam rápido). Toda gravação vai também para o IndexedDB
  * («repasse-medico-kv»); se o localStorage recusar, o valor antigo sai dele e fica só um marcador, e a leitura
  * passa a vir do IndexedDB. Os valores do IndexedDB são carregados na memória antes da primeira leitura. */
-const KV = { db: null, cache: new Map(), erros: 0, ultimoErro: '', persistente: null, estimativa: null };
+const KV = { aberto: false, db: null, cache: new Map(), erros: 0, ultimoErro: '', persistente: null, estimativa: null };
 const MARCA_KV = '{"__kv":1}';
 function abrirKV() {
   return new Promise(res => {
@@ -59,6 +59,7 @@ function abrirKV() {
       };
     } catch (e) { res(false); }
   }).then(ok => {
+    KV.aberto = true;   // a partir daqui as leituras já enxergam a cópia do IndexedDB
     // Pede ao navegador para não apagar os dados sozinho (Edge concede para app instalado ou site muito usado).
     try { navigator.storage?.persist?.().then(p => { KV.persistente = p; }).catch(() => {}); navigator.storage?.estimate?.().then(e => { KV.estimativa = e; }).catch(() => {}); } catch (e) { }
     return ok;
