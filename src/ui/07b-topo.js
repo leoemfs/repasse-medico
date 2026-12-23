@@ -10,6 +10,7 @@ function medirTopo() {
   const esq = tR.right - mR.left + 16, dirX = mR.right - dR.left + 16;
   const meio = mR.width - esq - dirX, umaLinha = Math.abs(tR.top - dR.top) < 30;
   main.classList.toggle('topo-estreito', meio < 300 || !umaLinha);
+  const cs = getComputedStyle(main); main.style.setProperty('--main-pe', cs.paddingLeft); main.style.setProperty('--main-pd', cs.paddingRight);
   // «Mais botões»: o topo inteiro fica preso no alto, e o aviso (que mora dentro da tela) acompanha em posição fixa,
   // com as medidas na janela; «Mais tela»: medidas dentro da área principal, como antes.
   const fixo = document.documentElement.dataset.topo === 'botoes', y = oR.top + Math.max(0, (oR.height - 38) / 2);
