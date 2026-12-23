@@ -10,7 +10,7 @@
  * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
  * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
  * ============================================================ */
-const GUIA_ATUALIZADO_EM = '3.0.0-alpha.108';
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.116';
 const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
 const GUIA = [
   {
@@ -43,7 +43,7 @@ const GUIA = [
     resumo: 'Como andar pela ferramenta.',
     passos: [
       ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones. No pé do menu, a bolinha verde «Pronto» mostra que o aplicativo carregou.'],
-      ['Topo das telas', 'Título à esquerda; no meio, o aviso de sincronização da tela, numa linha com o botão principal (clique no aviso para ver o caminho completo e as outras ações); à direita, o operador e a competência. Nas telas do mês, ‹ › troca a competência e o selo no canto diz se ela está aberta ou fechada. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
+      ['Topo das telas', 'Título à esquerda; no meio, o aviso de sincronização da tela, numa linha com o botão principal (clique no aviso para ver o caminho completo e as outras ações); à direita, o operador e a competência. Nas telas do mês, ‹ › troca a competência e o selo no canto diz se ela está aberta ou fechada. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor. Ao rolar a tela, as guias ficam presas no alto; em **Configurações › Geral › Aparência** você escolhe se o topo inteiro também fica («Mais botões»).'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
       ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **Buscar**, no alto do menu lateral) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
@@ -198,7 +198,7 @@ const GUIA = [
     id: 'configuracoes', grupo: 'config', titulo: 'Configurações', pag: 'configuracoes',
     resumo: 'Preferências da ferramenta, pasta da rede, modelo do Excel e backup.',
     subabas: [
-      ['Geral', 'Seu nome, aparência e os prazos (como a retenção dos dados de pacientes).'],
+      ['Geral', 'Seu nome, os prazos (como a retenção dos dados de pacientes) e a **Aparência**: tema (automático, claro ou escuro), cor de destaque e o topo ao rolar a tela. «Mais tela» deixa só as guias presas no alto; «Mais botões» deixa o topo inteiro (aviso, operador, competência e guias). «Voltar ao padrão» desfaz as três escolhas.'],
       ['Conferência', 'Tolerâncias e o que a conferência considera por padrão.'],
       ['Pastas e sincronização', 'Pasta raiz da rede, criação das pastas da competência e do ano, e a situação da sincronização com a outra pessoa.'],
       ['Exportação', 'Colunas e modelo do Excel da conferência.'],
