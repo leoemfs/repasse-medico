@@ -34,10 +34,10 @@ function desenharBases() {
     <div class="acoes"><input type="search" id="prBusca" aria-label="Buscar prestador" placeholder="Buscar por código, nome ou alias…" value="${esc(BS.prBusca || '')}" style="min-width:320px"><span id="prBuscaInfo" class="small muted"></span></div>
     <div class="tw"><table id="prTab"><thead><tr><th>Código</th><th>Nome no MV</th><th>Aliases do Apolo</th><th>Regras de repasse</th><th>Não realiza repasse</th><th>Origem</th><th></th></tr></thead><tbody>${S.cfg.prestadores.length ? S.cfg.prestadores.map((p, i) => [p, i]).filter(([p]) => !soV3(p)).map(([p, i]) => `<tr data-busca="${esc(norm([p.cod, p.nomeMV, ...(p.aliases || []).map(a => a.nome)].join(' ')))}">
       <td>${esc(p.cod)}</td><td>${esc(p.nomeMV)}</td><td>${(p.aliases || []).filter(a => a.status === 'validado').map(a => `<span class="badge ok" title="${esc(a.responsavel || '')}">${esc(a.nome)}</span>`).join(' ') || '<span class="muted small">—</span>'}</td>
-      <td class="small">${resumoRegras(p)}</td><td><input type="checkbox" data-nr="${i}"${p.naoRealizaRepasse ? ' checked' : ''}></td><td class="small muted">${esc(p.origem || '')}</td><td style="white-space:nowrap"><button class="sec mini" data-regras="${i}">Regras…</button> <button class="sec mini" data-alias="${i}">+ Alias</button></td></tr>`).join('') : '<tr><td colspan="7" class="muted">Carregue um relatório do MV para registrar o prestador do cabeçalho, ou adicione manualmente.</td></tr>'}</tbody></table></div>
+      <td class="small">${resumoRegras(p)}</td><td><input type="checkbox" data-nr="${i}"${p.naoRealizaRepasse ? ' checked' : ''}></td><td class="small muted">${esc(p.origem || '')}</td><td style="white-space:nowrap"><button class="sec mini" data-regras="${i}">Abrir ficha</button> <button class="sec mini" data-alias="${i}">+ Alias</button></td></tr>`).join('') : '<tr><td colspan="7" class="muted">Carregue um relatório do MV para registrar o prestador do cabeçalho, ou adicione manualmente.</td></tr>'}</tbody></table></div>
     ${S.cfg.prestadores.some(soV3) ? `<p class="small muted">${S.cfg.prestadores.filter(soV3).length} médico(s) só da V3 ficam em «Médicos V3 (Curitiba)», mais abaixo. Quem atua também nas outras unidades continua nesta lista.</p>` : ''}
     <div class="acoes"><button id="prAdd" class="sec">+ Prestador manual</button><button id="prCtrl" class="sec">Importar regras da planilha de controle (.xlsx)</button><input type="file" id="prCtrlArq" accept=".xlsx" hidden></div>
-    <p class="small muted">A planilha de controle do repasse (abas «REPASSE USG …» e «REPASSE IMG …») preenche faixa de USG, BOARD, participação no IMG, classe fixa e V3 de cada prestador. Exceções (ex.: mamografia fixa) ficam em «Regras…».</p>
+    <p class="small muted">A planilha de controle do repasse (abas «REPASSE USG …» e «REPASSE IMG …») preenche faixa de USG, BOARD, participação no IMG, classe fixa e V3 de cada prestador. Exceções (ex.: mamografia fixa) ficam na ficha do prestador (Abrir ficha › Repasse).</p>
     ${S.apolo ? `<details id="semVinc" style="margin-top:12px"${BS.semVincAberto ? ' open' : ''}><summary>Médicos do Apolo sem vínculo com código de prestador (${semVinculo.length} de ${medApolo.length})</summary><p class="small muted">Nenhum vínculo é criado automaticamente. Use «+ Cadastrar» para incluir o médico ou residente com o código do MV, ou para ligar o nome a um prestador já cadastrado.</p>
       <ul class="small lista-semvinc">${semVinculo.map(([m, n]) => { const par = parecidosNoCadastro(m); return `<li><span>${esc(m)} — ${n} laudos${par.length ? ` <span class="muted">· parecido no cadastro: ${par.map(x => `${esc(x.cod)} - ${esc(x.nomeMV)}`).join(', ')}</span>` : ''}</span> <button class="sec mini" data-cadapolo="${esc(m)}" data-n="${n}">+ Cadastrar</button></li>`; }).join('')}</ul></details>` : ''}</div>
 
@@ -138,7 +138,7 @@ async function editarUnidade(i) {
   const nova = i < 0, u0 = nova ? { cod: '', nome: '', apolo: [], pbi: '', empresa: '', cnpj: '' } : S.cfg.unidades[i];
   const pct = v => v === null || v === undefined || v === '' ? '' : String(r2(v * 10000) / 100);
   let d = { cod: u0.cod || '', nome: u0.nome || '', apolo: (u0.apolo || []).join('\n'), pbi: u0.pbi || '', empresa: u0.empresa || '', cnpj: u0.cnpj || '', pctMed: pct(u0.pctUSG?.medico), pctRes: pct(u0.pctUSG?.residente) }, erros = {};
-  const campo = (nome, rot, html, obrig) => `<label class="campo">${rot}${obrig ? ' <span class="obrig" title="obrigatório">*</span>' : ''}${html}${erros[nome] ? `<small class="campo-erro">${esc(erros[nome])}</small>` : ''}</label>`;
+  const campo = (nome, rot, html, obrig) => `<label class="campo"><span>${rot}${obrig ? ' <span class="obrig" title="obrigatório">*</span>' : ''}</span>${html}${erros[nome] ? `<small class="campo-erro">${esc(erros[nome])}</small>` : ''}</label>`;
   const inp = (nome, extra = '') => `<input type="text" name="${nome}" value="${esc(d[nome])}"${erros[nome] ? ' aria-invalid="true"' : ''} ${extra}>`;
   for (;;) {
     const r = await dialogo(nova ? 'Nova unidade' : `Editar unidade ${u0.cod}`, `<div class="grid2">
@@ -214,7 +214,7 @@ async function cadastrarMedicoApolo(nome, laudos) {
     if (norm(nomeMV) !== norm(nome)) p.aliases.push({ nome, status: 'validado', responsavel: op, em: agoraISO(), motivo: 'nome do Apolo no cadastro do prestador', origem: 'cadastro pelo Apolo', competencia: S.comp });
     S.cfg.prestadores.push(p);
     salvarCfg(`${c.tipo === 'residente' ? 'Residente' : v3 ? 'Médico V3' : 'Médico'} ${cod} - ${nomeMV} cadastrado a partir do Apolo.`, 'prestadores');
-    avisar(`${cod} - ${nomeMV} cadastrado${v3 ? ' na V3. Cadastre agora a regra dele' : '. As regras de repasse ficam em «Regras…»'}.`, 'ok');
+    avisar(`${cod} - ${nomeMV} cadastrado${v3 ? ' na V3. Cadastre agora a regra dele' : '. As regras de repasse ficam em «Abrir ficha»'}.`, 'ok');
     if (v3) { BS.semVincAberto = true; await editarRegraV3(p); }
   } else {
     const p = S.cfg.prestadores.find(x => String(x.cod) === String(c.codAlias || c.prestadorCod || '').trim());

@@ -62,6 +62,14 @@ Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está func
 - **Unidades (26):** a lista mostra os nomes inteiros, sem caixas de texto; «Editar» e «+ Unidade» abrem uma janela com um «Salvar» só, código e nome obrigatórios (*), erro embaixo do campo e CNPJ formatado; o ✕ de cada linha virou «Excluir unidade…», dentro da janela e com confirmação; «Restaurar padrão» foi para «Mais ações ▾». Faixas, convênios e faturistas seguem o mesmo padrão numa próxima versão.
 - Motor sem mudança (só a versão).
 
+## Ficha do prestador (item 25 da padronização; item 9 da lista de melhorias) — **IMPLEMENTADO na v3.0.0-alpha.105** (aprovado em 23/12/2026; prévia em `docs/prototipos/padronizacao/3-ficha-prestador.png`; teste: `test/ficha_prestador.mjs`)
+- Em Bases › Prestadores e regras, «Regras…» virou **«Abrir ficha»**: janela com as abas **Identificação · Repasse · Contrato · Marcações** e um «Salvar ficha» só.
+- **Identificação:** nome no MV (*), código (*, só leitura), categoria, CPF, CRM, RQE, telefone, e-mail, razão social e CNPJ. Há máscara de CPF, CNPJ e telefone, e o erro aparece embaixo do campo (ex.: «Falta o final do e-mail»). Esses dados ficam no cadastro de prestadores dos Contratos, o mesmo de lá, sem cópia.
+- **Repasse:** as regras de antes. As **exceções do IMG viraram linhas** (exame + valor, «+ Exceção», ✕), no lugar do texto «MAMO=18».
+- **Contrato:** contratos do código, com situação e vigência, e o atalho «Abrir em Contratos». No topo da ficha fica um selo com o contrato que vale agora (ou «Sem contrato»).
+- **Marcações:** recebe IMG, médico V3, **prestador genérico** e **fora da correção** (as mesmas listas de Configurações) e não realiza repasse.
+- Motor sem mudança (só a versão). A coluna «A partir de» das exceções, que está na prévia, ficou de fora porque precisaria mudar o motor. Também fica para depois juntar de vez os cadastros de Contratos e Bases (item 6).
+
 ## Aguardando aprovação — Parte 2 da padronização: excesso de informação, cadastros e design (pedido de 23/12/2026; tamanho G; prévias simples em `/mnt/project-files/previas/padronizacao/`; lista: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
 Fechamento enxuto, Início com Andamento curto, ficha única do prestador (com máscaras, campos obrigatórios e exceções do IMG em linhas) e edição de unidades/faixas/convênios em janela. Construir numa sessão nova depois da aprovação.
 
