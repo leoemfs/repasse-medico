@@ -11,6 +11,7 @@ O app tem só 3 níveis de navegação: **área**, **tela** e **aba**. Abaixo di
 | Função | Uma ação do usuário. | Botão | Um botão principal (cheio) por aba; os outros contornados. Ações raras em «Mais ações ▾»; exportações em «Exportar ▾»; filtros em «Filtros ▾», menos a busca. Apagar/excluir sempre em vermelho e com confirmação, nunca solto em cada linha. | Registrar aceite, Reler o PDF, Exportar ▾ |
 | Janela | Edição de um item só, por cima da tela. | Janela com título e botões fixos | Um «Salvar» só; obrigatórios com *; erro embaixo do campo. Muitos campos: abas dentro da janela. | Ficha do prestador, Editar unidade, Nova NC |
 
+- **Topo da tela (23/12/2026, prévia `docs/prototipos/topo-padronizado-v3.png`):** título à esquerda; no meio, o aviso de sincronização da tela numa linha só, com o botão principal sempre à vista (clique abre os detalhes por cima, com as ações secundárias); à direita, operador e competência (selo aberta/fechada no canto). Telas abertas logo abaixo. Busca (Ctrl+K) no alto do menu lateral e estado do app no pé dele.
 - **Avisos:** no máximo um aviso fixo por tela. Explicações em «Como funciona», recolhido, no fim da tela.
 - **Nomes:** o mesmo nome não serve para duas coisas na mesma tela. Telas e abas com substantivo («Decisões»); botões com verbo («Registrar aceite»).
 - **Teste para cada coisa nova:** é outro objeto? → tela. Outro jeito de ver o mesmo objeto? → aba. Um bloco de informação? → seção. Algo que o usuário faz? → função. Editar um item? → janela.

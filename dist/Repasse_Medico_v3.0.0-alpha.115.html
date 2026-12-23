@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.114</title>
+<title>Repasse Médico v3.0.0-alpha.115</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -19,9 +19,9 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
-.shell{--menu:232px;display:grid;grid-template-columns:var(--menu) minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--side) var(--menu),var(--bg) var(--menu))}
+.shell{--menu:256px;display:grid;grid-template-columns:var(--menu) minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--side) var(--menu),var(--bg) var(--menu))}
 .shell.recolhido{--menu:64px}
-.sidebar{background:var(--side);color:var(--side-t);padding:16px 10px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:4}
+.sidebar{background:var(--side);color:var(--side-t);padding:16px 10px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;z-index:4}
 .brand{display:flex;gap:8px;align-items:center;padding:0 2px 14px 4px;border-bottom:1px solid #2c3b4e;white-space:nowrap}
 .brand-mark{width:36px;height:36px;border-radius:10px;display:block;flex:none}
 .brand-nome{min-width:0;flex:1;overflow:hidden}.brand strong{display:block;color:#fff;font-size:14px}.brand small{color:#93a4b9;font-size:11px}
@@ -373,7 +373,7 @@ button.fh-avisos-bt,button.fh-avisos-bt:hover{font-size:11.5px;font-weight:600;p
 .cf-abas-linha .pbi-resumo.pbi-linha{margin:0;flex:0 1 auto;min-width:120px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .cf-abas-linha .pbi-det,.cf-abas-linha .pbi-det>summary{display:inline}
 /* A faixa «Conferências sincronizadas» fica ao lado de «Conferência cruzada · Correção · Histórico». */
-@media (min-width:1400px){#pag-conferencia>#confSync{float:right;width:calc(100% - 560px);margin:-50px 0 8px 16px}#pag-conferencia>#confSync~*:not(.subabas){clear:both}}
+/* a barra de sincronização da Conferência fica abaixo das abas, como nas outras telas (antes subia ao lado das abas e as cobria com várias telas abertas) */
 .cf-abas button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;padding:8px 10px;white-space:nowrap;font-weight:600}
 .cf-abas button:hover{color:var(--text);background:transparent}
 .cf-abas button.on{color:var(--accent);border-bottom-color:var(--accent)}
@@ -798,9 +798,6 @@ button.ct-mv.sim{background:var(--okbg);color:var(--ok);border-style:solid;borde
 .fav-esc-linha.fav-esc-area{cursor:default;padding-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.fav-esc-linha.fav-esc-area:hover{background:none}
 
 /* Busca geral (Ctrl+K), item 10 da lista de 23/12/2026 */
-button.bg-bt{background:var(--card);color:var(--muted);border:1px solid var(--line);font-weight:600;cursor:pointer;padding:4px 10px}
-button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var(--line)}
-.bg-bt kbd{font:inherit;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
 .bg-veu{position:fixed;inset:0;z-index:60;background:rgba(10,20,35,.35);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
 .bg-janela{width:min(640px,92vw);background:var(--card);color:var(--text);border:1px solid var(--card-borda);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:12px}
 .bg-janela input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--accent);border-radius:8px;background:var(--card);color:var(--text)}
@@ -826,13 +823,50 @@ button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)
 .ct-dif-pct{color:var(--warn)}
 .ct-selo-bases{display:inline-block;margin-left:6px;font-size:10.5px;padding:0 6px;border-radius:999px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
 
+/* Topo padronizado (23/12/2026): ver src/ui/07b-topo.js */
+.main{position:relative}
+.main:not(.topo-estreito)>.pag>.sy-barra,.main:not(.topo-estreito)>.pag>[id=fxCorpo]>.sy-barra{position:absolute;left:var(--topo-esq);right:var(--topo-dir);top:var(--topo-y);margin:0;height:38px;padding:0 30px 0 12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;z-index:6;cursor:pointer}
+.main:not(.topo-estreito) .pag .sy-barra>b{flex:none}
+.main:not(.topo-estreito) .pag .sy-barra>code,.main:not(.topo-estreito) .pag .sy-barra>.muted{min-width:0;overflow:hidden;text-overflow:ellipsis;word-break:normal}
+.main:not(.topo-estreito) .pag .sy-barra>code{flex:0 1 auto}.main:not(.topo-estreito) .pag .sy-barra>.muted{flex:1 1 0}
+.main:not(.topo-estreito) .pag .sy-barra>.sy-esp{flex:0 0 0}
+.main:not(.topo-estreito) .pag .sy-barra>button,.main:not(.topo-estreito) .pag .sy-barra>span:has(button){flex:none}
+.main:not(.topo-estreito) .pag .sy-barra:not(.aberta) button~button{display:none}
+.main:not(.topo-estreito) .pag .sy-barra::after{content:'▾';position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+.main:not(.topo-estreito) .pag .sy-barra.aberta{height:auto;min-height:38px;padding:8px 30px 8px 12px;flex-wrap:wrap;white-space:normal;overflow:visible;box-shadow:var(--sombra-card)}
+.main:not(.topo-estreito) .pag .sy-barra.aberta::after{content:'▴';top:19px}
+.main:not(.topo-estreito) .pag .sy-barra.aberta>code,.main:not(.topo-estreito) .pag .sy-barra.aberta>.muted{flex:1 1 100%;overflow:visible;white-space:normal;word-break:break-word}
+.sy-barra.off{background:var(--card)}
+/* Selo «aberta/fechada» no canto da caixa da competência */
+.comp-global{position:relative}.comp-global .comp-st{position:absolute;top:-10px;right:10px;margin:0;border:1px solid currentColor;background:var(--card)}
+.comp-global .comp-st.aberta{background:var(--okbg)}.comp-global .comp-st.fechada{background:var(--errbg)}
+/* Etapas do mês: abas da tela */
+.fx-abas{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 14px}
+.fx-abas button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 14px;color:var(--muted);font-weight:600;font-size:13.5px}
+.fx-abas button:hover{background:none;color:var(--text);border-color:transparent;border-bottom-color:var(--line)}
+.fx-abas button.on{color:var(--accent);border-bottom-color:var(--accent)}
+/* Busca no alto da barra lateral (Ctrl+K continua) */
+button.bg-bt{display:flex;align-items:center;gap:8px;width:100%;background:#1f2f42;color:var(--side-t);border:1px solid #2f4258;border-radius:8px;padding:7px 10px;font-weight:600;font-size:13px;cursor:pointer}
+button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
+.bg-bt svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.bg-bt kbd{margin-left:auto;font:inherit;font-size:10.5px;border:1px solid #3b5470;border-radius:4px;padding:0 5px;opacity:.8}
+.recolhido button.bg-bt{justify-content:center;padding:8px 0}.recolhido .bg-bt kbd{display:none}
+/* Estado do aplicativo no pé da barra lateral */
+.side-note #stInit{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;font-size:11.5px;margin-bottom:4px}
+.side-note #stInit::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.side-note #stInit.ok{color:#7fd69c}.side-note #stInit.warn{color:#f2bd68}.side-note #stInit.err{color:#ff9087}
+.side-note strong{display:block}
+.recolhido .side-note{display:block;background:none;border:0;padding:0;text-align:center}.recolhido .side-note strong,.recolhido .side-note p{display:none}
+.recolhido .side-note #stInit{font-size:0;gap:0;margin:0}.recolhido .side-note #stInit::before{width:10px;height:10px}
+
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.114 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.115 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <button type="button" id="btnBuscaGeral" class="bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="rot">Buscar</span><kbd>Ctrl+K</kbd></button>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
       <a href="#inicio" data-pag="inicio" aria-label="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="rot">Início</span><span class="curto" aria-hidden="true">Início</span><span class="dica" aria-hidden="true">Início</span></a>
@@ -847,12 +881,12 @@ button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)
       <a href="#guia" data-pag="guia" aria-label="Guia de uso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.1"/></svg><span class="rot">Guia de uso</span><span class="curto" aria-hidden="true">Guia</span><span class="dica" aria-hidden="true">Guia de uso</span></a>
     </nav>
     <div class="favs" id="favs" aria-label="Favoritos"></div>
-    <div class="side-note"><strong>Processamento local</strong><p>PDFs e planilhas são lidos só neste navegador e não vão para a internet. O que é compartilhado fica na pasta da rede.</p></div>
+    <div class="side-note"><span id="stInit" class="badge warn" title="Estado do aplicativo">Carregando componentes…</span><strong>Processamento local</strong><p>PDFs e planilhas são lidos só neste navegador e não vão para a internet. O que é compartilhado fica na pasta da rede.</p></div>
   </aside>
   <main class="main">
     <header class="topo">
       <div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1 id="titulo">Início</h1></div>
-      <div class="topo-dir"><button type="button" id="btnBuscaGeral" class="chip bg-bt" title="Busca geral (Ctrl+K)" aria-label="Busca geral (Ctrl+K)">🔍 Buscar <kbd>Ctrl+K</kbd></button><div id="compGlobal" class="comp-global"></div><span id="operadorTopo" class="chip"></span><span id="stInit" class="badge warn">Carregando componentes…</span></div>
+      <div class="topo-dir"><span id="operadorTopo" class="chip"></span><div id="compGlobal" class="comp-global"></div></div>
     </header>
     <nav id="abasTopo" class="abas-topo" aria-label="Telas abertas"></nav>
     <div id="aviso" class="aviso" role="status" hidden></div>
@@ -882,7 +916,7 @@ button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.114';
+const MOTOR_VERSAO = '3.0.0-alpha.115';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -9400,6 +9434,38 @@ function iniciarMenuAreas() {
   document.addEventListener('click', () => setTimeout(sincronizarAbasTopo));
 }
 
+/* ---- src/ui/07b-topo.js ---- */
+/* ---------- Topo padronizado (23/12/2026; prévia aprovada em docs/prototipos/topo-padronizado-v3.png) ----------
+ * Título à esquerda · aviso de sincronização no meio · operador e competência à direita · telas abertas embaixo.
+ * A barra de sincronização continua dentro da tela (os módulos de sincronização não mudam); o CSS a coloca no meio
+ * da linha do título, usando as medidas calculadas aqui. Minimizada numa linha, com o botão principal sempre à vista;
+ * ▾ (clique na barra) abre os detalhes por cima da tela. Sem espaço (janela estreita), a barra volta para baixo das abas. */
+function medirTopo() {
+  const main = document.querySelector('.main'), topo = main?.querySelector('.topo'); if (!topo) return;
+  const tit = topo.firstElementChild, dir = topo.querySelector('.topo-dir'); if (!tit || !dir) return;
+  const esq = tit.offsetLeft + tit.offsetWidth + 16, dirX = main.clientWidth - dir.offsetLeft + 16;
+  const meio = main.clientWidth - esq - dirX, umaLinha = Math.abs(tit.offsetTop - dir.offsetTop) < 30;
+  main.classList.toggle('topo-estreito', meio < 300 || !umaLinha);
+  main.style.setProperty('--topo-esq', esq + 'px');
+  main.style.setProperty('--topo-dir', dirX + 'px');
+  main.style.setProperty('--topo-y', Math.round(topo.offsetTop + Math.max(0, (topo.offsetHeight - 38) / 2)) + 'px');
+}
+(() => {
+  const iniciar = () => {
+    const topo = document.querySelector('.main .topo'); if (!topo) return;
+    if (window.ResizeObserver) { const ro = new ResizeObserver(medirTopo); ro.observe(topo); for (const f of topo.children) ro.observe(f); }
+    window.addEventListener('resize', medirTopo); medirTopo();
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', iniciar) : iniciar();
+  // Clique na barra (fora dos botões e links) abre ou fecha os detalhes; clique fora fecha.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.sy-barra');
+    document.querySelectorAll('.sy-barra.aberta').forEach(x => { if (x !== b) x.classList.remove('aberta'); });
+    if (!b || e.target.closest('button,a,input,select,label')) return;
+    b.classList.toggle('aberta');
+  });
+})();
+
 /* ---- src/ui/08-planilhas-guardadas.js ---- */
 /* ============================================================
  * Planilhas guardadas por competência (pedido de 04/11/2026)
@@ -11594,9 +11660,9 @@ RENDER.fluxo = async () => {
   if (DB.ok) S.rodadas = await dbRodadasJanela();   // sugestões e classificação usam as rodadas mais recentes
   FX.chave = S.comp || chaveAtual();
   const p = $('pag-fluxo');
-  // v3.0.0-alpha.20 (simplificação): as Etapas do mês são a tela; Divisão, Retrospectiva e Modelo ficam como links discretos.
-  const sub = (k, t) => `<button role="tab" class="lnk${FX.sub === k ? ' on' : ''}" data-sub="${k}" aria-selected="${FX.sub === k}">${t}</button>`;
-  p.innerHTML = `<div class="fx-mais" role="tablist" aria-label="Etapas do mês">${FX.sub === 'acomp' ? '<span class="small muted">Também:</span>' : sub('acomp', '← Etapas do mês')}${['divisao', 'retro', 'modelo'].map(k => sub(k, { divisao: 'Quem faz o quê (divisão do trabalho)', retro: 'Retrospectiva', modelo: 'Modelo e prazos' }[k])).join('<span class="muted">·</span>')}</div><div id="fxCorpo"></div>`;
+  // Abas da tela (23/12/2026, topo padronizado): Acompanhamento, Quem faz o quê, Retrospectiva e Modelo e prazos (antes, links na linha «Também:»).
+  const ABAS_FX = [['acomp', 'Acompanhamento'], ['divisao', 'Quem faz o quê'], ['retro', 'Retrospectiva'], ['modelo', 'Modelo e prazos']];
+  p.innerHTML = `<nav class="fx-abas" role="tablist" aria-label="Etapas do mês">${ABAS_FX.map(([k, t]) => `<button type="button" role="tab" class="${FX.sub === k ? 'on' : ''}" data-sub="${k}" aria-selected="${FX.sub === k}">${t}</button>`).join('')}</nav><div id="fxCorpo"></div>`;
   p.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { FX.sub = b.dataset.sub; RENDER.fluxo(); });
   FX.sub === 'modelo' ? desenharModeloFluxo() : FX.sub === 'divisao' ? desenharDivisaoFluxo() : FX.sub === 'retro' ? desenharRetrospectiva() : desenharAcompanhamento();
 };
@@ -17270,10 +17336,10 @@ const GUIA = [
     id: 'menu', grupo: 'comece', titulo: 'Menu, competência e favoritos', pag: '',
     resumo: 'Como andar pela ferramenta.',
     passos: [
-      ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
-      ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
+      ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones. No pé do menu, a bolinha verde «Pronto» mostra que o aplicativo carregou.'],
+      ['Topo das telas', 'Título à esquerda; no meio, o aviso de sincronização da tela, numa linha com o botão principal (clique no aviso para ver o caminho completo e as outras ações); à direita, o operador e a competência. Nas telas do mês, ‹ › troca a competência e o selo no canto diz se ela está aberta ou fechada. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
-      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **🔍 Buscar** no topo) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
+      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **Buscar**, no alto do menu lateral) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
@@ -17370,7 +17436,7 @@ const GUIA = [
       ['Exporte', '«Exportar ▾», no topo, junta a planilha de controle, o resumo do mês e a pasta da competência. A data de pagamento aparece ao lado da situação.']
     ],
     subabas: [
-      ['Etapas do mês', 'O checklist do mês. Links no alto: Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
+      ['Etapas do mês', 'O checklist do mês, com as abas Acompanhamento, Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
       ['Repasse USG', 'Prestadores por faixa, com plantão e descontos.'],
       ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
       ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],
@@ -17606,7 +17672,7 @@ function iniciarVerificacaoAtualizacao() {
     if (nRest) irPara(location.hash.slice(1) || 'inicio', true); else if ((location.hash.slice(1) || 'inicio') === 'inicio') RENDER.inicio();
     restaurarPastaSync();   // Fluxo compartilhado pela pasta da rede (SOL-F36)
     iniciarVerificacaoAtualizacao();   // aviso de versão nova publicada (v3.0)
-    const st = $('stInit'); st.className = 'badge ok'; st.textContent = 'Pronto · processamento local';
+    const st = $('stInit'); st.className = 'badge ok'; st.textContent = 'Pronto';
   } catch (e) {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');

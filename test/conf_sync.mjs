@@ -86,5 +86,6 @@ await sync(leo); await sync(ana);
 ok((await estado(ana)).rod.join() === 'sem aceite', 'desfazer o aceite (Leo) vale também para a Ana, com o histórico');
 const aut = await leo.evaluate(() => window.__RM.t.syncConfEstado());
 ok(aut.status === 'ok' && aut.autores.some(a => a.quem === 'Ana Teste' && a.rodadas === 1 && a.observacoes === 1 && a.aceites === 0) && aut.autores.some(a => a.quem === 'Leo Teste' && a.decisoes === 1), `a barra mostra quem fez o quê (${JSON.stringify(aut.autores)})`);
+ok(!/#confSync\{float/.test(fs.readFileSync('src/styles.css', 'utf8')), 'a barra de sincronização não sobe ao lado das abas (não cobre as abas abertas)');
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();

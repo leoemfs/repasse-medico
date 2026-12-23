@@ -42,10 +42,10 @@ const GUIA = [
     id: 'menu', grupo: 'comece', titulo: 'Menu, competência e favoritos', pag: '',
     resumo: 'Como andar pela ferramenta.',
     passos: [
-      ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones.'],
-      ['Competência no topo', 'Nas telas do mês, ‹ › troca a competência. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
+      ['Menu lateral', 'O grupo **Trabalho do mês** tem as telas do dia a dia; **Configurações** tem os cadastros. O ☰ (ou Ctrl+B) recolhe o menu e deixa só os ícones. No pé do menu, a bolinha verde «Pronto» mostra que o aplicativo carregou.'],
+      ['Topo das telas', 'Título à esquerda; no meio, o aviso de sincronização da tela, numa linha com o botão principal (clique no aviso para ver o caminho completo e as outras ações); à direita, o operador e a competência. Nas telas do mês, ‹ › troca a competência e o selo no canto diz se ela está aberta ou fechada. Bases, Equivalências, Configurações, Contratos e este guia valem para todas e não têm seletor.'],
       ['Favoritos', 'Abaixo do menu, o grupo **Favoritos**: clique em **+** e marque as telas que você mais usa. Cada atalho abre direto a tela, numa aba no topo. Ficam só no seu navegador.'],
-      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **🔍 Buscar** no topo) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
+      ['Busca geral (Ctrl+K)', 'Em qualquer tela, aperte **Ctrl+K** (ou clique em **Buscar**, no alto do menu lateral) e digite: acha telas, prestadores, pacientes da conferência aberta, NCs da competência e códigos TUSS. ↑↓ escolhe, Enter abre, Esc fecha.'],
       ['Números no menu', 'O número laranja ao lado de uma aba mostra o que está esperando: relatórios sem aceite (Conferência), equivalências pendentes, NCs abertas, etapas vencidas.']
     ]
   },
@@ -142,7 +142,7 @@ const GUIA = [
       ['Exporte', '«Exportar ▾», no topo, junta a planilha de controle, o resumo do mês e a pasta da competência. A data de pagamento aparece ao lado da situação.']
     ],
     subabas: [
-      ['Etapas do mês', 'O checklist do mês. Links no alto: Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
+      ['Etapas do mês', 'O checklist do mês, com as abas Acompanhamento, Quem faz o quê (divisão das unidades), Retrospectiva e Modelo e prazos.'],
       ['Repasse USG', 'Prestadores por faixa, com plantão e descontos.'],
       ['Repasse IMG', 'Produção, classe (A, B, C, D) e valor por unidade, mais as NFs complementares.'],
       ['Repasse Curitiba (V3)', 'Total da NF de cada médico V3 pela regra dele, com a memória de cálculo.'],

@@ -33,7 +33,7 @@
     if (nRest) irPara(location.hash.slice(1) || 'inicio', true); else if ((location.hash.slice(1) || 'inicio') === 'inicio') RENDER.inicio();
     restaurarPastaSync();   // Fluxo compartilhado pela pasta da rede (SOL-F36)
     iniciarVerificacaoAtualizacao();   // aviso de versão nova publicada (v3.0)
-    const st = $('stInit'); st.className = 'badge ok'; st.textContent = 'Pronto · processamento local';
+    const st = $('stInit'); st.className = 'badge ok'; st.textContent = 'Pronto';
   } catch (e) {
     const st = $('stInit'); st.className = 'badge err'; st.textContent = 'Erro ao carregar componentes';
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');

@@ -1,3 +1,5 @@
+**Topo padronizado das telas implementado na v3.0.0-alpha.115** (pedido de 23/12/2026; prévia simples aprovada: `docs/prototipos/topo-padronizado-v3.png`, com as escolhas do Leonardo: sem o botão Buscar no topo, operador antes da competência, estado no pé do menu). Aviso de sincronização no meio da linha do título; busca no alto do menu lateral, que ficou mais largo e sem rolagem horizontal; Etapas do mês com abas no lugar da linha «Também:». Também corrige as abas que cobriam o aviso na Conferência cruzada.
+
 # Próximas funções — requisitos registrados
 
 **Guia de uso implementado na v3.0.0-alpha.98** (pedido de 23/12/2026): item novo no menu com o passo a passo de cada aba, subaba e função (o mês em 6 passos, primeira vez, menu e favoritos, uma seção por tela, glossário e perguntas frequentes), com busca e botão que abre a tela. Prévia aprovada: `docs/prototipos/guia-de-uso-v1.png`. Para não ficar velho: texto só em `src/ui/90-guia-conteudo.js`, comando `/atualizar-guia`, regra no `CLAUDE.md` e teste `test/guia.mjs`, que falha se uma aba ou subaba do código ficar fora do guia.

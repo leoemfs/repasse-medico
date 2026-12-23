@@ -41,9 +41,9 @@ RENDER.fluxo = async () => {
   if (DB.ok) S.rodadas = await dbRodadasJanela();   // sugestões e classificação usam as rodadas mais recentes
   FX.chave = S.comp || chaveAtual();
   const p = $('pag-fluxo');
-  // v3.0.0-alpha.20 (simplificação): as Etapas do mês são a tela; Divisão, Retrospectiva e Modelo ficam como links discretos.
-  const sub = (k, t) => `<button role="tab" class="lnk${FX.sub === k ? ' on' : ''}" data-sub="${k}" aria-selected="${FX.sub === k}">${t}</button>`;
-  p.innerHTML = `<div class="fx-mais" role="tablist" aria-label="Etapas do mês">${FX.sub === 'acomp' ? '<span class="small muted">Também:</span>' : sub('acomp', '← Etapas do mês')}${['divisao', 'retro', 'modelo'].map(k => sub(k, { divisao: 'Quem faz o quê (divisão do trabalho)', retro: 'Retrospectiva', modelo: 'Modelo e prazos' }[k])).join('<span class="muted">·</span>')}</div><div id="fxCorpo"></div>`;
+  // Abas da tela (23/12/2026, topo padronizado): Acompanhamento, Quem faz o quê, Retrospectiva e Modelo e prazos (antes, links na linha «Também:»).
+  const ABAS_FX = [['acomp', 'Acompanhamento'], ['divisao', 'Quem faz o quê'], ['retro', 'Retrospectiva'], ['modelo', 'Modelo e prazos']];
+  p.innerHTML = `<nav class="fx-abas" role="tablist" aria-label="Etapas do mês">${ABAS_FX.map(([k, t]) => `<button type="button" role="tab" class="${FX.sub === k ? 'on' : ''}" data-sub="${k}" aria-selected="${FX.sub === k}">${t}</button>`).join('')}</nav><div id="fxCorpo"></div>`;
   p.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { FX.sub = b.dataset.sub; RENDER.fluxo(); });
   FX.sub === 'modelo' ? desenharModeloFluxo() : FX.sub === 'divisao' ? desenharDivisaoFluxo() : FX.sub === 'retro' ? desenharRetrospectiva() : desenharAcompanhamento();
 };
