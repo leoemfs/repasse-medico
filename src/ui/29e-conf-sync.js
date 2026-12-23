@@ -6,7 +6,7 @@
  * ============================================================ */
 const CHAVE_SYNC_CONF = 'rm2.confSyncBase';   // {competência: {decisoes, observacoes}} da última versão sincronizada
 const baseConfSync = chave => { const b = (lerLocal(CHAVE_SYNC_CONF) || {})[chave]; return b ? { ...b, rodadas: [] } : null; };
-function gravarBaseConfSync(chave, partes) { const m = lerLocal(CHAVE_SYNC_CONF) || {}; m[chave] = { decisoes: partes.decisoes, observacoes: partes.observacoes }; gravarLocal(CHAVE_SYNC_CONF, m); }
+function gravarBaseConfSync(chave, partes) { const m = lerLocal(CHAVE_SYNC_CONF) || {}; m[chave] = { decisoes: partes.decisoes, observacoes: partes.observacoes, exclusoesMV: partes.exclusoesMV || [] }; gravarLocal(CHAVE_SYNC_CONF, m); }
 async function dirConfSync(chave, criar = true) { const d = await dirCompetencia(chave, criar); if (d) SYD.local = d.name; return d; }
 // No núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. Exceções declaradas no padrão: só pelo botão
 // (fora do relógio e sem conferir ao abrir a tela) e sem escolha manual (a regra de mescla resolve: a mais recente vale).
@@ -16,12 +16,12 @@ const SINC_CONF = criarSincronizacao({
   porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, textoOk: 'Conferências sincronizadas', textoConflitoBarra: () => '', rotuloBotao: 'Sincronizar conferências', extras: { autores: [], local: '' },
   pode: () => !!S.compReg,
   pasta: dirConfSync, local: () => SYD.local || nomePastaMes(S.comp),
-  dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], rodadas: d.rodadas || [] }),
+  dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], exclusoesMV: d.exclusoesMV || [], rodadas: d.rodadas || [] }),
   ler: async chave => partesConfSync(S.compReg, await dbRodadasJanela(chave, true), chave),   // só as rodadas da competência (índice do banco)
   base: baseConfSync,
   mesclar: (local, remoto, base) => { const r = mesclarConf(local, remoto, base); NOVAS_CONF = r.novas; return { dados: r.partes, conflitos: [] }; },
   texto: p => JSON.stringify(p),
-  vazio: p => !p.decisoes.length && !p.observacoes.length && !p.rodadas.length,
+  vazio: p => !p.decisoes.length && !p.observacoes.length && !(p.exclusoesMV || []).length && !p.rodadas.length,
   // Retenção também no que vem da pasta: as repetidas apagadas aqui não voltam, e a pasta não cresce à toa.
   async depoisDaMescla(partes, { local }) {
     const ret = reterListaRodadas(partes.rodadas, rodadasCitadas()); partes.rodadas = ret.lista;
@@ -30,7 +30,7 @@ const SINC_CONF = criarSincronizacao({
   },
   // Decisões e observações → registro da competência; rodadas novas ou mudadas → banco do navegador.
   async aplicar(partes, { local, remoto, autor, chave }) {
-    if (JSON.stringify([partes.decisoes, partes.observacoes]) !== JSON.stringify([local.decisoes, local.observacoes])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
+    if (JSON.stringify([partes.decisoes, partes.observacoes, partes.exclusoesMV || []]) !== JSON.stringify([local.decisoes, local.observacoes, local.exclusoesMV || []])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
     const porId = new Map(local.rodadas.map(r => [r.id, JSON.stringify(r)]));
     for (const r of partes.rodadas) if (porId.get(r.id) !== JSON.stringify(r)) { await dbGravar(r); const i = S.rodadas.findIndex(x => x.id === r.id); if (i >= 0) S.rodadas[i] = r; else if (competenciaDaRodada(r) === S.comp) S.rodadas.push(r); }
     const n = NOVAS_CONF, chegou = n.decisoes + n.observacoes + n.rodadas;

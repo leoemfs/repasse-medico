@@ -124,10 +124,10 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   aplicarRegrasConfig(cfg);   // modalidade por grupo e HM da V3 configuráveis (P3)
 
   const B = relatorio.regs.map(r => {
-    const cls = classificarItem(r, cfg.classificacao);
+    const cls = classificarItemCfg(r, cfg);   // item 13 (23/12/2026): código cadastrado como não pago vem antes das regras
     // V3: pacote lançado dentro do grupo do exame (descrição «PACOTE …») também é pacote.
     if (unidadeV3 && cls.tipo === 'procedimento' && /\bPACOTE\b/.test(norm(r.procDesc || ''))) return { r, tipo: 'pacote', regraTipo: 'pacote-v3', pn: norm(r.paciente), dia: diaSerial(r.data), mods: modalidadesDoGrupo(r.grupoNome) };
-    return { r, tipo: cls.tipo, regraTipo: cls.regra, pn: norm(r.paciente), dia: diaSerial(r.data), mods: modalidadesDoGrupo(r.grupoNome) };
+    return { r, tipo: cls.tipo, regraTipo: cls.regra, ...(cls.naoPago ? { naoPago: cls.naoPago } : {}), pn: norm(r.paciente), dia: diaSerial(r.data), mods: modalidadesDoGrupo(r.grupoNome) };
   });
   // V3: linha de convênio que não compõe o repasse (CURSO CETRUS) não disputa laudo (24/11/2026).
   const foraV3 = b => unidadeV3 && convenioForaV3(b.r.convenio);
@@ -324,7 +324,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       // Não compõe o repasse (classe Excluído) e é notificado para exclusão do MV; não é NC por si só.
       if (b.tipo === 'hm') marc.add('hm-excluir');
       if (b.tipo === 'excluir') marc.add('item-excluir');
-      motivos.push(b.tipo === 'excluir' ? `Não compõe o repasse: excluir do MV («${r.procDesc || r.codigo}» não é pago).` : b.tipo === 'hm' ? `HM a excluir do MV: fora da V3 nenhum HM é pago (grupo «${r.grupoNome || '—'}», convênio «${r.convenio || '—'}»). Não compõe o repasse; não é NC por si só.`
+      motivos.push(b.naoPago ? motivoNaoPago(b.naoPago) : b.tipo === 'excluir' ? `Não compõe o repasse: excluir do MV («${r.procDesc || r.codigo}» não é pago).` : b.tipo === 'hm' ? `HM a excluir do MV: fora da V3 nenhum HM é pago (grupo «${r.grupoNome || '—'}», convênio «${r.convenio || '—'}»). Não compõe o repasse; não é NC por si só.`
         : b.tipo === 'desconhecido' ? 'Tipo de item não reconhecido pelas regras de classificação: revisar e cadastrar regra.'
           : `${TIPOS_ITEM[b.tipo]}: sem correspondência esperada na planilha de laudos (RN-202).`);
       linhas.push(out); continue;

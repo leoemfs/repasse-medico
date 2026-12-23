@@ -16,13 +16,14 @@ const ARQ_CONF_SYNC = 'conferencias_compartilhadas.json';
 // Parte compartilhada da competência: decisões e observações (registro de competências) e rodadas da competência.
 function partesConfSync(compReg, rodadas, chave) {
   const c = compReg?.itens?.[chave] || {};
-  return { decisoes: clone(c.decisoes || []), observacoes: clone(c.observacoes || []),
+  return { decisoes: clone(c.decisoes || []), observacoes: clone(c.observacoes || []), exclusoesMV: clone(c.exclusoesMV || []),
     rodadas: clone((rodadas || []).filter(r => competenciaDaRodada(r) === chave)) };
 }
 function unidadesConf(p) {
   const m = new Map(); if (!p) return m;
   for (const d of p.decisoes || []) m.set('dec|' + d.id, d);
   for (const o of p.observacoes || []) m.set('obs|' + o.id, o);
+  for (const e of p.exclusoesMV || []) m.set('exc|' + e.id, e);   // item 13 (23/12/2026): exclusões pedidas no MV
   for (const r of p.rodadas || []) m.set('rod|' + r.id, r);
   return m;
 }
@@ -52,7 +53,7 @@ function mesclarConf(local, remoto, base) {
   }
   const por = k => [...out].filter(([p, v]) => p.startsWith(k) && v).map(([, v]) => clone(v));
   const ordem = (a, b) => String(a.em).localeCompare(String(b.em));
-  const partes = { decisoes: por('dec|').sort(ordem), observacoes: por('obs|').sort(ordem), rodadas: por('rod|').sort(ordem) };
+  const partes = { decisoes: por('dec|').sort(ordem), observacoes: por('obs|').sort(ordem), exclusoesMV: por('exc|').sort(ordem), rodadas: por('rod|').sort(ordem) };
   const conta = k => [...out.keys()].filter(p => p.startsWith(k) && out.get(p) && !L.has(p)).length;
   return { partes, novas: { decisoes: conta('dec|'), observacoes: conta('obs|'), rodadas: conta('rod|') } };
 }
@@ -60,6 +61,7 @@ function mesclarConf(local, remoto, base) {
 function aplicarPartesConf(compReg, chave, partes) {
   const c = itemCompetencia(compReg, chave);
   c.decisoes = clone(partes.decisoes); c.observacoes = clone(partes.observacoes);
+  if (partes.exclusoesMV) c.exclusoesMV = clone(partes.exclusoesMV);
   return compReg;
 }
 // Quem fez o quê na competência (para a barra da Conferência).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repasse Médico v3.0.0-alpha.113</title>
+<title>Repasse Médico v3.0.0-alpha.114</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=">
 <style>
 :root{--card-borda:#b9c5d4;--sombra-card:0 1px 2px rgba(16,32,56,.06),0 4px 14px rgba(16,32,56,.08);--bg:#f3f6fa;--card:#fff;--text:#1d2939;--muted:#5f6f84;--line:#dde4ee;--accent:#1f5f99;--accent2:#2b74b8;--side:#172536;--side-t:#cbd5e1;
@@ -811,6 +811,16 @@ button.bg-bt:hover{background:var(--infobg);color:var(--accent);border-color:var
 .bg-vazio{margin:10px 4px}.bg-pe{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 /* Item 7 (23/12/2026): situação do contrato no Fechamento */
 button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)}button.ct-fech.err,button.ct-fech.err:hover{background:var(--errbg);color:var(--err)}
+/* Item 13 (23/12/2026): aba «Excluir do MV» e «Procedimentos que não são pagos» (prévia: claude.ai/artifact/C2uBAC2VrZc7iwskbSdffU) */
+.ex-resumo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.ex-kp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:12px;color:var(--muted)}.ex-kp b{display:block;font-size:20px;color:var(--text)}
+.ex-kp.err,.ex-kp.warn,.ex-kp.ok{background:var(--card)}.ex-kp.err b{color:var(--err)}.ex-kp.warn b{color:var(--warn)}.ex-kp.ok b{color:var(--ok)}
+.ex-tab td{vertical-align:middle}.ex-tab .badge{font-size:11.5px;padding:2px 9px;white-space:nowrap}
+.ex-tab tr.ex-pedir td:first-child{box-shadow:inset 4px 0 0 var(--err)}.ex-tab tr.ex-pedida td:first-child{box-shadow:inset 4px 0 0 var(--warn)}.ex-tab tr.ex-confirmada td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
+.ex-lote{margin-top:10px;align-items:center}
+.np-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin-top:6px}
+.np-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--err);border-radius:8px;padding:6px 8px;background:var(--card);font-size:12.5px}
+.np-item .cod{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.np-item .nm{flex:1;min-width:0}.np-item small{display:block;color:var(--muted)}
 /* Item 6: cadastro dos prestadores × Bases (Contratos) */
 .ct-pill-h{margin-left:6px;vertical-align:middle}
 .ct-dif-pct{color:var(--warn)}
@@ -821,7 +831,7 @@ button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.113 · alpha</small></div>
+    <div class="brand"><img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZjIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiNmY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWY2ZmRjIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMTFkM2EiLz4KICA8cGF0aCBkPSJNMTMgOWgyMGw5IDl2MjlhNCA0IDAgMCAxLTQgNEgxM2E0IDQgMCAwIDEtNC00VjEzYTQgNCAwIDAgMSA0LTR6IiBmaWxsPSIjZjRmN2ZjIi8+CiAgPHBhdGggZD0iTTMzIDlsOSA5aC02YTMgMyAwIDAgMS0zLTN6IiBmaWxsPSIjOTNiZGY4Ii8+CiAgPHBhdGggZD0iTTE5IDE0aDV2NWg1djVoLTV2NWgtNXYtNWgtNXYtNWg1eiIgZmlsbD0iIzBkNTdhZCIvPgogIDxyZWN0IHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxyZWN0IHg9IjE0IiB5PSI0MCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIgZmlsbD0iIzY1ODJhYiIvPgogIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNDQiIHI9IjE3IiBmaWxsPSIjMTExZDNhIi8+CiAgPHBhdGggZD0iTTMxLjUgNDEuNWExMyAxMyAwIDAgMSAyMi41LTYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01Ni42IDI5LjZsLjQgOS40LTkuMi0xLjZ6IiBmaWxsPSIjM2ZiNmY3Ii8+CiAgPHBhdGggZD0iTTU2LjUgNDYuNWExMyAxMyAwIDAgMS0yMi41IDYuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZjKSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMS40IDU4LjRsLS40LTkuNCA5LjIgMS42eiIgZmlsbD0iIzFmNmZkYyIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI1MC4yIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNmZmZmZmYiPiQ8L3RleHQ+Cjwvc3ZnPgo=" alt=""><div class="brand-nome"><strong>Repasse Médico</strong><small>v3.0.0-alpha.114 · alpha</small></div>
       <button type="button" id="btnMenu" class="hamb" aria-label="Recolher menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <nav class="nav" id="navPrincipal" aria-label="Navegação principal">
       <h4 class="grupo-nav">Trabalho do mês</h4>
@@ -872,7 +882,7 @@ button.ct-fech.ok,button.ct-fech.ok:hover{background:var(--okbg);color:var(--ok)
 /* ============================================================
  * Utilidades compartilhadas pelo motor (sem acesso à interface)
  * ============================================================ */
-const MOTOR_VERSAO = '3.0.0-alpha.113';
+const MOTOR_VERSAO = '3.0.0-alpha.114';
 
 const CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
 
@@ -1851,7 +1861,7 @@ function configPadrao() {
     prestadores: [],
     faturistas: clone(FATURISTAS_PADRAO),
     faixasUSG: clone(FAIXAS_USG_PADRAO), classes: classesPadrao(), convenios: [], fechamento: { ...FECHAMENTO_PADRAO }, reajusteAnual: reajustePadrao(),
-    classificacao: clone(CLASSIFICACAO_PADRAO)
+    classificacao: clone(CLASSIFICACAO_PADRAO), naoPagos: []
   };
 }
 
@@ -1867,6 +1877,7 @@ function validarConfig(c) {
     if (c.faturistas !== undefined && (!Array.isArray(c.faturistas) || c.faturistas.some(f => !f.nome))) erros.push('tabela de faturistas inválida');
     if (p && p.retencaoNC !== undefined && !(+p.retencaoNC >= 1 && +p.retencaoNC <= 366)) erros.push('retenção de dados das NCs fora de 1 a 366 dias');
     if (c.modelosExportacao !== undefined && (!Array.isArray(c.modelosExportacao) || c.modelosExportacao.some(m => !m || !m.id || !Array.isArray(m.colunas)))) erros.push('modelos de exportação inválidos');
+    if (c.naoPagos !== undefined && (!Array.isArray(c.naoPagos) || c.naoPagos.some(n => !n || !String(n.cod || '').trim()))) erros.push('lista de procedimentos que não são pagos inválida');
     if (!Array.isArray(c.classificacao)) erros.push('regras de classificação inválidas');
     else for (const r of c.classificacao) { try { new RegExp(r.padrao); } catch (e) { erros.push(`regra «${r.id}» com padrão inválido`); } if (!TIPOS_ITEM[r.tipo]) erros.push(`regra «${r.id}» com tipo desconhecido`); }
     const cods = contar(c.unidades || [], u => String(u.cod));
@@ -1899,6 +1910,7 @@ function migrarConfig(c) {
   }
   // 11/12/2026: regra do ato de coleta (excluir do MV) entra no começo das regras de quem já tinha a configuração.
   if (Array.isArray(c.classificacao) && !c.classificacao.some(r => r.id === 'ato-coleta')) { c.classificacao.unshift({ ...CLASSIFICACAO_PADRAO.find(r => r.id === 'ato-coleta') }); mudou = true; }
+  if (!Array.isArray(c.naoPagos)) { c.naoPagos = []; mudou = true; }   // item 13 (23/12/2026): procedimentos que não são pagos
   if (!Array.isArray(c.descontos)) { c.descontos = []; mudou = true; }   // descontos parcelados (SOL-F31)
   if (!c.reajusteAnual) { c.reajusteAnual = reajustePadrao(); mudou = true; }   // SOL-F49: lembrete do reajuste anual (janeiro, a partir do ano seguinte)
   // v3.0: nomes das pastas e modelos de exportação da equipe (vão com a configuração compartilhada).
@@ -3844,7 +3856,8 @@ function confirmarEquivalenciaTitulo(eqBase, { titulo, codigo, descMV = '', moda
 const SCHEMA_CFG_SYNC = 'repasse-medico/configuracao-sync';
 const LISTAS_CFG = {
   unidades: u => String(u.cod), prestadores: p => String(p.cod), faturistas: f => norm(f.nome), convenios: c => norm(c.nome || ''),
-  classificacao: r => r.id, descontos: d => d.id, faixasUSG: f => f.id, modelosExportacao: m => m.id
+  classificacao: r => r.id, descontos: d => d.id, faixasUSG: f => f.id, modelosExportacao: m => m.id,
+  naoPagos: n => String(n.cod)   // item 13 (23/12/2026): procedimentos que não são pagos
 };
 const MAPAS_CFG = ['parametros', 'fechamento', 'pastas', 'reajusteAnual'];   // cada chave é um item da mescla
 const FORA_DA_MESCLA_CFG = new Set(['schema', 'versaoSchema', 'revisao', 'atualizadoEm']);
@@ -4077,10 +4090,10 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
   aplicarRegrasConfig(cfg);   // modalidade por grupo e HM da V3 configuráveis (P3)
 
   const B = relatorio.regs.map(r => {
-    const cls = classificarItem(r, cfg.classificacao);
+    const cls = classificarItemCfg(r, cfg);   // item 13 (23/12/2026): código cadastrado como não pago vem antes das regras
     // V3: pacote lançado dentro do grupo do exame (descrição «PACOTE …») também é pacote.
     if (unidadeV3 && cls.tipo === 'procedimento' && /\bPACOTE\b/.test(norm(r.procDesc || ''))) return { r, tipo: 'pacote', regraTipo: 'pacote-v3', pn: norm(r.paciente), dia: diaSerial(r.data), mods: modalidadesDoGrupo(r.grupoNome) };
-    return { r, tipo: cls.tipo, regraTipo: cls.regra, pn: norm(r.paciente), dia: diaSerial(r.data), mods: modalidadesDoGrupo(r.grupoNome) };
+    return { r, tipo: cls.tipo, regraTipo: cls.regra, ...(cls.naoPago ? { naoPago: cls.naoPago } : {}), pn: norm(r.paciente), dia: diaSerial(r.data), mods: modalidadesDoGrupo(r.grupoNome) };
   });
   // V3: linha de convênio que não compõe o repasse (CURSO CETRUS) não disputa laudo (24/11/2026).
   const foraV3 = b => unidadeV3 && convenioForaV3(b.r.convenio);
@@ -4277,7 +4290,7 @@ function conferirCruzado(relatorio, apolo, cfg, eqBase, opc) {
       // Não compõe o repasse (classe Excluído) e é notificado para exclusão do MV; não é NC por si só.
       if (b.tipo === 'hm') marc.add('hm-excluir');
       if (b.tipo === 'excluir') marc.add('item-excluir');
-      motivos.push(b.tipo === 'excluir' ? `Não compõe o repasse: excluir do MV («${r.procDesc || r.codigo}» não é pago).` : b.tipo === 'hm' ? `HM a excluir do MV: fora da V3 nenhum HM é pago (grupo «${r.grupoNome || '—'}», convênio «${r.convenio || '—'}»). Não compõe o repasse; não é NC por si só.`
+      motivos.push(b.naoPago ? motivoNaoPago(b.naoPago) : b.tipo === 'excluir' ? `Não compõe o repasse: excluir do MV («${r.procDesc || r.codigo}» não é pago).` : b.tipo === 'hm' ? `HM a excluir do MV: fora da V3 nenhum HM é pago (grupo «${r.grupoNome || '—'}», convênio «${r.convenio || '—'}»). Não compõe o repasse; não é NC por si só.`
         : b.tipo === 'desconhecido' ? 'Tipo de item não reconhecido pelas regras de classificação: revisar e cadastrar regra.'
           : `${TIPOS_ITEM[b.tipo]}: sem correspondência esperada na planilha de laudos (RN-202).`);
       linhas.push(out); continue;
@@ -4772,6 +4785,117 @@ function gruposPorPaciente(linhasOrdenadas) {
   return m;
 }
 
+/* ---- src/engine/63b-excluir-mv.js ---- */
+/* ============================================================
+ * Item 13 da lista de 23/12/2026 (prévia aprovada: https://claude.ai/artifact/C2uBAC2VrZc7iwskbSdffU)
+ * 1. «Procedimentos que não são pagos» (Bases e regras › Tipo de item): cadastro por código TUSS, com motivo. O código
+ *    cadastrado é classificado como «excluir» (Não compõe o repasse — excluir do MV) antes das regras de classificação:
+ *    a linha fica na classe Excluído, fora do valor, como o ato de coleta. Vai para a pasta com a configuração.
+ *    Só vale nas conferências feitas depois do cadastro: rodadas já guardadas (e aceites) não mudam.
+ * 2. Aba «Excluir do MV» na Conferência cruzada: as linhas da classe Excluído que precisam sair do MV (HM, taxa,
+ *    material, medicamento, código não pago, convênio fora da V3) com a situação de cada uma:
+ *      a pedir → pedida (aguardando o PDF novo) → confirmada (saiu do PDF).
+ *    O pedido fica na competência (exclusoesMV), vai para a pasta com as conferências e não muda classe nem valor.
+ *    Pedida e reimportada com outro PDF, se a linha continua no relatório, volta para «a pedir» com o aviso.
+ * Nada aqui muda o cálculo do repasse: a classe da linha continua vindo de classeDaLinha (63-classes.js).
+ * ============================================================ */
+const ROTULO_NAO_PAGO = 'Cadastrado como não pago';
+const TIPOS_EXCLUIR_MV = { hm: 'HM', taxa: 'Taxa', material: 'Material / medicamento', medicamento: 'Material / medicamento', excluir: 'Não é pago' };
+const SIT_EXCLUIR_MV = { pedir: 'A pedir', pedida: 'Pedida · aguardando PDF', confirmada: 'Confirmada (saiu do PDF)' };
+
+/* ---------- Cadastro de procedimentos que não são pagos ---------- */
+// Código comparado sem espaços e sem zeros à esquerda (o MV às vezes traz «00010014», a planilha «10014»).
+const chaveCodNaoPago = c => String(c ?? '').trim().replace(/\s+/g, '').replace(/^0+(?=\d)/, '');
+function naoPagoDoCodigo(cfg, codigo) {
+  const k = chaveCodNaoPago(codigo); if (!k) return null;
+  return (cfg?.naoPagos || []).find(n => n && n.ativo !== false && chaveCodNaoPago(n.cod) === k) || null;
+}
+// Classificação com o cadastro: código não pago vem antes das regras (é a escolha explícita do usuário).
+function classificarItemCfg(reg, cfg) {
+  const np = naoPagoDoCodigo(cfg, reg?.codigo);
+  if (np) return { tipo: 'excluir', regra: 'nao-pago', naoPago: np };
+  return classificarItem(reg, cfg?.classificacao || []);
+}
+function adicionarNaoPago(cfg, dados, por) {
+  const cod = String(dados?.cod ?? '').trim();
+  if (!/^\d{3,12}$/.test(cod)) throw new Error('Informe o código TUSS do procedimento (só números).');
+  if (!Array.isArray(cfg.naoPagos)) cfg.naoPagos = [];
+  if (naoPagoDoCodigo(cfg, cod)) throw new Error(`O código ${cod} já está na lista de procedimentos que não são pagos.`);
+  const item = { cod, desc: String(dados?.desc || '').trim(), motivo: String(dados?.motivo || '').trim(), por: por || '', em: agoraISO(), ativo: true };
+  cfg.naoPagos.push(item);
+  return item;
+}
+function removerNaoPago(cfg, cod) {
+  const k = chaveCodNaoPago(cod), antes = (cfg.naoPagos || []).length;
+  cfg.naoPagos = (cfg.naoPagos || []).filter(n => chaveCodNaoPago(n.cod) !== k);
+  return antes !== cfg.naoPagos.length;
+}
+// Texto do motivo para a linha da conferência.
+const motivoNaoPago = np => `${ROTULO_NAO_PAGO} (Bases e regras)${np?.motivo ? `: ${np.motivo}` : ''}. Não compõe o repasse: excluir do MV.`;
+
+/* ---------- Aba «Excluir do MV» ---------- */
+// Linhas do MV que precisam sair do MV: classe Excluído, menos USG no IMG (é cancelamento, na releitura final) e exame
+// base da V3 substituído pelo pacote (sai do valor, mas fica no MV).
+const ehLinhaExcluirMV = x => !!x?.r && x.status !== 'usg-cancelar' && x.status !== 'substituido-pacote' && classeDaLinhaConf(x) === 'excluido';
+function tipoExcluirMV(x) {
+  if (x.regraTipo === 'nao-pago') return ROTULO_NAO_PAGO;
+  if (x.status === 'convenio-excluir') return 'Convênio fora do repasse';
+  return TIPOS_EXCLUIR_MV[x.tipo] || TIPOS_ITEM[x.tipo] || 'Outro';
+}
+const relatorioDoCtx = ctx => `${ctx?.relatorio?.cab?.prestadorCod ?? ''}|${ctx?.unidadeCod ?? ''}`;
+const hashMVDoCtx = ctx => (ctx?.arquivos || []).find(a => a.papel === 'MV')?.hash || '';
+// Resumo guardado no pedido, sem nome de paciente (como as chaves das decisões).
+const resumoPedidoExcluir = x => ({ codigo: x.r.codigo || '', desc: x.r.procDesc || '', data: isoDia(x.r.data), atendimento: x.r.atendimento || '', conta: x.r.conta || '', valor: +x.r.vlRepasse || 0, tipo: tipoExcluirMV(x) });
+
+/* Situação de cada item no relatório atual. pedidos = exclusoesMV da competência.
+ * Devolve { itens:[{linha, pedido, situacao, continua, tipo}], n:{pedir, pedida, confirmada}, valor }. */
+function situacaoExcluirMV(res, ctx, pedidos) {
+  const rel = relatorioDoCtx(ctx), hash = hashMVDoCtx(ctx);
+  const deste = (pedidos || []).filter(p => p && p.relatorio === rel);
+  const porKd = new Map(); for (const p of deste) for (const k of p.chaves || []) porKd.set(k, p);
+  const kdsNoRelatorio = new Set((res?.linhas || []).filter(x => x.r).flatMap(x => [chaveMVDecisao(x.r), chaveMVBase(x.r)]));
+  const itens = [];
+  for (const x of res?.linhas || []) {
+    if (!ehLinhaExcluirMV(x)) continue;
+    const kd = chaveMVDecisao(x.r), p = porKd.get(kd) || (x.r.ordDecisao ? null : porKd.get(chaveMVBase(x.r))) || null;
+    const continua = !!(p && p.hashMV && hash && p.hashMV !== hash);
+    itens.push({ linha: x, pedido: p, situacao: p && !continua ? 'pedida' : 'pedir', continua, tipo: tipoExcluirMV(x) });
+  }
+  // Pedido cuja linha não está mais no relatório (reimportado com outro PDF): confirmada.
+  for (const p of deste) {
+    if ((p.chaves || []).some(k => kdsNoRelatorio.has(k))) continue;
+    if (!p.hashMV || !hash || p.hashMV === hash) continue;
+    itens.push({ linha: null, pedido: p, situacao: 'confirmada', continua: false, tipo: p.resumo?.tipo || '' });
+  }
+  const ordem = { pedir: 0, pedida: 1, confirmada: 2 };
+  itens.sort((a, b) => ordem[a.situacao] - ordem[b.situacao]);
+  const n = { pedir: 0, pedida: 0, confirmada: 0 }; for (const i of itens) n[i.situacao]++;
+  const valor = r2(itens.filter(i => i.linha).reduce((s, i) => s + (+i.linha.r.vlRepasse || 0), 0));
+  return { itens, n, valor };
+}
+// Marca «exclusão pedida» nas linhas (do resultado atual). Linha que já tinha pedido ganha o PDF atual (pedida de novo).
+function marcarExclusaoPedida(reg, chave, ctx, linhas, por) {
+  const c = itemCompetencia(reg, chave); c.exclusoesMV = c.exclusoesMV || [];
+  const rel = relatorioDoCtx(ctx), hash = hashMVDoCtx(ctx), em = agoraISO(); let n = 0;
+  for (const x of linhas || []) {
+    if (!ehLinhaExcluirMV(x)) continue;
+    const kd = chaveMVDecisao(x.r), p = c.exclusoesMV.find(e => e.relatorio === rel && (e.chaves || []).includes(kd));
+    if (p) { if (p.hashMV === hash) continue; p.hashMV = hash; p.por = por || ''; p.em = em; p.resumo = resumoPedidoExcluir(x); n++; continue; }
+    c.exclusoesMV.push({ id: novoId('exc'), chaves: [kd], relatorio: rel, hashMV: hash, resumo: resumoPedidoExcluir(x), por: por || '', em }); n++;
+  }
+  return n;
+}
+// Volta para «a pedir» (tira o pedido das linhas).
+function desfazerExclusaoPedida(reg, chave, ctx, linhas) {
+  const c = itemCompetencia(reg, chave), rel = relatorioDoCtx(ctx), kds = new Set((linhas || []).filter(x => x?.r).map(x => chaveMVDecisao(x.r)));
+  const antes = (c.exclusoesMV || []).length;
+  c.exclusoesMV = (c.exclusoesMV || []).filter(e => !(e.relatorio === rel && (e.chaves || []).some(k => kds.has(k))));
+  return antes - c.exclusoesMV.length;
+}
+// Texto para mandar ao faturamento (uma linha por item).
+const textoListaExcluirMV = itens => itens.filter(i => i.linha).map(({ linha: x, tipo }) =>
+  `${x.r.paciente || '—'} · atend. ${x.r.atendimento || '—'} · conta ${x.r.conta || '—'} · ${fmtData(x.r.data)} · ${x.r.codigo || ''} ${x.r.procDesc || ''} · R$ ${fmtBR(x.r.vlRepasse)} · ${tipo}`).join('\n');
+
 /* ---- src/engine/64-roteiro.js ---- */
 /* ============================================================
  * SOL-F51 (v3.0.0-alpha.26) — Roteiro da conferência por relatório (prestador × unidade).
@@ -4878,7 +5002,7 @@ function corrigirPrestador(relatorio, apolo, cfg, eqBase, opc) {
   aplicarRegrasConfig(cfg);
 
   for (const r of relatorio.regs) {
-    const cls = classificarItem(r, cfg.classificacao);
+    const cls = classificarItemCfg(r, cfg);
     const o = { r, tipo: cls.tipo, regraTipo: cls.regra, estado: '', motivo: '', detalhe: '', medico: '', prestador: null, viaPrestador: '', evidencias: [], alertas: [] };
     linhas.push(o);
     if (cls.tipo !== 'procedimento') { o.estado = 'nao-identificado'; o.motivo = 'item-nao-procedimental'; o.detalhe = `${TIPOS_ITEM[cls.tipo]} (${r.grupoNome || 'sem grupo'}): o motor só identifica prestador de procedimentos.`; continue; }
@@ -6360,13 +6484,14 @@ const ARQ_CONF_SYNC = 'conferencias_compartilhadas.json';
 // Parte compartilhada da competência: decisões e observações (registro de competências) e rodadas da competência.
 function partesConfSync(compReg, rodadas, chave) {
   const c = compReg?.itens?.[chave] || {};
-  return { decisoes: clone(c.decisoes || []), observacoes: clone(c.observacoes || []),
+  return { decisoes: clone(c.decisoes || []), observacoes: clone(c.observacoes || []), exclusoesMV: clone(c.exclusoesMV || []),
     rodadas: clone((rodadas || []).filter(r => competenciaDaRodada(r) === chave)) };
 }
 function unidadesConf(p) {
   const m = new Map(); if (!p) return m;
   for (const d of p.decisoes || []) m.set('dec|' + d.id, d);
   for (const o of p.observacoes || []) m.set('obs|' + o.id, o);
+  for (const e of p.exclusoesMV || []) m.set('exc|' + e.id, e);   // item 13 (23/12/2026): exclusões pedidas no MV
   for (const r of p.rodadas || []) m.set('rod|' + r.id, r);
   return m;
 }
@@ -6396,7 +6521,7 @@ function mesclarConf(local, remoto, base) {
   }
   const por = k => [...out].filter(([p, v]) => p.startsWith(k) && v).map(([, v]) => clone(v));
   const ordem = (a, b) => String(a.em).localeCompare(String(b.em));
-  const partes = { decisoes: por('dec|').sort(ordem), observacoes: por('obs|').sort(ordem), rodadas: por('rod|').sort(ordem) };
+  const partes = { decisoes: por('dec|').sort(ordem), observacoes: por('obs|').sort(ordem), exclusoesMV: por('exc|').sort(ordem), rodadas: por('rod|').sort(ordem) };
   const conta = k => [...out.keys()].filter(p => p.startsWith(k) && out.get(p) && !L.has(p)).length;
   return { partes, novas: { decisoes: conta('dec|'), observacoes: conta('obs|'), rodadas: conta('rod|') } };
 }
@@ -6404,6 +6529,7 @@ function mesclarConf(local, remoto, base) {
 function aplicarPartesConf(compReg, chave, partes) {
   const c = itemCompetencia(compReg, chave);
   c.decisoes = clone(partes.decisoes); c.observacoes = clone(partes.observacoes);
+  if (partes.exclusoesMV) c.exclusoesMV = clone(partes.exclusoesMV);
   return compReg;
 }
 // Quem fez o quê na competência (para a barra da Conferência).
@@ -10032,7 +10158,8 @@ function ligarSeparacaoPdf(c) {
 /* SOL-F43 — A prévia de conferência é a conferência oficial: o que entra no fechamento é Devido + Aceito.
  * Resultado em abas (Prévia · O que falta decidir · NCs e correções no MV · Aceite do relatório · Detalhes e equivalências),
  * para não rolar uma página longa. A aba escolhida fica na sessão. */
-const ABAS_CONF = [['previa', 'Prévia de conferência'], ['decidir', 'Decisões'], ['nc', 'NCs e correções no MV'], ['aceite', 'Aceite do relatório'], ['detalhes', 'Histórico e detalhes']];
+// Item 13 (23/12/2026): «Excluir do MV» só aparece quando há o que excluir (src/ui/20b-excluir-mv.js).
+const ABAS_CONF = [['previa', 'Prévia de conferência'], ['decidir', 'Decisões'], ['excluir', 'Excluir do MV'], ['nc', 'NCs e correções no MV'], ['aceite', 'Aceite do relatório'], ['detalhes', 'Histórico e detalhes']];
 const pillClasse = k => k ? `<span class="st cl-${k}" title="${esc(CLASSES_FECH[k].def)}">${esc(CLASSES_FECH[k].nome)}</span>` : '<span class="small muted">sem valor</span>';
 function irAbaConf(k) { if (!S.conf) return; S.conf.aba = k; desenharConferencia(); $('cfAbas')?.scrollIntoView({ block: 'start' }); }
 /* Coluna ocultável «% USG · Vl Total» (pedido de 11/12/2026): % aplicado só em USG/Doppler e o Vl Total de toda linha do MV.
@@ -10113,11 +10240,14 @@ function ligarPbiAlternante() {
 function desenharConferencia() {
   const { res, ctx, comparacao } = S.conf, c = $('cfRes'); if (!c) return;
   aplicarDecisoes(res, indiceDecisoesComp(ctx.chaveCompetencia));
-  const aba = S.conf.aba || 'previa', chave = ctx.chaveCompetencia || S.comp, idxObs = indiceObservacoes(estadoCompetencia(S.compReg, chave).observacoes);
+  let aba = S.conf.aba || 'previa'; const chave = ctx.chaveCompetencia || S.comp, idxObs = indiceObservacoes(estadoCompetencia(S.compReg, chave).observacoes);
+  const sx = situacaoExcluirMV(res, ctx, estadoCompetencia(S.compReg, chave).exclusoesMV); S.conf.excluir = sx;
+  if (aba === 'excluir' && !sx.itens.length) aba = 'previa';
   const CZ = causasDaConferencia(res, S.eq.compostas || []), T = totaisPorClasse(res.linhas, classeDaLinhaConf);
   const corr = situacaoCorrecoesMV(res, ctx, S.nc.itens.filter(x => x.competencia === chave), estadoCompetencia(S.compReg, chave).decisoes, S.rodadas);
   const ret = retroativosDaConferencia(res, chave, S.nc.itens); S.conf.retro = ret;
   const nRetro = ret.semNC.length + ret.comNC.filter(y => y.nc.situacao !== 'regularizada').length;
+  const alertasNC = corr.ncs.filter(x => x.situacao === 'continua').length + corr.resolvidos.filter(x => x.situacao === 'continua').length;
   const alertas = corr.ncs.filter(x => x.situacao === 'continua').length + corr.hm.filter(x => x.continua).length + (corr.excluir || []).filter(x => x.continua).length + corr.resolvidos.filter(x => x.situacao === 'continua').length;
   const ehSL = g => g.tipo === 'so-laudo' || g.tipo.startsWith('sl-'), nLote = CZ.grupos.filter(g => !ehSL(g)).reduce((t, g) => t + g.linhas.length, 0);
   const barra = T.total ? ORDEM_CLASSES.map(k => `<span class="cl-${k}" style="width:${T[k].valor / T.total * 100}%" title="${esc(CLASSES_FECH[k].nome)}: R$ ${fmtBR(T[k].valor)}"></span>`).join('') : '';
@@ -10140,7 +10270,7 @@ function desenharConferencia() {
     <div class="cf-barra cf-barra-cl">${barra}</div>
     <p class="small" style="margin:6px 0">${CZ.conferidas} de ${CZ.totalMV} linhas do MV conferidas${CZ.ressalvasDecididas ? ' (contando as já decididas)' : ''} · ${CZ.totalMV ? Math.round(CZ.conferidas / CZ.totalMV * 100) : 0}%. ${CZ.faltam ? `Faltam <b>${CZ.faltam} decisão(ões)</b>${nLote ? `: ${CZ.grupos.filter(g => !ehSL(g)).length} resolvem ${nLote} linha(s) de uma vez` : ''}.` : 'Nada falta decidir: é só registrar o aceite.'}${alertas ? ` <b style="color:var(--err)">${alertas} item(ns) que deviam ter saído do MV continuam no relatório.</b>` : ''}${nRetro ? ` <b style="color:var(--warn)">${nRetro} procedimento(s) de ${esc(ret.mes)} (mês anterior) para conferir com as NCs: veja «NCs e correções no MV».</b>` : ''} <span class="muted">Clique numa classe para filtrar.</span></p>
     ${ehUnidadeV3(S.cfg, ctx.unidadeCod) ? cartaoAvisosV3(avisosConferenciaV3(res)) : cartaoPctUSGConf(ctx, res)}${avisoContratoConf(ctx)}</div>
-    <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertas + nRetro : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' ? ' alerta' : ''}">${n}</span>` : ''}</button>`; }).join('')}</nav>
+    <div class="cf-abas-linha" id="cfAbas"><nav class="cf-abas" role="tablist" aria-label="Áreas da conferência">${ABAS_CONF.filter(([k]) => k !== 'excluir' || sx.itens.length).map(([k, t]) => { const n = k === 'decidir' ? CZ.faltam : k === 'nc' ? alertasNC + nRetro : k === 'excluir' ? sx.n.pedir : 0; return `<button role="tab" id="cfAba-${k}" data-cfaba="${k}" aria-selected="${aba === k}" class="${aba === k ? 'on' : ''}">${t}${n ? `<span class="n${k === 'nc' || k === 'excluir' ? ' alerta' : ''}"${k === 'excluir' ? ' title="ainda falta pedir"' : ''}>${n}</span>` : ''}</button>`; }).join('')}</nav>
       <div class="acoes cf-acoes">${botaoReconferir(ctx)}
       <details class="cf-menu"><summary class="sec">Mais ações ▾</summary><div class="cf-menu-itens"><button class="sec" id="cfVerTodas">Ver todas as linhas</button><button class="sec" id="cfExcel" data-cfexcel>Exportar Excel</button><button class="sec" id="cfMVExtraido" title="O PDF do MV como foi lido, sem a conferência (veio do Início em 23/12/2026)">Exportar o PDF lido (Excel)</button></div></details>
       ${ctx.pbiResumo ? cartaoPbiAlternante(ctx) : ''}</div></div>
@@ -10164,6 +10294,7 @@ function desenharConferencia() {
       ${S.conf.filtroLinhas ? `<div class="cf-fl small"><b>Mostrando as ${S.conf.filtroLinhas.idx.length} linha(s) de:</b> ${esc(S.conf.filtroLinhas.titulo)} <button class="sec mini" id="cfFlLimpar">Mostrar todas</button></div>` : ''}
       <div id="cfTab" style="margin-top:10px"></div></div>`)}
     ${secao('decidir', CZ.faltam ? cartaoCausas(CZ, res) : '<div class="card"><h2>Decisões</h2><p class="muted">Nada falta decidir neste relatório.</p></div>')}
+    ${sx.itens.length ? secao('excluir', cartaoExcluirMV(sx)) : ''}
     ${secao('nc', cartaoRetroativos(ret) + cartaoCorrecoesMV(corr) + (ctx.fonteNC ? cartaoCandidatosNC(ctx.fonteNC) : ''))}
     ${secao('aceite', `<div class="card cf-aceite-card">${quadroAceite(corr)}</div>`)}
     ${secao('detalhes', `${cartaoHistoricoRelatorio(ctx)}<div class="card"><h2>Detalhes da rodada</h2>
@@ -10548,14 +10679,13 @@ document.addEventListener('click', async e => {
 
 function cartaoCorrecoesMV(corr) {
   const lin = x => x ? `${esc(x.r.paciente)} · ${esc(fmtData(x.r.data))} · ${esc(x.r.codigo)} ${esc(x.r.procDesc)} · R$ ${fmtBR(x.r.vlRepasse)}` : '';
-  const cont = [...corr.ncs.filter(x => x.situacao === 'continua'), ...corr.resolvidos.filter(x => x.situacao === 'continua'), ...corr.hm.filter(x => x.continua), ...(corr.excluir || []).filter(x => x.continua)];
+  const cont = [...corr.ncs.filter(x => x.situacao === 'continua'), ...corr.resolvidos.filter(x => x.situacao === 'continua')];   // HM e não pagos: aba «Excluir do MV»
   const SIT = { corrigida: ['ok', 'Corrigida no MV (não está mais no relatório)'], aguardando: ['warn', 'Aguardando correção no MV (reimporte o PDF depois de corrigir)'], continua: ['err', 'Não corrigida: continua no MV'], lancada: ['ok', 'Corrigida: lançada no MV (o laudo agora tem par; a NC não passa para a linha)'], 'lancada-outro': ['ok', 'Corrigida: lançada no MV em outro prestador'], proxima: ['info', 'Próxima competência (faturamento retroativo): não precisa reimportar'] };
   return `<div class="card cm-card"><h2>Correções no MV</h2>
     ${cont.length ? `<div class="aviso-mv" role="alert"><b>⚠ ${cont.length} item(ns) que deviam ter saído do MV continuam no relatório reimportado — R$ ${fmtBR(cont.reduce((s, x) => s + (x.linha?.r?.vlRepasse || 0), 0))} ainda compõem a produção que o MV vai pagar.</b> A ferramenta já tira esses valores do fechamento. Retire no MV e reimporte o PDF; se a NC estava errada, marque «não procede».</div>` : '<p class="small muted">Nada que devia ter saído do MV continua no relatório.</p>'}
     <h3>NCs deste relatório</h3>${corr.ncs.length ? `<div class="tw"><table class="cm-tab"><thead><tr><th>Situação no MV</th><th>Linha</th><th>NC</th></tr></thead><tbody>${corr.ncs.map((x, i) => `<tr class="cm-l" data-cmab="nc${i}"><td><span class="badge ${SIT[x.situacao][0]}">${SIT[x.situacao][1]}</span></td><td class="small">${x.linha ? lin(x.linha) : esc(`${x.nc.paciente || '—'} · ${x.nc.codigo || ''} ${x.nc.titulo || ''}`)}${x.outro ? ` <span class="muted">— agora no relatório de ${esc(`${x.outro.prestadorCod}${x.outro.prestadorNome ? ' - ' + x.outro.prestadorNome : ''}`)}</span>` : ''}</td><td class="small">${esc(NATUREZA_NC[x.nc.natureza]?.nome || x.nc.natureza || '')} · ${esc(x.nc.criadaPor || '—')} · ${new Date(x.nc.criadaEm).toLocaleDateString('pt-BR')}</td></tr><tr class="cm-det" data-cmdet="nc${i}" hidden><td colspan="3">${detalheCorrecaoMV(x.linha, x.nc, null, `nc${i}`)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nenhuma NC registrada para linhas deste relatório.</p>'}
     <h3>Resolvidos no MV</h3>${corr.resolvidos.length ? `<ul class="small cm-res">${corr.resolvidos.map((x, i) => `<li class="cm-l" data-cmab="rs${i}"><span class="badge ${SIT[x.situacao][0]}">${['corrigida', 'lancada', 'lancada-outro'].includes(x.situacao) ? 'Confirmado pela reconferência' : x.situacao === 'continua' ? 'Não confirmado: continua no MV' : 'Aguardando reconferência'}</span> ${x.linha ? lin(x.linha) : esc(x.d.resumo?.codigo || '')} — «${esc(x.d.justificativa)}» (${esc(x.d.por || '—')})<div class="cm-det" data-cmdet="rs${i}" hidden>${detalheCorrecaoMV(x.linha, null, x.d, `rs${i}`)}</div></li>`).join('')}</ul><p class="small muted">Ficam pendentes até a reconferência confirmar (a linha sai do novo PDF) ou até você aceitar para pagamento.</p>` : '<p class="small muted">Nenhum.</p>'}
-    <h3>HM a excluir do MV</h3>${corr.hm.length ? `<p class="small muted" style="margin-top:0">${corr.hm.some(x => x.linha.marcadores?.has('hm-v3-excluir')) ? 'Curitiba (V3): HM de raio-X, de mamografia e qualquer HM que não seja de USG Unimed (inclusive no 78 PF) não é pago a ninguém.' : 'Fora da V3 nenhum HM é pago, de nenhum grupo'}: estes itens não compõem o repasse — peça a exclusão no MV.</p><ul class="small">${corr.hm.map(x => `<li>${lin(x.linha)}${x.linha.r.grupoNome ? ` · <span class="muted">${esc(x.linha.r.grupoNome)} · ${esc(x.linha.r.convenio || '')}</span>` : ''}${x.continua ? ' — <b style="color:var(--err)">continua no MV depois da reconferência</b>' : ''}</li>`).join('')}</ul>` : '<p class="small muted">Nenhum HM a excluir.</p>'}
-    ${corr.excluir?.length ? `<h3>Procedimentos a excluir do MV</h3><p class="small muted" style="margin-top:0">Não são pagos (ex.: ato de coleta): peça a exclusão no MV. Já estão fora do valor do fechamento.</p><ul class="small">${corr.excluir.map(x => `<li>${lin(x.linha)}${x.continua ? ' — <b style="color:var(--err)">continua no MV depois da reconferência</b>' : ''}</li>`).join('')}</ul>` : ''}</div>`;
+    ${corr.hm.length || corr.excluir?.length ? `<p class="small muted">HM e procedimentos que não são pagos ficam na aba «Excluir do MV».</p>` : ''}</div>`;
 }
 
 /* NCs e resolvidos no MV abrem ao clicar (prévia aprovada em 25/11/2026: docs/prototipos/ncs-do-relatorio/): dados da linha
@@ -10604,10 +10734,11 @@ function botoesDecisao(x, i) {
   if (x.decisao?.tipo === 'ncreg') return `<span class="small">NC «Prestador incorreto» (${esc(SITUACAO_NC[x.decisao.situacao] || '')}): o prestador foi corrigido no MV e a conferência validou a linha — entra no fechamento; a NC fica como histórico. <a href="#nc">Ver na aba Não conformidades</a>.</span>`;
   if (x.decisao?.tipo === 'resolvido') return `<span class="small">Resolvido no MV por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}» — pendente até a reconferência confirmar.</span> <button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
   if (x.decisao?.tipo === 'considerar' || x.decisao?.tipo === 'dispensado') return `<span class="small">${x.decisao.tipo === 'dispensado' ? 'Laudo dispensado' : 'Aceito para pagamento'} por ${esc(x.decisao.por || '—')}: «${esc(x.decisao.justificativa)}»</span> <button class="sec mini" data-desconsiderar="${i}">Remover decisão</button>`;
-  if (k === 'excluido') return `<span class="small muted">${x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago).' : 'Não compõe repasse: nenhuma decisão necessária.'}</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
+  const naoPagar = x.r?.codigo && !naoPagoDoCodigo(S.cfg, x.r.codigo) ? ` <button class="sec mini" data-naopagar="${i}" title="Cadastrar em Bases e regras › Procedimentos que não são pagos">Não pagar este código…</button>` : '';
+  if (k === 'excluido') return `<span class="small muted">${x.b?.naoPago ? `${esc(ROTULO_NAO_PAGO)}${x.b.naoPago.motivo ? `: ${esc(x.b.naoPago.motivo)}` : ''}. Peça a exclusão na aba «Excluir do MV».` : x.tipo === 'hm' ? 'HM a excluir do MV: não compõe repasse (fora da V3 nenhum HM é pago). Veja a aba «Excluir do MV».' : 'Não compõe repasse: nenhuma decisão necessária. Veja a aba «Excluir do MV».'}</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>${naoPagar}`;
   if (aguardaConfirmacaoNC(x.status, x.decisao?.tipo)) return `<span class="small">Laudo de outro médico com todo o resto igual: NC de prestador incorreto, fora do fechamento. Corrija o prestador no MV.</span> <button class="mini" data-nc-linha="${i}">Confirmar NC de prestador incorreto…</button> <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button> <button class="sec mini" data-considerar="${i}">Aceitar para pagamento…</button>`;
   if (k === 'devido') return `<span class="small muted">Conferido: entra no fechamento sem decisão.</span> <button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>`;
-  return `${x.r ? `<button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> ` : ''}<button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>${x.r ? ` <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button>` : ''}${!x.r && x.l ? ` <button class="sec mini" data-dispensar="${i}">Dispensar laudo…</button>` : ''}`;
+  return `${x.r ? `<button class="mini" data-considerar="${i}">Aceitar para pagamento…</button> ` : ''}<button class="sec mini" data-nc-linha="${i}">Apontar como NC…</button>${x.r ? ` <button class="sec mini" data-resolvido="${i}">Resolvido no MV…</button>` : ''}${!x.r && x.l ? ` <button class="sec mini" data-dispensar="${i}">Dispensar laudo…</button>` : ''}${naoPagar}`;
 }
 async function considerarNoRepasse(x, sugestao = '') {
   if (!exigirAberta(S.comp, 'registrar decisões')) return false;
@@ -10941,6 +11072,140 @@ async function desenharProducaoPessoas() {
     <div class="card"><h3>Comparação com os meses anteriores</h3><p class="small muted" style="margin:0 0 8px">Relatórios aceitos · linhas decididas, por pessoa.</p>
     <div class="tw" style="max-height:none"><table><thead><tr><th>Competência</th>${quem.map(q => `<th class="n">${esc(q)}</th>`).join('')}</tr></thead><tbody>${res.map(linha).join('')}</tbody></table></div></div>
     <details class="card small"><summary><b>Como funciona</b></summary><p>Conta o que fica guardado com o nome de quem fez: decisões e observações da Conferência, rodadas importadas, aceites (por relatório, o da última rodada) e NCs registradas. Só existe a partir de 26/11/2026; antes disso, o que foi feito ficou só no navegador de cada um. Para ver o da outra pessoa, use «Sincronizar conferências».</p></details>`;
+}
+
+/* ---- src/ui/20b-excluir-mv.js ---- */
+/* ============================================================
+ * Item 13 da lista de 23/12/2026 (prévia aprovada: https://claude.ai/artifact/C2uBAC2VrZc7iwskbSdffU)
+ * Aba «Excluir do MV» da Conferência cruzada e cadastro «Procedimentos que não são pagos» (Bases e regras › Tipo de item).
+ * Regras em src/engine/63b-excluir-mv.js. Só tela: a classe e o valor das linhas não mudam aqui.
+ * ============================================================ */
+const fmtIsoBR = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
+function cartaoExcluirMV(sx) {
+  const sel = S.conf.selExc || (S.conf.selExc = new Set());
+  const BADGE = { pedir: 'err', pedida: 'warn', confirmada: 'ok' };
+  const linha = (it, j) => {
+    const x = it.linha, rs = it.pedido?.resumo || {};
+    const at = x ? x.r.atendimento : rs.atendimento, data = x ? fmtData(x.r.data) : fmtIsoBR(rs.data);
+    const item = x ? `${x.r.codigo || ''} · ${x.r.procDesc || ''}` : `${rs.codigo || ''} · ${rs.desc || ''}`;
+    const motivo = x?.b?.naoPago?.motivo || '';
+    const pedido = it.pedido ? `<div class="small muted">pedida por ${esc(it.pedido.por || '—')} em ${new Date(it.pedido.em).toLocaleDateString('pt-BR')}</div>` : '';
+    return `<tr class="ex-${it.situacao}"><td>${it.situacao === 'confirmada' ? '' : `<input type="checkbox" data-excsel="${j}"${sel.has(j) ? ' checked' : ''} aria-label="Selecionar">`}</td>
+      <td><span class="badge ${BADGE[it.situacao]}">${SIT_EXCLUIR_MV[it.situacao]}</span>${it.continua ? '<div class="small" style="color:var(--err)">continua no PDF novo: peça de novo</div>' : ''}${pedido}</td>
+      <td><span class="chip">${esc(it.tipo)}</span>${motivo ? `<div class="small muted">${esc(motivo)}</div>` : ''}</td>
+      <td>${x ? copiavel(x.r.paciente) : '<span class="muted">—</span>'}</td><td>${copiavel(at)}</td><td>${esc(data)}</td><td>${esc(item)}</td>
+      <td class="n">${fmtBR(x ? x.r.vlRepasse : rs.valor)}</td></tr>`;
+  };
+  const algumSel = sel.size > 0;
+  return `<div class="card ex-card"><h2>Itens a excluir do MV</h2>
+    <p class="lead">Não compõem o repasse deste prestador e já estão fora do fechamento. Peça a exclusão no MV, marque aqui e, depois de corrigir, <b>releia o PDF</b>: a reconferência confirma o que saiu.</p>
+    <div class="ex-resumo"><div class="ex-kp err"><b>${sx.n.pedir}</b>a pedir</div><div class="ex-kp warn"><b>${sx.n.pedida}</b>pedidos, aguardando o PDF novo</div><div class="ex-kp ok"><b>${sx.n.confirmada}</b>confirmados (saíram do PDF)</div><div class="ex-kp"><b>R$ ${fmtBR(sx.valor)}</b>total ainda no relatório</div>
+      <span class="sy-esp"></span><button class="sec" id="exReler">Reler o PDF e confirmar</button></div>
+    <div class="tw"><table class="ex-tab"><thead><tr><th><input type="checkbox" id="exTodos" aria-label="Selecionar todos"${algumSel && sel.size === sx.itens.filter(i => i.situacao !== 'confirmada').length ? ' checked' : ''}></th><th>Situação</th><th>Tipo</th><th>Paciente</th><th>Atendimento</th><th>Data</th><th>Item no MV</th><th class="n">Vl Repasse</th></tr></thead>
+      <tbody>${sx.itens.map(linha).join('')}</tbody></table></div>
+    <div class="acoes ex-lote"><span class="small muted" id="exSelN">${algumSel ? `Com os ${sel.size} selecionado(s):` : 'Com os selecionados:'}</span>
+      <button class="mini" id="exPedir"${algumSel ? '' : ' disabled'}>Marcar exclusão pedida</button>
+      <button class="sec mini" id="exCopiar">Copiar lista para pedir no MV</button>
+      <details class="cf-menu"><summary class="sec mini">Mais ações ▾</summary><div class="cf-menu-itens">
+        <button class="sec" id="exVoltar"${algumSel ? '' : ' disabled'}>Voltar para «a pedir»</button>
+        <button class="sec" id="exNaoPagar"${algumSel ? '' : ' disabled'}>Não pagar estes códigos (cadastrar)…</button>
+        <button class="sec" id="exExcel">Exportar (.xlsx)</button></div></details></div></div>
+    <details class="card"><summary><b>Como funciona</b></summary><ul class="small">
+      <li>A aba só aparece quando a conferência encontra HM, taxa, material, medicamento ou código cadastrado como não pago; o número vermelho é o que <b>ainda falta pedir</b>.</li>
+      <li><b>Marcar exclusão pedida</b> (um a um ou em lote) deixa o item amarelo até o PDF novo. Fica na competência e vai para a pasta com as conferências.</li>
+      <li><b>Reler o PDF</b>: o que saiu do relatório vira verde «confirmado»; o que continua volta a vermelho, com o aviso.</li>
+      <li><b>Copiar lista</b> copia paciente, atendimento, conta e item de cada linha, pronto para mandar ao faturamento (sem os confirmados).</li>
+      <li>Os códigos de <b>Bases e regras › Tipo de item › Procedimentos que não são pagos</b> entram aqui como «${esc(ROTULO_NAO_PAGO)}», com o motivo. O cadastro vale nas conferências feitas depois dele; o que já foi aceito não muda.</li>
+      <li>Nada daqui muda o valor: esses itens já estão na classe Excluído e não entram em «só o que falta decidir».</li></ul></details>`;
+}
+const linhasSelExc = () => [...(S.conf?.selExc || [])].map(j => S.conf.excluir?.itens[j]).filter(it => it && it.linha).map(it => it.linha);
+document.addEventListener('change', e => {
+  if (!e.target.closest('.ex-card')) return;
+  const sx = S.conf?.excluir; if (!sx) return;
+  const sel = S.conf.selExc || (S.conf.selExc = new Set());
+  const cb = e.target.closest('[data-excsel]');
+  if (cb) { cb.checked ? sel.add(+cb.dataset.excsel) : sel.delete(+cb.dataset.excsel); desenharConferencia(); return; }
+  if (e.target.id === 'exTodos') { sel.clear(); if (e.target.checked) sx.itens.forEach((it, j) => { if (it.situacao !== 'confirmada') sel.add(j); }); desenharConferencia(); }
+});
+document.addEventListener('click', async e => {
+  const card = e.target.closest('.ex-card'); if (!card || !S.conf) return;
+  const cp = e.target.closest('[data-copiar]');
+  if (cp) { e.stopPropagation(); try { await navigator.clipboard.writeText(cp.dataset.copiar); const k = cp.closest('.cpv') || cp; k.classList.add('ok'); setTimeout(() => k.classList.remove('ok'), 1200); } catch (_) { avisar('Não foi possível copiar: selecione o texto e use Ctrl+C.', 'warn'); } return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('.cf-menu-itens')) b.closest('details').open = false;
+  const { ctx } = S.conf, chave = ctx.chaveCompetencia || S.comp;
+  if (b.id === 'exReler') { const r = $('cfReconferir'); if (r) r.click(); return; }
+  if (b.id === 'exCopiar') {
+    const txt = textoListaExcluirMV((S.conf.excluir?.itens || []).filter(it => it.situacao !== 'confirmada' && (!S.conf.selExc?.size || S.conf.selExc.has(S.conf.excluir.itens.indexOf(it)))));
+    if (!txt) return avisar('Nada a copiar.', 'info');
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copiado ✓'; setTimeout(() => { b.textContent = 'Copiar lista para pedir no MV'; }, 1500); } catch (_) { avisar('Não foi possível copiar.', 'warn'); }
+    return;
+  }
+  if (b.id === 'exExcel') return exportarExcluirMV();
+  if (b.id === 'exPedir' || b.id === 'exVoltar') {
+    const ls = linhasSelExc(); if (!ls.length) return;
+    if (!exigirAberta(S.comp, 'marcar exclusões pedidas')) return;
+    const op = await exigirOperador(); if (!op) return;
+    const n = b.id === 'exPedir' ? marcarExclusaoPedida(S.compReg, chave, ctx, ls, op) : desfazerExclusaoPedida(S.compReg, chave, ctx, ls);
+    salvarCompReg(); S.conf.selExc = new Set();
+    avisar(b.id === 'exPedir' ? `${n} exclusão(ões) marcada(s) como pedida(s). Depois de corrigir no MV, releia o PDF.` : `${n} item(ns) voltaram para «a pedir».`, 'ok');
+    desenharConferencia(); return;
+  }
+  if (b.id === 'exNaoPagar') { const ls = linhasSelExc(); if (ls.length) await cadastrarNaoPagos(ls); }
+});
+// «Não pagar este código» na linha aberta da Prévia.
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-naopagar]'); if (!b || !S.conf) return;
+  e.stopPropagation();
+  const x = S.conf.res.linhas[+b.dataset.naopagar]; if (x?.r) await cadastrarNaoPagos([x]);
+});
+async function cadastrarNaoPagos(linhas) {
+  const cods = [...new Map(linhas.filter(x => x?.r?.codigo && !naoPagoDoCodigo(S.cfg, x.r.codigo)).map(x => [chaveCodNaoPago(x.r.codigo), x.r])).values()];
+  if (!cods.length) return avisar('Esses códigos já estão na lista de procedimentos que não são pagos.', 'info');
+  const op = await exigirOperador(); if (!op) return;
+  const r = await dialogo('Não pagar este código', `<p class="small">${cods.map(c => `<b>${esc(c.codigo)}</b> · ${esc(c.procDesc || '')}`).join('<br>')}</p>
+    <p class="small muted">O código entra em <b>Bases e regras › Tipo de item › Procedimentos que não são pagos</b>: em toda conferência feita depois daqui, a linha fica fora do valor (classe Excluído) e aparece na aba «Excluir do MV». Conferências já guardadas e aceites não mudam. Vai para a pasta com a configuração.</p>
+    <label class="campo">Motivo (opcional)<input type="text" name="mot" placeholder="ex.: sedação é da anestesia"></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Cadastrar como não pago']]);
+  if (r.botao !== 'ok') return;
+  try { for (const c of cods) adicionarNaoPago(S.cfg, { cod: c.codigo, desc: c.procDesc, motivo: r.campos.mot }, op); }
+  catch (err) { return avisar(err.message, 'warn'); }
+  salvarCfg(`Procedimento(s) que não são pagos: ${cods.map(c => c.codigo).join(', ')}`);
+  avisar(`${cods.length} código(s) cadastrado(s) como não pago(s). Para valer neste relatório, use «Reler o PDF e conferir de novo».`, 'ok');
+}
+function exportarExcluirMV() {
+  const sx = S.conf?.excluir, ctx = S.conf?.ctx; if (!sx?.itens.length) return;
+  const linhas = [cabecalho(['Situação', 'Tipo', 'Paciente', 'Atendimento', 'Conta', 'Data', 'Código', 'Item no MV', 'Vl Repasse', 'Pedida por', 'Pedida em'])];
+  for (const it of sx.itens) {
+    const x = it.linha, rs = it.pedido?.resumo || {};
+    linhas.push([SIT_EXCLUIR_MV[it.situacao] + (it.continua ? ' (continua no PDF novo)' : ''), it.tipo, x ? x.r.paciente : '', x ? x.r.atendimento : rs.atendimento || '', x ? x.r.conta : rs.conta || '',
+      x ? fmtData(x.r.data) : fmtIsoBR(rs.data), x ? x.r.codigo : rs.codigo || '', x ? x.r.procDesc : rs.desc || '', { v: +(x ? x.r.vlRepasse : rs.valor) || 0, st: { fmt: 'money' } },
+      it.pedido?.por || '', it.pedido ? new Date(it.pedido.em).toLocaleDateString('pt-BR') : '']);
+  }
+  baixarZip(criarXlsx([{ nome: 'Excluir do MV', linhas, larguras: [26, 22, 34, 14, 12, 12, 12, 44, 12, 14, 12], filtro: true, congelar: 1 }]),
+    `Excluir_do_MV_${nomeSeguro(ctx.relatorio.cab.prestadorNome)}_${ctx.relatorio.cab.repasse || ''}.xlsx`);
+}
+
+/* ---------- Bases e regras › Tipo de item › Procedimentos que não são pagos ---------- */
+function cardNaoPagos() {
+  const lista = S.cfg.naoPagos || [];
+  return `<div class="card" data-sub="itens" id="cardNaoPagos"><h2>Procedimentos que não são pagos <span class="muted small">${lista.length} código(s)</span></h2>
+    <p class="lead">Códigos TUSS que nunca compõem o repasse. Quando aparecerem num relatório, a linha fica fora do valor (classe Excluído) e vai para a aba «Excluir do MV» da Conferência com o tipo «${esc(ROTULO_NAO_PAGO)}» e o motivo. Vale nas conferências feitas depois do cadastro.</p>
+    <div class="acoes np-add"><input id="npCod" placeholder="Código TUSS" inputmode="numeric" style="max-width:160px" aria-label="Código TUSS"><input id="npDesc" placeholder="Descrição (opcional)" style="max-width:300px" aria-label="Descrição"><input id="npMot" placeholder="Motivo (opcional), ex.: sedação é da anestesia" style="max-width:340px" aria-label="Motivo"><button class="sec" id="npAdd">Adicionar</button></div>
+    ${lista.length ? `<div class="np-lista">${lista.map(n => `<div class="np-item"><span class="cod">${esc(n.cod)}</span><span class="nm">${esc(n.desc || '(sem descrição)')}<small>${n.motivo ? esc(n.motivo) + ' · ' : ''}${esc(n.por || '—')}${n.em ? ` em ${new Date(n.em).toLocaleDateString('pt-BR')}` : ''}</small></span><button class="perigo mini" data-nprm="${esc(n.cod)}" title="Tirar da lista" aria-label="Tirar ${esc(n.cod)} da lista">✕</button></div>`).join('')}</div>` : '<p class="small muted">Nenhum código cadastrado.</p>'}
+    <p class="small muted" style="margin-bottom:0">Atalho: na linha aberta da Conferência, «Não pagar este código…» cadastra direto daqui.</p></div>`;
+}
+function ligarNaoPagos() {
+  const add = $('npAdd'); if (!add) return;
+  add.onclick = async () => {
+    const op = await exigirOperador(); if (!op) return;
+    try { adicionarNaoPago(S.cfg, { cod: $('npCod').value, desc: $('npDesc').value, motivo: $('npMot').value }, op); }
+    catch (err) { return avisar(err.message, 'warn'); }
+    salvarCfg(`Procedimento que não é pago: ${$('npCod').value.trim()}`); avisar('Código cadastrado como não pago.', 'ok'); RENDER.bases();
+  };
+  document.querySelectorAll('[data-nprm]').forEach(b => b.onclick = async () => {
+    if (!await confirmar('Tirar da lista?', `O código ${b.dataset.nprm} volta a seguir as regras de classificação nas próximas conferências.`, 'Tirar da lista')) return;
+    removerNaoPago(S.cfg, b.dataset.nprm); salvarCfg(`Procedimento volta a ser pago: ${b.dataset.nprm}`); RENDER.bases();
+  });
 }
 
 /* ---- src/ui/21-causas.js ---- */
@@ -12911,7 +13176,7 @@ const barraNC = () => SINC_NC.barra(), ligarBarraNC = () => SINC_NC.ligarBarra()
  * ============================================================ */
 const CHAVE_SYNC_CONF = 'rm2.confSyncBase';   // {competência: {decisoes, observacoes}} da última versão sincronizada
 const baseConfSync = chave => { const b = (lerLocal(CHAVE_SYNC_CONF) || {})[chave]; return b ? { ...b, rodadas: [] } : null; };
-function gravarBaseConfSync(chave, partes) { const m = lerLocal(CHAVE_SYNC_CONF) || {}; m[chave] = { decisoes: partes.decisoes, observacoes: partes.observacoes }; gravarLocal(CHAVE_SYNC_CONF, m); }
+function gravarBaseConfSync(chave, partes) { const m = lerLocal(CHAVE_SYNC_CONF) || {}; m[chave] = { decisoes: partes.decisoes, observacoes: partes.observacoes, exclusoesMV: partes.exclusoesMV || [] }; gravarLocal(CHAVE_SYNC_CONF, m); }
 async function dirConfSync(chave, criar = true) { const d = await dirCompetencia(chave, criar); if (d) SYD.local = d.name; return d; }
 // No núcleo comum (27s-sync-nucleo.js) desde a parte 2 do padrão único. Exceções declaradas no padrão: só pelo botão
 // (fora do relógio e sem conferir ao abrir a tela) e sem escolha manual (a regra de mescla resolve: a mais recente vale).
@@ -12921,12 +13186,12 @@ const SINC_CONF = criarSincronizacao({
   porCompetencia: true, telas: [], aoAbrirTela: false, automatica: false, textoOk: 'Conferências sincronizadas', textoConflitoBarra: () => '', rotuloBotao: 'Sincronizar conferências', extras: { autores: [], local: '' },
   pode: () => !!S.compReg,
   pasta: dirConfSync, local: () => SYD.local || nomePastaMes(S.comp),
-  dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], rodadas: d.rodadas || [] }),
+  dadosDoArquivo: d => ({ decisoes: d.decisoes || [], observacoes: d.observacoes || [], exclusoesMV: d.exclusoesMV || [], rodadas: d.rodadas || [] }),
   ler: async chave => partesConfSync(S.compReg, await dbRodadasJanela(chave, true), chave),   // só as rodadas da competência (índice do banco)
   base: baseConfSync,
   mesclar: (local, remoto, base) => { const r = mesclarConf(local, remoto, base); NOVAS_CONF = r.novas; return { dados: r.partes, conflitos: [] }; },
   texto: p => JSON.stringify(p),
-  vazio: p => !p.decisoes.length && !p.observacoes.length && !p.rodadas.length,
+  vazio: p => !p.decisoes.length && !p.observacoes.length && !(p.exclusoesMV || []).length && !p.rodadas.length,
   // Retenção também no que vem da pasta: as repetidas apagadas aqui não voltam, e a pasta não cresce à toa.
   async depoisDaMescla(partes, { local }) {
     const ret = reterListaRodadas(partes.rodadas, rodadasCitadas()); partes.rodadas = ret.lista;
@@ -12935,7 +13200,7 @@ const SINC_CONF = criarSincronizacao({
   },
   // Decisões e observações → registro da competência; rodadas novas ou mudadas → banco do navegador.
   async aplicar(partes, { local, remoto, autor, chave }) {
-    if (JSON.stringify([partes.decisoes, partes.observacoes]) !== JSON.stringify([local.decisoes, local.observacoes])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
+    if (JSON.stringify([partes.decisoes, partes.observacoes, partes.exclusoesMV || []]) !== JSON.stringify([local.decisoes, local.observacoes, local.exclusoesMV || []])) { aplicarPartesConf(S.compReg, chave, partes); salvarCompReg(); }
     const porId = new Map(local.rodadas.map(r => [r.id, JSON.stringify(r)]));
     for (const r of partes.rodadas) if (porId.get(r.id) !== JSON.stringify(r)) { await dbGravar(r); const i = S.rodadas.findIndex(x => x.id === r.id); if (i >= 0) S.rodadas[i] = r; else if (competenciaDaRodada(r) === S.comp) S.rodadas.push(r); }
     const n = NOVAS_CONF, chegou = n.decisoes + n.observacoes + n.rodadas;
@@ -15161,6 +15426,7 @@ function desenharBases() {
     <div class="acoes"><button id="fatAdd" class="sec">+ Faturista</button><button id="fatImp" class="sec">Importar de planilha (escolher coluna)</button><input type="file" id="fatArq" accept=".xlsx" hidden>
       ${S.pbi?.temFaturista ? `<button id="fatPbi" class="sec">Importar do Power BI (${S.pbi.faturistas.length})</button>` : ''}</div></div>
 
+  ${cardNaoPagos()}
   <div class="card" data-sub="itens"><h2>Classificação do tipo de item</h2><p class="lead">Aplicada antes de qualquer equivalência (RN-199). A primeira regra ativa que casar define o tipo; sem regra, o item fica «Desconhecido — pendente». Padrões são expressões regulares sobre o texto normalizado (maiúsculas, sem acento).</p>
     <div class="tw"><table><thead><tr><th>Ativa</th><th>Campo</th><th>Padrão</th><th>Tipo</th><th>Nota</th><th></th></tr></thead><tbody>${S.cfg.classificacao.map((r, i) => `<tr>
       <td><input type="checkbox" data-cl="${i}" data-c="ativa"${r.ativa ? ' checked' : ''}></td><td><select data-cl="${i}" data-c="campo">${opcoes([['grupo', 'Grupo de procedimento'], ['descricao', 'Descrição do procedimento'], ['codigo', 'Código']], r.campo)}</select></td>
@@ -15240,6 +15506,7 @@ ${cardModalidadesHM()}
   pg.querySelectorAll('[data-clrm]').forEach(b => b.onclick = () => { S.cfg.classificacao.splice(+b.dataset.clrm, 1); RENDER.bases(); });
   $('clAdd').onclick = () => { S.cfg.classificacao.push({ id: novoId('r'), campo: 'descricao', padrao: '', tipo: 'outro', nota: '', ativa: true }); RENDER.bases(); };
   $('clPad').onclick = async () => { if (await confirmar('Restaurar regras padrão?', 'As regras de classificação voltam ao padrão adotado.')) { S.cfg.classificacao = clone(CLASSIFICACAO_PADRAO); salvarCfg('Regras restauradas.'); RENDER.bases(); } };
+  ligarNaoPagos();
   $('clSalvar').onclick = () => { const e = validarConfig(S.cfg); if (e.length) return avisar('Não salvo: ' + e.join('; '), 'err'); salvarCfg('Regras salvas. Reprocesse as análises para aplicar.'); };
   if (S.pbi && $('pbiProc')) tabela($('pbiProc'), { porPagina: 100, linhas: S.pbi.procedimentos, colunas: [{ t: 'Código', v: p => p.codigo }, { t: 'Descrição', v: p => p.desc }, { t: 'Grupo', v: p => p.grupo }, { t: 'Lançamentos', n: true, v: p => p.n }] });
 };
@@ -17032,10 +17299,11 @@ const GUIA = [
       ['Leia o topo do resultado', '«Para pagamento» (Devido + Aceito) em destaque e o valor de cada classe. Clique numa classe para filtrar a tabela. Se o contrato do prestador estiver vencido, vencendo, sem anexo no MV ou não existir, aparece um aviso com o link para Contratos. Se alguma linha de USG estiver com o % fora do esperado (100%, acima de 75%, abaixo de 35% ou diferente do contrato), um aviso amarelo aparece logo abaixo: corrija no MV antes do aceite; «Ver as linhas» filtra a Prévia.'],
       ['Decida as linhas pendentes', 'Abra a linha para ver MV × laudo lado a lado e escolha: **Aceitar para pagamento**, **Apontar como NC**, **Resolvido no MV** ou **Dispensar laudo**. Para várias de uma vez, marque as caixinhas e use a barra azul. A aba **Decisões** agrupa as pendências pela decisão que resolve mais linhas.'],
       ['Corrija no MV e reconfira', 'O que você marcou como «Resolvido no MV» continua pendente até reler o PDF novo: use «Reler o PDF da pasta e conferir de novo». As decisões continuam valendo.'],
+      ['Peça as exclusões no MV', 'Quando o relatório tem HM, taxa, material, medicamento ou código cadastrado como não pago, aparece a aba **Excluir do MV** com o número vermelho do que falta pedir. Copie a lista para o faturamento, marque **Marcar exclusão pedida** e, depois da correção, **Reler o PDF e confirmar**: o que saiu fica verde, o que continua volta a vermelho. Esses itens já estão fora do valor.'],
       ['Faça a releitura final e dê o aceite', 'Na aba **Aceite do relatório**, confira as transferências e exclusões no relatório do MV, marque a releitura final e registre o aceite. Só o valor da rodada aceita vai para o Fechamento.']
     ],
     subabas: [
-      ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
+      ['Conferência cruzada', 'A tela principal, descrita acima. As abas do resultado: Prévia de conferência, Decisões, Excluir do MV (só quando há o que excluir), NCs e correções no MV, Aceite do relatório, Histórico e detalhes.'],
       ['Produção por pessoa', 'O que cada pessoa fez na competência: relatórios aceitos (e a parte de cada um), linhas decididas por tipo, NCs registradas, observações e rodadas, com a comparação com os dois meses anteriores. Conta só o que foi feito a partir de 26/11/2026; para ver o da outra pessoa, sincronize as conferências.'],
       ['Prestadores por unidade', 'Cada prestador por unidade e grupo (USG, IMG, Curitiba), com laudos no Apolo e relatório do MV: o que falta gerar ou conferir. «Abrir conferência» leva à Conferência cruzada do prestador.'],
       ['Correção de prestador', 'Para os relatórios genéricos (pasta «01 - Correção de prestador»): descobre qual médico laudou cada linha, para corrigir o prestador no MV.'],
@@ -17148,7 +17416,7 @@ const GUIA = [
       ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
       ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
       ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Fica no menu abaixo de «Avançado»: quase nunca muda.'],
-      ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência.'],
+      ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência. No alto, **Procedimentos que não são pagos**: cadastre o código TUSS (com o motivo) e, nas conferências seguintes, a linha fica fora do valor e vai para a aba «Excluir do MV». Atalho: «Não pagar este código…» na linha aberta da Conferência.'],
       ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],
       ['Power BI', 'Base de consulta do faturamento. Não participa da conferência.']
     ],
@@ -17344,7 +17612,7 @@ function iniciarVerificacaoAtualizacao() {
     avisar(`Não foi possível carregar os componentes de leitura de PDF/Excel (${e.message}). Políticas do navegador podem bloquear scripts em arquivos locais.`, 'err');
   }
   window.__RM = { S, irPara, t: { confirmar, convenioCompativel, nomesEqConvenio, alterarNomeEqConvenio, listaEquivalenciasConvenio, conflitosEqConvenio, resolverConflitoNomeConvenio, listaEquivalenciasPrestador, alterarAliasPrestador, conflitosAliasPrestador, resolverConflitoAlias, prestadorDoMedico, indicePrestadores, novoContrato, contratosVazio, ctEstado: () => CT, desenharContratos: () => desenharContratos(), avisoContratoPrestador, contratoFech, avisoContratoConf, producaoPorPessoa, resultadosBuscaGeral, comparacaoMesesAnteriores, secaoComparacaoMeses, prestadorDaNC, ncsDoPrestador, alertaNCRepetida, abrirNCsDoPrestador, ncsFech, cartaoPctUSGConf, interpretarMV, guardarRodada: r => guardarRodada(r), registroRodada, usoEquivalencias, impactoTirarValidacao, resumoUsoDaRodada, mesclarUsoEq, atualizarUsoComRodadas, sincronizarUsoEq: () => sincronizarUsoEq(), afinidadeTitulo, criarXlsx, lancarDescontoMes, lembreteReajuste, marcarReajusteFeito, validarDesconto, interpretarPlanilhaControle, pctUSGEsperado, validarPctUSG, pctUSGDaLinha, migrarRegras, aplicarCadastroV3Padrao, migrarConfig, hmV3Situacao, avisosConferenciaV3, modalidadeDoTituloV3, laudaV3Producao, medicosProducaoV3, calcularV3, outrosV3, textoEmailV3, regraV3Padrao, conferirCruzado, dbGravar, parcelaDoMes, ultimaCompetenciaDesconto, historicoDesconto, coberturaCompetencia, fechamentoAtual: () => fechamentoAtual(), regraV3Fixa, diaSerial, novaComposta, alterarStatusComposta, avaliarProcedimento, indiceEquivalencias, conciliarLaudo, valorEsperadoIMG, regraComposta, simularComposta, efetividadeCompostas, controlePrestadoresUnidade, laudoNaRegraV3, relatorioSemMV, relatorioDaUnidade, filtroLaudosDoGrupo, mesclarFluxo, aplicarEscolhasFluxo, novaRelacao, alterarStatusEq, causasDaConferencia, corrigirPrestador, mesclarEq, sincronizarEq, atualizarDaPasta, criarEstrutura: c => criarEstrutura(c), verificarEstrutura, syncEqEstado: () => ({ status: SYQ.status, erro: SYQ.erro }), definirPastaSync, sincronizarFluxo, salvarFluxo: m => salvarFluxo(m), mudarStatusTarefa, marcarDivisao, syncEstado: () => ({ status: SY.status, erro: SY.erro, conflitos: SY.conflitos, pasta: !!SY.handle }),
-    sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), syncsOcupadas: () => Object.fromEntries(Object.entries(SINC).map(([k, s]) => [k, s.estado.ocupado])), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
+    sincronizarCfg, salvarCfg: m => salvarCfg(m), salvarEq: m => salvarEq(m), syncCfgEstado: () => ({ status: SYC.status, erro: SYC.erro, conflitos: SYC.conflitos }), mesclarCfg, classeDaLinhaConf, totaisPorClasse, candidatoDaLinhaConferencia, dadosDoCandidato, registrarNCs, indiceDecisoes, estadoCompetencia, classeDaLinhaRodada, chaveMVDecisao, chaveMVBase, decisaoDaLinha, normalizarChavesRodada, escopoCandidatosNC, compactarCandidatosNC, sincronizarNC: o => sincronizarNC(o), sincronizarConf: o => sincronizarConf(o), mesclarConf, registrarConsiderar, removerConsiderar, registrarObservacao, aceitarRodada, desfazerAceiteRodada, salvarCompReg: () => salvarCompReg(), syncConfEstado: () => ({ status: SYD.status, erro: SYD.erro, autores: SYD.autores }), syncNCEstado: () => ({ status: SYN.status, ocupado: SYN.ocupado, erro: SYN.erro }), syncsOcupadas: () => Object.fromEntries(Object.entries(SINC).map(([k, s]) => [k, s.estado.ocupado])), salvarNC: m => salvarNC(m), mesclarNC, verificarEstrutura: c => verificarEstrutura(c), criarEstruturaAno: a => criarEstruturaAno(a), entregarArquivo: (...a) => entregarArquivo(...a), aplicarRetencaoObservacoes, estadoCompetenciaObs: c => estadoCompetencia(window.__RM.S.compReg, c).observacoes, modalidadesDoGrupo, hmV3Devido, unidadeDoArquivoCorrecao: (n, p) => unidadeDoArquivoCorrecao(n, p), estruturaCompetencia: c => estruturaCompetencia(c), expandirCandidatoNC, resultadoFiltrado, xlsxConferencia, dbTodas: () => dbTodas(), dbRodadasJanela: (c, s) => dbRodadasJanela(c, s), mudarCompetencia: c => mudarCompetencia(c), situacaoCorrecoesMV, situacaoExcluirMV, marcarExclusaoPedida, desfazerExclusaoPedida, adicionarNaoPago, removerNaoPago, naoPagoDoCodigo, classificarItemCfg, validarConfig, mesclarCfg, regularizarNCsPrestadorCorrigido, releituraFinal, classificarItem, configPadrao: () => configPadrao(), retroativosDaConferencia, regularizarNCsRetroativas, blocoReleitura, aplicarDecisoes, migrarDuplicidadesParaRessalva, mudarSituacaoNC, tipoCandidatoConferencia, novaNC, indicadoresNC, classeDaLinha, montarBackup, validarBackup, partesAtuaisBackup, restaurarBackup, gravarBackupPasta, listarBackupsPasta, versaoMaior, colunasDoModelo, xlsxConferencia, indiceNomes, titulosDoApolo: (...a) => titulosDoApolo(...a), retrospectivaDe: c => retrospectivaDe(c), backlogDaCompetencia, diasUteisEntre, sugerirCodigos: (...a) => sugerirCodigos(...a), KV } };   // usado pelos testes automatizados
 })();
 
 </script>
