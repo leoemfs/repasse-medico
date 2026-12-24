@@ -23,7 +23,14 @@ function agendarSincronizacao(tipo) {
   if (!podeSincronizar(tipo)) return;
   clearTimeout(AGENDA_SYNC[tipo]); AGENDA_SYNC[tipo] = setTimeout(() => SYNC_DE[tipo](), 800);
 }
-async function sincronizarTudo(opc = {}) { await sincronizarFluxo(opc); await sincronizarEq(opc); await sincronizarCfg(opc); await sincronizarNC(opc); }   // conferências: só pelo botão (29e-conf-sync.js)
+// Conferências: só pelo botão (29e-conf-sync.js). Ao abrir o app (sem interação), as quatro bases vão juntas: cada uma tem
+// o seu arquivo, e na rede o tempo é quase todo de espera. Com interação, uma de cada vez: cada base pode abrir a janela de
+// escolha de conflitos, e só há uma janela.
+async function sincronizarTudo(opc = {}) {
+  const bases = [sincronizarFluxo, sincronizarEq, sincronizarCfg, sincronizarNC];
+  if (!opc.interativo) { await Promise.all(bases.map(f => f(opc))); return; }
+  for (const f of bases) await f(opc);
+}
 // Botões «Liberar acesso» (Início, Fluxo, Configurações): mesma ação nos três lugares.
 async function liberarPastaSync() {
   if (!(await temPermissaoPasta(true))) { avisar('O acesso à pasta não foi liberado.', 'warn'); return false; }

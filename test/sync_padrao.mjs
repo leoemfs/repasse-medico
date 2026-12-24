@@ -163,6 +163,22 @@ for (const B of BASES) {
   await leo.waitForSelector('#' + B.barra);
   ok(await leo.isVisible(`#${B.barra} ${B.botao || `[data-sync-agora="${B.id}"]`}`) && /sincronizad/i.test(await leo.textContent('#' + B.barra)), `${B.nome}: barra comum na tela (${(await leo.textContent('#' + B.barra)).trim().slice(0, 40)})`);
 }
+// Ao abrir o app (alpha.118): Fluxo, Equivalências, Configuração e NCs sincronizam juntas, sem perder nada; com interação
+// (pode abrir janela de conflito), uma de cada vez. A pasta simulada responde com atraso, como a rede.
+const QUATRO = BASES.slice(0, 4), NOVO4 = { eq: '40909991', cfg: '99991', nc: 'PACIENTE JUNTAS', fluxo: '18' };
+for (const B of QUATRO) await ev(ana, B.novo, NOVO4[B.id]);
+await quieto(ana);
+ok(QUATRO.every(B => B.noArquivo(lerArq(B), NOVO4[B.id])), 'juntas: as mudanças da Ana nas quatro bases estão na pasta');
+for (const B of QUATRO) ok(!await ev(leo, B.tem, NOVO4[B.id]), `juntas: antes de sincronizar, o Leo ainda não tem a mudança (${B.nome})`);
+await leo.evaluate(() => { const o = window.__fs; window.__fs = async (...a) => { await new Promise(r => setTimeout(r, 30)); return o(...a); }; });
+const correr = interativo => leo.evaluate(async i => { let max = 0; const ocupadas = () => Object.values(window.__RM.t.syncsOcupadas()).filter(Boolean).length, tm = setInterval(() => { max = Math.max(max, ocupadas()); }, 5), t0 = performance.now();
+  await window.__RM.t.sincronizarTudo(i ? { interativo: true } : {}); clearInterval(tm); return { max, ms: Math.round(performance.now() - t0) }; }, interativo);
+const juntas = await correr(false); await quieto(leo);
+for (const B of QUATRO) ok(await ev(leo, B.tem, NOVO4[B.id]) && await ev(leo, B.estado) === 'ok' && B.noArquivo(lerArq(B), NOVO4[B.id]), `juntas: ${B.nome} chega ao Leo e fica «sincronizado»`);
+ok(juntas.max > 1, `ao abrir, as bases sincronizam ao mesmo tempo (${juntas.max} de uma vez)`);
+const repetida = await correr(false), fila = await correr(true);
+ok(fila.max === 1, `com interação, uma de cada vez (${fila.max})`);
+console.log(`  tempo com a pasta lenta, sem mudanças: juntas ${repetida.ms} ms · uma de cada vez ${fila.ms} ms`);
 // Painel único no Início (parte 3): as cinco bases numa tabela, com «Sincronizar tudo».
 await leo.evaluate(() => { location.hash = '#inicio'; }); await leo.waitForSelector('#painelSync', { timeout: 10000 }).catch(() => {});
 const linhas = await leo.$$eval('#painelSync tbody tr', trs => trs.map(t => t.textContent.replace(/\s+/g, ' ').trim()));
