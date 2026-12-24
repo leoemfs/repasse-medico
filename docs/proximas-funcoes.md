@@ -83,6 +83,11 @@ Só telas; o motor não mudou (pedido do Leonardo: «cuidado, o motor está func
 ## Aguardando aprovação — Parte 2 da padronização: excesso de informação, cadastros e design (pedido de 23/12/2026; tamanho G; prévias simples em `/mnt/project-files/previas/padronizacao/`; lista: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
 Fechamento enxuto, Início com Andamento curto, ficha única do prestador (com máscaras, campos obrigatórios e exceções do IMG em linhas) e edição de unidades/faixas/convênios em janela. Construir numa sessão nova depois da aprovação.
 
+## «?» em cada tela (registrado em 24/12/2026; tamanho P; **só documentado, ainda não aplicado**)
+- Pedido do Leonardo: o «?» ao lado do título, que abre o Guia de uso na seção da tela, vira padrão entre os apps. Feito primeiro na Central do Faturamento (v0.8.2). Regras em `padrao-de-telas.md`, item «Ajuda da tela».
+- Diferença daqui: o guia tem uma seção por área do menu, então as telas da mesma área (ex.: Repasse USG e Repasse IMG) abrem a mesma seção. `areaDaTela` (`src/ui/07-menu-abas.js`) já dá a área de cada tela, com o mesmo nome da seção em `GUIA`.
+- Ao aplicar: conferir o lugar do «?» com o aviso de sincronização, que fica no meio da linha do título; prévia simples antes (regra das mudanças visuais); explicar o botão no guia e incluir a conferência no teste `guia`.
+
 ## ⚑ Lista de melhorias para fazer uma a uma (pedido de 23/12/2026; ordem recomendada)
 Pedido do Leonardo: mais navegação, mais conteúdo útil na tela, sincronização estável (hoje dá uma leve travada), integração entre módulos (NC × Conferência × Bases × Contratos), melhor uso das bases e o ícone de Configurações. Fazer **um item por vez**, na ordem abaixo, marcando aqui quando entrar.
 
