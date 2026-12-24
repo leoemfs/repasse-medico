@@ -17,7 +17,8 @@ As cinco sincronizações nasceram em momentos diferentes e repetem o mesmo esqu
    - A cada 30 s, com a janela visível: só confere a data dos arquivos.
    - Ao abrir a tela da base: só confere a data, exceto se houver pendência (conflito, juntar, erro); aí sincroniza e mostra o diálogo.
    - Ao trocar a competência: sincroniza as bases da competência nova.
-   - Botão «Sincronizar tudo»: força todas, com diálogo.
+   - Ao abrir o app: Fluxo, Equivalências, Configuração e NCs ao mesmo tempo, sem diálogo (alpha.118).
+   - Botão «Sincronizar tudo»: força todas, uma de cada vez, com diálogo.
    - Exceção declarada só quando necessária e escrita aqui (hoje: Conferências só pelo botão, desde a alpha.62; revisar quando a Conferência ficar leve).
 7. **Nunca travar a tela.** Uma sincronização por vez por base (fila de «pendente»), nenhuma espera bloqueante, e o trabalho pesado (mesclar e converter bases grandes) **fora da tela principal** (Web Worker) quando a base passar de um tamanho combinado.
 8. **Estados com os mesmos nomes e textos.** `off` (só neste navegador) · `ok` (sincronizado) · `sincronizando` · `permissao` (liberar acesso) · `conflito` (N para escolher) · `juntar` (primeira vez com as duas bases) · `erro` (sem acesso, mudanças guardadas no navegador). Cada estado tem um único texto e um único botão.
