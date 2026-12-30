@@ -10,7 +10,7 @@
  * passos [[título, texto]], subabas [[nome, texto]], significados [[rótulo, cor (variável CSS), texto]],
  * cuidados [texto], perguntas [[pergunta, resposta]]. Texto simples; **negrito** vira <b>.
  * ============================================================ */
-const GUIA_ATUALIZADO_EM = '3.0.0-alpha.116';
+const GUIA_ATUALIZADO_EM = '3.0.0-alpha.119';
 const GUIA_GRUPOS = [['comece', 'Comece aqui'], ['mes', 'Trabalho do mês'], ['config', 'Configurações'], ['consulta', 'Consulta']];
 const GUIA = [
   {
@@ -198,7 +198,7 @@ const GUIA = [
     id: 'configuracoes', grupo: 'config', titulo: 'Configurações', pag: 'configuracoes',
     resumo: 'Preferências da ferramenta, pasta da rede, modelo do Excel e backup.',
     subabas: [
-      ['Geral', 'Seu nome, os prazos (como a retenção dos dados de pacientes) e a **Aparência**: tema (automático, claro ou escuro), cor de destaque e o topo ao rolar a tela. «Mais tela» deixa só as guias presas no alto; «Mais botões» deixa o topo inteiro (aviso, operador, competência e guias). «Voltar ao padrão» desfaz as três escolhas.'],
+      ['Geral', 'Seu nome e a instituição ou setor (aparecem no topo, ao lado de «Operador»), os prazos (como a retenção dos dados de pacientes) e a **Aparência**: tema (automático, claro ou escuro), cor de destaque e o topo ao rolar a tela. «Mais tela» deixa só as guias presas no alto; «Mais botões» deixa o topo inteiro (aviso, operador, competência e guias). «Voltar ao padrão» desfaz as três escolhas.'],
       ['Conferência', 'Tolerâncias e o que a conferência considera por padrão.'],
       ['Pastas e sincronização', 'Pasta raiz da rede, criação das pastas da competência e do ano, e a situação da sincronização com a outra pessoa.'],
       ['Exportação', 'Colunas e modelo do Excel da conferência.'],

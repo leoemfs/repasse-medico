@@ -51,7 +51,7 @@ function cfgGeral() {
   const tema = lerLocal(CHAVES.tema) || 'auto', acento = lerLocal(CHAVES.acento) || 'azul', topo = document.documentElement.dataset.topo || 'tela';
   return `<div class="grid2 ap-grade">
     <div class="card"><h2>Operador ${notaEscopo(false)}</h2><p class="lead">Nome registrado nas validações, aliases, aceites, NCs e rodadas.</p>
-      <label class="campo">Nome<input type="text" id="cfgOp" value="${esc(S.operador)}"></label><div class="acoes"><button id="cfgOpSalvar">Salvar</button></div></div>
+      <label class="campo">Nome<input type="text" id="cfgOp" value="${esc(S.operador)}"></label><label class="campo">Instituição / setor<input type="text" id="cfgInst" value="${esc(S.instituicao)}" placeholder="ex.: Repasse GrupoSRA"></label><div class="acoes"><button id="cfgOpSalvar">Salvar</button></div></div>
     <div class="card ap-card"><h2>Aparência ${notaEscopo(false)}</h2><p class="lead">Vale só neste navegador. Cada pessoa escolhe a sua, e a mudança vale na hora.</p>
       <h3 class="ap-h">Tema</h3>
       <div class="ap-ops ap-ops3" role="radiogroup" aria-label="Tema">${TEMAS.map(([k, n, d]) => `<label class="ap-op"><input type="radio" name="tema" value="${k}"${k === tema ? ' checked' : ''}><span class="ap-mini mini-${k}" aria-hidden="true"><i></i><i></i></span><b>${n}</b><small>${d}</small></label>`).join('')}</div>
@@ -69,7 +69,7 @@ function cfgGeral() {
   </div>`;
 }
 function ligarGeral() {
-  $('cfgOpSalvar').onclick = () => { S.operador = $('cfgOp').value.trim(); gravarLocal(CHAVES.operador, S.operador); mostrarOperador(); avisar('Operador salvo.', 'ok'); };
+  $('cfgOpSalvar').onclick = () => { S.operador = $('cfgOp').value.trim(); gravarLocal(CHAVES.operador, S.operador); S.instituicao = $('cfgInst').value.trim(); gravarLocal(CHAVES.instituicao, S.instituicao); mostrarOperador(); avisar('Operador salvo.', 'ok'); };
   const muda = (nome, chave) => document.querySelectorAll(`[name="${nome}"]`).forEach(r => r.onchange = () => { gravarLocal(CHAVES[chave], r.value); aplicarTema(); RENDER.configuracoes(); });
   muda('tema', 'tema'); muda('acento', 'acento'); muda('topoRolar', 'topoRolar');
   $('cfgApPadrao').onclick = () => { ['tema', 'acento', 'topoRolar'].forEach(k => apagarLocal(CHAVES[k])); aplicarTema(); RENDER.configuracoes(); avisar('Aparência de volta ao padrão.', 'ok'); };
