@@ -50,6 +50,11 @@ r = await p.evaluate(() => { const bar = document.querySelector('.pag:not([hidde
   return { tit: Math.round(tit.top), comp: Math.round(dir.top), abas: Math.round(abas.bottom), barMeio: bar.left >= tit.right && bar.right <= dir.left && bar.top >= 0 && bar.bottom <= abas.top + 1, linha: linha ? Math.round(linha.getBoundingClientRect().top) : null }; });
 ok(r.tit >= 0 && r.comp >= 0 && r.abas < 200 && r.barMeio, `«Mais botões»: ao rolar, título, aviso, competência e guias ficam no alto (${JSON.stringify(r)})`);
 ok(r.linha === null || r.linha >= r.abas - 1, `as abas da Conferência ficam logo abaixo do topo preso, sem ficar por baixo dele (${r.linha})`);
+// 30/12/2026: com o aviso «Nova versão publicada» acima, o topo preso de «Mais botões» não pode cortar a borda de baixo do aviso.
+await p.evaluate(() => { window.scrollTo(0, 0); const a = document.createElement('div'); a.id = 'avisoVersao'; a.className = 'aviso-versao'; a.innerHTML = '<b>Nova versão 9.9.9 publicada.</b> <button>Atualizar agora</button>'; document.querySelector('.main').prepend(a); }); await p.waitForTimeout(150);
+r = await p.evaluate(() => { const a = document.getElementById('avisoVersao').getBoundingClientRect(), el = document.elementFromPoint((a.left + a.right) / 2, a.bottom - 1); return { borda: el?.id, folga: Math.round(document.querySelector('.topo').getBoundingClientRect().top - a.bottom) }; });
+ok(r.borda === 'avisoVersao' && r.folga >= 12, `«Mais botões»: o aviso de versão nova aparece inteiro, sem o topo por cima (${JSON.stringify(r)})`);
+await p.evaluate(() => document.getElementById('avisoVersao').remove());
 await p.evaluate(() => { localStorage.removeItem('rm2.topoRolar'); window.scrollTo(0, 0); });
 ok(!erros.length, 'sem erros no console' + (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
 await b.close();

@@ -858,6 +858,8 @@ button.bg-bt:hover{background:#223349;color:#fff;border-color:#3b5470}
 /* A faixa presa cobre também a margem lateral da área principal (23/12/2026: as bordas dos cartões apareciam nas laterais ao rolar). */
 #abasTopo{position:sticky;top:0;z-index:7;border-bottom:0;background:linear-gradient(var(--accent),var(--accent)) var(--main-pe,0px) 100%/calc(100% - var(--main-pe,0px) - var(--main-pd,0px)) 2px no-repeat,var(--bg);padding:6px var(--main-pd,0px) 2px var(--main-pe,0px);margin:-6px calc(-1 * var(--main-pd,0px)) 14px calc(-1 * var(--main-pe,0px))}
 :root[data-topo="botoes"] .topo-fixo{display:block;position:sticky;top:0;z-index:7;background:var(--bg);margin:-22px calc(-1 * var(--main-pd,0px)) 0 calc(-1 * var(--main-pe,0px));padding:22px var(--main-pd,0px) 0 var(--main-pe,0px)}
+/* Com o aviso «Nova versão publicada» acima, o topo preso não sobe por cima dele (30/12/2026: a borda de baixo do aviso ficava cortada). */
+:root[data-topo="botoes"] .aviso-versao+.topo-fixo{margin-top:-12px}
 :root[data-topo="botoes"] #abasTopo{position:static;padding:0 0 2px;margin:0 0 14px;background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 2px no-repeat}
 /* Presa no alto (pedido de 23/12/2026): fundo translúcido com desfoque e um esmaecido logo abaixo, para os cartões que passam
  * por trás não marcarem as laterais com borda e sombra. Parada no topo, a faixa fica igual a antes. */
