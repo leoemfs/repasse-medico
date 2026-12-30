@@ -116,14 +116,15 @@ const GUIA = [
   },
   {
     id: 'nc', grupo: 'mes', titulo: 'Não conformidades', pag: 'nc',
-    resumo: 'Registro das falhas de faturamento (procedimento não lançado, lançado errado, prestador incorreto, duplicidade) e envio ao Qualiex.',
+    resumo: 'Registro das falhas de faturamento (procedimento não lançado, lançado errado, prestador incorreto, duplicidade) e envio para tratativa.',
     passos: [
       ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
       ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
-      ['Acompanhe e trate em lote', 'Filtre por aba e situação. A coluna **Observações** mostra o que foi registrado em cada NC (passe o mouse para ler o texto inteiro). Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Acompanhe e trate em lote', 'Filtre por aba e situação. A coluna **Observações** mostra o que foi registrado em cada NC (passe o mouse para ler o texto inteiro). Em lote: marcar como encaminhadas para tratativa, definir responsável, mudar situação ou levar para a competência seguinte.'],
       ['Volte à linha da Conferência', 'Clique na NC para abrir: **Abrir na Conferência** leva ao relatório do prestador com a tabela filtrada pela paciente. Se o mesmo prestador já tem NC da mesma natureza no mês, aparece o aviso «🔁 N NCs de …». No Fechamento, o botão «N NC(s)» na linha do prestador abre esta tela filtrada por ele.'],
-      ['Acompanhe os indicadores', 'Em **Indicadores da competência**: NCs no mês (com a comparação com o mês anterior), quantas impactam o pagamento, % resolvidas, tempo médio até enviar ao Qualiex e até regularizar (dias úteis) e as abertas há mais de 10 dias úteis. Barras por natureza, unidade, prestador, responsável e de onde veio a NC. **Clique numa barra** para ver na tabela só as NCs daquele número; **Limpar filtro** volta a todas.'],
-      ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e a aba Indicadores, com os mesmos números da tela; depois, a ferramenta oferece marcar as NCs como enviadas.']
+      ['Acompanhe os indicadores', 'Em **Indicadores da competência**: NCs no mês (com a comparação com o mês anterior), quantas impactam o pagamento, % resolvidas, tempo médio até encaminhar para tratativa e até regularizar (dias úteis) e as abertas há mais de 10 dias úteis. Barras por natureza, unidade, prestador, responsável e de onde veio a NC. **Clique numa barra** para ver na tabela só as NCs daquele número; **Limpar filtro** volta a todas.'],
+      ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e a aba Indicadores, com os mesmos números da tela; depois, a ferramenta oferece marcar as NCs abertas como «Encaminhada para tratativa». NC «Não procede» não sai nas abas da planilha (continua nos indicadores).'],
+      ['Use as situações e a observação padrão', 'Ao escolher a situação na NC, a **observação padrão** dela entra sozinha nas Observações (o que já estava escrito fica). Ex.: «Não procede» preenche «NC excluída durante o repasse pois não procede». A situação **Ressalva** manda o pagamento para a próxima competência. Para criar situações e naturezas, vá em **Bases e regras › Situações e naturezas de NC**.']
     ],
     subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],
     cuidados: [
@@ -188,6 +189,7 @@ const GUIA = [
       ['Faixas de USG', 'As faixas de repasse de USG (unidade, residente ou fixo) que cada prestador usa.'],
       ['Convênios', 'Tipo de cada convênio (Convênio, Particular, SUS). O tipo marcado à mão nunca é trocado por uma importação.'],
       ['Faturistas', 'Quem fecha a conta: usado como responsável nas NCs.'],
+      ['Situações e naturezas de NC', 'Cadastre situações e naturezas novas. Cada situação **funciona como** uma das do app (Aberta, Encaminhada para tratativa, Em tratativa, Regularizada ou Não procede): é isso que decide se a linha trava, se sai nas planilhas e se conta nos indicadores. Marque «Paga na próxima competência» para uma situação como a **Ressalva**. A **observação padrão** entra sozinha na NC. Cadastradas não se apagam: **Desativar** tira da lista de escolha e mantém as NCs antigas.'],
       ['Classes e valores IMG', 'Cortes de produção (A, B, C, D) e valores por laudo. Fica no menu abaixo de «Avançado»: quase nunca muda.'],
       ['Tipo de item', 'Regras que separam procedimento, taxa, material e medicamento antes da equivalência. No alto, **Procedimentos que não são pagos**: cadastre o código TUSS (com o motivo) e, nas conferências seguintes, a linha fica fora do valor e vai para a aba «Excluir do MV». Atalho: «Não pagar este código…» na linha aberta da Conferência.'],
       ['Modalidades e HM V3', 'Qual modalidade do Apolo vale para cada grupo do MV e o HM que a V3 paga.'],

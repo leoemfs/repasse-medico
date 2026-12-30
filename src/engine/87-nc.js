@@ -185,7 +185,7 @@ function novaNC(dados, operador = '') {
   for (const k of CAMPOS_NC) nc[k] = String(d[k] ?? '').trim();
   nc.modalidade = nc.modalidade.toUpperCase();
   nc.impactaPagamento = d.impactaPagamento ?? NATUREZA_NC[d.natureza].impacta;
-  if (d.obs === undefined || d.obs === null) nc.obs = obsComPadraoNC('', nc.situacao);
+  nc.obs = obsComPadraoNC(nc.obs, nc.situacao);   // observação padrão da situação (30/12/2026)
   nc.valor = +d.valor || 0;
   nc.origem = d.origem || { tipo: 'manual' };
   nc.criadaEm = agoraISO(); nc.criadaPor = operador;
@@ -229,6 +229,7 @@ function mudarSituacaoNC(nc, nova, operador = '', data = '') {
   if (b === 'aberta') nc.enviadaEm = '';
   nc.regularizadaEm = b === 'regularizada' ? hoje : '';
   nc.situacao = nova;
+  nc.obs = obsComPadraoNC(nc.obs, nova);   // acrescenta a observação padrão da nova situação, sem apagar a anterior
   return true;
 }
 /* Pedido de 09/12/2026: NC «Prestador incorreto» corrigida no MV e validada pela conferência passa a «Regularizada» e fica
@@ -401,7 +402,7 @@ const COLUNAS_NC_PLANILHA = {
   responsavel: ['RESPONSAVEL PELO FAT. DA CONTA', 'RESPONSAVEL PELO FECHA. DA CONTA', 'RESPONSÁVEL PELO FECHAMENTO DA CONTA', 'RESPONSAVEL'],
   data: ['DATA'], tituloEstudo: ['TITULO DO ESTUDO'], titulo: ['TITULO DO LAUDO'], convenio: ['CONVE.', 'CONVENIO', 'CONVÊNIO'], modalidade: ['MOD.', 'MODALIDADE'],
   medico: ['NOME DO MEDICO', 'MÉDICO'], prestadorIncorreto: ['PRESTADOR INCORRETO'], prestadorCorrigido: ['PRESTADOR CORRIGIDO'],
-  situacao: ['SITUAÇÃO', 'SITUACAO'], impacta: ['IMPACTA PAGAMENTO'], obs: ['OBSERVAÇÕES', 'OBSERVACOES'], enviadaEm: ['ENVIADA AO QUALIEX EM'], detalhe: ['DETALHE']
+  situacao: ['SITUAÇÃO', 'SITUACAO'], impacta: ['IMPACTA PAGAMENTO'], obs: ['OBSERVAÇÕES', 'OBSERVACOES'], enviadaEm: ['ENCAMINHADA EM', 'ENVIADA AO QUALIEX EM'], detalhe: ['DETALHE']
 };
 function categoriaDaAba(nome, cab) {
   const n = norm(nome);
@@ -470,11 +471,12 @@ function indicadoresNC(itens, opcoes = {}) {
   const r = { total: itens.length, impactam: 0, valorImpacto: 0, porSituacao: {}, porCategoria: {}, porNatureza: [], porResponsavel: [], porUnidade: [], porMedico: [], porPrestador: [], porOrigem: [], porPrazo: { usg: { total: 0, abertas: 0 }, img: { total: 0, abertas: 0 }, curitiba: { total: 0, abertas: 0 } }, anonimizadas: 0, trazidas: 0,
     nc: 0, resolvidas: 0, pctResolvidas: null, diasEnvio: null, diasRegularizar: null, abertasAntigas: 0, abertasAntigasTrazidas: 0, totalAnterior: null };
   for (const k of Object.keys(SITUACAO_NC)) r.porSituacao[k] = 0;
+  r.porBase = Object.fromEntries(Object.keys(SITUACOES_NC_PADRAO).map(k => [k, 0]));   // pelo «funciona como» (30/12/2026)
   for (const k of Object.keys(CATEGORIA_NC)) r.porCategoria[k] = 0;
   const du = (a, b) => { const x = paraData(a), y = paraData(b); return x && y ? Math.max(0, diasUteisEntre(x, y, opcoesCal)) : null; };
   const envio = [], regul = [];
   for (const nc of itens) {
-    r.porSituacao[nc.situacao] = (r.porSituacao[nc.situacao] || 0) + 1; r.porCategoria[nc.categoria] = (r.porCategoria[nc.categoria] || 0) + 1;
+    r.porSituacao[nc.situacao] = (r.porSituacao[nc.situacao] || 0) + 1; r.porBase[sitBaseNC(nc.situacao)] = (r.porBase[sitBaseNC(nc.situacao)] || 0) + 1; r.porCategoria[nc.categoria] = (r.porCategoria[nc.categoria] || 0) + 1;
     if (nc.situacao === 'ressalva') continue;   // ainda não é NC: fica fora dos indicadores
     r.nc++;
     if (nc.impactaPagamento) { r.impactam++; r.valorImpacto = r2(r.valorImpacto + (+nc.valor || 0)); }

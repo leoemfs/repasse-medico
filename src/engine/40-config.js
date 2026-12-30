@@ -61,7 +61,8 @@ function configPadrao() {
     prestadores: [],
     faturistas: clone(FATURISTAS_PADRAO),
     faixasUSG: clone(FAIXAS_USG_PADRAO), classes: classesPadrao(), convenios: [], fechamento: { ...FECHAMENTO_PADRAO }, reajusteAnual: reajustePadrao(),
-    classificacao: clone(CLASSIFICACAO_PADRAO), naoPagos: []
+    classificacao: clone(CLASSIFICACAO_PADRAO), naoPagos: [],
+    situacoesNC: clone(SITUACOES_NC_CADASTRO_PADRAO), naturezasNC: []
   };
 }
 
@@ -110,7 +111,10 @@ function migrarConfig(c) {
   }
   // 11/12/2026: regra do ato de coleta (excluir do MV) entra no começo das regras de quem já tinha a configuração.
   if (Array.isArray(c.classificacao) && !c.classificacao.some(r => r.id === 'ato-coleta')) { c.classificacao.unshift({ ...CLASSIFICACAO_PADRAO.find(r => r.id === 'ato-coleta') }); mudou = true; }
-  if (!Array.isArray(c.naoPagos)) { c.naoPagos = []; mudou = true; }   // item 13 (23/12/2026): procedimentos que não são pagos
+  if (!Array.isArray(c.naoPagos)) { c.naoPagos = []; mudou = true; }
+  // 30/12/2026: cadastro de situações e naturezas de NC (já vem com a «Ressalva», que paga na próxima competência).
+  if (!Array.isArray(c.situacoesNC)) { c.situacoesNC = clone(SITUACOES_NC_CADASTRO_PADRAO); mudou = true; }
+  if (!Array.isArray(c.naturezasNC)) { c.naturezasNC = []; mudou = true; }   // item 13 (23/12/2026): procedimentos que não são pagos
   if (!Array.isArray(c.descontos)) { c.descontos = []; mudou = true; }   // descontos parcelados (SOL-F31)
   if (!c.reajusteAnual) { c.reajusteAnual = reajustePadrao(); mudou = true; }   // SOL-F49: lembrete do reajuste anual (janeiro, a partir do ano seguinte)
   // v3.0: nomes das pastas e modelos de exportação da equipe (vão com a configuração compartilhada).

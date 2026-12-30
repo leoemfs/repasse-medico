@@ -1,10 +1,10 @@
 /* ============================================================
  * Não conformidades: registro por competência, candidatos vindos das análises,
- * importação da planilha manual e exportação para o Qualiex
+ * importação da planilha manual e exportação da planilha (Qualiex)
  * ============================================================ */
 const NCV = { chave: null, prest: '', aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '', origem: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
 const CLS_SIT = { ressalva: 's-res', aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
-const chipSit = k => `<span class="nc-sit ${CLS_SIT[k]}">${esc(SITUACAO_NC[k])}</span>`;
+const chipSit = k => `<span class="nc-sit ${CLS_SIT[sitBaseNC(k)] || ''}">${esc(nomeSitNC(k))}</span>`;
 const ROTULO_ORIGEM = { conferencia: 'conferência', correcao: 'correção', manual: 'manual', importada: 'importada' };
 const MODALIDADES_NC = [['', '—'], ['US', 'US'], ['CT', 'CT'], ['MR', 'MR'], ['CR', 'CR'], ['DX', 'DX'], ['MG', 'MG'], ['OT', 'OT']];
 const retencaoNC = () => +S.cfg.parametros.retencaoNC || RETENCAO_NC_PADRAO;
@@ -25,7 +25,7 @@ function carregarNC() {
 function salvarNC(msg = '') { gravarNCLocal(msg); agendarSincronizacao('nc'); }
 function atualizarNavNC() {
   const b = $('navNC'); if (!b || !S.nc) return;
-  const n = S.nc.itens.filter(x => x.situacao === 'aberta').length;
+  const n = S.nc.itens.filter(x => sitBaseNC(x.situacao) === 'aberta').length;
   b.hidden = !n; b.textContent = n;
   const a = b.closest('a'), nome = n ? `Não conformidades · ${n} aberta(s), não enviadas` : 'Não conformidades';
   a.setAttribute('aria-label', nome); a.querySelector('.dica').textContent = nome;
@@ -102,7 +102,7 @@ function desenharNC() {
   const tiposCand = [...contar(novos, x => x.c.tipo)];
   p.innerHTML = `<div class="fx-topo"><h2 class="fx-titulo">Não conformidades da competência ${rotuloCompetencia(NCV.chave)}</h2>
     <div class="acoes" style="margin:0"><button class="sec" id="ncImp"${fechada ? ' disabled' : ''}>Importar planilha manual</button><input type="file" id="ncArq" accept=".xlsx" hidden><button class="sec" id="ncNova"${fechada ? ' disabled' : ''}>+ Nova NC</button><button id="ncExp">Exportar para o Qualiex (.xlsx)</button></div></div>
-    <div class="nc-esteira" role="group" aria-label="Situação das NCs (clique para filtrar)">${Object.entries(SITUACAO_NC).map(([k, n]) => `<button type="button" class="e-${k}${NCV.f.situacao === k ? ' on' : ''}" data-est="${k}" aria-pressed="${NCV.f.situacao === k}"><b>${ind.porSituacao[k] || 0}</b><small>${esc(n)}</small></button>`).join('')}</div>
+    <div class="nc-esteira" role="group" aria-label="Situação das NCs (clique para filtrar)">${Object.entries(SITUACAO_NC).filter(([k]) => situacoesEscolhaNC().some(([j]) => j === k) || ind.porSituacao[k]).map(([k, n]) => `<button type="button" class="e-${sitBaseNC(k)}${NCV.f.situacao === k ? ' on' : ''}" data-est="${k}" aria-pressed="${NCV.f.situacao === k}"><b>${ind.porSituacao[k] || 0}</b><small>${esc(n)}</small></button>`).join('')}</div>
     <div class="nc-chamadas">
       <div class="nc-cham nc-cand"><h3>Candidatos das análises${novos.length ? ` <span class="badge warn">${novos.length} para revisar</span>` : ''}</h3>
         ${temCand ? `<p class="small muted">O sistema separa; você aponta o que é NC, a natureza e o responsável.</p>${tiposCand.length ? tiposCand.map(([t, n]) => `<div class="l"><div>${esc(TIPOS_CANDIDATO_NC[t].nome)}<small>${esc(TIPOS_CANDIDATO_NC[t].dica)}${TIPOS_CANDIDATO_NC[t].natureza ? ` · sugestão: ${esc(NATUREZA_NC[TIPOS_CANDIDATO_NC[t].natureza].nome.toLowerCase())}` : ''}</small></div><button class="mini" data-rev-tipo="${t}">Revisar ${n}</button></div>`).join('') : '<p class="small txt-ok">Todos os candidatos já foram registrados ou dispensados.</p>'}`
@@ -115,12 +115,12 @@ function desenharNC() {
     <div class="card"><div class="nc-abas" role="tablist">${[['todas', 'Todas', ind.total], ...Object.entries(CATEGORIA_NC).map(([k, n]) => [k, n, ind.porCategoria[k]])].map(([k, n, q]) => `<button role="tab" class="${NCV.aba === k ? 'on' : ''}" aria-selected="${NCV.aba === k}" data-aba="${k}">${esc(n)}<em>${q}</em></button>`).join('')}</div>
       <div class="nc-filtros" id="ncFiltros"></div><div id="ncTab"></div>
       <div class="acoes nc-lote"><span class="small muted" id="ncSelInfo"></span><button class="sec mini" data-lote="tudo">Selecionar as filtradas</button><button class="sec mini" data-lote="limpar">Limpar seleção</button>
-        ${fechada || NCV.f.situacao !== 'ressalva' ? '' : '<button class="mini" data-lote="confirmar">Confirmar como NC</button>'}${fechada ? '' : '<button class="mini" data-lote="enviada">Marcar como enviadas ao Qualiex</button><button class="mini" data-lote="responsavel">Definir responsável</button><button class="mini" data-lote="situacao">Mudar situação</button>'}<button class="mini" data-lote="seguinte">Levar para a competência seguinte</button>${fechada ? '' : '<button class="perigo mini" data-lote="excluir">Excluir</button>'}</div></div>
+        ${fechada || NCV.f.situacao !== 'ressalva' ? '' : '<button class="mini" data-lote="confirmar">Confirmar como NC</button>'}${fechada ? '' : '<button class="mini" data-lote="enviada">Marcar como encaminhadas para tratativa</button><button class="mini" data-lote="responsavel">Definir responsável</button><button class="mini" data-lote="situacao">Mudar situação</button>'}<button class="mini" data-lote="seguinte">Levar para a competência seguinte</button>${fechada ? '' : '<button class="perigo mini" data-lote="excluir">Excluir</button>'}</div></div>
     <details class="nc-dobra barras" id="ncIndicadores"${NCV.indAberto ? ' open' : ''}><summary>Indicadores da competência</summary>${indHtml}</details>
     <details class="nc-dobra legenda"><summary>Como funciona</summary><ul>
       <li><b>Três categorias</b>, iguais às abas da planilha manual. A exportação sai nas mesmas abas e colunas, com situação, observações e uma aba de indicadores; ela pode ser importada de volta.</li>
       <li><b>Natureza padronizada + detalhe</b> («Procedimento não lançado na conta» + «RX patela») e observações livres. Na importação, o texto original fica nas observações.</li>
-      <li><b>Situação</b>: Aberta → Enviada ao Qualiex → Em tratativa → Regularizada · Não procede. A pendência não resolvida pode ir para a competência seguinte, ligada à original.</li>
+      <li><b>Situação</b>: Aberta → Encaminhada para tratativa → Em tratativa → Regularizada · Não procede. Outras situações e naturezas são cadastradas em Bases e regras → Situações e naturezas de NC. A pendência não resolvida pode ir para a competência seguinte, ligada à original.</li>
       <li><b>Privacidade</b>: tudo fica só neste navegador. Nome e ID do paciente são apagados ${dias} dias após o registro (ajuste em Configurações); natureza, unidade, responsável e situação ficam para os indicadores. <a href="#" id="ncApagar">Apagar agora os dados de pacientes desta competência</a></li></ul></details>`;
 
   $('ncNova').onclick = () => editarNC(null);
@@ -168,7 +168,7 @@ function htmlIndicadoresNC(ind) {
     <div><small>NCs no mês</small><b>${ind.nc}</b>${temAnt ? `<em class="${dTot > 0 ? 'ind-up' : dTot < 0 ? 'ind-dn' : 'muted'}">${dTot > 0 ? '▲ ' + dTot : dTot < 0 ? '▼ ' + -dTot : '='} vs. ${esc(ant)}</em>` : '<em class="muted">sem NCs no mês anterior para comparar</em>'}</div>
     <div><small>Impactam o pagamento</small><b>${ind.impactam}</b><em>R$ ${fmtBR(ind.valorImpacto)}</em></div>
     <div><small>Resolvidas</small><b>${ind.pctResolvidas === null ? '—' : ind.pctResolvidas + '%'}</b><em class="muted">regularizada ou não procede</em></div>
-    <div><small>Tempo até enviar ao Qualiex</small><b>${dias(ind.diasEnvio)}</b><em class="muted">até regularizar: ${ind.diasRegularizar === null ? '—' : fmtPct(ind.diasRegularizar) + ' dias úteis'}</em></div>
+    <div><small>Tempo até encaminhar para tratativa</small><b>${dias(ind.diasEnvio)}</b><em class="muted">até regularizar: ${ind.diasRegularizar === null ? '—' : fmtPct(ind.diasRegularizar) + ' dias úteis'}</em></div>
     <div><small>Abertas há mais de ${LIMITE_ABERTA_NC} dias úteis</small><b${ind.abertasAntigas ? ' class="txt-err"' : ''}>${ind.abertasAntigas}</b><em class="muted">${ind.abertasAntigasTrazidas ? `${ind.abertasAntigasTrazidas} vieram de meses anteriores` : 'contadas do registro da NC'}</em></div></div>`;
   const resp = ind.porResponsavel.map(([k, n]) => [k, n, k === '(sem responsável)' ? null : k]);
   const filtro = NCV.indFiltro ? `<div class="nc-ind-filtro"><b>Mostrando na tabela só as NCs de «${esc(NCV.indFiltro.rot)}»</b> · <a href="#" id="ncIndLimpar">Limpar filtro</a></div>` : '';
@@ -214,8 +214,8 @@ function desenharTabelaNC() {
     classeLinha: x => `clicavel nc-sit-${x.situacao}`,
     colunas: [
       { t: '', html: x => `<input type="checkbox" data-sel="${x.id}"${NCV.sel.has(x.id) ? ' checked' : ''} aria-label="Selecionar">` },
-      { t: 'Situação', ord: x => SITUACAO_NC[x.situacao], html: x => chipSit(x.situacao) },
-      { t: 'Natureza', ord: x => NATUREZA_NC[x.natureza].nome, html: x => `<span class="nc-nat">${esc(NATUREZA_NC[x.natureza].nome)}</span>${x.detalhe ? `<small class="nc-det">${esc(x.detalhe)}</small>` : ''}` },
+      { t: 'Situação', ord: x => nomeSitNC(x.situacao), html: x => chipSit(x.situacao) },
+      { t: 'Natureza', ord: x => nomeNatNC(x.natureza), html: x => `<span class="nc-nat">${esc(nomeNatNC(x.natureza))}</span>${x.detalhe ? `<small class="nc-det">${esc(x.detalhe)}</small>` : ''}` },
       // 30/12/2026: observações registradas visíveis na tabela (texto longo cortado; o inteiro fica ao passar o mouse).
       { t: 'Observações', ord: x => x.obs || '', html: x => x.obs ? `<span class="small nc-obs" title="${esc(x.obs)}">${esc(x.obs.length > 120 ? x.obs.slice(0, 120) + '…' : x.obs)}</span>` : '<span class="muted">—</span>' },
       { t: 'Unidade', v: x => x.unidade },
@@ -292,7 +292,7 @@ async function abrirRegistroNC(cands) {
   const semSugestao = cands.filter(c => !c.natureza).length;
   const pbiSug = cands.map(c => faturistaDoAtendimento(S.pbi, c.campos.idAtendimento, c.campos.conta)).filter(Boolean).length;
   const r = await dialogo(`Registrar ${cands.length} NC(s)`, `<p class="small muted">${cands.length === 1 ? `${esc(cands[0].campos.paciente)} · ${esc(fmtData(paraData(cands[0].campos.data)))} · ${esc(cands[0].campos.titulo)}` : `${cands.length} linhas selecionadas. As escolhas abaixo valem para todas.`}</p>
-    <div class="grid2"><label class="campo">Natureza<select name="natureza">${natSug ? '' : `<option value="">${semSugestao === cands.length ? '— escolher —' : 'Sugerida de cada linha'}</option>`}${opcoes(NATUREZAS_NC.map(n => [n.id, n.nome]), natSug)}</select></label>
+    <div class="grid2"><label class="campo">Natureza<select name="natureza">${natSug ? '' : `<option value="">${semSugestao === cands.length ? '— escolher —' : 'Sugerida de cada linha'}</option>`}${opcoes(naturezasEscolhaNC(natSug).map(n => [n.id, n.nome]), natSug)}</select></label>
     <label class="campo">Categoria (aba)<select name="categoria">${catSug ? '' : '<option value="">Sugerida de cada linha (particular pelo convênio)</option>'}${opcoes(Object.entries(CATEGORIA_NC), catSug)}</select></label>
     <label class="campo">Detalhe<input type="text" name="detalhe" placeholder="ex.: RX patela"></label>
     ${campoBusca({ nome: 'responsavel', rotulo: 'Responsável pelo fechamento da conta', fonte: 'faturista', dica: pbiSug ? `vazio = sugerido pelo Power BI (${pbiSug} linha(s))` : '' })}
@@ -320,9 +320,9 @@ async function abrirRegistroNC(cands) {
 function formNC(d) {
   return `<div class="grid2">
     <label class="campo">Categoria (aba)<select name="categoria">${opcoes(Object.entries(CATEGORIA_NC), d.categoria)}</select></label>
-    <label class="campo">Natureza<select name="natureza">${opcoes(NATUREZAS_NC.map(n => [n.id, n.nome]), d.natureza)}</select></label>
+    <label class="campo">Natureza<select name="natureza">${opcoes(naturezasEscolhaNC(d.natureza).map(n => [n.id, n.nome]), d.natureza)}</select></label>
     <label class="campo">Detalhe<input type="text" name="detalhe" value="${esc(d.detalhe)}" placeholder="ex.: RX patela"></label>
-    <label class="campo">Situação<select name="situacao">${opcoes(Object.entries(SITUACAO_NC), d.situacao)}</select></label>
+    <label class="campo">Situação<select name="situacao">${opcoes(situacoesEscolhaNC(d.situacao), d.situacao)}</select></label>
     ${campoBusca({ nome: 'unidade', rotulo: 'Unidade', fonte: 'unidade', valor: d.unidade })}
     <label class="campo">Competência<input type="month" name="competencia" value="${esc(d.competencia)}"></label>
     <label class="campo">Paciente${d.anonimizada ? '<input type="text" name="paciente" value="" placeholder="apagado pela retenção" disabled>' : `<input type="text" name="paciente" value="${esc(d.paciente)}">`}</label>
@@ -337,7 +337,21 @@ function formNC(d) {
     <label class="campo">Impacta o pagamento<select name="impacta">${opcoes([['sim', 'Sim'], ['nao', 'Não']], d.impactaPagamento ? 'sim' : 'nao')}</select></label>
     ${campoBusca({ nome: 'prestadorIncorreto', rotulo: 'Prestador incorreto (código)', fonte: 'prestador', valor: d.prestadorIncorreto, valorCodigo: true, dica: 'Só em «Correção de prestadores».' })}
     ${campoBusca({ nome: 'prestadorCorrigido', rotulo: 'Prestador corrigido', fonte: 'prestador', valor: d.prestadorCorrigido })}</div>
-    <label class="campo">Observações<textarea name="obs" rows="2">${esc(d.obs)}</textarea></label>`;
+    <label class="campo">Observações<textarea name="obs" rows="2">${esc(d.obs)}</textarea><small class="muted" id="ncObsDica"></small></label>`;
+}
+// Escolher a situação preenche a observação com o texto padrão dela (30/12/2026). O que já estava escrito fica.
+function ligarObsSituacaoNC(raiz) {
+  const sel = raiz?.querySelector('select[name="situacao"]'), obs = raiz?.querySelector('textarea[name="obs"]'), dica = raiz?.querySelector('#ncObsDica');
+  if (!sel || !obs) return;
+  let auto = '';   // texto padrão que esta janela acrescentou (sai se a situação mudar de novo)
+  sel.onchange = () => {
+    let atual = obs.value.trim();
+    if (auto && atual.endsWith(auto)) atual = atual.slice(0, -auto.length).trim();
+    const t = obsPadraoSitNC(sel.value);
+    auto = t && !atual.includes(t) ? t : '';
+    obs.value = obsComPadraoNC(atual, sel.value);
+    if (dica) dica.textContent = t ? `Texto padrão de «${nomeSitNC(sel.value)}»; pode editar.` : '';
+  };
 }
 async function editarNC(nc) {
   if (!exigirAberta(nc ? nc.competencia : S.comp, nc ? 'editar NCs' : 'registrar NCs')) return;
@@ -345,8 +359,10 @@ async function editarNC(nc) {
   const d = nc ? { ...nc } : { competencia: NCV.chave, categoria: NCV.aba !== 'todas' ? NCV.aba : 'convenio', natureza: NCV.aba === 'prestador' ? 'prestador-incorreto' : 'nao-lancado', situacao: 'aberta', impactaPagamento: true };
   const hist = nc ? `<details class="small" style="margin-top:6px"><summary>Histórico (${nc.historico.length}) · criada em ${nc.criadaEm ? new Date(nc.criadaEm).toLocaleString('pt-BR') : '—'}${nc.atualizadaEm ? ` · atualizada em ${new Date(nc.atualizadaEm).toLocaleString('pt-BR')}` : ''}</summary><ul>${nc.historico.map(h => `<li>${new Date(h.em).toLocaleString('pt-BR')} · ${esc(h.por || '—')} · ${esc(h.acao)}${(h.mudancas || []).filter(m => 'de' in m).map(m => `<br><span class="muted">${esc(m.campo)}: «${esc(String(m.de))}» → «${esc(String(m.para))}»</span>`).join('')}</li>`).join('')}</ul>${nc.origem?.motivo ? `<p>Motivo apontado na análise: ${esc(nc.origem.motivo)}</p>` : ''}</details>` : '';
   const pr = nc ? prestadorDaNC(nc, S.rodadas) : null;
-  const r = await dialogo(nc ? 'Editar não conformidade' : 'Nova não conformidade', (nc ? alertaNCRepetida(nc, pr) : '') + formNC(d) + hist,
+  const pd = dialogo(nc ? 'Editar não conformidade' : 'Nova não conformidade', (nc ? alertaNCRepetida(nc, pr) : '') + formNC(d) + hist,
     nc ? [['', 'Cancelar', 'sec'], ...(pr ? [['conf', 'Abrir na Conferência', 'sec']] : []), ['ok', 'Salvar']] : [['', 'Cancelar', 'sec'], ['ok', 'Registrar']]);
+  ligarObsSituacaoNC($('dlgCorpo'));
+  const r = await pd;
   if (r.botao === 'conf') return abrirNCNaConferencia(nc, pr);
   if (r.botao !== 'ok') return;
   const e = r.campos;
@@ -375,16 +391,16 @@ async function acaoLoteNC(acao) {
   const op = await exigirOperador(); if (!op) return;
   let msg = '';
   if (acao === 'confirmar') { const n = sel.filter(x => x.situacao === 'ressalva' && mudarSituacaoNC(x, 'aberta', op)).length; msg = `${n} duplicidade(s) confirmada(s) como NC (Aberta).`; }
-  else if (acao === 'enviada') { const n = sel.filter(x => x.situacao !== 'ressalva' && mudarSituacaoNC(x, 'enviada', op)).length; msg = `${n} NC(s) marcadas como enviadas ao Qualiex.`; }
+  else if (acao === 'enviada') { const n = sel.filter(x => x.situacao !== 'ressalva' && mudarSituacaoNC(x, 'enviada', op)).length; msg = `${n} NC(s) marcadas como encaminhadas para tratativa.`; }
   else if (acao === 'responsavel') {
     const r = await dialogo(`Responsável de ${sel.length} NC(s)`, `${campoBusca({ nome: 'resp', rotulo: 'Responsável pelo fechamento da conta', fonte: 'faturista' })}`, [['', 'Cancelar', 'sec'], ['ok', 'Aplicar']]);
     if (r.botao !== 'ok') return;
     await cadastrosNovosDoDialogo();
     const n = sel.filter(x => x.categoria !== 'prestador' && alterarNC(x, { responsavel: r.campos.resp.trim() }, op)).length; msg = `Responsável definido em ${n} NC(s).`;
   } else if (acao === 'situacao') {
-    const r = await dialogo(`Situação de ${sel.length} NC(s)`, `<label class="campo">Nova situação<select name="sit">${opcoes(Object.entries(SITUACAO_NC), 'tratativa')}</select></label>`, [['', 'Cancelar', 'sec'], ['ok', 'Aplicar']]);
+    const r = await dialogo(`Situação de ${sel.length} NC(s)`, `<label class="campo">Nova situação<select name="sit">${opcoes(situacoesEscolhaNC(), 'tratativa')}</select></label><p class="small muted">A observação padrão da situação é acrescentada a cada NC.</p>`, [['', 'Cancelar', 'sec'], ['ok', 'Aplicar']]);
     if (r.botao !== 'ok') return;
-    const n = sel.filter(x => mudarSituacaoNC(x, r.campos.sit, op)).length; msg = `${n} NC(s) agora «${SITUACAO_NC[r.campos.sit]}».`;
+    const n = sel.filter(x => mudarSituacaoNC(x, r.campos.sit, op)).length; msg = `${n} NC(s) agora «${nomeSitNC(r.campos.sit)}».`;
   } else if (acao === 'seguinte') {
     const n = sel.filter(x => levarParaSeguinte(S.nc, x, op)).length;
     msg = `${n} NC(s) levadas para ${rotuloCompetencia(competenciaVizinha(NCV.chave, 1))}${n < sel.length ? ` · ${sel.length - n} ignoradas (regularizada, não procede ou já levada)` : ''}.`;
@@ -420,13 +436,13 @@ async function importarPlanilhaNC(f) {
   if (comp !== S.comp) mudarCompetencia(comp); else RENDER.nc();
 }
 async function exportarNC(todas, pr) {
-  // Duplicidade «Em ressalva» ainda não é NC: não vai para o Qualiex.
+  // Duplicidade «Em ressalva» ainda não é NC: não vai para a planilha.
   const itens = todas.filter(x => x.situacao !== 'ressalva');
   if (!itens.length) return avisar('Nenhuma NC nesta competência para exportar.', 'warn');
   const prazos = Object.fromEntries(Object.entries(pr.grupos).map(([k, g]) => [k, g.data]));
   await entregarArquivo(xlsxNC(itens, NCV.chave, { operador: S.operador, prazos, indicadores: opcoesIndicadoresNC(NCV.chave) }), `NAO_CONFORMIDADES_${NCV.chave.slice(5)}-${NCV.chave.slice(0, 4)}_${carimbo()}.xlsx`, 'nc', NCV.chave);
-  const abertas = itens.filter(x => x.situacao === 'aberta');
-  if (abertas.length && !compFechada(NCV.chave) && await confirmar('Marcar como enviadas?', `A planilha tem ${abertas.length} NC(s) abertas. Marcar como «Enviada ao Qualiex» com a data de hoje?`, 'Marcar como enviadas')) {
+  const abertas = itens.filter(x => sitBaseNC(x.situacao) === 'aberta' && !sitProximaNC(x.situacao));
+  if (abertas.length && !compFechada(NCV.chave) && await confirmar('Marcar como enviadas?', `A planilha tem ${abertas.length} NC(s) abertas. Marcar como «${esc(nomeSitNC('enviada'))}» com a data de hoje?`, 'Marcar como enviadas')) {
     const op = await exigirOperador(); if (!op) return;
     abertas.forEach(x => mudarSituacaoNC(x, 'enviada', op)); salvarNC(`${abertas.length} NC(s) marcadas como enviadas.`); RENDER.nc();
   }
@@ -447,7 +463,7 @@ function alertaNCRepetida(nc, pr) {
   const iguais = ncsDoPrestador(S.nc.itens, nc.competencia, pr.cod, S.rodadas).filter(x => x.natureza === nc.natureza);
   if (iguais.length < 2) return '';
   const nome = (S.cfg.prestadores || []).find(p => String(p.cod) === pr.cod)?.nomeMV || `prestador ${pr.cod}`;
-  return `<div class="aviso-fixo err small" style="margin-bottom:8px">🔁 <b>${iguais.length} NCs de ${esc(NATUREZA_NC[nc.natureza].nome.toLowerCase())}</b> de ${esc(nome)} nesta competência.</div>`;
+  return `<div class="aviso-fixo err small" style="margin-bottom:8px">🔁 <b>${iguais.length} NCs de ${esc(nomeNatNC(nc.natureza).toLowerCase())}</b> de ${esc(nome)} nesta competência.</div>`;
 }
 // Da NC para a linha na Conferência: com a conferência do mesmo prestador aberta, vai direto e filtra pela paciente;
 // senão, deixa o relatório escolhido e a busca pronta para quando a conferência rodar.

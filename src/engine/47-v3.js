@@ -65,6 +65,7 @@ const convenioPacoteV3 = conv => casaTrechos(_hmV3Ativa.pacoteConv, conv || '');
  * carregar ou gravar a configuração). Sem nada configurado, valem os padrões. */
 let _regrasCfgChave = '';
 function aplicarRegrasConfig(cfg) {
+  if (typeof aplicarCadastroNC === 'function') aplicarCadastroNC(cfg);   // situações e naturezas de NC cadastradas (30/12/2026)
   const mod = cfg?.modalidadesGrupo?.length ? cfg.modalidadesGrupo : MODALIDADES_GRUPO_PADRAO, hm = { ...HM_V3_PADRAO, ...(cfg?.hmV3 || {}) };
   const chave = JSON.stringify([mod, hm]); if (chave === _regrasCfgChave) return;
   _regrasCfgChave = chave; _modalidadesAtivas = compilarModalidades(mod); _cacheModGrupo = new Map();

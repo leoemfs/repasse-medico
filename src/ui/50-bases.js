@@ -3,7 +3,7 @@
  * ============================================================ */
 const BS = { sub: 'unidades', soSemTipo: false };
 /* v3.0.0-alpha.20 (simplificação): as 8 subabas em dois grupos — «Usados no mês» à mão e «Avançado» (quase nunca muda). */
-const SUBS_BASES = [['prestadores', 'Prestadores e regras'], ['unidades', 'Unidades'], ['faixas', 'Faixas de USG'], ['convenios', 'Convênios'], ['faturistas', 'Faturistas'], ['classes', 'Classes e valores IMG'], ['itens', 'Tipo de item'], ['modalidades', 'Modalidades e HM V3'], ['pbi', 'Power BI']];
+const SUBS_BASES = [['prestadores', 'Prestadores e regras'], ['unidades', 'Unidades'], ['faixas', 'Faixas de USG'], ['convenios', 'Convênios'], ['faturistas', 'Faturistas'], ['ncs', 'Situações e naturezas de NC'], ['classes', 'Classes e valores IMG'], ['itens', 'Tipo de item'], ['modalidades', 'Modalidades e HM V3'], ['pbi', 'Power BI']];
 const SUBS_BASES_AVANCADO = new Set(['classes', 'itens', 'modalidades', 'pbi']);
 // Bases e regras: barra da configuração compartilhada no topo (P2). Desde a alpha.20 é só um item do menu (saiu das abas de Configurações).
 RENDER.bases = () => {
@@ -50,6 +50,7 @@ function desenharBases() {
     <div class="acoes"><button id="fatAdd" class="sec">+ Faturista</button><button id="fatImp" class="sec">Importar de planilha (escolher coluna)</button><input type="file" id="fatArq" accept=".xlsx" hidden>
       ${S.pbi?.temFaturista ? `<button id="fatPbi" class="sec">Importar do Power BI (${S.pbi.faturistas.length})</button>` : ''}</div></div>
 
+  ${cardCadastroNC()}
   ${cardNaoPagos()}
   <div class="card" data-sub="itens"><h2>Classificação do tipo de item</h2><p class="lead">Aplicada antes de qualquer equivalência (RN-199). A primeira regra ativa que casar define o tipo; sem regra, o item fica «Desconhecido — pendente». Padrões são expressões regulares sobre o texto normalizado (maiúsculas, sem acento).</p>
     <div class="tw"><table><thead><tr><th>Ativa</th><th>Campo</th><th>Padrão</th><th>Tipo</th><th>Nota</th><th></th></tr></thead><tbody>${S.cfg.classificacao.map((r, i) => `<tr>
@@ -70,7 +71,7 @@ ${cardModalidadesHM()}
   const pg = $('pag-bases');
   pg.querySelectorAll('[data-sub]').forEach(c => { c.hidden = c.dataset.sub !== BS.sub; });
   pg.querySelectorAll('[data-bsub]').forEach(b => b.onclick = () => { BS.sub = b.dataset.bsub; RENDER.bases(); });
-  ligarRegras(pg); ligarMedicosV3(pg); ligarDescontos(pg, () => RENDER.bases());
+  ligarRegras(pg); ligarMedicosV3(pg); ligarCadastroNC(pg); ligarDescontos(pg, () => RENDER.bases());
   pg.querySelectorAll('[data-un-ed]').forEach(b => b.onclick = () => editarUnidade(+b.dataset.unEd));
   $('unAdd').onclick = () => editarUnidade(-1);
   $('unPad').onclick = async () => { if (await confirmar('Restaurar unidades padrão?', 'A tabela de unidades volta ao padrão.')) { S.cfg.unidades = configPadrao().unidades; salvarCfg('Unidades restauradas.'); RENDER.bases(); } };

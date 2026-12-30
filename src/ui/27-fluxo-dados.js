@@ -103,7 +103,7 @@ function sugestoesFluxo(comp) {
   if (corr) put('img.processar', 'ok', `${corr} rodada(s) de correção de prestador neste mês`);
   if (S.nc) {
     const ind = indicadoresNC(S.nc.itens.filter(x => x.competencia === comp.chave));
-    for (const g of ['usg', 'img', 'curitiba']) { const p = ind.porPrazo[g]; if (p.total) put(`nc.${g}`, p.abertas ? 'and' : 'ok', p.abertas ? `${p.abertas} de ${p.total} NC(s) ainda não enviadas ao Qualiex` : `${p.total} NC(s), todas enviadas`); }
+    for (const g of ['usg', 'img', 'curitiba']) { const p = ind.porPrazo[g]; if (p.total) put(`nc.${g}`, p.abertas ? 'and' : 'ok', p.abertas ? `${p.abertas} de ${p.total} NC(s) ainda não encaminhadas para tratativa` : `${p.total} NC(s), todas encaminhadas`); }
   }
   return sug;
 }

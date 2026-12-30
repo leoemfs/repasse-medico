@@ -156,7 +156,7 @@ function corpoGrupo(comp, g, tarefas, mk) {
   let h = (g.regrasFixas || []).map(r => `<p class="regra-fixa">📌 ${esc(r)}</p>`).join('');
   if (g.id === 'nc' && S.nc) {
     const ind = indicadoresNC(S.nc.itens.filter(x => x.competencia === comp.chave));
-    h += `<p class="small">Não conformidades desta competência: <b>${ind.total}</b> · ${ind.porSituacao.aberta} abertas · ${ind.porSituacao.enviada + ind.porSituacao.tratativa} enviadas ao Qualiex · ${ind.porSituacao.regularizada} regularizadas — <a href="#nc">abrir a aba Não conformidades</a></p>`;
+    h += `<p class="small">Não conformidades desta competência: <b>${ind.total}</b> · ${ind.porBase.aberta} abertas · ${ind.porBase.enviada + ind.porBase.tratativa} encaminhadas para tratativa · ${ind.porBase.regularizada} regularizadas — <a href="#nc">abrir a aba Não conformidades</a></p>`;
   }
   h += `<div class="tw"><table class="tab-fx"><thead><tr><th>Etapa</th><th>Status</th><th>Prazo</th><th>Início</th><th>Concluída em</th><th>Responsável / dependência</th><th>Observação</th></tr></thead><tbody>${tarefas.map(t => {
     const e = eg.tarefas[t.id], p = prazoTarefa(comp, g.id, t, mk), dif = p ? diaSerial(p) - diaSerial(paraData(new Date())) : null, aberta = e.status !== 'ok' && e.status !== 'na';
