@@ -27,7 +27,7 @@ Cada competência tem:
 | `03 - NFS para pagamento` › `Pagamento 15` \| `Pagamento 30` | Só cria as pastas |
 | `04 - Planilhas de conferência` | Lê a planilha de laudos do Apolo e a do Power BI (a mais recente de cada) |
 | `05 - Relatórios de repasse MV` › `USG` \| `IMG` › unidade; `Curitiba` › `Prestadores Unidade` \| `Prestadores SRA` | Lê os PDFs. Grava o Excel da conferência ao lado do PDF. Outras pastas aqui (Repasse 20%, 25%, anestesistas…) são da equipe e **não são lidas** |
-| `06 - Relatórios de prestadores conferidos` › Ecodoppler, Sedação, IMG, Curitiba, USG | Só cria as pastas (preenchimento manual) |
+| `06 - Relatórios de prestadores conferidos` › Repasse AlphaScann (Dr. Paulo Asshaias), Repasse Curitiba, Repasse Ecodoppler, Repasse IMG, Repasse Mariana 25%, Repasse PET-CT, Repasse Sedação, Repasse USG | Só cria as pastas (preenchimento manual) |
 | `07 - Mutirão unidades` | Só cria a pasta |
 | `08 - Repasse final` | Só cria a pasta. A ferramenta **não grava** aqui |
 | `09 - Planilhas de repasse conferidos` › `USG` \| `IMG` › unidade; `Curitiba` | Grava o **Excel único** de cada unidade e grupo (todos os prestadores num arquivo só, para trabalhar com filtros). **Não é lida** como planilha de laudos |
