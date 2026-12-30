@@ -390,22 +390,49 @@ function competenciaDoNomeNC(nome) {
 // Prazo de envio que vale para a NC no Fluxo mensal: Curitiba tem fluxo próprio; nas demais unidades, USG × IMG.
 const GRUPOS_PRAZO_NC = { usg: { nome: 'NCs de USG', marco: 'ncUSG', tarefa: 'usg' }, img: { nome: 'NCs de IMG e demais', marco: 'ncIMG', tarefa: 'img' }, curitiba: { nome: 'NCs de Curitiba', marco: 'fimCuritiba', tarefa: 'curitiba' } };
 const grupoPrazoNC = nc => String(nc.unidadeCod) === '5' ? 'curitiba' : nc.modalidade === 'US' ? 'usg' : 'img';
-function indicadoresNC(itens) {
-  const r = { total: itens.length, impactam: 0, valorImpacto: 0, porSituacao: {}, porCategoria: {}, porNatureza: [], porResponsavel: [], porUnidade: [], porMedico: [], porPrazo: { usg: { total: 0, abertas: 0 }, img: { total: 0, abertas: 0 }, curitiba: { total: 0, abertas: 0 } }, anonimizadas: 0, trazidas: 0 };
+/* Pedido de 30/12/2026 («indicadores mais eficientes, com maior rastreabilidade»; prévia aprovada: docs/prototipos/indicadores-nc-v1.png).
+ * opcoes: anteriores (NCs da competência anterior, para a comparação), rodadas (para achar o prestador), hoje e opcoesCal
+ * (calendário de dias úteis do modelo do fluxo). Tempos em dias úteis, contados do registro da NC. Só conta, não muda regra. */
+const ROTULO_ORIGEM_NC = { conferencia: 'Conferência cruzada', correcao: 'Correção de prestador', manual: 'Cadastro manual', importada: 'Planilha importada' };
+const LIMITE_ABERTA_NC = 10;   // dias úteis: NC aberta há mais que isso entra no indicador «abertas há mais de 10 dias úteis»
+function indicadoresNC(itens, opcoes = {}) {
+  const { anteriores = null, rodadas = [], hoje = new Date(), opcoesCal = {} } = opcoes;
+  const r = { total: itens.length, impactam: 0, valorImpacto: 0, porSituacao: {}, porCategoria: {}, porNatureza: [], porResponsavel: [], porUnidade: [], porMedico: [], porPrestador: [], porOrigem: [], porPrazo: { usg: { total: 0, abertas: 0 }, img: { total: 0, abertas: 0 }, curitiba: { total: 0, abertas: 0 } }, anonimizadas: 0, trazidas: 0,
+    nc: 0, resolvidas: 0, pctResolvidas: null, diasEnvio: null, diasRegularizar: null, abertasAntigas: 0, abertasAntigasTrazidas: 0, totalAnterior: null };
   for (const k of Object.keys(SITUACAO_NC)) r.porSituacao[k] = 0;
   for (const k of Object.keys(CATEGORIA_NC)) r.porCategoria[k] = 0;
+  const du = (a, b) => { const x = paraData(a), y = paraData(b); return x && y ? Math.max(0, diasUteisEntre(x, y, opcoesCal)) : null; };
+  const envio = [], regul = [];
   for (const nc of itens) {
-    r.porSituacao[nc.situacao]++; r.porCategoria[nc.categoria]++;
+    r.porSituacao[nc.situacao] = (r.porSituacao[nc.situacao] || 0) + 1; r.porCategoria[nc.categoria] = (r.porCategoria[nc.categoria] || 0) + 1;
     if (nc.situacao === 'ressalva') continue;   // ainda não é NC: fica fora dos indicadores
+    r.nc++;
     if (nc.impactaPagamento) { r.impactam++; r.valorImpacto = r2(r.valorImpacto + (+nc.valor || 0)); }
-    const g = r.porPrazo[grupoPrazoNC(nc)]; g.total++; if (nc.situacao === 'aberta') g.abertas++;
+    const g = r.porPrazo[grupoPrazoNC(nc)]; if (g) { g.total++; if (nc.situacao === 'aberta') g.abertas++; }
     if (nc.anonimizada) r.anonimizadas++; if (nc.deCompetencia) r.trazidas++;
+    if (nc.situacao === 'regularizada' || nc.situacao === 'nao-procede') r.resolvidas++;
+    if (nc.enviadaEm && nc.criadaEm) envio.push(du(nc.criadaEm, nc.enviadaEm));
+    if (nc.regularizadaEm && nc.criadaEm) regul.push(du(nc.criadaEm, nc.regularizadaEm));
+    if (nc.situacao === 'aberta' && nc.criadaEm && du(nc.criadaEm, hoje) > LIMITE_ABERTA_NC) { r.abertasAntigas++; if (nc.deCompetencia) r.abertasAntigasTrazidas++; }
   }
-  const ranking = f => [...contar(itens.filter(nc => nc.situacao !== 'ressalva'), f)].filter(([k]) => k).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
-  r.porNatureza = ranking(nc => nc.natureza).map(([k, n]) => [NATUREZA_NC[k].nome, n, k]);
+  const med = l => { const v = l.filter(x => x !== null); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10 : null; };
+  r.diasEnvio = med(envio); r.diasRegularizar = med(regul);
+  r.pctResolvidas = r.nc ? Math.round(r.resolvidas / r.nc * 100) : null;
+  const valem = l => l.filter(nc => nc.situacao !== 'ressalva');
+  const ranking = (f, l = itens) => [...contar(valem(l), f)].filter(([k]) => k).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  const natAnt = anteriores ? new Map(ranking(nc => nc.natureza, anteriores)) : null;
+  if (anteriores) r.totalAnterior = valem(anteriores).length;
+  // [nome, quantidade, id da natureza, diferença para o mês anterior (null sem comparação)]
+  r.porNatureza = ranking(nc => nc.natureza).map(([k, n]) => [NATUREZA_NC[k]?.nome || k, n, k, natAnt ? n - (natAnt.get(k) || 0) : null]);
   r.porResponsavel = ranking(nc => nc.categoria === 'prestador' ? '' : (nc.responsavel || '(sem responsável)'));
   r.porUnidade = ranking(nc => nc.unidade || '(sem unidade)');
   r.porMedico = ranking(nc => nc.medico);
+  // Prestador: [«cód - nome», quantidade, cód]. O nome vem do relatório de origem; sem ele, só o código.
+  const nomes = new Map();
+  r.porPrestador = ranking(nc => { const p = prestadorDaNC(nc, rodadas); if (!p) return '';
+    if (!nomes.has(p.cod)) { const m = /^\s*\d+\s*-\s*([^·]+?)\s*(·|$)/.exec(nc.origem?.relatorio || ''); if (m) nomes.set(p.cod, m[1]); }
+    return p.cod; }).map(([cod, n]) => [nomes.has(cod) ? `${cod} - ${nomes.get(cod)}` : cod, n, cod]);
+  r.porOrigem = ranking(nc => nc.origem?.tipo || 'manual').map(([k, n]) => [ROTULO_ORIGEM_NC[k] || k, n, k]);
   return r;
 }
 
