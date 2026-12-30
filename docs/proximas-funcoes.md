@@ -10,6 +10,8 @@
 
 # Próximas funções — requisitos registrados
 
+**Entrar no Flow, o sistema da empresa** (pedido em 30/12/2026; plano futuro, **só documentado**): documento para a TI em `docs/integracao-flow.md`, com o que publicar, o backend proposto, cuidados com dados de pacientes, migração e perguntas.
+
 **Guia de uso implementado na v3.0.0-alpha.98** (pedido de 23/12/2026): item novo no menu com o passo a passo de cada aba, subaba e função (o mês em 6 passos, primeira vez, menu e favoritos, uma seção por tela, glossário e perguntas frequentes), com busca e botão que abre a tela. Prévia aprovada: `docs/prototipos/guia-de-uso-v1.png`. Para não ficar velho: texto só em `src/ui/90-guia-conteudo.js`, comando `/atualizar-guia`, regra no `CLAUDE.md` e teste `test/guia.mjs`, que falha se uma aba ou subaba do código ficar fora do guia.
 
 **SOL-F49 implementada na v3.0.0-alpha.23** (descontos que mudam todo mês e lembrete do reajuste anual). **SOL-F47 implementada na v3.0.0-alpha.23** (vários USG do mesmo paciente no mesmo dia: o título do laudo desempata). Detalhes nas seções da SOL-F47 e da SOL-F49.
