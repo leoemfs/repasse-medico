@@ -167,7 +167,7 @@ button.mini{padding:4px 10px;font-size:12px}
 .nc-filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.nc-filtros select,.nc-filtros input{width:auto;min-width:0;max-width:100%;font-size:12.5px}.nc-filtros input{flex:1 1 220px}
 .nc-sit{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .s-ab{background:var(--errbg);color:var(--err)}.s-res{background:var(--warnbg);color:var(--warn)}.s-env{background:var(--infobg);color:var(--info)}.s-tra{background:#efe7fa;color:#6b3fa0}.s-reg{background:var(--okbg);color:var(--ok)}.s-np{background:#eceff3;color:#55606e}
-.nc-nat{display:block;font-weight:600}.nc-det{display:block;color:var(--muted);font-size:12px}
+.nc-nat{display:block;font-weight:600}.nc-obs{display:block;min-width:140px;max-width:240px;white-space:normal}.nc-det{display:block;color:var(--muted);font-size:12px}
 .nc-orig{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--infobg);color:var(--muted);white-space:nowrap}
 .nc-lote{margin-top:10px}.legenda{border-style:dashed}.legenda ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted)}.legenda li{margin:3px 0}
 .aviso-fixo{border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
@@ -13771,6 +13771,8 @@ function desenharTabelaNC() {
       { t: '', html: x => `<input type="checkbox" data-sel="${x.id}"${NCV.sel.has(x.id) ? ' checked' : ''} aria-label="Selecionar">` },
       { t: 'Situação', ord: x => SITUACAO_NC[x.situacao], html: x => chipSit(x.situacao) },
       { t: 'Natureza', ord: x => NATUREZA_NC[x.natureza].nome, html: x => `<span class="nc-nat">${esc(NATUREZA_NC[x.natureza].nome)}</span>${x.detalhe ? `<small class="nc-det">${esc(x.detalhe)}</small>` : ''}` },
+      // 30/12/2026: observações registradas visíveis na tabela (texto longo cortado; o inteiro fica ao passar o mouse).
+      { t: 'Observações', ord: x => x.obs || '', html: x => x.obs ? `<span class="small nc-obs" title="${esc(x.obs)}">${esc(x.obs.length > 120 ? x.obs.slice(0, 120) + '…' : x.obs)}</span>` : '<span class="muted">—</span>' },
       { t: 'Unidade', v: x => x.unidade },
       { t: 'Paciente', ord: x => x.anonimizada ? '' : x.paciente, html: x => x.anonimizada ? '<span class="muted small">apagado</span>' : `<span class="pac">${esc(x.paciente)}${x.paciente ? `<button type="button" class="cp-nome" data-copiar="${esc(x.paciente)}" title="Copiar o nome" aria-label="Copiar o nome">${ICONE_COPIAR}</button>` : ''}</span>` },
       { t: 'ID / atend.', ord: x => x.idAtendimento, html: x => x.idAtendimento ? `<span class="pac">${esc(x.idAtendimento)}<button type="button" class="cp-nome" data-copiar="${esc(x.idAtendimento)}" title="Copiar o ID" aria-label="Copiar o ID">${ICONE_COPIAR}</button></span>` : '' },
@@ -17585,7 +17587,7 @@ const GUIA = [
     passos: [
       ['Revise os candidatos', 'A conferência separa os possíveis casos. Clique em «Revisar na aba Não conformidades», marque o que é NC e use **Registrar selecionadas como NC…**. O que não for, dispense.'],
       ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
-      ['Acompanhe e trate em lote', 'Filtre por aba e situação. Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
+      ['Acompanhe e trate em lote', 'Filtre por aba e situação. A coluna **Observações** mostra o que foi registrado em cada NC (passe o mouse para ler o texto inteiro). Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
       ['Volte à linha da Conferência', 'Clique na NC para abrir: **Abrir na Conferência** leva ao relatório do prestador com a tabela filtrada pela paciente. Se o mesmo prestador já tem NC da mesma natureza no mês, aparece o aviso «🔁 N NCs de …». No Fechamento, o botão «N NC(s)» na linha do prestador abre esta tela filtrada por ele.'],
       ['Acompanhe os indicadores', 'Em **Indicadores da competência**: NCs no mês (com a comparação com o mês anterior), quantas impactam o pagamento, % resolvidas, tempo médio até enviar ao Qualiex e até regularizar (dias úteis) e as abertas há mais de 10 dias úteis. Barras por natureza, unidade, prestador, responsável e de onde veio a NC. **Clique numa barra** para ver na tabela só as NCs daquele número; **Limpar filtro** volta a todas.'],
       ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e a aba Indicadores, com os mesmos números da tela; depois, a ferramenta oferece marcar as NCs como enviadas.']

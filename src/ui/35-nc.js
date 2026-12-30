@@ -216,6 +216,8 @@ function desenharTabelaNC() {
       { t: '', html: x => `<input type="checkbox" data-sel="${x.id}"${NCV.sel.has(x.id) ? ' checked' : ''} aria-label="Selecionar">` },
       { t: 'Situação', ord: x => SITUACAO_NC[x.situacao], html: x => chipSit(x.situacao) },
       { t: 'Natureza', ord: x => NATUREZA_NC[x.natureza].nome, html: x => `<span class="nc-nat">${esc(NATUREZA_NC[x.natureza].nome)}</span>${x.detalhe ? `<small class="nc-det">${esc(x.detalhe)}</small>` : ''}` },
+      // 30/12/2026: observações registradas visíveis na tabela (texto longo cortado; o inteiro fica ao passar o mouse).
+      { t: 'Observações', ord: x => x.obs || '', html: x => x.obs ? `<span class="small nc-obs" title="${esc(x.obs)}">${esc(x.obs.length > 120 ? x.obs.slice(0, 120) + '…' : x.obs)}</span>` : '<span class="muted">—</span>' },
       { t: 'Unidade', v: x => x.unidade },
       { t: 'Paciente', ord: x => x.anonimizada ? '' : x.paciente, html: x => x.anonimizada ? '<span class="muted small">apagado</span>' : `<span class="pac">${esc(x.paciente)}${x.paciente ? `<button type="button" class="cp-nome" data-copiar="${esc(x.paciente)}" title="Copiar o nome" aria-label="Copiar o nome">${ICONE_COPIAR}</button>` : ''}</span>` },
       { t: 'ID / atend.', ord: x => x.idAtendimento, html: x => x.idAtendimento ? `<span class="pac">${esc(x.idAtendimento)}<button type="button" class="cp-nome" data-copiar="${esc(x.idAtendimento)}" title="Copiar o ID" aria-label="Copiar o ID">${ICONE_COPIAR}</button></span>` : '' },
