@@ -112,6 +112,8 @@ ok(ns === 'pasta' && existe('02 - Repasse 2026/2026-11 - Novembro/REPASSE_USG_11
 // Até 12/2026 a estrutura continua a de antes (01 a 09).
 const e12 = await p.evaluate(() => window.__RM.t.estruturaCompetencia('2026-12').map(c => c.map(x => typeof x === 'string' ? x : x.nome).join(' › ')));
 ok(e12.some(c => c.endsWith('08 - Repasse final')) && e12.some(c => c.endsWith('07 - Mutirão unidades')) && e12.some(c => c.includes('09 - Planilhas de repasse conferidos')) && e12.some(c => c.includes('› 05 - Relatórios de repasse MV ›')), '12/2026 segue com a estrutura atual (05 a 09)');
+const sub12 = e12.filter(c => c.includes('06 - Relatórios de prestadores conferidos ›')).map(c => c.split(' › ').pop()).sort().join('|');
+ok(sub12 === ['Repasse AlphaScann (Dr. Paulo Asshaias)', 'Repasse Curitiba', 'Repasse Ecodoppler', 'Repasse IMG', 'Repasse Mariana 25%', 'Repasse PET-CT', 'Repasse Sedação', 'Repasse USG'].sort().join('|'), `12/2026: a 06 com as 8 pastas da equipe (${sub12})`);
 // Tela: árvore da estrutura em Configurações → Pastas.
 await p.evaluate(() => window.__RM.irPara('configuracoes')); await p.locator('[data-cfsub="pastas"]:visible').click(); await p.waitForSelector('#cardEstrutura');
 ok(/02 - Repasse 2026/.test(await p.textContent('#cardEstrutura')) && /Guia: mudar da estrutura antiga/.test(await p.textContent('#cardEstrutura')), 'Configurações → Pastas: árvore padronizada e guia de mudança');
