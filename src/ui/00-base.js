@@ -16,7 +16,7 @@ async function carregarBibliotecas() {
 
 /* ---------- Estado da sessão (arquivos ficam só na memória) ---------- */
 const S = {
-  cfg: null, eq: null, operador: '',
+  cfg: null, eq: null, operador: '', instituicao: '',
   relatorios: [],          // [{id, nome, tamanho, hash, rel}]
   apolo: null, pbi: null,
   conf: null, corr: null,  // {res, ctx, rodada, comparacao}
@@ -30,10 +30,10 @@ const S = {
 };
 
 /* ---------- Armazenamento local ---------- */
-const CHAVES = { cfg: 'rm2.configuracao', eq: 'rm2.equivalencias', eqAnterior: 'rm2.equivalencias.anterior', cfgAnterior: 'rm2.configuracao.anterior', operador: 'rm2.operador', tema: 'rm2.tema', menu: 'rm2.menu', fluxo: 'rm2.fluxo', fluxoAnterior: 'rm2.fluxo.anterior', nc: 'rm2.nc', ncAnterior: 'rm2.nc.anterior', comp: 'rm2.competencia', compReg: 'rm2.competencias',
+const CHAVES = { cfg: 'rm2.configuracao', eq: 'rm2.equivalencias', eqAnterior: 'rm2.equivalencias.anterior', cfgAnterior: 'rm2.configuracao.anterior', operador: 'rm2.operador', instituicao: 'rm2.instituicao', tema: 'rm2.tema', menu: 'rm2.menu', fluxo: 'rm2.fluxo', fluxoAnterior: 'rm2.fluxo.anterior', nc: 'rm2.nc', ncAnterior: 'rm2.nc.anterior', comp: 'rm2.competencia', compReg: 'rm2.competencias',
   controleUn: 'rm2.controleUnidades', fluxoSyncBase: 'rm2.fluxoSyncBase', eqSyncBase: 'rm2.eqSyncBase', cfgSyncBase: 'rm2.cfgSyncBase', cfgAnteriorSync: 'rm2.configuracao.anteriorSync', acento: 'rm2.acento', topoRolar: 'rm2.topoRolar', bkPasta: 'rm2.backupPasta', exportModelo: 'rm2.exportacaoModelo', bkAntes: 'rm2.backupAntesDeRestaurar', pdfsIgnorados: 'rm2.pdfsIgnorados', usoEq: 'rm2.usoEquivalencias', ordemConf: 'rm2.ordemConferencia', contratos: 'rm2.contratos' };
 // Preferências de cada pessoa (ficam neste navegador e não vão para a pasta compartilhada).
-const CHAVES_INDIVIDUAIS = ['operador', 'tema', 'acento', 'topoRolar', 'menu', 'comp', 'exportModelo', 'bkPasta', 'ordemConf'];
+const CHAVES_INDIVIDUAIS = ['operador', 'instituicao', 'tema', 'acento', 'topoRolar', 'menu', 'comp', 'exportModelo', 'bkPasta', 'ordemConf'];
 // Modelo de exportação escolhido por esta pessoa (Configurações → Exportação).
 const idModeloExportacao = () => (lerLocal(CHAVES.exportModelo) || {}).conferencia || 'padrao';
 const colunasExportacaoAtuais = () => modeloExportacao(S.cfg, idModeloExportacao()).colunas;
@@ -229,7 +229,7 @@ async function exigirOperador() {
   if (r.botao === 'ok' && nome) { S.operador = nome; gravarLocal(CHAVES.operador, nome); mostrarOperador(); return nome; }
   return '';
 }
-function mostrarOperador() { $('operadorTopo').textContent = S.operador ? `Operador: ${S.operador}` : 'Operador não informado'; }
+function mostrarOperador() { $('operadorTopo').textContent = S.operador ? `Operador: ${S.operador}${S.instituicao ? ` · ${S.instituicao}` : ''}` : 'Operador não informado'; }
 async function baixarZip(zip, nome) {
   const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' });
   baixarBlob(blob, nome);
