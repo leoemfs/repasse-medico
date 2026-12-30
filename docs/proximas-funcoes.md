@@ -2,6 +2,8 @@
 
 Só o que ainda está **aberto** (aguardando aprovação, ideias e melhorias para depois) e as decisões que valem para as próximas. O que já foi feito, com as regras e os detalhes de cada versão, está em `docs/arquivo-proximas-funcoes.md` (arquivado em 24/12/2026); procure lá com `grep` quando precisar do histórico. Item novo entra aqui; quando for feito, vai para o arquivo.
 
+**Entrar no Flow, o sistema da empresa** (pedido em 30/12/2026; plano futuro, **só documentado**): documento para a TI em `docs/integracao-flow.md`, com o que publicar, o backend proposto, cuidados com dados de pacientes, migração e perguntas.
+
 **Revisão geral de 24/12/2026, o que NÃO precisa ser feito (medido):** (1) rolagem: o topo preso gasta cerca de 0,2 ms por movimento e, com ou sem o desfoque, a tela mantém 60 quadros por segundo mesmo com o processador 6 vezes mais lento (navegador de teste, não o computador real); (2) «mandar menos rodadas» na sincronização das conferências: **já existe** (retenção de 11/12/2026, `reterListaRodadas`): ficam só a última de cada relatório, as com aceite e a última do PDF anterior. Se a sincronização das conferências ainda pesar, medir o tamanho de `conferencias_compartilhadas.json` e partir para o Web Worker.
 
 ## Aguardando aprovação — Parte 2 da padronização: excesso de informação, cadastros e design (pedido de 23/12/2026; tamanho G; prévias simples em `/mnt/project-files/previas/padronizacao/`; lista: https://claude.ai/artifact/B42W9a9Dn5jcxy7daSCvEz)
