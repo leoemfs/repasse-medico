@@ -40,7 +40,7 @@ async function exportarPastaCompetencia(ch = S.comp) {
   const ncs = S.nc.itens.filter(x => x.competencia === ch);
   if (ncs.length) {
     const pr = prazosNC(ch);
-    add(`${PASTA_NC.nome}/nc_comp_${mm}.xlsx`, await bin(xlsxNC(ncs, ch, { operador: S.operador, prazos: Object.fromEntries(Object.entries(pr.grupos).map(([k, g]) => [k, g.data])) })));
+    add(`${PASTA_NC.nome}/nc_comp_${mm}.xlsx`, await bin(xlsxNC(ncs, ch, { operador: S.operador, prazos: Object.fromEntries(Object.entries(pr.grupos).map(([k, g]) => [k, g.data])), indicadores: opcoesIndicadoresNC(ch) })));
     leia.push(`Não conformidades: ${ncs.length} NC(s) de todas as unidades.`);
   } else leia.push('Não conformidades: nenhuma NC registrada na competência.');
 

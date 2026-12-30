@@ -651,7 +651,16 @@ tr.nc-sit-tratativa>td:first-child{box-shadow:inset 4px 0 0 var(--warn)}tr.nc-si
 .nc-dobra{border:1px solid var(--card-borda);border-radius:12px;padding:10px 14px;background:var(--card);box-shadow:var(--sombra-card);margin-top:12px}
 .nc-dobra summary{cursor:pointer;font-weight:700;font-size:13px}.nc-dobra[open] summary{margin-bottom:8px}
 .nc-ind{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:1000px){.nc-esteira{grid-template-columns:repeat(3,minmax(0,1fr))}.nc-chamadas,.nc-ind{grid-template-columns:minmax(0,1fr)}.nc-filtros{grid-template-columns:repeat(3,minmax(0,1fr))}.nc-filtros input{grid-column:1/-1}}
+.nc-ind3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.nc-ind h3{font-size:12px;margin:6px 0}.nc-ind h3+*~h3{margin-top:12px}   /* indicadores de NC (30/12/2026) */
+.nc-ind-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:4px 0 12px}.nc-ind-kpis>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;align-content:start}
+.nc-ind-kpis small{color:var(--muted);font-size:12px}.nc-ind-kpis b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.15}.nc-ind-kpis em{font-style:normal;font-size:11.5px}
+.ind-up{color:var(--err)}.ind-dn{color:var(--ok)}
+.barras .l.c{grid-template-columns:minmax(0,170px) 1fr 34px 38px}.barras .l em{font-style:normal;font-size:11px;text-align:right}
+.barras button.l{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,230px) 1fr 34px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0;width:100%;cursor:pointer;border-radius:4px}
+.barras button.l.c{grid-template-columns:minmax(0,170px) 1fr 34px 38px}.barras button.l:hover span{color:var(--accent);text-decoration:underline}.barras button.l:focus-visible{outline:2px solid var(--accent)}.barras .l.sel{outline:2px solid var(--accent);outline-offset:1px}
+.nc-ind3 .barras .l,.nc-ind3 .l{grid-template-columns:minmax(0,150px) 1fr 30px}.nc-ind3 .l.c{grid-template-columns:minmax(0,150px) 1fr 30px 34px}
+.nc-ind-filtro{background:var(--infobg);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:12px}.nc-ind-nota{margin:10px 0 0}
+@media (max-width:1000px){.nc-ind-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.nc-esteira{grid-template-columns:repeat(3,minmax(0,1fr))}.nc-chamadas,.nc-ind{grid-template-columns:minmax(0,1fr)}.nc-filtros{grid-template-columns:repeat(3,minmax(0,1fr))}.nc-filtros input{grid-column:1/-1}}
 /* Laudos que somam um código (25/11/2026) */
 .sm-lista{display:grid;gap:8px}
 .sm-item{display:grid;grid-template-columns:minmax(0,1.4fr) 24px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;background:var(--card);font-size:13px}

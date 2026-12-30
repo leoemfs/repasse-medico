@@ -50,7 +50,7 @@ function pedidosDoDia(R) {
   if (semConf) out.push([`${semConf} relatório(s) sem conferência`, 'nesta competência', 'conferencia', 'Conferir']);
   if (R.semAceite) out.push([`${R.semAceite} relatório(s) sem aceite`, 'conferência feita, falta o aceite', 'conferencia', 'Continuar']);
   if (eqp) out.push([`${eqp} equivalência(s) TUSS pendente(s)`, 'sem validação, nada é confirmado automaticamente', 'equivalencias', 'Validar']);
-  if (R.indNC.porSituacao.aberta) out.push([`${R.indNC.porSituacao.aberta} NC(s) aberta(s)`, 'ainda não enviadas ao Qualiex', 'nc', 'Ver NCs']);
+  if (R.indNC.porBase.aberta) out.push([`${R.indNC.porBase.aberta} NC(s) aberta(s)`, 'ainda não encaminhadas para tratativa', 'nc', 'Ver NCs']);
   // SOL-F49: descontos que mudam todo mês e o reajuste anual.
   const dc = descontosAConferir(S.cfg, S.comp);
   if (dc.length && !compFechada()) { let pag = ''; try { const mk = marcosFech(S.comp)[{ usg: 'pagUSG', img: 'pagIMG', curitiba: 'pagCuritiba' }[dc[0].tipo]]; if (mk) pag = `, pagamento ${fmtData(mk)}`; } catch (e) { }
@@ -109,7 +109,7 @@ function painelCompetencia() {
     <div class="card"><h3>Andamento</h3>
       ${R.indFx ? `<div class="l" id="iniEtapas"><div>Etapas do mês<small>${R.indFx.ok} de ${R.indFx.total}${R.indFx.vencidas.length ? ` · <span class="txt-err">${R.indFx.vencidas.length} vencida(s)</span>` : ''} · <a href="#fluxo">ver etapas</a></small></div><span class="v">${pct}%</span></div><div class="barra"><i style="width:${pct}%"></i></div>` : ''}
       <div class="l"><div>Conferências<small>${new Set(R.conf.map(r => r.prestadorCod)).size} prestador(es) · ${R.semAceite} sem aceite</small></div><span class="v">${R.conf.length}</span></div>
-      <div class="l"><div>Não conformidades<small>${R.indNC.porSituacao.aberta} abertas · ${R.indNC.porSituacao.enviada + R.indNC.porSituacao.tratativa} enviadas ao Qualiex</small></div><span class="v">${R.ncs.length}</span></div>
+      <div class="l"><div>Não conformidades<small>${R.indNC.porBase.aberta} abertas · ${R.indNC.porBase.enviada + R.indNC.porBase.tratativa} encaminhadas para tratativa</small></div><span class="v">${R.ncs.length}</span></div>
       ${(() => { const h = historicoCobertura(S.rodadas, ch, 4), cob = coberturaCompetencia(S.rodadas, ch), ant = h[h.length - 2], d = cob.total && ant?.total ? Math.round((cob.pct - ant.pct) * 10) / 10 : null, f = v => fmtPct(v);
         return `<div class="l" id="cobInicio"><div>Cobertura automática<small>${cob.total ? `${cob.conferidas} de ${cob.total} linhas conferidas sem decisão manual${d !== null ? ` · ${d >= 0 ? '+' : ''}${f(d)} p.p. vs ${rotuloCompetencia(ant.chave)}` : ''}` : 'sem rodadas de conferência'} · <a href="#equivalencias" data-destrava>o que mais destrava</a></small></div><span class="v">${cob.total ? f(cob.pct) + '%' : '—'}</span></div>
 `; })()}</div>
@@ -122,7 +122,7 @@ function ligarPainelCompetencia() {
   if ($('compFechar')) $('compFechar').onclick = async () => {
     const op = await exigirOperador(); if (!op) return;
     const R = resumoCompetencia(ch), pend = [];
-    if (R.indNC.porSituacao.aberta) pend.push(`${R.indNC.porSituacao.aberta} NC(s) abertas, não enviadas ao Qualiex`);
+    if (R.indNC.porBase.aberta) pend.push(`${R.indNC.porBase.aberta} NC(s) abertas, não encaminhadas para tratativa`);
     if (R.indFx && R.indFx.total - R.indFx.ok - R.indFx.na > 0) pend.push(`${R.indFx.total - R.indFx.ok - R.indFx.na} etapa(s) do fluxo não concluídas`);
     if (R.semAceite) pend.push(`${R.semAceite} relatório(s) sem aceite`);
     const r = await dialogo(`Fechar a competência ${rotuloCompetencia(ch)}?`, `<p>Ela fica somente leitura: sem rodadas novas, NCs ou mudanças no fluxo. As bases continuam editáveis (valem para todas as competências).</p>

@@ -10,7 +10,8 @@ const SCHEMA_CFG_SYNC = 'repasse-medico/configuracao-sync';
 const LISTAS_CFG = {
   unidades: u => String(u.cod), prestadores: p => String(p.cod), faturistas: f => norm(f.nome), convenios: c => norm(c.nome || ''),
   classificacao: r => r.id, descontos: d => d.id, faixasUSG: f => f.id, modelosExportacao: m => m.id,
-  naoPagos: n => String(n.cod)   // item 13 (23/12/2026): procedimentos que não são pagos
+  naoPagos: n => String(n.cod),   // item 13 (23/12/2026): procedimentos que não são pagos
+  situacoesNC: s => s.id, naturezasNC: n => n.id   // 30/12/2026: cadastro de situações e naturezas de NC
 };
 const MAPAS_CFG = ['parametros', 'fechamento', 'pastas', 'reajusteAnual'];   // cada chave é um item da mescla
 const FORA_DA_MESCLA_CFG = new Set(['schema', 'versaoSchema', 'revisao', 'atualizadoEm']);
@@ -99,7 +100,7 @@ function aplicarEscolhasCfg(cfg, conflitos, escolhas) {
   for (const k of Object.keys(LISTAS_CFG)) ordem[k] = (cfg[k] || []).map(LISTAS_CFG[k]);
   return { ...clone(cfg), ...montarCfg(m, ordem) };
 }
-const ROTULO_CFG = { unidades: 'Unidade', prestadores: 'Prestador', faturistas: 'Faturista', convenios: 'Convênio', classificacao: 'Regra de classificação', descontos: 'Desconto', faixasUSG: 'Faixa de USG', modelosExportacao: 'Modelo de exportação', parametros: 'Parâmetro', fechamento: 'Fechamento', pastas: 'Pasta', classes: 'Classes A/B/C/D' };
+const ROTULO_CFG = { unidades: 'Unidade', prestadores: 'Prestador', faturistas: 'Faturista', convenios: 'Convênio', classificacao: 'Regra de classificação', descontos: 'Desconto', faixasUSG: 'Faixa de USG', modelosExportacao: 'Modelo de exportação', parametros: 'Parâmetro', fechamento: 'Fechamento', pastas: 'Pasta', classes: 'Classes A/B/C/D', situacoesNC: 'Situação de NC', naturezasNC: 'Natureza de NC' };
 function rotuloUnidadeCfg(local, remoto, p) {
   const i = p.indexOf('|'), k = i < 0 ? p : p.slice(0, i), sub = i < 0 ? '' : p.slice(i + 1);
   if (!sub) return ROTULO_CFG[k] || k;

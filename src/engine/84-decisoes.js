@@ -57,7 +57,7 @@ function indiceDecisoes(ncs, considerar) {
   const m = new Map(), laudos = ch => (ch || []).filter(k => String(k).startsWith('L|'));
   for (const d of considerar || []) for (const k of d.chaves) m.set(k, { tipo: TIPOS_DECISAO[d.tipo] && d.tipo !== 'nc' ? d.tipo : 'considerar', id: d.id, justificativa: d.justificativa, por: d.por, em: d.em, kls: laudos(d.chaves) });
   for (const nc of ncs || []) {
-    if (nc.situacao === 'nao-procede') continue;
+    if (sitBaseNC(nc.situacao) === 'nao-procede') continue;
     const ch = nc.origem?.chavesLinha || [];
     for (const k of ch) m.set(k, { tipo: nc.situacao === 'ressalva' ? 'ressalva' : 'nc', ncId: nc.id, natureza: nc.natureza, situacao: nc.situacao, por: nc.criadaPor, em: nc.criadaEm, kls: laudos(ch), dup: nc.origem?.tipoCandidato === 'duplicidade' });
   }

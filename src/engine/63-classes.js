@@ -127,9 +127,10 @@ function situacaoCorrecoesMV(res, ctx, ncs, decisoes, rodadas) {
   // Só as NCs deste relatório (prestador × unidade da rodada em que nasceram); sem rodada, só se a linha está aqui.
   const desteRelatorio = nc => { const r = rodadas.find(y => y.id === nc.origem?.rodadaId); return r ? String(r.prestadorCod) === String(ctx.relatorio.cab.prestadorCod) && String(r.unidadeCod) === String(ctx.unidadeCod) : null; };
   for (const nc of ncs || []) {
-    if (nc.situacao === 'nao-procede' || nc.situacao === 'ressalva') continue;
+    if (['nao-procede', 'ressalva'].includes(sitBaseNC(nc.situacao))) continue;
     let a = avaliar(nc.origem?.chavesLinha, hashDaRodada(nc.origem?.rodadaId), nc.origem?.tipoCandidato === 'duplicidade'); if (!a) continue;
-    if (NATUREZAS_RETROATIVAS.has(nc.natureza) && (a.situacao === 'aguardando' || a.situacao === 'continua')) a = { ...a, situacao: 'proxima' };
+    // 30/12/2026: situação que paga na próxima competência (ex.: «Ressalva») vai junto com o faturamento retroativo.
+    if ((NATUREZAS_RETROATIVAS.has(nc.natureza) || sitProximaNC(nc.situacao)) && (a.situacao === 'aguardando' || a.situacao === 'continua')) a = { ...a, situacao: 'proxima' };
     const deste = desteRelatorio(nc);
     if (deste === true || (deste === null && a.linha)) out.ncs.push({ nc, ...a });
   }
@@ -177,7 +178,7 @@ function retroativosDaConferencia(res, chave, ncs) {
   if (!chave || !/^\d{4}-\d{2}$/.test(chave)) return { mes: '', comNC: [], semNC: [], aceitos: [] };
   const anterior = competenciaVizinha(chave, -1), mes = producaoDaCompetencia(anterior), [mm, aa] = mes.split('/');
   const doMes = d => { const k = isoDia(d); return !!k && k.slice(0, 7) === `${aa}-${mm}`; };
-  const cands = (ncs || []).filter(n => n.competencia === anterior && !['nao-procede', 'ressalva'].includes(n.situacao) && n.natureza !== 'prestador-incorreto' && n.natureza !== 'duplicidade');
+  const cands = (ncs || []).filter(n => n.competencia === anterior && !['nao-procede', 'ressalva'].includes(sitBaseNC(n.situacao)) && n.natureza !== 'prestador-incorreto' && n.natureza !== 'duplicidade');
   const out = { mes, comNC: [], semNC: [], aceitos: [] };
   (res?.linhas || []).forEach((x, i) => {
     if (!x.r || TIPOS_NUNCA_REPASSE.has(x.tipo) || !doMes(x.r.data)) return;
@@ -192,7 +193,7 @@ function retroativosDaConferencia(res, chave, ncs) {
 function regularizarNCsRetroativas(ret, operador = '') {
   const feitas = [];
   for (const { nc } of ret?.comNC || []) {
-    if (['regularizada', 'nao-procede'].includes(nc.situacao) || feitas.includes(nc)) continue;
+    if (['regularizada', 'nao-procede'].includes(sitBaseNC(nc.situacao)) || feitas.includes(nc)) continue;
     mudarSituacaoNC(nc, 'regularizada', operador);
     nc.historico.push({ em: agoraISO(), por: operador, acao: 'regularizada: faturamento retroativo lançado na competência seguinte' });
     nc.atualizadaEm = agoraISO(); feitas.push(nc);

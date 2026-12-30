@@ -46,7 +46,8 @@ const PASTA_PLAN_CONF = { nome: '09 - Planilhas de repasse conferidos', re: /^(\
 const PASTA_CONF = { nome: 'Conferência cruzada', re: /^CONFERENCIA CRUZADA/ };   // só da estrutura antiga
 const GRUPOS_REL = { usg: { nome: 'USG', re: /^(USG|ULTRA)/ }, img: { nome: 'IMG', re: /^(IMG|IMAGEM)/ }, curitiba: { nome: 'Curitiba', re: /^(CURITIBA|V3)/ } };
 const SUB_CURITIBA = ['Prestadores Unidade', 'Prestadores SRA'];
-const SUB_CONFERIDOS = ['Repasse Ecodoppler', 'Repasse Sedação', 'Repasse IMG', 'Repasse Curitiba', 'Repasse USG'];
+// 30/12/2026: as mesmas pastas da equipe que já existem em 12/2026 (AlphaScann, Mariana 25% e PET-CT entram também até 12/2026).
+const SUB_CONFERIDOS = ['Repasse AlphaScann (Dr. Paulo Asshaias)', 'Repasse Curitiba', 'Repasse Ecodoppler', 'Repasse IMG', 'Repasse Mariana 25%', 'Repasse PET-CT', 'Repasse Sedação', 'Repasse USG'];
 /* Estrutura a partir da competência 01/2027 (pedido de 11/12/2026): «05 - Relatórios de repasse MV para conferência»;
  * «Mutirão unidades» dentro da 06; sem «Repasse final»; «09 - Planilhas de repasse conferidos» vira 07; a 06 com as
  * subpastas da equipe. Até 12/2026 a estrutura continua a mesma. As regras de leitura (re) valem para as duas. */

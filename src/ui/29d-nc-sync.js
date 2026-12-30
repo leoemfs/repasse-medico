@@ -37,7 +37,9 @@ const SINC_NC = criarSincronizacao({
     if (novas && remoto) avisar(`${novas} NC(s) chegaram pela pasta (${autor}).`, 'ok');
   },
   redesenhar: () => RENDER.nc(),
-  paraArquivo: (partes, chave) => ({ competencia: chave, ...partes }),
+  // 30/12/2026: nomes das situações e naturezas (cadastráveis) vão junto, para quem só lê o arquivo (Central de Faturamento).
+  // base = a situação do app com que a cadastrada funciona. Não entram na mescla.
+  paraArquivo: (partes, chave) => ({ competencia: chave, ...partes, situacoes: Object.entries(SITUACAO_NC).map(([id, nome]) => ({ id, nome, base: sitBaseNC(id) })), naturezas: NATUREZAS_NC.map(({ id, nome }) => ({ id, nome })) }),
   gravarBase: gravarBaseNCSync
 });
 const SYN = SINC_NC.estado;

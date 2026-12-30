@@ -350,7 +350,7 @@ const ROT_ENVIO = { relatorio: 'E-mail', nfRecebida: 'NF recebida', nfFinanceiro
 function ncsFech(x) {
   let l = []; try { l = ncsDoPrestador(S.nc?.itens, S.comp, x.cod, S.rodadas); } catch (e) { }
   if (!l.length) return '';
-  const abertas = l.filter(y => !['regularizada', 'nao-procede', 'cancelada'].includes(y.situacao)).length;
+  const abertas = l.filter(y => !['regularizada', 'nao-procede', 'cancelada'].includes(sitBaseNC(y.situacao))).length;
   return `<button type="button" class="fh-avisos-bt" data-ncs-prest="${esc(x.cod)}" title="Ver as NCs deste prestador na competência">${l.length} NC(s)${abertas ? ` · ${abertas} aberta(s)` : ''}</button>`;
 }
 // Item 7 (23/12/2026): situação do contrato do prestador; clicar abre a tela Contratos.
