@@ -19,7 +19,7 @@ await p.evaluate(() => { const { S, t } = window.__RM;
     nc('DORA', 'SUS MUNICIPAL', 'prestador'), nc('EVA', '', 'prestador'), nc('FABIO', 'AMIL', 'prestador')], 'Teste NC');
   window.__RM.irPara('nc'); });
 await p.waitForSelector('#ncFiltros [data-f="tipoConv"]');
-const linhas = () => p.$$eval('#ncTab tbody tr[data-i] td:nth-child(5)', tds => tds.map(t => t.textContent.trim()).sort().join(','));
+const linhas = () => p.$$eval('#ncTab tbody tr[data-i] td:nth-child(6)', tds => tds.map(t => t.textContent.trim()).sort().join(','));
 const filtrar = async v => { await p.selectOption('#ncFiltros [data-f="tipoConv"]', v); await p.waitForTimeout(150); };
 ok(await linhas() === 'ANA,BETO,CAIO,DORA,EVA,FABIO', 'sem filtro, todas as 6 NCs');
 await filtrar('particular');
