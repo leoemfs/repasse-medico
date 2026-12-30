@@ -3,7 +3,7 @@
 import fs from 'fs'; import vm from 'vm';
 const raiz = new URL('..', import.meta.url).pathname;
 const ctx = vm.createContext({ TextDecoder, console });
-for (const f of ['00-util.js', '63-classes.js', '84-decisoes.js', '64-roteiro.js']) vm.runInContext(fs.readFileSync(raiz + 'src/engine/' + f, 'utf8'), ctx);
+for (const f of ['00-util.js', '63-classes.js', '84-decisoes.js', '87-nc.js', '64-roteiro.js']) vm.runInContext(fs.readFileSync(raiz + 'src/engine/' + f, 'utf8'), ctx);
 let falhas = 0;
 const ok = (desc, obtido, esperado) => { const b = JSON.stringify(obtido) === JSON.stringify(esperado); if (!b) falhas++; console.log(`${b ? '✔' : '✘'} ${desc}: ${JSON.stringify(obtido)}${b ? '' : ` (esperado ${JSON.stringify(esperado)})`}`); };
 ctx.rot = o => vm.runInContext('roteiroDoRelatorio', ctx)(o);
