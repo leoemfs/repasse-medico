@@ -122,7 +122,8 @@ const GUIA = [
       ['Registre à mão quando precisar', 'Use **+ Nova NC**, ou **Importar planilha manual** (abas PARTICULAR, CONVENIOS (FAT) e Correção de prestadores).'],
       ['Acompanhe e trate em lote', 'Filtre por aba e situação. A coluna **Observações** mostra o que foi registrado em cada NC (passe o mouse para ler o texto inteiro). Em lote: marcar como enviadas ao Qualiex, definir responsável, mudar situação ou levar para a competência seguinte.'],
       ['Volte à linha da Conferência', 'Clique na NC para abrir: **Abrir na Conferência** leva ao relatório do prestador com a tabela filtrada pela paciente. Se o mesmo prestador já tem NC da mesma natureza no mês, aparece o aviso «🔁 N NCs de …». No Fechamento, o botão «N NC(s)» na linha do prestador abre esta tela filtrada por ele.'],
-      ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e os indicadores; depois, a ferramenta oferece marcar as NCs como enviadas.']
+      ['Acompanhe os indicadores', 'Em **Indicadores da competência**: NCs no mês (com a comparação com o mês anterior), quantas impactam o pagamento, % resolvidas, tempo médio até enviar ao Qualiex e até regularizar (dias úteis) e as abertas há mais de 10 dias úteis. Barras por natureza, unidade, prestador, responsável e de onde veio a NC. **Clique numa barra** para ver na tabela só as NCs daquele número; **Limpar filtro** volta a todas.'],
+      ['Exporte para o Qualiex', '**Exportar para o Qualiex (.xlsx)** gera as três abas e a aba Indicadores, com os mesmos números da tela; depois, a ferramenta oferece marcar as NCs como enviadas.']
     ],
     subabas: [['Todas · Particular · Convênios · Correção de prestadores', 'As abas da lista, com a contagem de cada uma.']],
     cuidados: [

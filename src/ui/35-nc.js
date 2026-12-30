@@ -2,7 +2,7 @@
  * Não conformidades: registro por competência, candidatos vindos das análises,
  * importação da planilha manual e exportação para o Qualiex
  * ============================================================ */
-const NCV = { chave: null, prest: '', aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
+const NCV = { chave: null, prest: '', aba: 'todas', f: { situacao: '', natureza: '', unidade: '', responsavel: '', mod: '', tipoConv: '', origem: '' }, busca: '', sel: new Set(), revisar: null, selCand: new Set() };
 const CLS_SIT = { ressalva: 's-res', aberta: 's-ab', enviada: 's-env', tratativa: 's-tra', regularizada: 's-reg', 'nao-procede': 's-np' };
 const chipSit = k => `<span class="nc-sit ${CLS_SIT[k]}">${esc(SITUACAO_NC[k])}</span>`;
 const ROTULO_ORIGEM = { conferencia: 'conferência', correcao: 'correção', manual: 'manual', importada: 'importada' };
@@ -95,13 +95,10 @@ RENDER.nc = () => { desenharNC(); const p = $('pag-nc'); if (p && !$('ncSync')) 
 function desenharNC() {
   NCV.chave = S.comp;
   const fechada = compFechada(NCV.chave);
-  const p = $('pag-nc'), itens = S.nc.itens.filter(x => x.competencia === NCV.chave), ind = indicadoresNC(itens);
+  const p = $('pag-nc'), itens = S.nc.itens.filter(x => x.competencia === NCV.chave), ind = indicadoresNC(itens, opcoesIndicadoresNC(NCV.chave));
   const pr = prazosNC(NCV.chave), dias = retencaoNC(), vencendo = vencendoRetencaoNC(S.nc, dias);
   const cands = candidatosNC(), temCand = (S.ncCand || []).some(f => f.competencia === NCV.chave), novos = cands.filter(x => x.estado === 'nova');
-  const barras = (pares, max) => pares.length ? pares.map(([nome, n]) => `<div class="l"><span title="${esc(nome)}">${esc(nome)}</span><i style="width:${Math.max(2, Math.round(n / max * 100))}%"></i><b>${n}</b></div>`).join('') : '<p class="muted small">Sem NCs nesta competência.</p>';
-  const topo = (pares, k) => pares.length > k ? [...pares.slice(0, k), [`outros ${pares.length - k}`, pares.slice(k).reduce((s, x) => s + x[1], 0)]] : pares;
-  const nat = topo(ind.porNatureza.map(([n, q]) => [n, q]), 9), resp = topo(ind.porResponsavel, 6);
-  const maxBar = Math.max(1, ...nat.map(x => x[1]), ...resp.map(x => x[1]));
+  const indHtml = htmlIndicadoresNC(ind);
   const tiposCand = [...contar(novos, x => x.c.tipo)];
   p.innerHTML = `<div class="fx-topo"><h2 class="fx-titulo">Não conformidades da competência ${rotuloCompetencia(NCV.chave)}</h2>
     <div class="acoes" style="margin:0"><button class="sec" id="ncImp"${fechada ? ' disabled' : ''}>Importar planilha manual</button><input type="file" id="ncArq" accept=".xlsx" hidden><button class="sec" id="ncNova"${fechada ? ' disabled' : ''}>+ Nova NC</button><button id="ncExp">Exportar para o Qualiex (.xlsx)</button></div></div>
@@ -119,7 +116,7 @@ function desenharNC() {
       <div class="nc-filtros" id="ncFiltros"></div><div id="ncTab"></div>
       <div class="acoes nc-lote"><span class="small muted" id="ncSelInfo"></span><button class="sec mini" data-lote="tudo">Selecionar as filtradas</button><button class="sec mini" data-lote="limpar">Limpar seleção</button>
         ${fechada || NCV.f.situacao !== 'ressalva' ? '' : '<button class="mini" data-lote="confirmar">Confirmar como NC</button>'}${fechada ? '' : '<button class="mini" data-lote="enviada">Marcar como enviadas ao Qualiex</button><button class="mini" data-lote="responsavel">Definir responsável</button><button class="mini" data-lote="situacao">Mudar situação</button>'}<button class="mini" data-lote="seguinte">Levar para a competência seguinte</button>${fechada ? '' : '<button class="perigo mini" data-lote="excluir">Excluir</button>'}</div></div>
-    <details class="nc-dobra barras"><summary>Indicadores da competência</summary><div class="nc-ind"><div><h3>Por natureza (padronizada)</h3>${barras(nat, maxBar)}</div><div><h3>Por responsável pelo fechamento da conta</h3>${barras(resp, maxBar)}</div></div></details>
+    <details class="nc-dobra barras" id="ncIndicadores"${NCV.indAberto ? ' open' : ''}><summary>Indicadores da competência</summary>${indHtml}</details>
     <details class="nc-dobra legenda"><summary>Como funciona</summary><ul>
       <li><b>Três categorias</b>, iguais às abas da planilha manual. A exportação sai nas mesmas abas e colunas, com situação, observações e uma aba de indicadores; ela pode ser importada de volta.</li>
       <li><b>Natureza padronizada + detalhe</b> («Procedimento não lançado na conta» + «RX patela») e observações livres. Na importação, o texto original fica nas observações.</li>
@@ -141,17 +138,61 @@ function desenharNC() {
   p.querySelectorAll('[data-est]').forEach(b => b.onclick = () => { NCV.f.situacao = NCV.f.situacao === b.dataset.est ? '' : b.dataset.est; NCV.sel.clear(); RENDER.nc(); });
   p.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { NCV.aba = b.dataset.aba; NCV.sel.clear(); RENDER.nc(); });
   p.querySelectorAll('[data-lote]').forEach(b => b.onclick = () => acaoLoteNC(b.dataset.lote));
+  $('ncIndicadores').ontoggle = e => { NCV.indAberto = e.target.open; };
+  p.querySelectorAll('[data-ind-f]').forEach(b => b.onclick = () => filtrarPeloIndicadorNC(b.dataset.indF, b.dataset.indV, b.dataset.indRot));
+  if ($('ncIndLimpar')) $('ncIndLimpar').onclick = e => { e.preventDefault(); filtrarPeloIndicadorNC('', '', ''); };
   desenharFiltrosNC(itens);
   desenharTabelaNC();
   desenharRevisao();
 };
 
+/* Indicadores da competência (pedido de 30/12/2026, prévia aprovada: docs/prototipos/indicadores-nc-v1.png).
+ * Clicar numa barra filtra a tabela de NCs pelas NCs que formam aquele número (rastreabilidade). */
+function opcoesIndicadoresNC(chave) {
+  const ant = competenciaVizinha(chave, -1), temAnt = S.nc.itens.some(x => x.competencia === ant);
+  return { anteriores: temAnt ? S.nc.itens.filter(x => x.competencia === ant) : null, rodadas: S.rodadas || [], opcoesCal: (S.fluxo.competencias[chave]?.modelo || S.fluxo.modelo)?.calendario || {} };
+}
+function htmlIndicadoresNC(ind) {
+  const ant = rotuloCompetencia(competenciaVizinha(NCV.chave, -1));
+  const seta = d => d === null || d === undefined ? '' : d > 0 ? `<em class="ind-up" title="${d} a mais que em ${esc(ant)}">▲${d}</em>` : d < 0 ? `<em class="ind-dn" title="${-d} a menos que em ${esc(ant)}">▼${-d}</em>` : `<em class="muted" title="Igual a ${esc(ant)}">=</em>`;
+  const topo = (pares, k, outros = 'outros') => pares.length > k ? [...pares.slice(0, k), [`${outros} ${pares.length - k}`, pares.slice(k).reduce((s, x) => s + x[1], 0), null, pares.slice(k).some(x => x[3] !== null && x[3] !== undefined) ? pares.slice(k).reduce((s, x) => s + (x[3] || 0), 0) : null]] : pares;
+  // pares: [rótulo, n, valor do filtro, diferença]; f = campo do filtro (sem valor, a barra não filtra)
+  const barras = (pares, f, comp) => { const max = Math.max(1, ...pares.map(x => x[1]));
+    return pares.length ? pares.map(([nome, n, v, d]) => { const ativo = f && v !== null && v !== undefined && v !== '';
+      const sel = ativo && NCV.indFiltro?.f === f && NCV.indFiltro?.v === String(v);
+      return `<${ativo ? `button type="button" data-ind-f="${f}" data-ind-v="${esc(String(v))}" data-ind-rot="${esc(nome)}" title="Mostrar estas NCs na tabela"` : 'div'} class="l${comp ? ' c' : ''}${sel ? ' sel' : ''}"><span title="${esc(nome)}">${esc(nome)}</span><i style="width:${Math.max(2, Math.round(n / max * 100))}%"></i><b>${n}</b>${comp ? seta(d) || '<em></em>' : ''}</${ativo ? 'button' : 'div'}>`; }).join('')
+      : '<p class="muted small">Sem NCs nesta competência.</p>'; };
+  const temAnt = ind.totalAnterior !== null, dTot = temAnt ? ind.nc - ind.totalAnterior : null;
+  const dias = v => v === null ? '—' : `${fmtPct(v)} d`;
+  const kpis = `<div class="nc-ind-kpis">
+    <div><small>NCs no mês</small><b>${ind.nc}</b>${temAnt ? `<em class="${dTot > 0 ? 'ind-up' : dTot < 0 ? 'ind-dn' : 'muted'}">${dTot > 0 ? '▲ ' + dTot : dTot < 0 ? '▼ ' + -dTot : '='} vs. ${esc(ant)}</em>` : '<em class="muted">sem NCs no mês anterior para comparar</em>'}</div>
+    <div><small>Impactam o pagamento</small><b>${ind.impactam}</b><em>R$ ${fmtBR(ind.valorImpacto)}</em></div>
+    <div><small>Resolvidas</small><b>${ind.pctResolvidas === null ? '—' : ind.pctResolvidas + '%'}</b><em class="muted">regularizada ou não procede</em></div>
+    <div><small>Tempo até enviar ao Qualiex</small><b>${dias(ind.diasEnvio)}</b><em class="muted">até regularizar: ${ind.diasRegularizar === null ? '—' : fmtPct(ind.diasRegularizar) + ' dias úteis'}</em></div>
+    <div><small>Abertas há mais de ${LIMITE_ABERTA_NC} dias úteis</small><b${ind.abertasAntigas ? ' class="txt-err"' : ''}>${ind.abertasAntigas}</b><em class="muted">${ind.abertasAntigasTrazidas ? `${ind.abertasAntigasTrazidas} vieram de meses anteriores` : 'contadas do registro da NC'}</em></div></div>`;
+  const resp = ind.porResponsavel.map(([k, n]) => [k, n, k === '(sem responsável)' ? null : k]);
+  const filtro = NCV.indFiltro ? `<div class="nc-ind-filtro"><b>Mostrando na tabela só as NCs de «${esc(NCV.indFiltro.rot)}»</b> · <a href="#" id="ncIndLimpar">Limpar filtro</a></div>` : '';
+  return `${kpis}<div class="nc-ind nc-ind3">
+    <div><h3>Por natureza${temAnt ? ` <span class="muted small">(vs. ${esc(ant)})</span>` : ''}</h3>${barras(topo(ind.porNatureza, 8, 'outras'), 'natureza', temAnt)}</div>
+    <div><h3>Por unidade</h3>${barras(topo(ind.porUnidade.map(([k, n]) => [k, n, k === '(sem unidade)' ? null : k]), 5, 'outras'), 'unidade')}
+      <h3>Por prestador</h3>${ind.porPrestador.length ? barras(topo(ind.porPrestador, 5), 'prest') : '<p class="muted small">Nenhuma NC com prestador de origem.</p>'}</div>
+    <div><h3>Por responsável pelo fechamento da conta</h3>${barras(topo(resp, 5), 'responsavel')}
+      <h3>De onde veio</h3>${barras(ind.porOrigem, 'origem')}</div></div>${filtro}
+    <p class="small muted nc-ind-nota">Em ressalva não conta como NC. Tempos em dias úteis, contados do registro da NC. A tendência de vários meses fica na <a href="#fluxo/retro">Retrospectiva</a> das Etapas do mês; a aba «Indicadores» do Excel exportado traz os mesmos números.</p>`;
+}
+function filtrarPeloIndicadorNC(f, v, rot) {
+  const ant = NCV.indFiltro; if (ant) { if (ant.f === 'prest') NCV.prest = ''; else NCV.f[ant.f] = ''; }
+  if (!f || (ant && ant.f === f && ant.v === v)) NCV.indFiltro = null;
+  else { NCV.indFiltro = { f, v, rot }; if (f === 'prest') NCV.prest = v; else NCV.f[f] = v; NCV.aba = 'todas'; }
+  NCV.sel.clear(); RENDER.nc();
+  if (NCV.indFiltro) $('ncTab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 function itensFiltradosNC() {
   const q = norm(NCV.busca), f = NCV.f;
   return S.nc.itens.filter(x => x.competencia === NCV.chave && (NCV.aba === 'todas' || x.categoria === NCV.aba)
     && (!NCV.prest || prestadorDaNC(x, S.rodadas)?.cod === NCV.prest)
     && (!f.situacao || x.situacao === f.situacao) && (!f.natureza || x.natureza === f.natureza) && (!f.unidade || x.unidade === f.unidade)
-    && (!f.responsavel || x.responsavel === f.responsavel) && (!f.mod || x.modalidade === f.mod) && (!f.tipoConv || tipoConvenioNC(S.cfg, x) === f.tipoConv)
+    && (!f.responsavel || x.responsavel === f.responsavel) && (!f.mod || x.modalidade === f.mod) && (!f.origem || (x.origem?.tipo || 'manual') === f.origem) && (!f.tipoConv || tipoConvenioNC(S.cfg, x) === f.tipoConv)
     && (!q || norm([x.paciente, x.idAtendimento, x.titulo, x.tituloEstudo, x.medico, x.detalhe, x.obs, x.convenio].join(' ')).includes(q)))
     .sort((a, b) => (a.unidade || '').localeCompare(b.unidade || '') || (a.data || '').localeCompare(b.data || ''));
 }
@@ -161,9 +202,9 @@ function desenharFiltrosNC(itens) {
   $('ncFiltros').innerHTML = (NCV.prest ? `<button type="button" class="cf-etq" id="ncTirarPrest" title="Tirar este filtro">Prestador ${esc(NCV.prest)} ✕</button>` : '') + sel('situacao', 'Todas as situações', Object.entries(SITUACAO_NC)) + sel('natureza', 'Todas as naturezas', NATUREZAS_NC.map(n => [n.id, n.nome]))
     + sel('unidade', 'Todas as unidades', valores('unidade').map(v => [v, v])) + sel('responsavel', 'Todos os responsáveis', valores('responsavel').map(v => [v, v]))
     + sel('mod', 'Todas as modalidades', valores('modalidade').map(v => [v, v])) + sel('tipoConv', 'Convênio e particular', Object.entries(TIPO_CONV_NC)) + `<input type="search" id="ncBusca" placeholder="Buscar paciente, ID, título ou médico…" value="${esc(NCV.busca)}">`;
-  $('ncFiltros').querySelectorAll('[data-f]').forEach(s => s.onchange = () => { NCV.f[s.dataset.f] = s.value; desenharTabelaNC(); });
+  $('ncFiltros').querySelectorAll('[data-f]').forEach(s => s.onchange = () => { NCV.f[s.dataset.f] = s.value; if (NCV.indFiltro?.f === s.dataset.f) { NCV.indFiltro = null; RENDER.nc(); } else desenharTabelaNC(); });
   $('ncBusca').oninput = e => { NCV.busca = e.target.value; desenharTabelaNC(); };
-  if ($('ncTirarPrest')) $('ncTirarPrest').onclick = () => { NCV.prest = ''; RENDER.nc(); };
+  if ($('ncTirarPrest')) $('ncTirarPrest').onclick = () => { NCV.prest = ''; if (NCV.indFiltro?.f === 'prest') NCV.indFiltro = null; RENDER.nc(); };
 }
 function desenharTabelaNC() {
   const lista = itensFiltradosNC(), cont = $('ncTab');
@@ -383,7 +424,7 @@ async function exportarNC(todas, pr) {
   const itens = todas.filter(x => x.situacao !== 'ressalva');
   if (!itens.length) return avisar('Nenhuma NC nesta competência para exportar.', 'warn');
   const prazos = Object.fromEntries(Object.entries(pr.grupos).map(([k, g]) => [k, g.data]));
-  await entregarArquivo(xlsxNC(itens, NCV.chave, { operador: S.operador, prazos }), `NAO_CONFORMIDADES_${NCV.chave.slice(5)}-${NCV.chave.slice(0, 4)}_${carimbo()}.xlsx`, 'nc', NCV.chave);
+  await entregarArquivo(xlsxNC(itens, NCV.chave, { operador: S.operador, prazos, indicadores: opcoesIndicadoresNC(NCV.chave) }), `NAO_CONFORMIDADES_${NCV.chave.slice(5)}-${NCV.chave.slice(0, 4)}_${carimbo()}.xlsx`, 'nc', NCV.chave);
   const abertas = itens.filter(x => x.situacao === 'aberta');
   if (abertas.length && !compFechada(NCV.chave) && await confirmar('Marcar como enviadas?', `A planilha tem ${abertas.length} NC(s) abertas. Marcar como «Enviada ao Qualiex» com a data de hoje?`, 'Marcar como enviadas')) {
     const op = await exigirOperador(); if (!op) return;
